@@ -97,12 +97,14 @@ public class GVFFollower {
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 
+    public ObstacleList obstacleList;
     /**
      * This creates a new Follower given a HardwareMap.
      *
      */
-    public GVFFollower(SampleMecanumDrive drive) {
+    public GVFFollower(SampleMecanumDrive drive, ObstacleList obstacleList) {
         this.drive = drive;
+        this.obstacleList = obstacleList;
         initialize();
     }
 

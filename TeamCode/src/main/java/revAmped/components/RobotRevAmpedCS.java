@@ -531,7 +531,7 @@ public class RobotRevAmpedCS {
 
     //let the reactive equation be (x-x_0)^2/a+(y-y_0)^2/b-c=0, and the repulsive equation be x^2/a+y^2/b-c=d
     //then let psi={a,b,c,d} and obstacle location be (x_0,y_0)
-    public Point reactiveFieldPoint (Double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) { //k_r is a multiplier on orthogonal part
+    public Point reactiveFieldPoint (double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) { //k_r is a multiplier on orthogonal part
         double currentpsi, currentpartialxpsi, currentpartialypsi;
 
         currentpsi = Math.pow(currentPos.getX()-obstacleLocation.x,2)/psi[0]+Math.pow(currentPos.getY()-obstacleLocation.y,2)/psi[1]-psi[2];
@@ -545,7 +545,7 @@ public class RobotRevAmpedCS {
         return new Point(-currentpartialypsi - k_r*currentpsi*currentpartialxpsi + currentPos.getX(), currentpartialxpsi - k_r*currentpsi*currentpartialypsi+currentPos.getY());
     }
 
-    public Vector reactiveFieldVector(Double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) {
+    public Vector reactiveFieldVector(double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) {
         Point origin = new Point(0,0);
         Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos);
 
