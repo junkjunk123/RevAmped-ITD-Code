@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -15,10 +16,12 @@ import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
+import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.GVF.MathFunctions;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.components.HwLed;
 
@@ -523,5 +526,29 @@ public class RobotRevAmpedCS {
         }
 
         drive.setPowers(0,0,0,0);
+    }
+
+
+    //let the reactive equation be (x-x_0)^2/a+(y-y_0)^2/b-c=0, and the repulsive equation be x^2/a+y^2/b-c=d
+    //then let psi={a,b,c,d} and obstacle location be (x_0,y_0)
+    public Point reactiveFieldPoint (Double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) { //k_r is a multiplier on orthogonal part
+        double currentpsi, currentpartialxpsi, currentpartialypsi;
+
+        currentpsi = Math.pow(currentPos.getX()-obstacleLocation.x,2)/psi[0]+Math.pow(currentPos.getY()-obstacleLocation.y,2)/psi[1]-psi[2];
+        currentpartialxpsi = 2*(currentPos.getX()-obstacleLocation.x)/psi[0];
+        currentpartialypsi = 2*(currentPos.getY()-obstacleLocation.y)/psi[1];
+
+        double [] nabla = {currentpartialxpsi, currentpartialypsi};
+        double [] tangential = {-currentpartialypsi, currentpartialxpsi};
+        double [] orthogonal = {-k_r*currentpsi*currentpartialxpsi,-k_r*currentpsi*currentpartialypsi};
+
+        return new Point(-currentpartialypsi - k_r*currentpsi*currentpartialxpsi + currentPos.getX(), currentpartialxpsi - k_r*currentpsi*currentpartialypsi+currentPos.getY());
+    }
+
+    public Vector reactiveFieldVector(Double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) {
+        Point origin = new Point(0,0);
+        Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos);
+
+        return MathFunctions.pointToVector(origin,vectorPoint);
     }
 }

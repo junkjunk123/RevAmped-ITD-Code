@@ -74,16 +74,16 @@ abstract class GVFFunction {
           return nabla;
      }
 
-     public Point resultantVector(double[] nabla, double Z) { //k is a modifier on the orthogonal vector field
-          return new Point (1-k*Z*nabla[0],nabla[0]+k*Z);
+     public Point resultantVector(double[] nabla, double Z, Pose2d currentPos) { //k is a modifier on the orthogonal vector field
+          return new Point (1-k*Z*nabla[0]+currentPos.getX(),nabla[0]+k*Z+currentPos.getY());
      }
 
      public Point resultantPoint(Pose2d currentPose) { //k is a modifier on the orthogonal vector field
-          return resultantVector(calcNabla(currentPose), findZ(currentPose));
+          return resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
      }
 
      public Vector resultantVector(Pose2d currentPose) { //k is a modifier on the orthogonal vector field
-          Point resultantVector = resultantVector(calcNabla(currentPose), findZ(currentPose));
+          Point resultantVector = resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
           return new Vector(Math.sqrt(Math.pow(resultantVector.x - currentPose.getX(), 2)+Math.pow(resultantVector.y-currentPose.getY(),2)),Math.atan(resultantVector.y/ resultantVector.x));
      }
 

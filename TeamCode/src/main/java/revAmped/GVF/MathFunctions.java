@@ -253,6 +253,18 @@ public class MathFunctions {
             }
             return angle;
         }
+
+        public static Vector pointToVector (Point currentPos, Point targetPos) {
+            return new Vector(distance(currentPos, targetPos), Math.atan((targetPos.y- currentPos.y)/(targetPos.x-currentPos.x)));
+        }
+
+        public static Point vectorToPoint (Double theta, Double magnitude) {
+            return new Point(magnitude*Math.cos(theta),magnitude*Math.sin(theta));
+        }
+
+        public static Point pose2dToPoint(Pose2d currentPos) {
+            return new Point(currentPos.getX(),currentPos.getY());
+        }
     }
 
 
