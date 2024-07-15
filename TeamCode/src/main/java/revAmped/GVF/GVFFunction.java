@@ -82,7 +82,7 @@ abstract class GVFFunction {
           return resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
      }
 
-     public Vector resultantVector(Pose2d currentPose) { //k is a modifier on the orthogonal vector field
+     public Vector resultantVector(Pose2d currentPose, double[] calcNabla, double findZ) { //k is a modifier on the orthogonal vector field
           Point resultantVector = resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
           return new Vector(Math.sqrt(Math.pow(resultantVector.x - currentPose.getX(), 2)+Math.pow(resultantVector.y-currentPose.getY(),2)),Math.atan2(resultantVector.y-currentPose.getY(), resultantVector.x - currentPose.getX()));
      }
@@ -162,8 +162,8 @@ abstract class GVFFunction {
      }
 
      public Vector centripetalForceCalculator(Vector velocity,
-                                              Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState, Point guidanceVector) {
-          return centripetalForceCalculator(calcNabla(currentPos), velocity, currentPos, centripetalScaling, obstacleList, obstacleState, findPsi(currentPos, obstacleList, obstacleState), findPsiPrimes(currentPos, obstacleList, obstacleState), guidanceVector);
+                                              Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState, Point guidanceVector, double[] nabla, double currentPsi, double[] psiPrimes) {
+          return centripetalForceCalculator(nabla, velocity, currentPos, centripetalScaling, obstacleList, obstacleState, currentPsi, psiPrimes, guidanceVector);
      }
 
      abstract Pose2d calculateGuidanceVector(Pose2d currentPose);
@@ -175,15 +175,13 @@ abstract class GVFFunction {
      public StopPointList controlPoints;
      int currentPoint;
 
-     public Point reactiveFieldPoint (double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) { //k_r is a multiplier on orthogonal part
+     public Point reactiveFieldPoint (double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos, double currentPsi, double[] psiprimes) { //k_r is a multiplier on orthogonal part
           double currentpsi, currentpartialxpsi, currentpartialypsi;
 
           currentpsi = findPsi(currentPos, psi, obstacleLocation);
 
-          double [] nabla = findPsiPrimes(currentPos, psi, obstacleLocation);
-
-          currentpartialxpsi = nabla[0];
-          currentpartialypsi = nabla[1];
+          currentpartialxpsi = psiprimes[0];
+          currentpartialypsi = psiprimes[1];
 
           double [] tangential = {-currentpartialypsi, currentpartialxpsi};
           double [] orthogonal = {-k_r*currentpsi*currentpartialxpsi,-k_r*currentpsi*currentpartialypsi};
@@ -212,12 +210,12 @@ abstract class GVFFunction {
      //a and b are positive
      //then let psi={a,b,c,d} and obstacle location be (x_0,y_0)
      public Vector reactiveFieldVector(double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) {
-          Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos);
+          Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos, findPsi(currentPos, psi, obstacleLocation), findPsiPrimes(currentPos, psi, obstacleLocation));
 
           return MathFunctions.pointToVector(new Point(currentPos.getX(),currentPos.getY()),vectorPoint);
      }
 
-     public Point vectorFieldComposition(ObstacleList obstacleList, Pose2d currentPos, double[] obstacleState) {
+     public Point vectorFieldComposition(ObstacleList obstacleList, Pose2d currentPos, double[] obstacleState, double[] nabla, double foundZ, double currentPsi, double[] psiprimes) {
 
           int obstacle = (int) obstacleState[0];
           double importantCurrentPsi = obstacleState[3];
@@ -227,10 +225,10 @@ abstract class GVFFunction {
           double importantk_r = obstacleList.Obstacles.get(obstacle).getK_r();
 
           if (obstacleState[1] == 2) {
-               return reactiveFieldPoint(importantPsi, importantObstacleLocation, importantk_r, currentPos);
+               return reactiveFieldPoint(importantPsi, importantObstacleLocation, importantk_r, currentPos, currentPsi, psiprimes);
           } else if (obstacleState[1] == 1) {
                Vector reactiveField = reactiveFieldVector(importantPsi, importantObstacleLocation, importantk_r, currentPos);
-               Vector generalField = resultantVector(currentPos);
+               Vector generalField = resultantVector(currentPos, nabla, foundZ);
 
                double reactivePartX = (1-(Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3]))) * reactiveField.getXComponent();
                double reactivePartY = (1-(Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3]))) * reactiveField.getYComponent();
