@@ -98,6 +98,10 @@ public class GVFFollower {
     public static boolean useDrive = true;
 
     public ObstacleList obstacleList;
+
+    Pose2d guidanceVector;
+
+    double[] obstacleState;
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -208,7 +212,7 @@ public class GVFFollower {
         isBusy = true;
         followingPathChain = false;
         currentGVF = func;
-        closestPose = func.calculateGuidanceVector(drive.getPoseEstimate());
+        closestPose = guidanceVector;
     }
 
     /**
@@ -239,7 +243,9 @@ public class GVFFollower {
             }
         } else {
             if (isBusy) {
-                closestPose = currentGVF.calculateGuidanceVector(drive.getPoseEstimate());
+                 obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
+
+                guidanceVector = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState);
 
                 drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
 
@@ -388,7 +394,6 @@ public class GVFFollower {
         translationalVector.setOrthogonalComponents(x, y);
 
         if (!(currentGVF.isAtFunctionEnd(drive.getPoseEstimate()))) {
-            Pose2d guidanceVector = currentGVF.calculateGuidanceVector(drive.getPoseEstimate());
             translationalVector = MathFunctions.subtractVectors(translationalVector,
                     new Vector(MathFunctions.dotProduct(translationalVector,
                             MathFunctions.normalizeVector(new Vector(1, guidanceVector.getHeading()))),
@@ -447,7 +452,7 @@ public class GVFFollower {
         if (!useCentripetal) return new Vector();
         Vector velocities = new Vector();
         velocities.setOrthogonalComponents(drive.getPoseVelocity().getX(), drive.getPoseVelocity().getY());
-        return currentGVF.centripetalForceCalculator(velocities, drive.getPoseEstimate());
+        return currentGVF.centripetalForceCalculator(velocities, drive.getPoseEstimate(), obstacleList, obstacleState, MathFunctions.pose2dToPoint(guidanceVector));
     }
 
     /**
