@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.PIDFController;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
+import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 import java.util.ArrayList;
 
@@ -98,6 +99,14 @@ public class GVFFollower {
     public static boolean useDrive = true;
 
     public ObstacleList obstacleList;
+
+    Pose2d guidanceVector;
+
+    double[] obstacleState;
+    double headingGoal;
+
+    double[] nabla, psiPrimes;
+    double currentZ, currentPsi;
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -208,7 +217,7 @@ public class GVFFollower {
         isBusy = true;
         followingPathChain = false;
         currentGVF = func;
-        closestPose = func.calculateGuidanceVector(drive.getPoseEstimate());
+        closestPose = guidanceVector;
     }
 
     /**
@@ -239,12 +248,34 @@ public class GVFFollower {
             }
         } else {
             if (isBusy) {
-                closestPose = currentGVF.calculateGuidanceVector(drive.getPoseEstimate());
+                 obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
 
-                drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
+                 if (obstacleState[1] != 2) {
+                     nabla = currentGVF.calcNabla(drive.getPoseEstimate());
+                     currentZ = currentGVF.findZ(drive.getPoseEstimate());
+                 } else {
+                     nabla = new double[] {0,0};
+                     currentZ = 0;
+                 }
 
-                limitDrivePowers();
-                drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
+                 if (obstacleState[1] != 0) {
+                     currentPsi = currentGVF.findPsi(drive.getPoseEstimate(), obstacleList, obstacleState);
+                     psiPrimes = currentGVF.findPsiPrimes(drive.getPoseEstimate(), obstacleList, obstacleState);
+                 } else {
+                     currentPsi = 0;
+                     psiPrimes = new double[] {0,0};
+                 }
+
+                 Point guidancePoint = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState, nabla, currentZ, currentPsi, psiPrimes);
+
+                 headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
+
+                 guidanceVector = new Pose2d(guidancePoint.x,guidancePoint.y,headingGoal);
+
+                 drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
+
+                 limitDrivePowers();
+                 drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
             }
             if (currentGVF.isAtStopPoint(drive.getPoseEstimate())) {
                 holdPoint(drive.getPoseEstimate());
@@ -338,15 +369,14 @@ public class GVFFollower {
      */
     public Vector getHeadingVector() {
         if (!useHeading) return new Vector();
-        double headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
         headingError = MathFunctions.getTurnDirection(drive.getPoseEstimate().getHeading(), headingGoal) * MathFunctions.getSmallestAngleDifference(drive.getPoseEstimate().getHeading(), headingGoal);
         if (Math.abs(headingError) < headingPIDFSwitch) {
             smallHeadingPIDF.updateError(headingError);
-            headingVector = new Vector(MathFunctions.clamp(smallHeadingPIDF.runPIDF() + smallHeadingPIDFFeedForward * MathFunctions.getTurnDirection(drive.getPoseEstimate().getHeading(), currentGVF.getPointHeadingGoal(drive.getPoseEstimate())), -1, 1), drive.getPoseEstimate().getHeading());
+            headingVector = new Vector(MathFunctions.clamp(smallHeadingPIDF.runPIDF() + smallHeadingPIDFFeedForward * MathFunctions.getTurnDirection(drive.getPoseEstimate().getHeading(), headingGoal), -1, 1), drive.getPoseEstimate().getHeading());
             return MathFunctions.copyVector(headingVector);
         }
         largeHeadingPIDF.updateError(headingError);
-        headingVector = new Vector(MathFunctions.clamp(largeHeadingPIDF.runPIDF() + largeHeadingPIDFFeedForward * MathFunctions.getTurnDirection(drive.getPoseEstimate().getHeading(), currentGVF.getPointHeadingGoal(drive.getPoseEstimate())), -1, 1), drive.getPoseEstimate().getHeading());
+        headingVector = new Vector(MathFunctions.clamp(largeHeadingPIDF.runPIDF() + largeHeadingPIDFFeedForward * MathFunctions.getTurnDirection(drive.getPoseEstimate().getHeading(), headingGoal), -1, 1), drive.getPoseEstimate().getHeading());
         return MathFunctions.copyVector(headingVector);
     }
 
@@ -388,7 +418,6 @@ public class GVFFollower {
         translationalVector.setOrthogonalComponents(x, y);
 
         if (!(currentGVF.isAtFunctionEnd(drive.getPoseEstimate()))) {
-            Pose2d guidanceVector = currentGVF.calculateGuidanceVector(drive.getPoseEstimate());
             translationalVector = MathFunctions.subtractVectors(translationalVector,
                     new Vector(MathFunctions.dotProduct(translationalVector,
                             MathFunctions.normalizeVector(new Vector(1, guidanceVector.getHeading()))),
@@ -447,7 +476,7 @@ public class GVFFollower {
         if (!useCentripetal) return new Vector();
         Vector velocities = new Vector();
         velocities.setOrthogonalComponents(drive.getPoseVelocity().getX(), drive.getPoseVelocity().getY());
-        return currentGVF.centripetalForceCalculator(velocities, drive.getPoseEstimate());
+        return currentGVF.centripetalForceCalculator(velocities, drive.getPoseEstimate(), obstacleList, obstacleState, MathFunctions.pose2dToPoint(guidanceVector), nabla, currentPsi, psiPrimes);
     }
 
     /**
