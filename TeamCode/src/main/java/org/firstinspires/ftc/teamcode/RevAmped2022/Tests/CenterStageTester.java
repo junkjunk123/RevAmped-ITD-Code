@@ -888,6 +888,7 @@ public class CenterStageTester extends LinearOpMode {
         long timestamp1 = 0;
         long timestamp2 = 0;
         long timestamp3 = 0;
+        boolean done = false, update = true;
         while (opModeIsActive() && proceed) {
             if (firststep == false && !robot.slideSwitch.isTouch() && !robot.hSwitch.isTouch() && secondstep == false) {
                 robot.slides.setMode(DcMotor.RunMode.RUN_TO_POSITION);
@@ -991,6 +992,12 @@ public class CenterStageTester extends LinearOpMode {
                  telemetry.addData("LEDs","passed");
                  telemetry.addData("All Tests","Completed");
                  proceed = false;
+                 done = true;
+             }
+
+             if (done == true && proceed == false && update == true) {
+                 telemetry.addData("time", System.currentTimeMillis());
+                 update = false;
              }
 
              telemetry.update();

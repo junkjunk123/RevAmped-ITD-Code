@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.roadrunner.drive.opmode;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.trajectory.Trajectory;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
@@ -23,7 +24,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
  * is recommended that you use the FollowerPIDTuner opmode for further fine tuning.
  */
 //@Config
-//@Autonomous(group = "drive")
+@Autonomous(group = "drive")
 public class BackAndForth extends LinearOpMode {
 
     public static double DISTANCE = 50;
@@ -31,6 +32,12 @@ public class BackAndForth extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         SampleMecanumDrive drive = new SampleMecanumDrive(hardwareMap);
+
+        double y_0 = drive.getPoseEstimate().getY();
+
+        double sum = 0;
+
+        int n = 0;
 
         Trajectory trajectoryForward = drive.trajectoryBuilder(new Pose2d())
                 .forward(DISTANCE)
@@ -42,9 +49,14 @@ public class BackAndForth extends LinearOpMode {
 
         waitForStart();
 
-        while (opModeIsActive() && !isStopRequested()) {
+        while (opModeIsActive() && !isStopRequested() && System.currentTimeMillis() < 4000) {
             drive.followTrajectory(trajectoryForward);
             drive.followTrajectory(trajectoryBackward);
+
+            sum = Math.abs(drive.getPoseEstimate().getY()-y_0);
+            n++;
         }
+
+        telemetry.addData("Average Error",sum/n);
     }
 }

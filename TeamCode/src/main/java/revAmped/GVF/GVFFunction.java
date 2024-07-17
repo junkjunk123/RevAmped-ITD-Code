@@ -82,7 +82,7 @@ abstract class GVFFunction {
           return resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
      }
 
-     public Vector resultantVector(Pose2d currentPose) { //k is a modifier on the orthogonal vector field
+     public Vector resultantVector(Pose2d currentPose, double[] calcNabla, double findZ) { //k is a modifier on the orthogonal vector field
           Point resultantVector = resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
           return new Vector(Math.sqrt(Math.pow(resultantVector.x - currentPose.getX(), 2)+Math.pow(resultantVector.y-currentPose.getY(),2)),Math.atan2(resultantVector.y-currentPose.getY(), resultantVector.x - currentPose.getX()));
      }
@@ -95,38 +95,77 @@ abstract class GVFFunction {
       *
       * @return returns the centripetal force correction vector.
       */
+     /*
      public Vector centripetalForceCalculator(double [] nabla, Vector velocity,
-                                              Pose2d currentPos, double centripetalScaling) {
-          return new Vector();
+                                              Pose2d currentPos, double centripetalScaling, ObstacleList obstacleList, double[] obstacleState, double currentpsi, double[] psiprimes, Point guidanceVector) {
+          double curvature, curvature1, curvature2;
+          double yprime = nabla[0], ydoubleprime = 0;
+          int secondderiv_degree = f_x.length-3;
+
+          Vector guidingVector = MathFunctions.pointToVector(MathFunctions.pose2dToPoint(currentPos), guidanceVector);
+
+          if (obstacleState[1] == 2) {
+               double psidoubleprime = -obstacleList.Obstacles.get((int) obstacleState[0]).psi[1]/obstacleList.Obstacles.get((int) obstacleState[0]).psi[0];
+               double psiprime = -psiprimes[0]/psiprimes[1];
+               curvature = Math.abs(psidoubleprime)/Math.pow(1+Math.pow(psiprime,2),1.5);
+
+               if (Double.isNaN(curvature)) {
+                    return new Vector();
+               } else {
+                    Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
+                                    GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
+                                    MathFunctions.normalizeVector(guidingVector)), 2) * curvature,
+                            -1, 1), guidingVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(guidingVector.getTheta()));
+                    return centripetalForce;
+               }
+          } else if (obstacleState[1] == 1) {
+               double psidoubleprime = -obstacleList.Obstacles.get((int) obstacleState[0]).psi[1]/obstacleList.Obstacles.get((int) obstacleState[0]).psi[0];
+               double psiprime = -psiprimes[0]/psiprimes[1];
+
+               for (int i=0; i <= secondderiv_degree; i++) {
+                    ydoubleprime = ydoubleprime + Math.pow(currentPos.getX(),secondderiv_degree-i) * f_x[i] *
+                            (secondderiv_degree-i+2) * (secondderiv_degree - i + 1);
+               }
+
+               curvature1 = Math.abs(psidoubleprime)/Math.pow(1+Math.pow(psiprime,2),1.5);
+               curvature2 = Math.abs(ydoubleprime)/Math.pow(1+Math.pow(yprime,2),1.5);
+
+               curvature = curvature1*Math.sin(currentpsi + obstacleList.Obstacles.get((int) obstacleState[0]).psi[3])/Math.sin(obstacleList.Obstacles.get((int) obstacleState[0]).psi[3])
+                       + curvature2 * (1-Math.sin(currentpsi + obstacleList.Obstacles.get((int) obstacleState[0]).psi[3])/Math.sin(obstacleList.Obstacles.get((int) obstacleState[0]).psi[3]));
+
+               if (Double.isNaN(curvature)) {
+                    return new Vector();
+               } else {
+                    Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
+                                    GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
+                                    MathFunctions.normalizeVector(guidingVector)), 2) * curvature,
+                            -1, 1), guidingVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(guidingVector.getTheta()));
+                    return centripetalForce;
+               }
+          } else {
+
+               for (int i=0; i <= secondderiv_degree; i++) {
+                    ydoubleprime = ydoubleprime + Math.pow(currentPos.getX(),secondderiv_degree-i) * f_x[i] *
+                            (secondderiv_degree-i+2) * (secondderiv_degree - i + 1);
+               }
+
+               curvature = Math.abs(ydoubleprime)/Math.pow(1+Math.pow(yprime,2),1.5);
+               if (Double.isNaN(curvature)) {
+                    return new Vector();
+               } else {
+                    Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
+                                    GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
+                                    MathFunctions.normalizeVector(guidingVector)), 2) * curvature,
+                            -1, 1), guidingVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(guidingVector.getTheta()));
+                    return centripetalForce;
+               }
+          }
      }
-     //public Vector centripetalForceCalculator(double [] nabla, Vector velocity,
-     //                                         Pose2d currentPos, double centripetalScaling) {
-     //     double curvature;
-     //     double yprime = nabla[0], ydoubleprime = 0;
-     //     int secondderiv_degree = f_x.length-3;
-
-     //     Vector resultantVector = resultantVector(currentPos);
-
-     //     for (int i=0; i <= secondderiv_degree; i++) {
-     //          ydoubleprime = ydoubleprime + Math.pow(currentPos.getX(),secondderiv_degree-i) * f_x[i] *
-     //                  (secondderiv_degree-i+2) * (secondderiv_degree - i + 1);
-     //     }
-
-     //     curvature = Math.abs(ydoubleprime)/Math.pow(1+Math.pow(yprime,2),1.5);
-     //     if (Double.isNaN(curvature)) {
-     //          return new Vector();
-     //     } else {
-     //          Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
-     //                  GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
-     //                  MathFunctions.normalizeVector(resultantVector)), 2) * curvature,
-     //                  -1, 1), resultantVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(resultantVector.getTheta()));
-     //          return centripetalForce;
-     //     }
-     //}
+      */
 
      public Vector centripetalForceCalculator(Vector velocity,
-                                              Pose2d currentPos) {
-          return centripetalForceCalculator(calcNabla(currentPos), velocity, currentPos, centripetalScaling);
+                                              Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState, Point guidanceVector, double[] nabla, double currentPsi, double[] psiPrimes) {
+         return new Vector();
      }
 
      abstract Pose2d calculateGuidanceVector(Pose2d currentPose);
@@ -138,14 +177,14 @@ abstract class GVFFunction {
      public StopPointList controlPoints;
      int currentPoint;
 
-     public Point reactiveFieldPoint (double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) { //k_r is a multiplier on orthogonal part
+     public Point reactiveFieldPoint (double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos, double currentPsi, double[] psiprimes) { //k_r is a multiplier on orthogonal part
           double currentpsi, currentpartialxpsi, currentpartialypsi;
 
-          currentpsi = Math.pow(currentPos.getX()-obstacleLocation.x,2)/psi[0]+Math.pow(currentPos.getY()-obstacleLocation.y,2)/psi[1]-psi[2];
-          currentpartialxpsi = 2*(currentPos.getX()-obstacleLocation.x)/psi[0];
-          currentpartialypsi = 2*(currentPos.getY()-obstacleLocation.y)/psi[1];
+          currentpsi = findPsi(currentPos, psi, obstacleLocation);
 
-          double [] nabla = {currentpartialxpsi, currentpartialypsi};
+          currentpartialxpsi = psiprimes[0];
+          currentpartialypsi = psiprimes[1];
+
           double [] tangential = {-currentpartialypsi, currentpartialxpsi};
           double [] orthogonal = {-k_r*currentpsi*currentpartialxpsi,-k_r*currentpsi*currentpartialypsi};
 
@@ -156,49 +195,42 @@ abstract class GVFFunction {
           return Math.pow(currentPos.getX()-obstacleLocation.x,2)/psi[0]+Math.pow(currentPos.getY()-obstacleLocation.y,2)/psi[1]-psi[2];
      }
 
+     public double findPsi(Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState) {
+          return Math.pow(currentPos.getX()-obstacleList.Obstacles.get((int) obstacleState[0]).obstacleLocation.x,2)/obstacleList.Obstacles.get((int) obstacleState[0]).psi[0]+Math.pow(currentPos.getY()-obstacleList.Obstacles.get((int) obstacleState[0]).obstacleLocation.y,2)/obstacleList.Obstacles.get((int) obstacleState[0]).psi[1]-obstacleList.Obstacles.get((int) obstacleState[0]).psi[2];
+     }
+
+     public double[] findPsiPrimes(Pose2d currentPos, double[] psi, Point obstacleLocation) {
+          return new double[] {2*(currentPos.getX()-obstacleLocation.x)/psi[0], 2*(currentPos.getY()-obstacleLocation.y)/psi[1]};
+     }
+
+     public double[] findPsiPrimes(Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState) {
+          return new double[] {2*(currentPos.getX()-obstacleList.Obstacles.get((int) obstacleState[0]).obstacleLocation.x)/obstacleList.Obstacles.get((int) obstacleState[0]).psi[0], 2*(currentPos.getY()-obstacleList.Obstacles.get((int) obstacleState[0]).obstacleLocation.y)/obstacleList.Obstacles.get((int) obstacleState[0]).psi[1]};
+     }
+
      //let the reactive equation be (x-x_0)^2/a+(y-y_0)^2/b-c=0, and the repulsive equation be x^2/a+y^2/b-c=d
      //note that d is negative and c is positive such that -c < d < 0
      //a and b are positive
      //then let psi={a,b,c,d} and obstacle location be (x_0,y_0)
      public Vector reactiveFieldVector(double[] psi, Point obstacleLocation, double k_r, Pose2d currentPos) {
-          Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos);
+          Point vectorPoint = reactiveFieldPoint(psi, obstacleLocation, k_r, currentPos, findPsi(currentPos, psi, obstacleLocation), findPsiPrimes(currentPos, psi, obstacleLocation));
 
           return MathFunctions.pointToVector(new Point(currentPos.getX(),currentPos.getY()),vectorPoint);
      }
 
-     public Point vectorFieldComposition(ObstacleList obstacleList, Pose2d currentPos) {
-          boolean onObstacleReaction = false;
-          boolean onObstacleRepulsion = false;
+     public Point vectorFieldComposition(ObstacleList obstacleList, Pose2d currentPos, double[] obstacleState, double[] nabla, double foundZ, double currentPsi, double[] psiprimes) {
 
-          int obstacle = 0;
-          double importantCurrentPsi = 0;
-
-          for (int i = 0; i < obstacleList.Obstacles.size(); i++) {
-                double [] psi = obstacleList.Obstacles.get(i).getPsi();
-                Point obstacleLocation = obstacleList.Obstacles.get(i).getLocation();
-
-               double currentPsi = findPsi(currentPos, psi, obstacleLocation);
-
-               if (currentPsi < 0) {
-                    onObstacleRepulsion = true;
-                    obstacle = i;
-                    importantCurrentPsi = currentPsi;
-               } else if (currentPsi < psi[3]) {
-                    onObstacleReaction = true;
-                    obstacle = i;
-                    importantCurrentPsi = currentPsi;
-               }
-          }
+          int obstacle = (int) obstacleState[0];
+          double importantCurrentPsi = obstacleState[3];
 
           double [] importantPsi = obstacleList.Obstacles.get(obstacle).getPsi();
           Point importantObstacleLocation = obstacleList.Obstacles.get(obstacle).getLocation();
           double importantk_r = obstacleList.Obstacles.get(obstacle).getK_r();
 
-          if (onObstacleRepulsion) {
-               return reactiveFieldPoint(importantPsi, importantObstacleLocation, importantk_r, currentPos);
-          } else if (onObstacleReaction) {
+          if (obstacleState[1] == 2) {
+               return reactiveFieldPoint(importantPsi, importantObstacleLocation, importantk_r, currentPos, currentPsi, psiprimes);
+          } else if (obstacleState[1] == 1) {
                Vector reactiveField = reactiveFieldVector(importantPsi, importantObstacleLocation, importantk_r, currentPos);
-               Vector generalField = resultantVector(currentPos);
+               Vector generalField = resultantVector(currentPos, nabla, foundZ);
 
                double reactivePartX = (1-(Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3]))) * reactiveField.getXComponent();
                double reactivePartY = (1-(Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3]))) * reactiveField.getYComponent();
@@ -209,5 +241,31 @@ abstract class GVFFunction {
           } else {
                return resultantPoint(currentPos);
           }
+     }
+
+     public double[] obstacleState(ObstacleList obstacleList, Pose2d currentPos) {
+          int state = 0;
+
+          int obstacle = 0;
+          double importantCurrentPsi = 0;
+
+          for (int i = 0; i < obstacleList.Obstacles.size(); i++) {
+               double [] psi = obstacleList.Obstacles.get(i).getPsi();
+               Point obstacleLocation = obstacleList.Obstacles.get(i).getLocation();
+
+               double currentPsi = findPsi(currentPos, psi, obstacleLocation);
+
+               if (currentPsi < psi[3]) {
+                    state = 2;
+                    obstacle = i;
+                    importantCurrentPsi = currentPsi;
+               } else if (currentPsi < 0) {
+                    state = 1;
+                    obstacle = i;
+                    importantCurrentPsi = currentPsi;
+               }
+          }
+
+          return new double[] {(double) obstacle, (double) state, importantCurrentPsi};
      }
 }
