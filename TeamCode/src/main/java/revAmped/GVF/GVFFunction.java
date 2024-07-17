@@ -97,27 +97,33 @@ abstract class GVFFunction {
       */
      public Vector centripetalForceCalculator(double [] nabla, Vector velocity,
                                               Pose2d currentPos, double centripetalScaling) {
-          double curvature;
-          double yprime = nabla[0], ydoubleprime = 0;
-          int secondderiv_degree = f_x.length-3;
+          // return empty vector for now
 
-          Vector resultantVector = resultantVector(currentPos);
+          return new Vector();
 
-          for (int i=0; i <= secondderiv_degree; i++) {
-               ydoubleprime = ydoubleprime + Math.pow(currentPos.getX(),secondderiv_degree-i) * f_x[i] *
-                       (secondderiv_degree-i+2) * (secondderiv_degree - i + 1);
-          }
+          // Not executed
 
-          curvature = Math.abs(ydoubleprime)/Math.pow(1+Math.pow(yprime,2),1.5);
-          if (Double.isNaN(curvature)) {
-               return new Vector();
-          } else {
-               Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
-                       GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
-                       MathFunctions.normalizeVector(resultantVector)), 2) * curvature,
-                       -1, 1), resultantVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(resultantVector.getTheta()));
-               return centripetalForce;
-          }
+          //double curvature;
+          //double yprime = nabla[0], ydoubleprime = 0;
+          //int secondderiv_degree = f_x.length-3;
+
+          //Vector resultantVector = resultantVector(currentPos);
+
+          //for (int i=0; i <= secondderiv_degree; i++) {
+          //     ydoubleprime = ydoubleprime + Math.pow(currentPos.getX(),secondderiv_degree-i) * f_x[i] *
+          //             (secondderiv_degree-i+2) * (secondderiv_degree - i + 1);
+          //}
+
+          //curvature = Math.abs(ydoubleprime)/Math.pow(1+Math.pow(yprime,2),1.5);
+          //if (Double.isNaN(curvature)) {
+          //     return new Vector();
+          //} else {
+          //     Vector centripetalForce = new Vector(MathFunctions.clamp(centripetalScaling *
+          //             GVFConstants.mass * Math.pow(MathFunctions.dotProduct(velocity,
+          //             MathFunctions.normalizeVector(resultantVector)), 2) * curvature,
+          //             -1, 1), resultantVector.getTheta() + Math.PI / 2 * MathFunctions.getSign(resultantVector.getTheta()));
+          //     return centripetalForce;
+          //}
      }
 
      public Vector centripetalForceCalculator(Vector velocity,
