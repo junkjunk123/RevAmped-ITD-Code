@@ -33,12 +33,6 @@ public class BackAndForth extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         SampleMecanumDrive drive = new SampleMecanumDrive(hardwareMap);
 
-        double y_0 = drive.getPoseEstimate().getY();
-
-        double sum = 0;
-
-        int n = 0;
-
         Trajectory trajectoryForward = drive.trajectoryBuilder(new Pose2d())
                 .forward(DISTANCE)
                 .build();
@@ -52,11 +46,6 @@ public class BackAndForth extends LinearOpMode {
         while (opModeIsActive() && !isStopRequested() && System.currentTimeMillis() < 4000) {
             drive.followTrajectory(trajectoryForward);
             drive.followTrajectory(trajectoryBackward);
-
-            sum = Math.abs(drive.getPoseEstimate().getY()-y_0);
-            n++;
         }
-
-        telemetry.addData("Average Error",sum/n);
     }
 }
