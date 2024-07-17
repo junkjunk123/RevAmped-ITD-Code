@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 @Autonomous(group = "drive")
 public class PedroBackandForth extends LinearOpMode {
 
-    public static double DISTANCE = 40;
+    public static double DISTANCE = 50;
 
     private Follower follower;
 
