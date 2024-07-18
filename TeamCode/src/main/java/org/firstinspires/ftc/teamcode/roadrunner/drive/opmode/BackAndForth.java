@@ -43,7 +43,7 @@ public class BackAndForth extends LinearOpMode {
 
         waitForStart();
 
-        while (opModeIsActive() && !isStopRequested() && System.currentTimeMillis() < 4000) {
+        while (opModeIsActive() && !isStopRequested()) {
             drive.followTrajectory(trajectoryForward);
             drive.followTrajectory(trajectoryBackward);
         }

@@ -165,7 +165,7 @@ public class RedCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .waitSeconds(0.5) // drop pixel
-                            .lineToLinearHeading(new Pose2d(52.65, -40.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(51.65, -40.5, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES+25;
                             })
@@ -221,7 +221,7 @@ public class RedCSLeagueChampAuto extends LinearOpMode {
 //                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
 //                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
                             .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-33,-13.5, Math.toRadians(175)))
+                            .lineToLinearHeading(new Pose2d(-31.75,-13.5, Math.toRadians(175)))
                             .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
