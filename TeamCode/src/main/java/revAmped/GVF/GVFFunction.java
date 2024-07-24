@@ -237,7 +237,11 @@ abstract class GVFFunction {
                double generalPartX = (Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3])) * generalField.getXComponent();
                double generalPartY = (Math.sin(importantCurrentPsi + importantPsi[3])/Math.sin(importantPsi[3])) * generalField.getYComponent();
 
-               return new Point (reactivePartX + generalPartX + currentPos.getX(), reactivePartY + generalPartY + currentPos.getY());
+               if (reactivePartX + generalPartX == 0 && reactivePartY + generalPartY == 0) {
+                    return MathFunctions.vectorToPoint(reactiveField, currentPos);
+               } else {
+                    return new Point (reactivePartX + generalPartX + currentPos.getX(), reactivePartY + generalPartY + currentPos.getY());
+               }
           } else {
                return resultantPoint(currentPos);
           }

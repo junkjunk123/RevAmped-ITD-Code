@@ -633,8 +633,8 @@ public class CenterStageTester extends LinearOpMode {
             telemetry.addData("Slides encoder", integerFormatter.format(robot.slides.getCurrentPosition()));
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
             telemetry.addData("Intake TwoBar Voltage:", robot.intakeTwoBarAnalog.getVoltage());
-            telemetry.addData("BackUltrasonicSensor",(robot.BackUltrasonicSensor.getVoltage()-0.3385)/0.0085+17);
-            telemetry.addData("RightUltrasonicSensor",(rightdistance-0.208)*4/0.0365+6);
+            telemetry.addData("BackUltrasonicSensor",robot.BackUltrasonicSensor.getVoltage());
+            telemetry.addData("RightUltrasonicSensor",robot.RightUltrasonicSensor.getVoltage());
 
             if (!robot.slideSwitch.isTouch()) {
                 robot.slides.resetPosition();
