@@ -38,7 +38,7 @@ public class UltrasonicSensorTester extends LinearOpMode {
             if (timeStamp - timestamp1 < 2500) {
                 if (distanceBackmax < distanceBacknew && distanceBacknew < 1.5) {
                     distanceBackmax = distanceBacknew;
-                } else if (distanceBackmin > distanceBacknew) {
+                } else if (distanceBackmin > distanceBacknew && distanceBacknew > 0) {
                     distanceBackmin = distanceBacknew;
                 }
 
@@ -49,11 +49,11 @@ public class UltrasonicSensorTester extends LinearOpMode {
                 }
             }
 
-            telemetry.addData("Distance Right", (distanceRightmax+distanceRightmin)/2);
-            telemetry.addData("Variance Right", distanceRightmax - distanceRightmin);
-            telemetry.addData("Max Right",distanceRightmax);
-            telemetry.addData("Min Right",distanceRightmin);
-            telemetry.addData("currentdistance",distanceRightnew);
+            telemetry.addData("Distance", (distanceBackmax+distanceBackmin)/2);
+            telemetry.addData("Variance", distanceBackmax - distanceBackmin);
+            telemetry.addData("Max",distanceBackmax);
+            telemetry.addData("Min",distanceBackmin);
+            telemetry.addData("currentdistance",distanceBacknew);
 
             telemetry.update();
             idle();
