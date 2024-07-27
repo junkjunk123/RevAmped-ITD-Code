@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.localization.tuning;
 
 import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -22,12 +21,8 @@ import java.util.List;
  * This is the LocalizationTest OpMode. This is basically just a simple mecanum drive attached to a
  * PoseUpdater. The OpMode will print out the robot's pose to telemetry as well as draw the robot
  * on FTC Dashboard (192/168/43/1:8080/dash). You should use this to check the robot's localization.
- *
- * @author Anyi Lin - 10158 Scott's Bots
- * @version 1.0, 5/6/2024
  */
-@Config
-@TeleOp(group = "Pedro Pathing Tuning", name = "Localization Test")
+@TeleOp(group = "Pedro Pathing Tuning", name = "PLocalization Test")
 public class LocalizationTest extends OpMode {
     private PoseUpdater poseUpdater;
     private DashboardPoseTracker dashboardPoseTracker;
@@ -48,10 +43,10 @@ public class LocalizationTest extends OpMode {
 
         dashboardPoseTracker = new DashboardPoseTracker(poseUpdater);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
-        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
+        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
 
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftRear.setDirection(DcMotorSimple.Direction.REVERSE);

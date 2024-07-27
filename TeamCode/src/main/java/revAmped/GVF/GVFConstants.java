@@ -103,7 +103,7 @@ public interface GVFConstants {
         // Centripetal force to power scaling
         // todo: there are currently issues with the centripetal force correction, so just don't use it for now
         // i will fix these in another commit soon
-        public static double centripetalScaling = 0.0005;
+        public static double centripetalScaling = 0.00058;
 
         public static double holdPointTimeConstraint = 1;
 

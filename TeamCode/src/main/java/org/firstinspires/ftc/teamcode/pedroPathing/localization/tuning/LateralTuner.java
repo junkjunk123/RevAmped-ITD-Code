@@ -1,10 +1,9 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.localization.tuning;
 
 import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
@@ -21,11 +20,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.util.Drawing;
  * localizer of choice.
  * You can adjust the target distance on FTC Dashboard: 192/168/43/1:8080/dash
  *
- * @author Anyi Lin - 10158 Scott's Bots
- * @version 1.0, 5/6/2024
  */
-@Config
-@Autonomous(name = "Lateral Localizer Tuner", group = "Autonomous Pathing Tuning")
+@TeleOp(name = "Lateral Localizer Tuner", group = "Autonomous Pathing Tuning")
 public class LateralTuner extends OpMode {
     private PoseUpdater poseUpdater;
     private DashboardPoseTracker dashboardPoseTracker;

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.localization;
 
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
@@ -19,6 +20,12 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
  */
 public class PoseUpdater {
     private HardwareMap hardwareMap;
+
+    public static boolean sensor_x = false, sensor_y = false;
+    public static double distanceRightSensorToCenter = 6.5;
+    public static double distanceBackSensorToCenter = 7.225;
+    public final AnalogInput rightUltrasonicSensor;
+    public final AnalogInput backUltrasonicSensor;
 
     private IMU imu;
 
@@ -56,6 +63,11 @@ public class PoseUpdater {
             module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
         }
 
+        rightUltrasonicSensor = //hardwareMap.get(DistanceSensor.class,"RightUltrasonicSensor");
+            hardwareMap.get(AnalogInput.class,"RightUltrasonicSensor");
+        backUltrasonicSensor = //hardwareMap.get(DistanceSensor.class,"BackUltrasonicSensor");
+                hardwareMap.get(AnalogInput.class,"BackUltrasonicSensor");
+
         this.localizer = localizer;
     }
 
@@ -65,8 +77,27 @@ public class PoseUpdater {
      * @param hardwareMap the HardwareMap
      */
     public PoseUpdater(HardwareMap hardwareMap) {
-        // TODO: replace the second argument with your preferred localizer
+        //  replace the second argument with your preferred localizer
         this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
+    }
+
+    /**
+     * Adjust the sensor filters if needed
+     *
+     * @return returns the drive vector.
+     */
+    public void applySensorFilters() {
+        double currentHeading = currentPose.getHeading();
+
+        if (sensor_x) {
+            double rightdistance = (rightUltrasonicSensor.getVoltage() - 0.208) * 4 / 0.0365 + 6;
+            currentPose.setX((rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading))));
+        }
+        if (sensor_y) {
+           // double backdistance = backUltrasonicSensor.getDistance(DistanceUnit.INCH);
+            //currentPose.setY((backdistance - distanceBackSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading))));
+        }
+        applyKalman(currentPose);
     }
 
     /**
@@ -85,6 +116,7 @@ public class PoseUpdater {
         localizer.update();
     }
 
+
     /**
      * This sets the starting pose. Do not run this after moving at all.
      *
@@ -96,6 +128,9 @@ public class PoseUpdater {
         previousPoseTime = System.nanoTime();
         currentPoseTime = System.nanoTime();
         localizer.setStartPose(set);
+    }
+
+    public void applyKalman(Pose pose) {
     }
 
     /**
@@ -197,8 +232,10 @@ public class PoseUpdater {
     public Pose getPose() {
         if (currentPose == null) {
             currentPose = localizer.getPose();
+            applySensorFilters();
             return applyOffset(currentPose);
         } else {
+            applySensorFilters();
             return applyOffset(currentPose);
         }
     }
@@ -329,6 +366,7 @@ public class PoseUpdater {
 
     /**
      * This returns the Localizer.
+     *
      *
      * @return the Localizer
      */

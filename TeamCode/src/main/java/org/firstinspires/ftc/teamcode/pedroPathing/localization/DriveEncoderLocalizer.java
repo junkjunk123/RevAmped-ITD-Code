@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.util.NanoTimer;
  * @version 1.0, 4/2/2024
  */
 @Config
-public class DriveEncoderLocalizer extends Localizer { // todo: make drive encoders work
+public class DriveEncoderLocalizer extends Localizer { //  make drive encoders work
     private HardwareMap hardwareMap;
     private Pose startPose;
     private Pose displacementPose;
@@ -55,13 +55,13 @@ public class DriveEncoderLocalizer extends Localizer { // todo: make drive encod
     public DriveEncoderLocalizer(HardwareMap map, Pose setStartPose) {
         hardwareMap = map;
 
-        // TODO: replace these with your encoder ports
-        leftFront = new Encoder(hardwareMap.get(DcMotorEx.class, "leftFront"));
-        rightFront = new Encoder(hardwareMap.get(DcMotorEx.class, "rightFront"));
-        leftRear = new Encoder(hardwareMap.get(DcMotorEx.class, "leftRear"));
-        rightRear = new Encoder(hardwareMap.get(DcMotorEx.class, "rightRear"));
+        //  replace these with your encoder ports
+        leftFront = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
+        rightFront = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rf"));
+        leftRear = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lb"));
+        rightRear = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
 
-        // TODO: reverse any encoders necessary
+        //  reverse any encoders necessary
         leftFront.setDirection(Encoder.REVERSE);
         rightRear.setDirection(Encoder.REVERSE);
         leftRear.setDirection(Encoder.FORWARD);

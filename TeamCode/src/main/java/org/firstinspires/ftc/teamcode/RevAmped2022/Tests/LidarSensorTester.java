@@ -35,7 +35,7 @@ public class LidarSensorTester extends LinearOpMode {
 
             distanceBacknew = (distanceSensorLeft.getDistance(DistanceUnit.INCH) + distanceSensorRight.getDistance(DistanceUnit.INCH))/2;
 
-            if (timeStamp - timestamp1 < 2500) {
+            if (timeStamp - timestamp1 < 2500 && distanceBacknew > 0 && distanceBacknew < 100) {
                 if (distanceBackmax < distanceBacknew) {
                     distanceBackmax = distanceBacknew;
                 } else if (distanceBackmin > distanceBacknew) {

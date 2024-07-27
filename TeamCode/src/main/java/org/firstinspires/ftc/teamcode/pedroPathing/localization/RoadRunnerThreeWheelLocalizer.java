@@ -64,12 +64,12 @@ package org.firstinspires.ftc.teamcode.pedroPathing.localization;//package org.f
 //        lastEncPositions = lastTrackingEncPositions;
 //        lastEncVels = lastTrackingEncVels;
 //
-//        // TODO: redo the configs here
+//        //  redo the configs here
 //        leftEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "leftRear"));
 //        rightEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "rightFront"));
 //        strafeEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "strafeEncoder"));
 //
-//        // TODO: reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
+//        //  reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
 //        leftEncoder.setDirection(RoadRunnerEncoder.Direction.REVERSE);
 //        rightEncoder.setDirection(RoadRunnerEncoder.Direction.REVERSE);
 //        strafeEncoder.setDirection(RoadRunnerEncoder.Direction.FORWARD);
