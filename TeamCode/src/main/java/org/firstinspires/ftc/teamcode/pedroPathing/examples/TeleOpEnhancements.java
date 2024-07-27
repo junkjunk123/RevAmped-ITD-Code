@@ -37,10 +37,10 @@ public class TeleOpEnhancements extends OpMode {
     public void init() {
         follower = new Follower(hardwareMap, false);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
+        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -65,5 +65,11 @@ public class TeleOpEnhancements extends OpMode {
 
         follower.setMovementVectors(follower.getCentripetalForceCorrection(), headingVector, driveVector);
         follower.update();
+
+        telemetry.addData("leftRear",leftRear.getPower());
+        telemetry.addData("leftFront",leftFront.getPower());
+        telemetry.addData("RightRear",rightRear.getPower());
+        telemetry.addData("RightFront",rightFront.getPower());
+        telemetry.update();
     }
 }

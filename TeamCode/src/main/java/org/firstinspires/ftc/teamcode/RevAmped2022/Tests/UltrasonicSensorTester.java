@@ -36,15 +36,17 @@ public class UltrasonicSensorTester extends LinearOpMode {
             distanceRightnew = robot.RightUltrasonicSensor.getVoltage();
 
             if (timeStamp - timestamp1 < 2500) {
-                if (distanceBackmax < distanceBacknew && distanceBacknew < 1.5) {
+                if (distanceBacknew > 0 && distanceBacknew < 1.5)
+                if (distanceBackmax < distanceBacknew) {
                     distanceBackmax = distanceBacknew;
-                } else if (distanceBackmin > distanceBacknew && distanceBacknew > 0) {
+                } else if (distanceBackmin > distanceBacknew) {
                     distanceBackmin = distanceBacknew;
                 }
 
-                if (distanceRightmax < distanceRightnew && distanceRightnew < 1.5) {
+                if (distanceRightnew > 0 && distanceRightnew < 1.5)
+                if (distanceRightmax < distanceRightnew) {
                     distanceRightmax = distanceRightnew;
-                } else if (distanceRightmin > distanceRightnew && distanceRightnew > 0) {
+                } else if (distanceRightmin > distanceRightnew) {
                     distanceRightmin = distanceRightnew;
                 }
             }
