@@ -12,6 +12,8 @@ public class AutoSensorsPedro implements Runnable {
     public RobotRevAmpedCS robot;
     public boolean right_sensor_x = false, webcam_adjust_y = false;
 
+    double rightmax = 0, rightmin = 0, rightavg = 0, righttotalavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted1 = 0, rightcurrentconverted2 = 0, iterations = 0;
+
     public AutoSensorsPedro(RobotRevAmpedCS robotRevAmpedCS, AprilTagProcessor processor) {
         robot = robotRevAmpedCS;
         aprilTag = processor;
@@ -29,17 +31,46 @@ public class AutoSensorsPedro implements Runnable {
     @Override
     public void run() {
         if (right_sensor_x) {
+            rightcurrent = robot.RightUltrasonicSensor.getVoltage();
             //get distance
-            if (robot.RightUltrasonicSensor.getVoltage() < 1.5) {
-                rightdistance = (robot.RightUltrasonicSensor.getVoltage() - 0.208) * 4 / 0.0365 + 6;
-            } else {
-                rightdistance = 0.0;
+            if (rightcurrent < 1.5 && rightcurrent > 0) {
+                if (rightmax == 0) {
+                    rightmax = rightcurrent;
+                } else if (rightmax < rightcurrent) {
+                    rightmax = rightcurrent;
+                }
+
+                if (rightmin == 0) {
+                    rightmin = rightcurrent;
+                } else if (rightmin > rightcurrent) {
+                    rightmin = rightcurrent;
+                }
+
+                if (righttotalavg == 0) {
+                    righttotalavg = rightcurrent;
+                    rightsum = rightcurrent;
+                } else {
+                    rightsum = iterations;
+                }
             }
+
+            rightavg = (rightmin+rightmax)/2;
+
+            rightcurrentcoverted1 = robot.RightUltrasonicSensor.getVoltage() * 90.18697 - 13.25137;
+
+        } else {
+            rightavg = 0;
+            rightmax = 0;
+            rightmin = 0;
+            rightsum = 0;
+            rightcurrent = 0;
+            rightcurrentcoverted1 = 0;
+            rightcurrentconverted2 = 0;
+            righttotalavg = 0;
+            iterations = 0;
         }
         if (webcam_adjust_y) {
             telemetryAprilTag();
-            //get distance
-            webcam_distance = 0.0;
         }
     }
 

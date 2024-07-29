@@ -275,6 +275,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
 
                 case WAIT1:
                     updateDistanceSensor();
+                    sensors.right_sensor_x = true;
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
@@ -283,6 +284,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     break;
 
                 case PRE_DROP_CYCLE_ONTO_BACKDROP:
+                    sensors.webcam_adjust_y = true;
                     updateWebcam();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
@@ -292,6 +294,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     break;
 
                 case DROP_CYCLE_ONTO_BACKDROP:
+                    sensors.webcam_adjust_y = true;
                     updateWebcam();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
@@ -300,6 +303,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     break;
 
                 case WAIT9:
+                    sensors.webcam_adjust_y = true;
                     updateWebcam();
                     if (!isPathPlanning) {
                         //robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
@@ -368,8 +372,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
             Pose currentPose = follower.getPose();
             double currentHeading = currentPose.getHeading();
             //double x_dist = (sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
-            double x_dist =
-                    (sensors.rightdistance + distanceRightSensorToCenter);
+            double x_dist = (sensors.rightdistance + distanceRightSensorToCenter);
             telemetry.addData("sRight", x_dist);
             telemetry.addData("pose.X", currentPose.getX());
             telemetry.update();

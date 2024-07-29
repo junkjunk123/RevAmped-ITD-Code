@@ -41,14 +41,24 @@ public class AutoSensors implements Runnable {
 
     double mindistance = 4;
 
+    double rightmax = 0, rightmin = 0, rightavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted = 0;
+
     @Override
     public void run() {
 
         if (localizer.right_sensor_x || localizer.right_sensor_y) {
+            rightcurrent = robot.RightUltrasonicSensor.getVoltage();
             //get distance
-            if (robot.RightUltrasonicSensor.getVoltage() < 1.5) {
-                rightdistance = (robot.RightUltrasonicSensor.getVoltage() - 0.208) * 4 / 0.0365 + 6;
+            if (rightcurrent < 1.5 && rightcurrent > 0) {
+                rightcurrentcoverted = robot.RightUltrasonicSensor.getVoltage() * 90.18697 - 13.25137;
             }
+        } else {
+            rightavg = 0;
+            rightmax = 0;
+            rightmin = 0;
+            rightsum = 0;
+            rightcurrent = 0;
+            rightcurrentcoverted = 0;
         }
 
         if (localizer.left_sensor_x) {
