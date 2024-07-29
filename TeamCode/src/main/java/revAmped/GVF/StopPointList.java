@@ -27,6 +27,12 @@ public class StopPointList {
         stopPoints.remove(0);
     }
 
+    public double headingGoal(int current) {
+        return stopPoints.get(current).getPose().getHeading();
+    }
+    public void runAction(int current) {
+        stopPoints.get(current).action.run();
+    }
     public boolean atClosestStopPoint(Pose2d currentPos) {
         if (MathFunctions.distance(currentPos,stopPoints.get(0).getPose()) <= pathEndTranslationalConstraint) return true;
         return false;

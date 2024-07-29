@@ -33,7 +33,7 @@ abstract class GVFFunction {
      }
 
      public boolean runAction() {
-          controlPoints.get(currentPoint-1).action.run();
+          controlPoints.runAction(currentPoint-1);
      }
 
      public boolean isAtFunctionEnd(Pose2d currentPose) {
@@ -51,7 +51,7 @@ abstract class GVFFunction {
      }
 
      public double getPointHeadingGoal(Pose2d currentPose) {
-          return MathFunctions.deltaHeading(endPoint, currentPose);
+          return MathFunctions.deltaHeading(controlPoints.headingGoal(currentPoint), currentPose);
      }
 
      //f(x)-y=z, denote the polynomial f(x) as [c_n, c_{n-1},...,c_0]
