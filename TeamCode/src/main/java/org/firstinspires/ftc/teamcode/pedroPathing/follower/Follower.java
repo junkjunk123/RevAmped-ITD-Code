@@ -929,6 +929,13 @@ public class Follower {
         }
     }
 
+    public void setUseKalman(boolean val) {
+        poseUpdater.useKalman = val;
+    }
+    public void setKalmanX(double val) {
+        poseUpdater.kalman_X = val;
+    }
+
     /**
      * This writes out information about the various motion Vectors to the Telemetry specified.
      *

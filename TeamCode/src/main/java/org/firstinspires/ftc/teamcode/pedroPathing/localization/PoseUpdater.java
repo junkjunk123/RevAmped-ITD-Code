@@ -8,6 +8,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.localizers.ThreeWheelLocalizer;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilter;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilterParameters;
 
 /**
  * This is the PoseUpdater class. This class handles getting pose data from the localizer and returning
@@ -44,6 +46,10 @@ public class PoseUpdater {
     private long previousPoseTime;
     private long currentPoseTime;
 
+    public boolean useKalman = false;
+    public double kalman_X = 0.0;
+    KalmanFilter filter_x;
+
     /**
      * Creates a new PoseUpdater from a HardwareMap and a Localizer.
      *
@@ -58,6 +64,8 @@ public class PoseUpdater {
         }
 
         this.localizer = localizer;
+        KalmanFilterParameters param = new KalmanFilterParameters(0.1, 0.4);
+        filter_x = new KalmanFilter(param);
     }
 
     /**
@@ -188,6 +196,13 @@ public class PoseUpdater {
         setHeadingOffset(0);
     }
 
+    public void applyKalman() {
+        if (useKalman) {
+            filter_x.update(currentPose.getX()-filter_x.getState(),kalman_X);
+            currentPose.setX(filter_x.getState());
+        }
+    }
+
     /**
      * This returns the current pose, with offsets applied. If this is called multiple times in
      * a single update, the current pose is cached so that subsequent calls don't have to repeat
@@ -198,8 +213,10 @@ public class PoseUpdater {
     public Pose getPose() {
         if (currentPose == null) {
             currentPose = localizer.getPose();
+            applyKalman();
             return applyOffset(currentPose);
         } else {
+            applyKalman();
             return applyOffset(currentPose);
         }
     }

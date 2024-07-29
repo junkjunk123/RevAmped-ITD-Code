@@ -369,16 +369,15 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
     }
 
     private void updateDistanceSensor() {
-        if (sensors.right_sensor_x && (sensors.rightdistance > 0.0)) {
-            Pose currentPose = follower.getPose();
-            double currentHeading = currentPose.getHeading();
-            //double x_dist = (sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
-            double x_dist = (sensors.rightdistance + distanceRightSensorToCenter);
-            telemetry.addData("sRight", x_dist);
-            telemetry.addData("pose.X", currentPose.getX());
-            telemetry.update();
-            sleep(2000);
-            follower.setXOffset(x_dist - currentPose.getX());
+        follower.setUseKalman(false);
+        if (sensors.right_sensor_x)  {
+            if (sensors.rightdistance > 0.0) {
+                follower.setUseKalman(true);
+                Pose currentPose = follower.getPose();
+                double currentHeading = currentPose.getHeading();
+                double x_dist = (sensors.rightdistance + distanceRightSensorToCenter);
+                follower.setKalmanX(x_dist);
+            }
         }
     }
 
