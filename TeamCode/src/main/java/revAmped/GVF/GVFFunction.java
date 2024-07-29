@@ -32,6 +32,10 @@ abstract class GVFFunction {
           return false;
      }
 
+     public boolean runAction() {
+          controlPoints.get(currentPoint-1).action.run();
+     }
+
      public boolean isAtFunctionEnd(Pose2d currentPose) {
           if (MathFunctions.distance(currentPose, endPoint) < pathEndTranslationalConstraint) return true;
           return false;
