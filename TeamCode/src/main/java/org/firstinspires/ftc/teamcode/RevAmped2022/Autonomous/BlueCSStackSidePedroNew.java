@@ -383,15 +383,14 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
     }
 
     private void updateWebcam() {
-        if (sensors.webcam_adjust) {
-            Pose currentPose = follower.getPose();
-            double currentHeading = currentPose.getHeading();
-            double x_dist =(APRIL_TAG_X - sensors.webcam_distance_x);
-            double y_dist = (sensors.webcam_distance_y + distanceWebcamToCenter);
-            follower.setXOffset((x_dist - currentPose.getX()) * Math.abs(Math.sin(sensors.webcam_distance_bearing)));
-            follower.setYOffset(((139-y_dist) - currentPose.getY()) * Math.abs(Math.cos(sensors.webcam_distance_bearing)));
+        Pose currentPose = follower.getPose();
+        if (sensors.webcam_adjust && sensors.webcam_target_found) {
+            double x_dist = (APRIL_TAG_X - sensors.webcamPose.x);
+            follower.setXOffset((x_dist - currentPose.getX()) * Math.abs(Math.sin(sensors.webcamPose.bearing)));
+            double y_dist = (sensors.webcamPose.y + distanceWebcamToCenter);
+            follower.setYOffset(((139-y_dist) - currentPose.getY()) * Math.abs(Math.cos(sensors.webcamPose.bearing)));
         }
-    }
+   }
 
     private void updateSlides() {
         //reset slide encoder if switch touched

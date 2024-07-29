@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.follower;
 
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
@@ -10,7 +11,7 @@ import revAmped.components.RobotRevAmpedCS;
 public class AutoSensorsPedro implements Runnable {
 
     public RobotRevAmpedCS robot;
-    public boolean right_sensor_x = false, webcam_adjust = false;
+    public boolean right_sensor_x = false, webcam_adjust = false, webcam_target_found = false;
 
     double rightmax = 0, rightmin = 0, rightavg = 0, righttotalavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted1 = 0, rightcurrentconverted2 = 0, iterations = 0;
 
@@ -19,7 +20,8 @@ public class AutoSensorsPedro implements Runnable {
         aprilTag = processor;
     }
 
-    public static double rightdistance = 0.0, webcam_distance_x = 0.0, webcam_distance_y = 0.0, webcam_distance_bearing = 0.0;
+    public static double rightdistance = 0.0;
+    public AprilTagPoseFtc webcamPose;
 
 
     /**
@@ -86,17 +88,13 @@ public class AutoSensorsPedro implements Runnable {
     private void telemetryAprilTag() {
 
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-        webcam_distance = 0;
-
+        webcam_target_found = false;
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
             if (detection.metadata != null) {
-                webcam_distance_x = detection.ftcPose.x;
-                webcam_distance_y = detection.ftcPose.y;
-                webcam_distance_bearing = detection.ftcPose.bearing;
+                webcam_target_found = true;
+                webcamPose = detection.ftcPose;
                 break;
-            } else {
-                webcam_distance = 0;
             }
         }   // end for() loop
 
