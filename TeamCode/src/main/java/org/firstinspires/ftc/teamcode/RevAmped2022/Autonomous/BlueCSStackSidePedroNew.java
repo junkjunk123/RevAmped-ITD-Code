@@ -38,6 +38,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
         OPEN,
     }
 
+    double APRIL_TAG_X = 30;
     Follower follower;
     double ROBOT_FRONT_LENGTH = 16.3;
     private Path scoreSpikeMark, adjustHeadingFromSpikeMark, backDropToDepo, drop_to_park;
@@ -270,32 +271,32 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.WAIT1;
                         follower.followPath(initialScoreOnBackdropWall);
+                        sensors.right_sensor_x = true;
                     }
                     break;
 
                 case WAIT1:
                     updateDistanceSensor();
-                    sensors.right_sensor_x = true;
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
+                        sensors.right_sensor_x = false;
+                        sensors.webcam_adjust = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
 
                 case PRE_DROP_CYCLE_ONTO_BACKDROP:
-                    sensors.webcam_adjust_y = true;
                     updateWebcam();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
+                        sensors.webcam_adjust = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;
 
                 case DROP_CYCLE_ONTO_BACKDROP:
-                    sensors.webcam_adjust_y = true;
-                    updateWebcam();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT9;
@@ -303,8 +304,6 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     break;
 
                 case WAIT9:
-                    sensors.webcam_adjust_y = true;
-                    updateWebcam();
                     if (!isPathPlanning) {
                         //robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                         //robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
@@ -330,6 +329,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT5;
+                        sensors.right_sensor_x = true;
                         follower.followPath(backDropWallToSpikeDrop);
                     }
                     break;
@@ -338,6 +338,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT6;
+                        sensors.right_sensor_x = false;
                         follower.followPath(spikeDropToSpike);
                     }
                     break;
@@ -382,12 +383,13 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
     }
 
     private void updateWebcam() {
-        if (sensors.webcam_adjust_y) {
+        if (sensors.webcam_adjust) {
             Pose currentPose = follower.getPose();
             double currentHeading = currentPose.getHeading();
-            double y_dist =
-                    (sensors.webcam_distance + distanceWebcamToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
-            follower.setYOffset((139-y_dist) - currentPose.getY());
+            double x_dist =(APRIL_TAG_X - sensors.webcam_distance_x);
+            double y_dist = (sensors.webcam_distance_y + distanceWebcamToCenter);
+            follower.setXOffset((x_dist - currentPose.getX()) * Math.abs(Math.sin(sensors.webcam_distance_bearing)));
+            follower.setYOffset(((139-y_dist) - currentPose.getY()) * Math.abs(Math.cos(sensors.webcam_distance_bearing)));
         }
     }
 

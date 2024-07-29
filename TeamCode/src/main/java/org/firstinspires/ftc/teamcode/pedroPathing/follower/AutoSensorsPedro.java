@@ -10,7 +10,7 @@ import revAmped.components.RobotRevAmpedCS;
 public class AutoSensorsPedro implements Runnable {
 
     public RobotRevAmpedCS robot;
-    public boolean right_sensor_x = false, webcam_adjust_y = false;
+    public boolean right_sensor_x = false, webcam_adjust = false;
 
     double rightmax = 0, rightmin = 0, rightavg = 0, righttotalavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted1 = 0, rightcurrentconverted2 = 0, iterations = 0;
 
@@ -19,7 +19,7 @@ public class AutoSensorsPedro implements Runnable {
         aprilTag = processor;
     }
 
-    public static double rightdistance = 0.0, webcam_distance = 0.0;
+    public static double rightdistance = 0.0, webcam_distance_x = 0.0, webcam_distance_y = 0.0, webcam_distance_bearing = 0.0;
 
 
     /**
@@ -69,7 +69,7 @@ public class AutoSensorsPedro implements Runnable {
             righttotalavg = 0;
             iterations = 0;
         }
-        if (webcam_adjust_y) {
+        if (webcam_adjust) {
             telemetryAprilTag();
         }
     }
@@ -91,7 +91,9 @@ public class AutoSensorsPedro implements Runnable {
         // Step through the list of detections and display info for each one.
         for (AprilTagDetection detection : currentDetections) {
             if (detection.metadata != null) {
-                webcam_distance = detection.ftcPose.y;
+                webcam_distance_x = detection.ftcPose.x;
+                webcam_distance_y = detection.ftcPose.y;
+                webcam_distance_bearing = detection.ftcPose.bearing;
                 break;
             } else {
                 webcam_distance = 0;
