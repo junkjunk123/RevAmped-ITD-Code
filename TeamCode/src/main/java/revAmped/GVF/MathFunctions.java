@@ -258,8 +258,8 @@ public class MathFunctions {
             return new Vector(distance(currentPos, targetPos), Math.atan((targetPos.y- currentPos.y)/(targetPos.x-currentPos.x)));
         }
 
-        public static Point vectorToPoint (Double theta, Double magnitude) {
-            return new Point(magnitude*Math.cos(theta),magnitude*Math.sin(theta));
+        public static Point vectorToPoint (Vector vector, Pose2d currentPos) {
+            return new Point(vector.getMagnitude()*Math.cos(vector.getTheta()),vector.getMagnitude()*Math.sin(vector.getTheta()));
         }
 
         public static Point pose2dToPoint(Pose2d currentPos) {

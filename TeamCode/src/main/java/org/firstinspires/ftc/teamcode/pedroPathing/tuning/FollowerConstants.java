@@ -2,10 +2,12 @@ package org.firstinspires.ftc.teamcode.pedroPathing.tuning;
 
 import com.acmerobotics.dashboard.config.Config;
 
-import org.firstinspires.ftc.teamcode.pedroPathing.util.CustomPIDFCoefficients;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.CustomFilteredPIDFCoefficients;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.CustomPIDFCoefficients;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilterParameters;
 
 /**
  * This is the FollowerConstants class. It holds many constants and parameters for various parts of
@@ -22,43 +24,20 @@ public class FollowerConstants {
 
     // This section is for setting the actual drive vector for the front left wheel, if the robot
     // is facing a heading of 0 radians with the wheel centered at (0,0)
-    private static double xMovement = 81.34056;
-    private static double yMovement = 65.43028;
+    private static double xMovement = 64.86614479168864;
+    private static double yMovement = 46.39708938394577;
     private static double[] convertToPolar = Point.cartesianToPolar(xMovement, -yMovement);
     public static Vector frontLeftVector = MathFunctions.normalizeVector(new Vector(convertToPolar[0],convertToPolar[1]));
 
-    // Large heading error PIDF coefficients
-    public static CustomPIDFCoefficients largeHeadingPIDFCoefficients = new CustomPIDFCoefficients(
-            1,
-            0,
-            0,
-            0);
-
-    // Feed forward constant added on to the large heading PIDF
-    public static double largeHeadingPIDFFeedForward = 0.01;
-
-    // the limit at which the heading PIDF switches between the large and small heading PIDFs
-    public static double headingPIDFSwitch = Math.PI/20;
-
-    // Small heading error PIDF coefficients
-    public static CustomPIDFCoefficients smallHeadingPIDFCoefficients = new CustomPIDFCoefficients(
-            1,
-            0,
-            0.08,
-            0);
-
-    // Feed forward constant added on to the small heading PIDF
-    public static double smallHeadingPIDFFeedForward = 0.01;
-
     // Large translational PIDF coefficients
     public static CustomPIDFCoefficients largeTranslationalPIDFCoefficients = new CustomPIDFCoefficients(
-            0.1,
+            10,
             0,
-            0,
+            0.5,
             0);
 
     // Feed forward constant added on to the large translational PIDF
-    public static double largeTranslationalPIDFFeedForward = 0.015;
+    public static double largeTranslationalPIDFFeedForward = 0;
 
     // Large translational Integral
     public static CustomPIDFCoefficients largeTranslationalIntegral = new CustomPIDFCoefficients(
@@ -72,9 +51,9 @@ public class FollowerConstants {
 
     // Small translational PIDF coefficients
     public static CustomPIDFCoefficients smallTranslationalPIDFCoefficients = new CustomPIDFCoefficients(
-            0.3,
+            10,
             0,
-            0.01,
+            0.5,
             0);
 
     // Small translational Integral value
@@ -85,48 +64,76 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the small translational PIDF
-    public static double smallTranslationalPIDFFeedForward = 0.015;
+    public static double smallTranslationalPIDFFeedForward = 0;
+
+    // Large heading error PIDF coefficients
+    public static CustomPIDFCoefficients largeHeadingPIDFCoefficients = new CustomPIDFCoefficients(
+            10,
+            0,
+            0,
+            0);
+
+    // Feed forward constant added on to the large heading PIDF
+    public static double largeHeadingPIDFFeedForward = 0.01;
+
+    // the limit at which the heading PIDF switches between the large and small heading PIDFs
+    public static double headingPIDFSwitch = Math.PI/20;
+
+    // Small heading error PIDF coefficients
+    public static CustomPIDFCoefficients smallHeadingPIDFCoefficients = new CustomPIDFCoefficients(
+            10,
+            0,
+            0,
+            0);
+
+    // Feed forward constant added on to the small heading PIDF
+    public static double smallHeadingPIDFFeedForward = 0;
 
     // Large drive PIDF coefficients
-    public static CustomPIDFCoefficients largeDrivePIDFCoefficients = new CustomPIDFCoefficients(
+    public static CustomFilteredPIDFCoefficients largeDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
             0.025,
             0,
             0.00001,
+            0.6,
             0);
 
     // Feed forward constant added on to the large drive PIDF
-    public static double largeDrivePIDFFeedForward = 0.01;
+    public static double largeDrivePIDFFeedForward = 0;
 
     // the limit at which the heading PIDF switches between the large and small drive PIDFs
     public static double drivePIDFSwitch = 20;
 
     // Small drive PIDF coefficients
-    public static CustomPIDFCoefficients smallDrivePIDFCoefficients = new CustomPIDFCoefficients(
+    public static CustomFilteredPIDFCoefficients smallDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
             0.02,
             0,
             0.000005,
+            0.6,
             0);
 
     // Feed forward constant added on to the small drive PIDF
-    public static double smallDrivePIDFFeedForward = 0.01;
+    public static double smallDrivePIDFFeedForward = 0;
+
+    // Kalman filter parameters for the drive error Kalman filter
+    public static KalmanFilterParameters driveKalmanFilterParameters = new KalmanFilterParameters(
+            6,
+            1);
 
     // Mass of robot in kilograms
-    public static double mass = 10.65942;
+    public static double mass = 18.9;
 
     // Centripetal force to power scaling
-    // todo: there are currently issues with the centripetal force correction, so just don't use it for now
-    // i will fix these in another commit soon
-    public static double centripetalScaling = 0.0005;
+    public static double centripetalScaling = 0.00058;
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
     // this is for curves
-    public static double forwardZeroPowerAcceleration = -34.62719;
+    public static double forwardZeroPowerAcceleration = -33.96655555886912;
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
     // this is for curves
-    public static double lateralZeroPowerAcceleration = -78.15554;
+    public static double lateralZeroPowerAcceleration = -97.19463356844787;
 
     // A multiplier for the zero power acceleration to change the speed the robot decelerates at
     // the end of paths.

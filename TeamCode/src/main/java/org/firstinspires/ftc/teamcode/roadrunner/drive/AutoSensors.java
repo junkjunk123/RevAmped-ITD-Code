@@ -72,10 +72,12 @@ public class AutoSensors implements Runnable {
             double ldistance = leftdistance;
             double rdistance = rightdistance;
 
-            frontdistance = 0; // robot.FrontUltraSonicSensor.getVoltage();
-            backdistance = robot.BackUltrasonicSensor.getVoltage();
-            leftdistance = 0; // robot.LeftUltraSonicSensor.getVoltage();
-            rightdistance = robot.RightUltrasonicSensor.getVoltage();
+            if (robot.RightUltrasonicSensor.getVoltage() < 1.5) {
+                rightdistance = (robot.RightUltrasonicSensor.getVoltage() - 0.208) * 4 / 0.0365 + 6;
+            }
+
+            backdistance = (robot.BackUltrasonicSensor.getVoltage() - 0.3385) / 0.0085 + 17;
+
 
             if ((frontdistance < fdistance && frontdistance < mindistance && forward_collision) || (backdistance < bdistance && backdistance < mindistance && backward_collision) ||
                     (leftdistance < ldistance && leftdistance < mindistance && left_collision) || (rightdistance < rdistance && rightdistance < mindistance && right_collision)) {

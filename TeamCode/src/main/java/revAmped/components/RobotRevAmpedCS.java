@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -58,6 +59,9 @@ public class RobotRevAmpedCS {
     public final HwSwitch hSwitch;
     public final AnalogInput RightUltrasonicSensor;
     public final AnalogInput BackUltrasonicSensor;
+
+    public final DistanceSensor LeftDistanceSensor;
+    public final DistanceSensor RightDistanceSensor;
 
     public List<HwServo> servos = new ArrayList<>();
 
@@ -376,6 +380,9 @@ public class RobotRevAmpedCS {
 
         RightUltrasonicSensor = hardwareMap.get(AnalogInput.class,"RightUltrasonicSensor");
         BackUltrasonicSensor = hardwareMap.get(AnalogInput.class,"BackUltrasonicSensor");
+
+        LeftDistanceSensor = hardwareMap.get(DistanceSensor.class,"LeftLidarSensor");
+        RightDistanceSensor = hardwareMap.get(DistanceSensor.class,"RightLidarSensor");
     }
 
     /**

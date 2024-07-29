@@ -82,19 +82,19 @@ public class GVFFollower {
     public GVFFunction currentGVF;
 
     public SampleMecanumDrive drive;
-    private PIDFController smallTranslationalPIDF = new PIDFController(FollowerConstants.smallTranslationalPIDFCoefficients);
-    private PIDFController smallTranslationalIntegral = new PIDFController(FollowerConstants.smallTranslationalIntegral);
-    private PIDFController largeTranslationalPIDF = new PIDFController(FollowerConstants.largeTranslationalPIDFCoefficients);
-    private PIDFController largeTranslationalIntegral = new PIDFController(FollowerConstants.largeTranslationalIntegral);
-    private PIDFController smallHeadingPIDF = new PIDFController(FollowerConstants.smallHeadingPIDFCoefficients);
-    private PIDFController largeHeadingPIDF = new PIDFController(FollowerConstants.largeHeadingPIDFCoefficients);
-    private PIDFController smallDrivePIDF = new PIDFController(FollowerConstants.smallDrivePIDFCoefficients);
-    private PIDFController largeDrivePIDF = new PIDFController(FollowerConstants.largeDrivePIDFCoefficients);
+    private PIDFController smallTranslationalPIDF = new PIDFController(GVFConstants.smallTranslationalPIDFCoefficients);
+    private PIDFController smallTranslationalIntegral = new PIDFController(GVFConstants.smallTranslationalIntegral);
+    private PIDFController largeTranslationalPIDF = new PIDFController(GVFConstants.largeTranslationalPIDFCoefficients);
+    private PIDFController largeTranslationalIntegral = new PIDFController(GVFConstants.largeTranslationalIntegral);
+    private PIDFController smallHeadingPIDF = new PIDFController(GVFConstants.smallHeadingPIDFCoefficients);
+    private PIDFController largeHeadingPIDF = new PIDFController(GVFConstants.largeHeadingPIDFCoefficients);
+    private PIDFController smallDrivePIDF = new PIDFController(GVFConstants.smallDrivePIDFCoefficients);
+    private PIDFController largeDrivePIDF = new PIDFController(GVFConstants.largeDrivePIDFCoefficients);
 
 
     public static boolean drawOnDashboard = true;
-    public static boolean useTranslational = false;
-    public static boolean useCentripetal = true;
+    public static boolean useTranslational = true;
+    public static boolean useCentripetal = false;
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 
@@ -120,7 +120,7 @@ public class GVFFollower {
     /**
      * This holds a Point.
      *
-      */
+     */
     public void holdPoint(Pose2d holdPoint) {
         holdingPosition = true;
         isBusy = false;
@@ -206,7 +206,7 @@ public class GVFFollower {
     }
 
 
-     /**
+    /**
      * This follows a GVF Function
      * This also makes the Follower hold the last Point on the Path.
      *
@@ -248,42 +248,40 @@ public class GVFFollower {
             }
         } else {
             if (isBusy) {
-                 obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
+                obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
 
-                 if (obstacleState[1] != 2) {
-                     nabla = currentGVF.calcNabla(drive.getPoseEstimate());
-                     currentZ = currentGVF.findZ(drive.getPoseEstimate());
-                 } else {
-                     nabla = new double[] {0,0};
-                     currentZ = 0;
-                 }
+                if (obstacleState[1] != 2) {
+                    nabla = currentGVF.calcNabla(drive.getPoseEstimate());
+                    currentZ = currentGVF.findZ(drive.getPoseEstimate());
+                } else {
+                    nabla = new double[] {0,0};
+                    currentZ = 0;
+                }
 
-                 if (obstacleState[1] != 0) {
-                     currentPsi = currentGVF.findPsi(drive.getPoseEstimate(), obstacleList, obstacleState);
-                     psiPrimes = currentGVF.findPsiPrimes(drive.getPoseEstimate(), obstacleList, obstacleState);
-                 } else {
-                     currentPsi = 0;
-                     psiPrimes = new double[] {0,0};
-                 }
+                if (obstacleState[1] != 0) {
+                    currentPsi = currentGVF.findPsi(drive.getPoseEstimate(), obstacleList, obstacleState);
+                    psiPrimes = currentGVF.findPsiPrimes(drive.getPoseEstimate(), obstacleList, obstacleState);
+                } else {
+                    currentPsi = 0;
+                    psiPrimes = new double[] {0,0};
+                }
 
-                 Point guidancePoint = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState, nabla, currentZ, currentPsi, psiPrimes);
+                Point guidancePoint = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState, nabla, currentZ, currentPsi, psiPrimes);
 
-                 headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
+                headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
 
-                 guidanceVector = new Pose2d(guidancePoint.x,guidancePoint.y,headingGoal);
+                guidanceVector = new Pose2d(guidancePoint.x,guidancePoint.y,headingGoal);
 
-                 drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
+                drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
 
-                 limitDrivePowers();
-                 drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
+                limitDrivePowers();
+                drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
+            }
+            if (currentGVF.isAtStopPoint(drive.getPoseEstimate())) {
+                holdPoint(drive.getPoseEstimate());
             }
             if (currentGVF.isAtFunctionEnd(drive.getPoseEstimate())) {
                 breakFollowing();
-            }
-            if (currentGVF.isAtStopPoint(drive.getPoseEstimate())) {
-                drive.turnAsync(currentGVF.getPointHeadingGoal(drive.getPoseEstimate()));
-                currentGVF.runAction();
-                holdPoint(drive.getPoseEstimate());
             }
         }
     }
@@ -513,7 +511,7 @@ public class GVFFollower {
         return currentGVF.isAtFunctionEnd(drive.getPoseEstimate());
     }
 
-     /**
+    /**
      * This returns the current path number. For following Paths, this will return 0. For PathChains,
      * this will return the current path number. For holding Points, this will also return 0.
      *
@@ -524,7 +522,7 @@ public class GVFFollower {
         return chainIndex;
     }
 
-     /**
+    /**
      * This writes out information about the various motion Vectors to the Telemetry specified.
      *
      * @param telemetry this is an instance of Telemetry or the FTC Dashboard telemetry that this

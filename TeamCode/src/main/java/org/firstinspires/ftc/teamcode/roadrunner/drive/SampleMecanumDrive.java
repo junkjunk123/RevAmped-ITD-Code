@@ -223,6 +223,14 @@ public class SampleMecanumDrive extends MecanumDrive {
         }
     }
 
+    public DcMotor.RunMode getMode (SampleMecanumDrive drive) {
+        if (leftFront.getMode() == leftRear.getMode() && leftFront.getMode() == rightFront.getMode() && leftFront.getMode() == rightRear.getMode()) {
+            return leftFront.getMode();
+        } else {
+            return null;
+        }
+    }
+
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         for (DcMotorEx motor : motors) {
             motor.setZeroPowerBehavior(zeroPowerBehavior);
