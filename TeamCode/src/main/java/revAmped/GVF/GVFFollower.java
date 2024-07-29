@@ -82,19 +82,19 @@ public class GVFFollower {
     public GVFFunction currentGVF;
 
     public SampleMecanumDrive drive;
-    private PIDFController smallTranslationalPIDF = new PIDFController(FollowerConstants.smallTranslationalPIDFCoefficients);
-    private PIDFController smallTranslationalIntegral = new PIDFController(FollowerConstants.smallTranslationalIntegral);
-    private PIDFController largeTranslationalPIDF = new PIDFController(FollowerConstants.largeTranslationalPIDFCoefficients);
-    private PIDFController largeTranslationalIntegral = new PIDFController(FollowerConstants.largeTranslationalIntegral);
-    private PIDFController smallHeadingPIDF = new PIDFController(FollowerConstants.smallHeadingPIDFCoefficients);
-    private PIDFController largeHeadingPIDF = new PIDFController(FollowerConstants.largeHeadingPIDFCoefficients);
-    private PIDFController smallDrivePIDF = new PIDFController(FollowerConstants.smallDrivePIDFCoefficients);
-    private PIDFController largeDrivePIDF = new PIDFController(FollowerConstants.largeDrivePIDFCoefficients);
+    private PIDFController smallTranslationalPIDF = new PIDFController(GVFConstants.smallTranslationalPIDFCoefficients);
+    private PIDFController smallTranslationalIntegral = new PIDFController(GVFConstants.smallTranslationalIntegral);
+    private PIDFController largeTranslationalPIDF = new PIDFController(GVFConstants.largeTranslationalPIDFCoefficients);
+    private PIDFController largeTranslationalIntegral = new PIDFController(GVFConstants.largeTranslationalIntegral);
+    private PIDFController smallHeadingPIDF = new PIDFController(GVFConstants.smallHeadingPIDFCoefficients);
+    private PIDFController largeHeadingPIDF = new PIDFController(GVFConstants.largeHeadingPIDFCoefficients);
+    private PIDFController smallDrivePIDF = new PIDFController(GVFConstants.smallDrivePIDFCoefficients);
+    private PIDFController largeDrivePIDF = new PIDFController(GVFConstants.largeDrivePIDFCoefficients);
 
 
     public static boolean drawOnDashboard = true;
     public static boolean useTranslational = true;
-    public static boolean useCentripetal = true;
+    public static boolean useCentripetal = false;
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 

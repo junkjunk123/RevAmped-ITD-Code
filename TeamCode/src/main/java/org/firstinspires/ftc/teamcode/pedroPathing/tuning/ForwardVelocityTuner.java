@@ -67,7 +67,7 @@ public class ForwardVelocityTuner extends OpMode {
         rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
         rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
-        //  Make sure that this is the direction your motors need to be reversed in.
+        // TODO: Make sure that this is the direction your motors need to be reversed in.
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
         leftRear.setDirection(DcMotorSimple.Direction.REVERSE);
 

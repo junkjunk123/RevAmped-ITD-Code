@@ -37,10 +37,10 @@ public class TeleOpEnhancements extends OpMode {
     public void init() {
         follower = new Follower(hardwareMap, false);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
-        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
+        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
+        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
+        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -59,17 +59,13 @@ public class TeleOpEnhancements extends OpMode {
     public void loop() {
         driveVector.setOrthogonalComponents(-gamepad1.left_stick_y, -gamepad1.left_stick_x);
         driveVector.setMagnitude(MathFunctions.clamp(driveVector.getMagnitude(), 0, 1));
+
+        // TODO: if you want to make this field centric, then just remove this line
         driveVector.rotateVector(follower.getPose().getHeading());
 
-        headingVector.setComponents(-gamepad1.left_stick_x, follower.getPose().getHeading());
+        headingVector.setComponents(-gamepad1.right_stick_x, follower.getPose().getHeading());
 
         follower.setMovementVectors(follower.getCentripetalForceCorrection(), headingVector, driveVector);
         follower.update();
-
-        telemetry.addData("leftRear",leftRear.getPower());
-        telemetry.addData("leftFront",leftFront.getPower());
-        telemetry.addData("RightRear",rightRear.getPower());
-        telemetry.addData("RightFront",rightFront.getPower());
-        telemetry.update();
     }
 }

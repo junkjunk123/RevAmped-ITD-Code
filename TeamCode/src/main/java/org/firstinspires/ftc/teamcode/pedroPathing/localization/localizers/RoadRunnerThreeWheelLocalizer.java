@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedroPathing.localization;//package org.firstinspires.ftc.teamcode.pedroPathing.localization;
+package org.firstinspires.ftc.teamcode.pedroPathing.localization.localizers;//package org.firstinspires.ftc.teamcode.pedroPathing.localization;
 //
 //import androidx.annotation.NonNull;
 //
@@ -64,12 +64,12 @@ package org.firstinspires.ftc.teamcode.pedroPathing.localization;//package org.f
 //        lastEncPositions = lastTrackingEncPositions;
 //        lastEncVels = lastTrackingEncVels;
 //
-//        //  redo the configs here
+//        // TODO: redo the configs here
 //        leftEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "leftRear"));
 //        rightEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "rightFront"));
 //        strafeEncoder = new RoadRunnerEncoder(hardwareMap.get(DcMotorEx.class, "strafeEncoder"));
 //
-//        //  reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
+//        // TODO: reverse any encoders using Encoder.setDirection(Encoder.Direction.REVERSE)
 //        leftEncoder.setDirection(RoadRunnerEncoder.Direction.REVERSE);
 //        rightEncoder.setDirection(RoadRunnerEncoder.Direction.REVERSE);
 //        strafeEncoder.setDirection(RoadRunnerEncoder.Direction.FORWARD);
