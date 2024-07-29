@@ -93,7 +93,7 @@ public class GVFFollower {
 
 
     public static boolean drawOnDashboard = true;
-    public static boolean useTranslational = true;
+    public static boolean useTranslational = false;
     public static boolean useCentripetal = false;
     public static boolean useHeading = true;
     public static boolean useDrive = true;
@@ -277,11 +277,13 @@ public class GVFFollower {
                 limitDrivePowers();
                 drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
             }
-            if (currentGVF.isAtStopPoint(drive.getPoseEstimate())) {
-                holdPoint(drive.getPoseEstimate());
-            }
             if (currentGVF.isAtFunctionEnd(drive.getPoseEstimate())) {
                 breakFollowing();
+            }
+            if (currentGVF.isAtStopPoint(drive.getPoseEstimate())) {
+                drive.turnAsync(currentGVF.getPointHeadingGoal(drive.getPoseEstimate()));
+                currentGVF.runAction();
+                holdPoint(drive.getPoseEstimate());
             }
         }
     }
