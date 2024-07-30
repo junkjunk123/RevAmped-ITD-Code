@@ -31,13 +31,13 @@ public class FollowerConstants {
 
     // Large translational PIDF coefficients
     public static CustomPIDFCoefficients largeTranslationalPIDFCoefficients = new CustomPIDFCoefficients(
-            10,
+            0.1,
             0,
-            0.5,
+            0,
             0);
 
     // Feed forward constant added on to the large translational PIDF
-    public static double largeTranslationalPIDFFeedForward = 0;
+    public static double largeTranslationalPIDFFeedForward = 0.015;
 
     // Large translational Integral
     public static CustomPIDFCoefficients largeTranslationalIntegral = new CustomPIDFCoefficients(
@@ -51,9 +51,9 @@ public class FollowerConstants {
 
     // Small translational PIDF coefficients
     public static CustomPIDFCoefficients smallTranslationalPIDFCoefficients = new CustomPIDFCoefficients(
-            10,
+            0.3,
             0,
-            0.5,
+            0.01,
             0);
 
     // Small translational Integral value
@@ -64,11 +64,11 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the small translational PIDF
-    public static double smallTranslationalPIDFFeedForward = 0;
+    public static double smallTranslationalPIDFFeedForward = 0.015;
 
     // Large heading error PIDF coefficients
     public static CustomPIDFCoefficients largeHeadingPIDFCoefficients = new CustomPIDFCoefficients(
-            10,
+            1,
             0,
             0,
             0);
@@ -81,13 +81,13 @@ public class FollowerConstants {
 
     // Small heading error PIDF coefficients
     public static CustomPIDFCoefficients smallHeadingPIDFCoefficients = new CustomPIDFCoefficients(
-            10,
+            1,
             0,
-            0,
+            0.08,
             0);
 
     // Feed forward constant added on to the small heading PIDF
-    public static double smallHeadingPIDFFeedForward = 0;
+    public static double smallHeadingPIDFFeedForward = 0.01;
 
     // Large drive PIDF coefficients
     public static CustomFilteredPIDFCoefficients largeDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
@@ -98,7 +98,7 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the large drive PIDF
-    public static double largeDrivePIDFFeedForward = 0;
+    public static double largeDrivePIDFFeedForward = 0.01;
 
     // the limit at which the heading PIDF switches between the large and small drive PIDFs
     public static double drivePIDFSwitch = 20;
