@@ -46,12 +46,12 @@ public class DistanceSensorTuner extends OpMode {
         poseUpdater.update();
 
         double rightdistance;
-        if (robot.BackUltrasonicSensor.getVoltage() < 1.5) {
-            telemetry.addData("BackUltrasonicSensor",(robot.BackUltrasonicSensor.getVoltage()-0.3385)/0.0085+17);
-            telemetry.addData("RightUltrasonicSensor",(robot.RightUltrasonicSensor.getVoltage()-0.208)*4/0.0365+6);
-        } else {
+//        if (robot.BackUltrasonicSensor.getVoltage() < 1.5) {
+//            telemetry.addData("BackUltrasonicSensor",(robot.BackUltrasonicSensor.getVoltage()-0.3385)/0.0085+17);
+//            telemetry.addData("RightUltrasonicSensor",(robot.RightUltrasonicSensor.getVoltage()-0.208)*4/0.0365+6);
+//        } else {
             rightdistance = 0.0;
-        }
+//        }
         telemetry.update();
         for (int i=0; i<100000000; ++i);
     }

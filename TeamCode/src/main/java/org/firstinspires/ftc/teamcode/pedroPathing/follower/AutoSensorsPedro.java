@@ -47,18 +47,11 @@ public class AutoSensorsPedro implements Runnable {
                 } else if (rightmin > rightcurrent) {
                     rightmin = rightcurrent;
                 }
-
-                if (righttotalavg == 0) {
-                    righttotalavg = rightcurrent;
-                    rightsum = rightcurrent;
-                } else {
-                    rightsum = iterations;
-                }
             }
 
             rightavg = (rightmin+rightmax)/2;
 
-            rightcurrentcoverted1 = robot.RightUltrasonicSensor.getVoltage() * 90.18697 - 13.25137;
+            rightdistance = rightavg * 90.18697 - 13.25137;
 
         } else {
             rightavg = 0;

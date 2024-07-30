@@ -32,7 +32,7 @@ public class UltrasonicSensorTester extends LinearOpMode {
         while(opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
-            distanceBacknew = robot.BackUltrasonicSensor.getVoltage();
+//            distanceBacknew = robot.BackUltrasonicSensor.getVoltage();
             distanceRightnew = robot.RightUltrasonicSensor.getVoltage();
 
             if (timeStamp - timestamp1 < 2500) {

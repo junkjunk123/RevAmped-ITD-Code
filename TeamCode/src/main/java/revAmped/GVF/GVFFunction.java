@@ -32,7 +32,7 @@ abstract class GVFFunction {
           return false;
      }
 
-     public boolean runAction() {
+     public void runAction() {
           controlPoints.runAction(currentPoint-1);
      }
 
@@ -51,31 +51,41 @@ abstract class GVFFunction {
      }
 
      public double getPointHeadingGoal(Pose2d currentPose) {
-          return MathFunctions.deltaHeading(controlPoints.headingGoal(currentPoint), currentPose);
+          return MathFunctions.deltaHeading(controlPoints.headingGoal(currentPoint), currentPose.getHeading())/ MathFunctions.distance(currentPose, controlPoints.stopPoints.get(0).getPose());
      }
 
      //f(x)-y=z, denote the polynomial f(x) as [c_n, c_{n-1},...,c_0]
+     //if y=c, then denote this as [0,c]
      public double findZ(Pose2d currentPos) {
-          int x_degree = f_x.length-1;
-          double xsum = 0;
+          if (f_x.length != 2 || f_x[0] != 0) {
+               int x_degree = f_x.length - 1;
+               double xsum = 0;
 
-          for (int i=0; i <= x_degree; i++) {
-               xsum = xsum + Math.pow(currentPos.getX(),x_degree-i) * f_x[i];
+               for (int i = 0; i <= x_degree; i++) {
+                    xsum = xsum + Math.pow(currentPos.getX(), x_degree - i) * f_x[i];
+               }
+
+               return xsum - currentPos.getY();
+          } else {
+               return currentPos.getY();
           }
-
-          return xsum-currentPos.getY();
      }
 
      public double[] calcNabla(Pose2d currentPos) {
-          int deriv_degree = f_x.length-2;
-          double derivsum = 0;
+          if (f_x.length != 2 || f_x[0] != 0) {
+               int deriv_degree = f_x.length - 2;
+               double derivsum = 0;
 
-          for (int i=0; i <= deriv_degree; i++) {
-               derivsum = derivsum + Math.pow(currentPos.getX(),deriv_degree-i) * f_x[i] * (deriv_degree-i+1);
+               for (int i = 0; i <= deriv_degree; i++) {
+                    derivsum = derivsum + Math.pow(currentPos.getX(), deriv_degree - i) * f_x[i] * (deriv_degree - i + 1);
+               }
+
+               double[] nabla = {derivsum, -1};
+               return nabla;
+          } else {
+               double[] nabla = {1,0};
+               return nabla;
           }
-
-          double[] nabla = {derivsum, -1};
-          return nabla;
      }
 
      public Point resultantVector(double[] nabla, double Z, Pose2d currentPos) { //k is a modifier on the orthogonal vector field
@@ -87,8 +97,8 @@ abstract class GVFFunction {
      }
 
      public Vector resultantVector(Pose2d currentPose, double[] calcNabla, double findZ) { //k is a modifier on the orthogonal vector field
-          Point resultantVector = resultantVector(calcNabla(currentPose), findZ(currentPose), currentPose);
-          return new Vector(Math.sqrt(Math.pow(resultantVector.x - currentPose.getX(), 2)+Math.pow(resultantVector.y-currentPose.getY(),2)),Math.atan2(resultantVector.y-currentPose.getY(), resultantVector.x - currentPose.getX()));
+          Point resultantVector = resultantVector(calcNabla, findZ(currentPose), currentPose);
+          return MathFunctions.pointToVector(new Point(currentPose.getX(),currentPose.getY()),resultantVector);
      }
 
      /**

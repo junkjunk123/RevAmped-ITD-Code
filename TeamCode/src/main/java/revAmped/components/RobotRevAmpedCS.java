@@ -58,7 +58,7 @@ public class RobotRevAmpedCS {
     public final HwSwitch slideSwitch;
     public final HwSwitch hSwitch;
     public final AnalogInput RightUltrasonicSensor;
-    public final AnalogInput BackUltrasonicSensor;
+//    public final AnalogInput BackUltrasonicSensor;
 
     public final DistanceSensor LeftDistanceSensor;
     public final DistanceSensor RightDistanceSensor;
@@ -379,7 +379,7 @@ public class RobotRevAmpedCS {
         }
 
         RightUltrasonicSensor = hardwareMap.get(AnalogInput.class,"RightUltrasonicSensor");
-        BackUltrasonicSensor = hardwareMap.get(AnalogInput.class,"BackUltrasonicSensor");
+//        BackUltrasonicSensor = hardwareMap.get(AnalogInput.class,"BackUltrasonicSensor");
 
         LeftDistanceSensor = hardwareMap.get(DistanceSensor.class,"LeftLidarSensor");
         RightDistanceSensor = hardwareMap.get(DistanceSensor.class,"RightLidarSensor");

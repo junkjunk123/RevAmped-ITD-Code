@@ -67,7 +67,7 @@ public class AutoSensors implements Runnable {
 
         if (localizer.back_sensor_x) {
             //get distance
-            backdistance = (robot.BackUltrasonicSensor.getVoltage() - 0.3385) / 0.0085 + 17;
+//            backdistance = (robot.BackUltrasonicSensor.getVoltage() - 0.3385) / 0.0085 + 17;
         }
 
         if (localizer.front_sensor_x) {
@@ -86,7 +86,7 @@ public class AutoSensors implements Runnable {
                 rightdistance = (robot.RightUltrasonicSensor.getVoltage() - 0.208) * 4 / 0.0365 + 6;
             }
 
-            backdistance = (robot.BackUltrasonicSensor.getVoltage() - 0.3385) / 0.0085 + 17;
+//            backdistance = (robot.BackUltrasonicSensor.getVoltage() - 0.3385) / 0.0085 + 17;
 
 
             if ((frontdistance < fdistance && frontdistance < mindistance && forward_collision) || (backdistance < bdistance && backdistance < mindistance && backward_collision) ||
