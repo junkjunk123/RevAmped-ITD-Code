@@ -105,6 +105,7 @@ public class PoseUpdater {
         previousPoseTime = System.nanoTime();
         currentPoseTime = System.nanoTime();
         localizer.setStartPose(set);
+        filter_x.reset(set.getX(), 0.1, 0.4);
     }
 
     /**
@@ -198,7 +199,7 @@ public class PoseUpdater {
 
     public void applyKalman() {
         if (useKalman) {
-            filter_x.update(currentPose.getX()-filter_x.getState(),kalman_X);
+            filter_x.update(currentPose.getX()-filter_x.getState(),kalman_X-filter_x.getState());
             currentPose.setX(filter_x.getState());
         }
     }
