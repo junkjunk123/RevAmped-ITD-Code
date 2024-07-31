@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.localizers.ThreeWheelLocalizer;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
@@ -46,8 +47,7 @@ public class PoseUpdater {
     private long previousPoseTime;
     private long currentPoseTime;
 
-    public boolean useKalman = false;
-    public double kalman_X = 0.0;
+    public boolean useKalmanX = false;
     KalmanFilter filter_x;
 
     /**
@@ -64,8 +64,6 @@ public class PoseUpdater {
         }
 
         this.localizer = localizer;
-        KalmanFilterParameters param = new KalmanFilterParameters(0.1, 0.4);
-        filter_x = new KalmanFilter(param);
     }
 
     /**
@@ -76,6 +74,9 @@ public class PoseUpdater {
     public PoseUpdater(HardwareMap hardwareMap) {
         // TODO: replace the second argument with your preferred localizer
         this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
+
+        KalmanFilterParameters param = new KalmanFilterParameters(6, 1);
+        filter_x = new KalmanFilter(param);
     }
 
     /**
@@ -196,11 +197,9 @@ public class PoseUpdater {
         setHeadingOffset(0);
     }
 
-    public void applyKalman() {
-        if (useKalman) {
-            filter_x.update(currentPose.getX()-filter_x.getState(),kalman_X);
-            currentPose.setX(filter_x.getState());
-        }
+    public void applyKalmanX() {
+        filter_x.update(AutoSensorsPedro.rightdistance - AutoSensorsPedro.rightdistanceprevious,currentPose.getX());
+        currentPose.setX(filter_x.getState());
     }
 
     /**
@@ -213,10 +212,14 @@ public class PoseUpdater {
     public Pose getPose() {
         if (currentPose == null) {
             currentPose = localizer.getPose();
-            applyKalman();
+            if (useKalmanX) {
+                applyKalmanX();
+            }
             return applyOffset(currentPose);
         } else {
-            applyKalman();
+            if (useKalmanX) {
+                applyKalmanX();
+            }
             return applyOffset(currentPose);
         }
     }
