@@ -50,6 +50,8 @@ public class PoseUpdater {
     public boolean useKalmanX = false;
     KalmanFilter filter_x;
 
+    double distanceRightSensorToCenter = 6.5;
+
     /**
      * Creates a new PoseUpdater from a HardwareMap and a Localizer.
      *
@@ -197,9 +199,10 @@ public class PoseUpdater {
         setHeadingOffset(0);
     }
 
-    public void applyKalmanX() {
-        filter_x.update(AutoSensorsPedro.rightdistance - AutoSensorsPedro.rightdistanceprevious,currentPose.getX());
-        currentPose.setX(filter_x.getState());
+    public double applyKalmanX(Pose currentPose) {
+        filter_x.update((AutoSensorsPedro.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(currentPose.getHeading())),Math.abs(Math.cos(currentPose.getHeading())))
+                - (AutoSensorsPedro.rightdistanceprevious + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(previousPose.getHeading())),Math.abs(Math.cos(previousPose.getHeading()))),currentPose.getX());
+        return filter_x.getState();
     }
 
     /**
@@ -212,15 +215,17 @@ public class PoseUpdater {
     public Pose getPose() {
         if (currentPose == null) {
             currentPose = localizer.getPose();
-            if (useKalmanX) {
-                applyKalmanX();
+            currentPose = applyOffset(currentPose);
+            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
+                currentPose.setX(applyKalmanX(currentPose));
             }
-            return applyOffset(currentPose);
+            return currentPose;
         } else {
-            if (useKalmanX) {
-                applyKalmanX();
+            currentPose = applyOffset(currentPose);
+            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
+                currentPose.setX(applyKalmanX(currentPose));
             }
-            return applyOffset(currentPose);
+            return currentPose;
         }
     }
 
