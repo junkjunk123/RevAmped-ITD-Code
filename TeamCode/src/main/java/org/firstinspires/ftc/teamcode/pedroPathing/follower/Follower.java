@@ -930,10 +930,7 @@ public class Follower {
     }
 
     public void setUseKalman(boolean val) {
-        poseUpdater.useKalman = val;
-    }
-    public void setKalmanX(double val) {
-        poseUpdater.kalman_X = val;
+        poseUpdater.useKalmanX = val;
     }
 
     /**

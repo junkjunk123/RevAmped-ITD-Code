@@ -81,7 +81,7 @@ public class ThreeWheelLocalizer extends Localizer {
     public ThreeWheelLocalizer(HardwareMap map, Pose setStartPose) {
         // TODO: replace these with your encoder positions
         leftEncoderPose = new Pose(0, 7.22, 0);
-        rightEncoderPose = new Pose(0, 7.22, 0);
+        rightEncoderPose = new Pose(0, -7.22, 0);
         strafeEncoderPose = new Pose(-0.5, 0, Math.toRadians(90));
 
         hardwareMap = map;
