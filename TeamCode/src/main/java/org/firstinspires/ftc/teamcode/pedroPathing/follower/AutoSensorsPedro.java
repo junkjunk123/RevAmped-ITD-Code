@@ -47,11 +47,21 @@ public class AutoSensorsPedro implements Runnable {
                 } else if (rightmin > rightcurrent) {
                     rightmin = rightcurrent;
                 }
+
+                if (righttotalavg == 0) {
+                    righttotalavg = rightcurrent;
+                    rightsum = rightcurrent;
+                    iterations = 1;
+                } else {
+                    iterations++;
+                    rightsum = rightcurrent + rightsum;
+                    righttotalavg = rightsum/iterations;
+                }
             }
 
             rightavg = (rightmin+rightmax)/2;
 
-            rightdistance = rightavg * 90.18697 - 13.25137;
+            rightdistance = (Math.pow(Math.sin(iterations*Math.PI/60),2)) * (rightavg * 90.18697 - 13.25137) + Math.pow(Math.cos(iterations*Math.PI/60),2) * ((((righttotalavg*6*1024/2.7)-300)/25.4) * 1.0028 - 0.8546);
 
         } else {
             rightavg = 0;
