@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.localizers.ThreeWheelLocalizer;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
@@ -46,9 +47,10 @@ public class PoseUpdater {
     private long previousPoseTime;
     private long currentPoseTime;
 
-    public boolean useKalman = false;
-    public double kalman_X = 0.0;
+    public boolean useKalmanX = false;
     KalmanFilter filter_x;
+
+    double distanceRightSensorToCenter = 6.5;
 
     /**
      * Creates a new PoseUpdater from a HardwareMap and a Localizer.
@@ -64,8 +66,6 @@ public class PoseUpdater {
         }
 
         this.localizer = localizer;
-        KalmanFilterParameters param = new KalmanFilterParameters(0.1, 0.4);
-        filter_x = new KalmanFilter(param);
     }
 
     /**
@@ -76,6 +76,9 @@ public class PoseUpdater {
     public PoseUpdater(HardwareMap hardwareMap) {
         // TODO: replace the second argument with your preferred localizer
         this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
+
+        KalmanFilterParameters param = new KalmanFilterParameters(6, 1);
+        filter_x = new KalmanFilter(param);
     }
 
     /**
@@ -105,7 +108,6 @@ public class PoseUpdater {
         previousPoseTime = System.nanoTime();
         currentPoseTime = System.nanoTime();
         localizer.setStartPose(set);
-        filter_x.reset(set.getX(), 0.1, 0.4);
     }
 
     /**
@@ -197,11 +199,10 @@ public class PoseUpdater {
         setHeadingOffset(0);
     }
 
-    public void applyKalman() {
-        if (useKalman) {
-            filter_x.update(currentPose.getX()-filter_x.getState(),kalman_X-filter_x.getState());
-            currentPose.setX(filter_x.getState());
-        }
+    public double applyKalmanX(Pose currentPose) {
+        filter_x.update((AutoSensorsPedro.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(currentPose.getHeading())),Math.abs(Math.cos(currentPose.getHeading())))
+                - (AutoSensorsPedro.rightdistanceprevious + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(previousPose.getHeading())),Math.abs(Math.cos(previousPose.getHeading()))),currentPose.getX());
+        return filter_x.getState();
     }
 
     /**
@@ -214,11 +215,17 @@ public class PoseUpdater {
     public Pose getPose() {
         if (currentPose == null) {
             currentPose = localizer.getPose();
-            applyKalman();
-            return applyOffset(currentPose);
+            currentPose = applyOffset(currentPose);
+            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
+                currentPose.setX(applyKalmanX(currentPose));
+            }
+            return currentPose;
         } else {
-            applyKalman();
-            return applyOffset(currentPose);
+            currentPose = applyOffset(currentPose);
+            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
+                currentPose.setX(applyKalmanX(currentPose));
+            }
+            return currentPose;
         }
     }
 
