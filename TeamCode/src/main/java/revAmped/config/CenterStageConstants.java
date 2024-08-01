@@ -33,4 +33,6 @@ public interface CenterStageConstants {
     double distance_left_y = 0.0, distance_right_y = 6.5, distance_back_y = 7.225, distance_front_y = 0.0, distance_encoderleft_encoderright = 14.5;
 
     double distance_between_encoders = 0.0;
+
+    double TICKS_PER_METER = 1212.19716;
 }

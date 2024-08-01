@@ -10,7 +10,6 @@ import static revAmped.GVF.GVFConstants.TURN_GAIN;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 
-import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -225,7 +224,7 @@ public class TrajectoryMethods {
             }
         }
 
-        while (MathFunctions.deltaHeadingUnsigned(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn) < FollowerConstants.pathEndHeadingConstraint) {
+        while (MathFunctions.deltaHeadingUnsigned(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn) < GVFConstants.pathEndHeadingConstraint) {
             turnRadians(MathFunctions.deltaHeading(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn),drive.getPoseEstimate(), drive);
         }
 
@@ -348,7 +347,7 @@ public class TrajectoryMethods {
             }
         }
 
-        while (MathFunctions.deltaHeadingUnsigned(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn) < FollowerConstants.pathEndHeadingConstraint) {
+        while (MathFunctions.deltaHeadingUnsigned(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn) < GVFConstants.pathEndHeadingConstraint) {
             turnRadians(MathFunctions.deltaHeading(drive.getPoseEstimate().getHeading(),currentPos.getHeading()+turn),drive.getPoseEstimate(), drive);
         }
 
