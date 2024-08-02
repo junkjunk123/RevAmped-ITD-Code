@@ -8,7 +8,7 @@ import revAmped.config.CenterStageConstants;
 public class LEDThreadCS implements Runnable {
 
     public RobotRevAmpedCS robot;
-    boolean running = true;
+    public volatile boolean running = true;
     public LEDThreadCS (RobotRevAmpedCS robotRevAmpedCS) {
         robot = robotRevAmpedCS;
     }

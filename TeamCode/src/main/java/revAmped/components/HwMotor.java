@@ -177,12 +177,16 @@ public class HwMotor
         }
     }
 
-    public void runToPositionWithMinTargetBlocking (int targetPosition, int distanceFromTarget, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
+    public void runToPositionSynchronous (int targetPosition, Duration timeout) throws InterruptedException, TimeoutException {
+        runToPositionSynchronous(targetPosition, 0, timeout);
+    }
+
+    public void runToPositionWithMinTargetBlocking (int targetPosition, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
        if (motor.getCurrentPosition() < continuePosition) {runToPositionSynchronous(continuePosition, 0, timeout);}
         runToPosition(targetPosition);
     }
 
-    public void runToPositionWithDistToTargetBlocking (int targetPosition, int distanceFromTarget, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
+    public void runToPositionWithDistToTargetBlocking (int targetPosition, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
         if (Math.abs(motor.getCurrentPosition() - targetPosition) < Math.abs(continuePosition - targetPosition)) {
             runToPositionSynchronous((int) (targetPosition-continuePosition*Math.signum(targetPosition - motor.getCurrentPosition())), 0, timeout);
         }
@@ -201,5 +205,33 @@ public class HwMotor
         motor.setTargetPosition(targetPosition);
         motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         motor.setPower(1f);
+    }
+
+    public void runToInit (int init, HwSwitch limitSwitch, boolean switchValuesNotInverted) throws InterruptedException {
+        runToPosition(init);
+
+        if (switchValuesNotInverted) {
+            while (!limitSwitch.isTouch()) {
+                Thread.sleep(30);
+            }
+        } else {
+            while (limitSwitch.isTouch()) {
+                Thread.sleep(30);
+            }
+        }
+    }
+
+    public void runToInitWithoutEncoder (HwSwitch limitSwitch, boolean switchValuesNotInverted) throws InterruptedException {
+        motor.setPower(-1f);
+
+        if (switchValuesNotInverted) {
+            while (!limitSwitch.isTouch()) {
+                Thread.sleep(30);
+            }
+        } else {
+            while (limitSwitch.isTouch()) {
+                Thread.sleep(30);
+            }
+        }
     }
 }

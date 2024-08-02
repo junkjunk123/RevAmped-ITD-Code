@@ -1,8 +1,6 @@
-package revAmped.components.CSmechanisms;
+package revAmped.components.CSmechanisms.ShuttleTesting;
 
 import com.kuriosityrobotics.shuttle.HardwareTaskScope;
-
-import org.checkerframework.checker.units.qual.C;
 
 import java.util.concurrent.TimeoutException;
 

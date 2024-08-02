@@ -1,4 +1,4 @@
-package revAmped.components.CSmechanisms;
+package revAmped.components.CSmechanisms.ShuttleTesting;
 
 import com.kuriosityrobotics.shuttle.hardware.ServoControl;
 import com.qualcomm.robotcore.hardware.Servo;

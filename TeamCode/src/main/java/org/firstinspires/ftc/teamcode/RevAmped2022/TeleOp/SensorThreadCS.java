@@ -7,7 +7,7 @@ import revAmped.components.RobotRevAmpedCS;
 public class SensorThreadCS implements Runnable {
 
     public RobotRevAmpedCS robot;
-    public boolean running = true;
+    public volatile boolean running = true;
     public double distancefrombackboard;
     public boolean pixelinrobot = false;
     public SensorThreadCS(RobotRevAmpedCS robotRevAmpedCS) {

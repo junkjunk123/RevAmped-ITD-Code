@@ -907,6 +907,7 @@ public class CSTeleOp extends OpMode {
             robot.leds[i].off();
             robot.leds[i].draw();
         }
+
         robot.close();
         sensorThreadCS.running = false;
         ledThreadCS.running = false;
