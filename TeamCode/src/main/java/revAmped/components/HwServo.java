@@ -1,7 +1,12 @@
 package revAmped.components;
 
+import com.kuriosityrobotics.shuttle.Duration;
+import com.kuriosityrobotics.shuttle.Instant;
+import com.kuriosityrobotics.shuttle.PreemptibleLock;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+
+import java.util.Optional;
 
 /**
  * Created by zwang on 2/7/2016.
@@ -11,6 +16,11 @@ public class HwServo
 
     private Servo servo;
     float initialPosition;
+
+    private Double previousServoPosition = null;
+    private Instant movementStartTime = null;
+
+    private final PreemptibleLock lock = new PreemptibleLock();
 
     /**
      * initialize servos
@@ -68,5 +78,63 @@ public class HwServo
      */
     public void setInitialPosition() {
         servo.setPosition(initialPosition);
+    }
+
+    private Optional<Double> getServoPositionWhileMotion(double targetPosition) {
+        Instant now = Instant.now();
+
+        Duration movementDuration = estimateTimeToPosition(targetPosition);
+
+        Instant movementEndTime = movementStartTime.add(movementDuration);
+        if (now.isAfter(movementEndTime))
+            return Optional.of(targetPosition);
+        else
+            return Optional.of(previousServoPosition + now.since(movementStartTime).toSeconds() * 415 * Math.signum(targetPosition - previousServoPosition));
+    }
+
+    private Duration estimateTimeToPosition(double targetServoPosition) {
+        double previousPosition;
+        if (previousServoPosition == null) {
+            double leftSideDistance = Math.abs(targetServoPosition - 0);
+            double rightSideDistance = Math.abs(targetServoPosition - 2 * Math.PI);
+
+            previousPosition = leftSideDistance > rightSideDistance ? 0 : 2 * Math.PI;
+        } else {
+            previousPosition = previousServoPosition;
+        }
+
+        return Duration.ofSeconds(Math.abs(targetServoPosition - previousPosition) / 415);
+    }
+
+    private void setTargetServoPosition0(double targetPosition) {
+        conservativelySetPreviousPosition(targetPosition);
+
+        if (targetPosition < 0 - 1e-6 || targetPosition > 1 + 1e-6)
+            throw new IllegalArgumentException("Servo position out of range: " + targetPosition);
+
+        this.movementStartTime = Instant.now();
+        servo.setPosition(targetPosition);
+    }
+
+    private void conservativelySetPreviousPosition(double targetPosition) {
+        Optional<Double> currentPosition = getServoPositionWhileMotion(targetPosition);
+        this.previousServoPosition = currentPosition.orElseGet(() -> { // we don't know where the Servo is;  be conservative
+            // there are two worst cases:  the current Servo is at the start of its range, and the current Servo at the end.
+            // Find the longest-running of the two, given the target position
+            double leftSideDistance = Math.abs(targetPosition - 0);
+            double rightSideDistance = Math.abs(targetPosition - 2 * Math.PI);
+
+            return leftSideDistance > rightSideDistance ? 0 : 2 * Math.PI;
+        });
+    }
+
+    public void setPositionSynchronously(float position) throws InterruptedException {
+        lock.lockInterruptibly();
+        try {
+            setTargetServoPosition0((double) position);
+            Thread.sleep(estimateTimeToPosition((double) position).toMillis());
+        } finally {
+            lock.unlock();
+        }
     }
 }

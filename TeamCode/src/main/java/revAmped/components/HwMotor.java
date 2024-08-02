@@ -1,10 +1,19 @@
 package revAmped.components;
 
+import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_TO_POSITION;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
+import com.kuriosityrobotics.shuttle.Duration;
+import com.kuriosityrobotics.shuttle.HardwareTaskScope;
+import com.kuriosityrobotics.shuttle.Instant;
+import com.kuriosityrobotics.shuttle.PreemptibleLock;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import java.util.concurrent.TimeoutException;
+
+import revAmped.config.CenterStageConstants;
 
 /**
  * Created by zwang on 2/7/2016.
@@ -143,5 +152,54 @@ public class HwMotor
      */
     public int getTargetPosition() {
         return motor.getTargetPosition() - encoderBase;
+    }
+
+
+    public void runToPositionSynchronous (int targetPosition, int distanceFromTarget, Duration timeout) throws InterruptedException, TimeoutException {
+        PreemptibleLock lock = new PreemptibleLock();
+
+        lock.lockInterruptibly();
+        try {
+            motor.setTargetPosition(targetPosition);
+            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            motor.setPower(1f);
+
+            Instant startTime = Instant.now();
+            while (!isMotorReached(distanceFromTarget)) {
+                if (Instant.now().since(startTime).isGreaterThan(timeout))
+                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
+
+                Thread.sleep(30);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void runToPositionWithMinTargetBlocking (int targetPosition, int distanceFromTarget, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
+       if (motor.getCurrentPosition() < continuePosition) {runToPositionSynchronous(continuePosition, 0, timeout);}
+        runToPosition(targetPosition);
+    }
+
+    public void runToPositionWithDistToTargetBlocking (int targetPosition, int distanceFromTarget, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
+        if (Math.abs(motor.getCurrentPosition() - targetPosition) < Math.abs(continuePosition - targetPosition)) {
+            runToPositionSynchronous((int) (targetPosition-continuePosition*Math.signum(targetPosition - motor.getCurrentPosition())), 0, timeout);
+        }
+        runToPosition(targetPosition);
+    }
+
+    public boolean isMotorReached (int distanceFromTarget) {
+        if (Math.abs(motor.getCurrentPosition() - motor.getTargetPosition()) <= distanceFromTarget) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void runToPosition (int targetPosition) {
+        motor.setTargetPosition(targetPosition);
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPower(1f);
     }
 }
