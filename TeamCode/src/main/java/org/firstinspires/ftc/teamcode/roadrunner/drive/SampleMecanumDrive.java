@@ -34,11 +34,13 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceBuilder;
@@ -48,6 +50,8 @@ import org.firstinspires.ftc.teamcode.roadrunner.util.LynxModuleUtil;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import revAmped.components.Button;
 
 /*
  * Simple mecanum drive hardware implementation for REV hardware.
@@ -361,5 +365,85 @@ public class SampleMecanumDrive extends MecanumDrive {
      */
     public void resetWithIMUHeading() {
         this.setPoseEstimate(new Pose2d(getPoseEstimate().vec(), getIMUHeading()));
+    }
+
+    public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ) {
+        double x,y,rx;
+
+        if (Math.abs(gamepad1.left_stick_y) > DZ) {
+            y = -0.5*Math.tan(gamepad1.left_stick_y*1.12); // Remember, this is reversed!
+        } else {
+            y = 0;
+        }
+
+        if (Math.abs(gamepad1.left_stick_x) > DZ) {
+            x = 0.5*Math.tan(gamepad1.left_stick_x*1.12);
+        } else {
+            x = 0;
+        }
+
+        if (Math.abs(gamepad1.right_stick_x) > DZ) {
+            rx = 0.5*Math.tan(gamepad1.right_stick_x*1.12);
+        } else {
+            rx = 0;
+        }
+
+        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+        double frontLeftPow = (y + x + rx) / denominator;
+        double backLeftPow = (y - x + rx) / denominator;
+        double frontRightPow = (y - x - rx) / denominator;
+        double backRightPow = (y + x - rx) / denominator;
+
+        leftFront.setPower(slowMode ? slowMult * frontLeftPow : frontLeftPow);
+        leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
+        rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
+        rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
+    }
+
+    public void arcadeDrive (Gamepad gamepad1, boolean slowMode, double DZ) {
+        arcadeDrive(gamepad1, slowMode, 0.5, 0.15);
+    }
+
+    public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {
+        float x1 = gamepad1.left_stick_x;
+        float y1 = -gamepad1.left_stick_y;
+        float x2 = gamepad1.right_stick_x;
+        float y2 = -gamepad1.right_stick_y;
+
+        x1 = Button.scaleInput(x1);
+        x2 = Button.scaleInput(x2);
+        y1 = Button.scaleInput(y1);
+        y2 = Button.scaleInput(y2);
+
+        // drive
+        if (slowMode == true) {
+            x1 = Range.clip(x1 * slowMult, -1f, 1f);
+            x2 = Range.clip(x2 * slowMult, -1f, 1f);
+            y1 = Range.clip(y1 * slowMult, -1f, 1f);
+            y2 = Range.clip(y2 * slowMult, -1f, 1f);
+        }
+
+        //strafe
+        if ((Math.abs(y1) < Math.abs(x1) && Math.abs(y2) < Math.abs(x2)) || (Math.abs(y1) < Math.abs(x1) && x2 == 0) || (Math.abs(y2) < Math.abs(x2) && x1 == 0)) {
+            if (Math.abs(x1) >= DZ || Math.abs(x2) >= DZ) {
+                float avg = (x1 + x2) / 2f;
+                setStrafePower(avg, avg);
+            } else {
+                setPower(0f,0f);
+            }
+        }
+
+        //straight tank and turning
+        else {
+            if (Math.abs(y1) >= DZ || Math.abs(y2) >= DZ) {
+                setPower(y1, y2);
+            } else {
+                setPower(0f,0f);
+            }
+        }
+    }
+
+    public void tankDrive(Gamepad gamepad1, boolean slowMode, double DZ) {
+        tankDrive(gamepad1, slowMode, 0.5f, DZ);
     }
 }

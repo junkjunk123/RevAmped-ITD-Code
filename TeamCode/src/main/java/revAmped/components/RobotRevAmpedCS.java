@@ -77,6 +77,17 @@ public class RobotRevAmpedCS {
             "green",
     };
     public final HwLed[] leds = new HwLed[5];
+
+    public enum CycleState {
+        Intake,
+        Rest,
+        Depo
+    }
+
+    public CycleState cycleState = CycleState.Intake;
+
+    public boolean pixelsInRobot = false;
+
     public RobotRevAmpedCS(OpMode op) {
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;

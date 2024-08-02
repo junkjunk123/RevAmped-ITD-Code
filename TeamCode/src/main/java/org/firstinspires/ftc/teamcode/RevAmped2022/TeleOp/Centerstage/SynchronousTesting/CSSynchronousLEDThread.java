@@ -1,15 +1,15 @@
-package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp;
+package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.SynchronousTesting;
 
 import static java.lang.Thread.sleep;
 
 import revAmped.components.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
-public class LEDThreadCS implements Runnable {
+public class CSSynchronousLEDThread implements Runnable {
 
     public RobotRevAmpedCS robot;
     public volatile boolean running = true;
-    public LEDThreadCS (RobotRevAmpedCS robotRevAmpedCS) {
+    public CSSynchronousLEDThread (RobotRevAmpedCS robotRevAmpedCS) {
         robot = robotRevAmpedCS;
     }
     @Override
@@ -17,20 +17,13 @@ public class LEDThreadCS implements Runnable {
 
         while (running) {
             //green
-            if(CSTeleOp.sensorThreadCS.pixelinrobot == true){
+            if(robot.pixelsInRobot){
                 robot.leds[0].on();
             } else{
                 robot.leds[0].off();
             }
 
-            if (CSTeleOp.sensorThreadCS.distancefrombackboard < CenterStageConstants.maxdistance){
-                robot.leds[2].on();
-            } else {
-                robot.leds[2].off();
-            }
-
             robot.leds[0].draw();
-            robot.leds[2].draw();
 
             try {
                 sleep(200);

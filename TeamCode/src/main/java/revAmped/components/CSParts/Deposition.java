@@ -14,6 +14,7 @@ public class Deposition {
 
     private volatile boolean adjustMode = false;
     private volatile boolean droppable = false;
+    public volatile boolean isAdjustModeOn = false;
 
     public Deposition (RobotRevAmpedCS robot) {
         this.robot = robot;
@@ -35,7 +36,7 @@ public class Deposition {
     }
 
     public void dropLeft() throws InterruptedException {
-        if (droppable) {
+        if (droppable && !isAdjustModeOn) {
             robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
         } else {
             throw new IllegalStateException("not droppable");
@@ -43,7 +44,7 @@ public class Deposition {
     }
 
     public void dropRight() throws InterruptedException {
-        if (droppable) {
+        if (droppable && !isAdjustModeOn) {
             robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
         } else {
             throw new IllegalStateException("not droppable");
@@ -51,7 +52,7 @@ public class Deposition {
     }
 
     public void dropBoth() throws InterruptedException {
-        if (droppable) {
+        if (droppable && !isAdjustModeOn) {
             robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
             robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
         } else {
@@ -60,7 +61,7 @@ public class Deposition {
     }
 
     public void turnLeft() throws InterruptedException {
-        if (adjustMode) {
+        if (adjustMode && !isAdjustModeOn) {
             robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT);
             robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
         } else {
@@ -69,7 +70,7 @@ public class Deposition {
     }
 
     public void turnRight() throws InterruptedException {
-        if (adjustMode) {
+        if (adjustMode && !isAdjustModeOn) {
             robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_RIGHT);
             robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
         } else {
@@ -78,7 +79,7 @@ public class Deposition {
     }
 
     public void turnLeftExtreme() throws InterruptedException {
-        if (adjustMode) {
+        if (adjustMode && !isAdjustModeOn) {
             robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
             robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
         } else {
@@ -87,7 +88,7 @@ public class Deposition {
     }
 
     public void turnRightExtreme() throws InterruptedException {
-        if (adjustMode) {
+        if (adjustMode && !isAdjustModeOn) {
             robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_RIGHT_EXTREME);
             robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
         } else {
@@ -97,10 +98,13 @@ public class Deposition {
 
     public void adjustPixels() throws InterruptedException {
         if (adjustMode) {
-            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
-            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
+            if (!isAdjustModeOn){
+                robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                robot.twoBar.setPosition(CenterStageConstants.TWOBAR_FIXED);
 
-            droppable = false;
+                isAdjustModeOn = false;
+                droppable = false;
+            }
         } else {
             throw new IllegalStateException("not in adjustmode for pixel fixer");
         }
@@ -120,6 +124,8 @@ public class Deposition {
         if (adjustMode) {
             robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO);
             robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_MIDDLE);
+
+            isAdjustModeOn = false;
         } else {
             throw new IllegalStateException("not in adjustmode for twobar going to depo");
         }
@@ -131,6 +137,7 @@ public class Deposition {
         robot.slides.runToPositionSynchronous(target, Duration.ofSeconds(5));
 
         adjustMode = false;
+        isAdjustModeOn = false;
         droppable = false;
 
         robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
