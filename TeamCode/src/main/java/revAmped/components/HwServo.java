@@ -3,10 +3,14 @@ package revAmped.components;
 import com.kuriosityrobotics.shuttle.Duration;
 import com.kuriosityrobotics.shuttle.Instant;
 import com.kuriosityrobotics.shuttle.PreemptibleLock;
+import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import java.util.Optional;
+import java.util.concurrent.TimeoutException;
 
 /**
  * Created by zwang on 2/7/2016.
@@ -135,6 +139,40 @@ public class HwServo
             Thread.sleep(estimateTimeToPosition((double) position).toMillis());
         } finally {
             lock.unlock();
+        }
+    }
+
+    public void setPositionSynchronouslyWithVoltageSensor(float position, AnalogInput voltageSensor, float targetVoltage, boolean overTargetWanted, Duration timeout) throws InterruptedException, TimeoutException {
+        lock.lockInterruptibly();
+        try {
+            servo.setPosition(position);
+
+            Instant startTime = Instant.now();
+            while (!isServoReached(voltageSensor, targetVoltage, overTargetWanted)) {
+                if (Instant.now().since(startTime).isGreaterThan(timeout))
+                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
+
+                Thread.sleep(30);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public boolean isServoReached(AnalogInput voltageSensor, float targetVoltage, boolean overTargetWanted) {
+        if (overTargetWanted) {
+            if (voltageSensor.getVoltage() >= targetVoltage) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
+            if (voltageSensor.getVoltage() <= targetVoltage) {
+                return true;
+            } else {
+                return false;
+            }
         }
     }
 }

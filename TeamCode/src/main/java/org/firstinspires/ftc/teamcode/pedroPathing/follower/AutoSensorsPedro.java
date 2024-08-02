@@ -78,6 +78,12 @@ public class AutoSensorsPedro implements Runnable {
         if (webcam_adjust) {
             telemetryAprilTag();
         }
+
+        try {
+            Thread.sleep(200);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 

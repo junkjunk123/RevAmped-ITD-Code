@@ -24,6 +24,8 @@ public class HwMotor
     private DcMotor motor;
     private int encoderBase = 0;
 
+    PreemptibleLock lock = new PreemptibleLock();
+
     /**
      * initialize the motor
      * @param hardwareMap HardwareMap to get motor from
@@ -156,8 +158,6 @@ public class HwMotor
 
 
     public void runToPositionSynchronous (int targetPosition, int distanceFromTarget, Duration timeout) throws InterruptedException, TimeoutException {
-        PreemptibleLock lock = new PreemptibleLock();
-
         lock.lockInterruptibly();
         try {
             motor.setTargetPosition(targetPosition);

@@ -40,6 +40,9 @@ public class CSSynchronousTeleOp extends OpMode {
 
     SampleMecanumDrive drive;
 
+    boolean resetNeeded = false;
+    float currentPower;
+
     boolean slowmode;
 
     @Override
@@ -227,9 +230,11 @@ public class CSSynchronousTeleOp extends OpMode {
         }
 
         if (gamepad2.right_bumper) {
-            float currentPower = robot.intake.getPower();
+            currentPower = robot.intake.getPower();
             ses.submit(() -> {intake.outTake(); return null;});
-            Delays.waitUntil(!gamepad2.right_bumper);
+            resetNeeded = true;
+            robot.intake.setPower(currentPower);
+        } else if (resetNeeded) {
             robot.intake.setPower(currentPower);
         }
 

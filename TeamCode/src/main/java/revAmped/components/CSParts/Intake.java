@@ -57,13 +57,12 @@ public class Intake {
         }
     }
 
-    public void transfer() throws InterruptedException {
-        robot.intakeTilt.setPositionSynchronously(CenterStageConstants.INTAKE_TILT_UP);
-        robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+    public void transfer() throws InterruptedException, TimeoutException {
         if (robot.hslides.getTargetPosition() != 0 || robot.hslides.getCurrentPosition() != 0) {
             robot.hslides.runToInitWithoutEncoder(robot.hSwitch, false);
         }
-        Delays.waitUntil(robot.intakeTwoBarAnalog.getVoltage() >= CenterStageConstants.MINIMUM_INTAKE_TWOBAR_VOLTAGE);
+        robot.intakeTilt.setPositionSynchronously(CenterStageConstants.INTAKE_TILT_UP);
+        robot.intakeTwoBar.setPositionSynchronouslyWithVoltageSensor(CenterStageConstants.INTAKE_TWOBAR_IN, robot.intakeTwoBarAnalog, CenterStageConstants.MINIMUM_INTAKE_TWOBAR_VOLTAGE, true, Duration.ofSeconds(2));
         robot.intakeTilt.setPositionSynchronously(CenterStageConstants.INTAKE_TILT_DEPO);
         openIntakeDoor();
         Thread.sleep(750);
