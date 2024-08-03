@@ -234,4 +234,22 @@ public class HwMotor
             }
         }
     }
+
+    public void runToInitWithoutEncoderSynchronous (HwSwitch limitSwitch, boolean switchValuesNotInverted, Duration timeout) throws InterruptedException, TimeoutException{
+        lock.lockInterruptibly();
+        try {
+            motor.setPower(-1f);
+
+            Instant startTime = Instant.now();
+            while (!limitSwitch.isTouch()) {
+                if (Instant.now().since(startTime).isGreaterThan(timeout))
+                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
+
+                Thread.sleep(30);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
 }
