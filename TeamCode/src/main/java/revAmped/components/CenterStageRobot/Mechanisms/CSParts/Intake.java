@@ -1,12 +1,10 @@
-package revAmped.components.CSParts;
+package revAmped.components.CenterStageRobot.Mechanisms.CSParts;
 
 import com.kuriosityrobotics.shuttle.Duration;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import java.util.concurrent.TimeoutException;
 
-import revAmped.components.Delays;
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 import revAmped.purepursuit.util.Range;
 

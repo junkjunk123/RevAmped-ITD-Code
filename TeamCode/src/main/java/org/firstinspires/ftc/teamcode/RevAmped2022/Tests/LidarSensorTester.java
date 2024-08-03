@@ -6,8 +6,6 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-import revAmped.components.RobotRevAmpedCS;
-
 @TeleOp(name = "LidarSensorTester", group = "Test")
 //@Disabled
 public class LidarSensorTester extends LinearOpMode {

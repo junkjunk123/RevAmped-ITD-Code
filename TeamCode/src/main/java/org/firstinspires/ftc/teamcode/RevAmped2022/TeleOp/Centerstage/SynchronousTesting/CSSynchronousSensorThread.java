@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.Synchrono
 
 import static java.lang.Thread.sleep;
 
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 public class CSSynchronousSensorThread implements Runnable {
 

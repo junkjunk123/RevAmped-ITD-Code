@@ -6,7 +6,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 public class AutoSensorsPedro implements Runnable {
 

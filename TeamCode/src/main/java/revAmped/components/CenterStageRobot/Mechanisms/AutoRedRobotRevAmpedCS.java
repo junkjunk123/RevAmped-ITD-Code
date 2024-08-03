@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.CenterStageRobot.Mechanisms;
 
 import com.qualcomm.hardware.bosch.BHI260IMU;
 import com.qualcomm.hardware.lynx.LynxModule;
@@ -17,6 +17,9 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.components.HwMotor;
+import revAmped.components.HwServo;
+import revAmped.components.HwSwitch;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.components.HwLed;
 

@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.Button;
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS TeleOp", group = "Game")
@@ -199,6 +199,7 @@ public class CSTeleOp extends OpMode {
     double x,y,rx;
     boolean intakestop = false;
     boolean dontbringtiltup = false;
+    boolean firstcycle = true;
     @Override
     public void init() {
 
@@ -899,6 +900,11 @@ public class CSTeleOp extends OpMode {
             currentIntakeTwoBar = IntakeTwoBarState.STACK5AND4;
             currentTilt = TiltState.STACK5AND4;
             currentIntake = IntakeState.FORWARD;
+        }
+
+        if (firstcycle) {
+            telemetry.addData("Cycle Time", System.currentTimeMillis() - timestamp);
+            firstcycle = false;
         }
     }
     @Override

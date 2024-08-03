@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.CenterStageRobot.Mechanisms;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.qualcomm.hardware.bosch.BHI260IMU;
@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -17,12 +16,13 @@ import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
-import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import revAmped.GVF.MathFunctions;
+import revAmped.components.HwMotor;
+import revAmped.components.HwServo;
+import revAmped.components.HwSwitch;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.components.HwLed;
 

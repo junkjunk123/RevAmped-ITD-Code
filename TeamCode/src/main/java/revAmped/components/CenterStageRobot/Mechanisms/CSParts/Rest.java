@@ -1,6 +1,6 @@
-package revAmped.components.CSParts;
+package revAmped.components.CenterStageRobot.Mechanisms.CSParts;
 
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 public class Rest {

@@ -18,7 +18,7 @@ import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 
-import revAmped.components.AutoRedRobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.AutoRedRobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 @Autonomous(group = "drive")

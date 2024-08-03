@@ -20,7 +20,7 @@ import java.util.List;
 
 import revAmped.components.Button;
 import revAmped.components.HwServo;
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.components.ServoTestInfo;
 import revAmped.config.CenterStageConstants;
 

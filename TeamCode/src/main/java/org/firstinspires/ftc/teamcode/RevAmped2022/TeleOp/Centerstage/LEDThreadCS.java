@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage;
 
 import static java.lang.Thread.sleep;
 
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 public class LEDThreadCS implements Runnable {

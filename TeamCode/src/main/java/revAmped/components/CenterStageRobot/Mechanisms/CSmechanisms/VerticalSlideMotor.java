@@ -1,4 +1,4 @@
-package revAmped.components.CSmechanisms.ShuttleTesting;
+package revAmped.components.CenterStageRobot.Mechanisms.CSmechanisms;
 
 import com.kuriosityrobotics.shuttle.hardware.LinearMotorControl;
 
@@ -47,7 +47,7 @@ public class VerticalSlideMotor extends LinearMotorControl {
 
     @Override
     public double getVelocityMeters() {
-        return 0;
+        return motor.getVelocity() / TICKS_PER_METER;
     }
 
     public boolean switchIsPressed() {

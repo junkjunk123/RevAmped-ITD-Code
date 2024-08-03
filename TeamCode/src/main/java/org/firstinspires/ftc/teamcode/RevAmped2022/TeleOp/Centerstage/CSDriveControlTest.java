@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
 import revAmped.components.Button;
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS Drive Controls Test", group = "Game")
 public class CSDriveControlTest extends OpMode{

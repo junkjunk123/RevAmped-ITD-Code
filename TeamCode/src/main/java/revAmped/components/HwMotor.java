@@ -1,19 +1,20 @@
 package revAmped.components;
 
-import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_TO_POSITION;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import com.kuriosityrobotics.shuttle.Duration;
-import com.kuriosityrobotics.shuttle.HardwareTaskScope;
 import com.kuriosityrobotics.shuttle.Instant;
 import com.kuriosityrobotics.shuttle.PreemptibleLock;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 import java.util.concurrent.TimeoutException;
-
-import revAmped.config.CenterStageConstants;
 
 /**
  * Created by zwang on 2/7/2016.
@@ -21,7 +22,7 @@ import revAmped.config.CenterStageConstants;
 public class HwMotor
     extends HwDevice {
 
-    private DcMotor motor;
+    private DcMotorEx motor;
     private int encoderBase = 0;
 
     PreemptibleLock lock = new PreemptibleLock();
@@ -57,7 +58,7 @@ public class HwMotor
         throws IllegalArgumentException
     {
         super(id);
-        this.motor = hardwareMap.dcMotor.get(id);
+        this.motor = hardwareMap.get(DcMotorEx.class, id);
         this.motor.setDirection(direction);
         this.motor.setMode(runMode);
         this.motor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
@@ -251,5 +252,25 @@ public class HwMotor
         } finally {
             lock.unlock();
         }
+    }
+
+    public double getVelocity() {
+        return motor.getVelocity();
+    }
+
+    public double getAngularVelocityRadians() {
+        return motor.getVelocity(AngleUnit.RADIANS);
+    }
+
+    public double getAngularVelocityDegrees() {
+        return motor.getVelocity(AngleUnit.DEGREES);
+    }
+
+    public double getCurrentAmps() {
+        return motor.getCurrent(CurrentUnit.AMPS);
+    }
+
+    public PIDFCoefficients getPIDFCoefficients(){
+        return motor.getPIDFCoefficients(RUN_USING_ENCODER);
     }
 }

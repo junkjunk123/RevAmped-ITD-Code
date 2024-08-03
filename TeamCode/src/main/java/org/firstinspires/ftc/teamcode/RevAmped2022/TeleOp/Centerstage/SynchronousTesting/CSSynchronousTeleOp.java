@@ -5,22 +5,16 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.LEDThreadCS;
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.SensorThreadCS;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
-import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 
-import revAmped.components.CSParts.Deposition;
-import revAmped.components.CSParts.Intake;
-import revAmped.components.CSParts.Rest;
+import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Deposition;
+import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Intake;
+import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Rest;
 
-import revAmped.components.Delays;
 import revAmped.components.Gamepads;
-import revAmped.components.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CSSynchronousTeleOp", group = "Game")
@@ -44,6 +38,9 @@ public class CSSynchronousTeleOp extends OpMode {
     float currentPower;
 
     boolean slowmode;
+
+    long timestamp = 0;
+    boolean firstcycle = true;
 
     @Override
     public void init() {
@@ -76,6 +73,8 @@ public class CSSynchronousTeleOp extends OpMode {
 
     @Override
     public void loop() {
+        timestamp = System.currentTimeMillis();
+
         robot.clearBulkCache();
 
         Gamepads.updateGamepads(gamepadPrevious1, gamepadPrevious2, gamepad1, gamepad2);
@@ -240,6 +239,11 @@ public class CSSynchronousTeleOp extends OpMode {
 
         if (gamepad2.left_stick_button) {
             ses.submit(() -> {intake.outTake1(); return null;});
+        }
+
+        if (firstcycle) {
+            firstcycle = false;
+            telemetry.addData("Cycle Time", System.currentTimeMillis() - timestamp);
         }
     }
 

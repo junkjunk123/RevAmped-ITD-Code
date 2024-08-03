@@ -1,5 +1,7 @@
 package revAmped.components;
 
+import android.util.Log;
+
 /**
  * General Button definitions
  */
@@ -18,6 +20,9 @@ public class Button
 
     public static final int BTN_PRESS_INTERVAL = 250; // milliseconds
     public static final float TRIGGER_THRESHOLD = (float)0.75;
+
+    boolean lastButton = false;
+    boolean isToggled = false;
 
     public long lastPressTime;
 
@@ -202,5 +207,56 @@ public class Button
         }
 
         return Math.signum(fVal) * fScale;
+    }
+
+    public boolean isClicked(boolean button) {
+        boolean a = button && !lastButton;
+        lastButton = button;
+        return a;
+    }
+
+    public boolean isToggled(boolean button) {
+        if (isClicked(button)) {
+            isToggled = !isToggled;
+        }
+        return isToggled;
+    }
+
+    long startOfButtonHeld = System.currentTimeMillis();
+
+    public boolean isHeld(boolean button, double milliseconds) {
+        if (button) {
+            if (System.currentTimeMillis() - startOfButtonHeld > milliseconds) {
+                return true;
+            }
+        } else {
+            startOfButtonHeld = System.currentTimeMillis();
+        }
+        return false;
+    }
+
+    boolean isBeingHeld = false;
+
+    public boolean isReleased(boolean button) {
+        if (isBeingHeld && !button) {
+            isBeingHeld = false;
+            return true;
+        }
+        isBeingHeld = button;
+        return false;
+    }
+
+    boolean previousLoopIsHeld = false;
+
+    public boolean releasedAndNotHeldPreviously(boolean button, double holdTime) {
+        boolean isReleased = isReleased(button);
+        if (isReleased && !previousLoopIsHeld) {
+            Log.e("isReleased", isReleased + "");
+            previousLoopIsHeld = isHeld(button, holdTime);
+            return true;
+        }
+
+        previousLoopIsHeld = isHeld(button, holdTime);
+        return false;
     }
 }
