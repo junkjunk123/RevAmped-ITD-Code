@@ -5,12 +5,13 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.localizers.ThreeWheelLocalizer;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilter;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilterParameters;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.AutoSensors;
 
 /**
  * This is the PoseUpdater class. This class handles getting pose data from the localizer and returning
@@ -50,7 +51,12 @@ public class PoseUpdater {
     public boolean useKalmanX = false;
     KalmanFilter filter_x;
 
-    double distanceRightSensorToCenter = 6.5;
+    public boolean useKalmanWebcam = false;
+    KalmanFilter filter_webcam_x, filter_webcam_y, filter_webcam_heading;
+
+    private double distanceRightSensorToCenter = 6.5;
+
+    CSAutoSensorsPedro autoSensors;
 
     /**
      * Creates a new PoseUpdater from a HardwareMap and a Localizer.
@@ -58,6 +64,17 @@ public class PoseUpdater {
      * @param hardwareMap the HardwareMap
      * @param localizer the Localizer
      */
+    public PoseUpdater(HardwareMap hardwareMap, Localizer localizer, CSAutoSensorsPedro autoSensors) {
+        this.hardwareMap = hardwareMap;
+        this.autoSensors = autoSensors;
+
+        for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
+            module.setBulkCachingMode(LynxModule.BulkCachingMode.AUTO);
+        }
+
+        this.localizer = localizer;
+    }
+
     public PoseUpdater(HardwareMap hardwareMap, Localizer localizer) {
         this.hardwareMap = hardwareMap;
 
@@ -73,12 +90,19 @@ public class PoseUpdater {
      *
      * @param hardwareMap the HardwareMap
      */
-    public PoseUpdater(HardwareMap hardwareMap) {
+    public PoseUpdater(HardwareMap hardwareMap, CSAutoSensorsPedro autoSensors) {
         // TODO: replace the second argument with your preferred localizer
-        this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
+        this(hardwareMap, new ThreeWheelLocalizer(hardwareMap), autoSensors);
 
         KalmanFilterParameters param = new KalmanFilterParameters(6, 1);
         filter_x = new KalmanFilter(param);
+        filter_webcam_heading = new KalmanFilter(param);
+        filter_webcam_x = new KalmanFilter(param);
+        filter_webcam_y = new KalmanFilter(param);
+    }
+
+    public PoseUpdater(HardwareMap hardwareMap) {
+        this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
     }
 
     /**
@@ -200,9 +224,23 @@ public class PoseUpdater {
     }
 
     public double applyKalmanX(Pose currentPose) {
-        filter_x.update((AutoSensorsPedro.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(currentPose.getHeading())),Math.abs(Math.cos(currentPose.getHeading())))
-                - (AutoSensorsPedro.rightdistanceprevious + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(previousPose.getHeading())),Math.abs(Math.cos(previousPose.getHeading()))),currentPose.getX());
+        filter_x.update(currentPose.getX() - previousPose.getX(), (autoSensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(currentPose.getHeading())),Math.abs(Math.cos(currentPose.getHeading()))));
         return filter_x.getState();
+    }
+
+    public double applyKalmanWebcamX (Pose currentPose) {
+        filter_webcam_x.update(currentPose.getX() - previousPose.getX(), autoSensors.xpos);
+        return filter_webcam_x.getState();
+    }
+
+    public double applyKalmanWebcamY (Pose currentPose) {
+        filter_webcam_y.update(currentPose.getY() - previousPose.getY(), autoSensors.ypos);
+        return filter_webcam_y.getState();
+    }
+
+    public double applyKalmanWebcamHeading (Pose currentPose) {
+        filter_webcam_heading.update(currentPose.getHeading() - previousPose.getHeading(), autoSensors.headingpos);
+        return filter_webcam_heading.getState();
     }
 
     /**
@@ -216,15 +254,24 @@ public class PoseUpdater {
         if (currentPose == null) {
             currentPose = localizer.getPose();
             currentPose = applyOffset(currentPose);
-            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
+            if (useKalmanX && autoSensors.rightdistance > 0.0) {
                 currentPose.setX(applyKalmanX(currentPose));
+            } else {
+                filter_x.reset();
             }
+
+            if (useKalmanWebcam && autoSensors.webcam_target_found) {
+                currentPose.setX(applyKalmanWebcamX(currentPose));
+                currentPose.setY(applyKalmanWebcamY(currentPose));
+                currentPose.setHeading(applyKalmanWebcamHeading(currentPose));
+            } else {
+                filter_webcam_heading.reset();
+                filter_webcam_y.reset();
+                filter_x.reset();
+            }
+
             return currentPose;
         } else {
-            currentPose = applyOffset(currentPose);
-            if (useKalmanX && AutoSensorsPedro.rightdistance > 0.0 && AutoSensorsPedro.rightdistanceprevious > 0.0) {
-                currentPose.setX(applyKalmanX(currentPose));
-            }
             return currentPose;
         }
     }

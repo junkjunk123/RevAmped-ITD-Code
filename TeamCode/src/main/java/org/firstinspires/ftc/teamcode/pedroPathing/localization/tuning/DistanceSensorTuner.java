@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.pedroPathing.localization.tuning;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
@@ -30,11 +32,8 @@ public class DistanceSensorTuner extends OpMode {
      */
     @Override
     public void init() {
-        poseUpdater = new PoseUpdater(hardwareMap);
-
         robot = new RobotRevAmpedCS(this);
-
-
+        poseUpdater = new PoseUpdater(hardwareMap);
     }
 
     /**

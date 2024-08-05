@@ -9,7 +9,8 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -42,7 +43,6 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
     private Path scoreSpikeMark, adjustHeadingFromSpikeMark, backDropToDepo, drop_to_park;
     private PathChain initialScoreOnBackdrop, dropToSpike;
     public static double distanceRightSensorToCenter = 6.5;
-    public AutoSensorsPedro sensors;
 
 
     private Pose spikeMarkGoalPose, initialBackdropGoalPose;
@@ -92,7 +92,6 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
             robot = null;
         }
         follower = new Follower(hardwareMap);
-        sensors = new AutoSensorsPedro(robot, null);
         // Camera Init
         int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
         webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
@@ -362,11 +361,11 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
                             waitTimer1.reset();
                         } else {
                             isCycle++;
-                            if (sensors.right_sensor_x) {
+                            if (follower.sensors.right_sensor_x && follower.sensors.rightdistance > 0) {
                                 Pose currentPose = follower.getPose();
                                 double currentHeading = currentPose.getHeading();
                                 double x_dist =
-                                  (sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
+                                  (follower.sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
                                 follower.setXOffset(x_dist - currentPose.getX());
                             }
                             follower.followPath(dropToSpike);

@@ -10,7 +10,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -47,7 +47,6 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
     private PathChain initialScoreOnBackdrop, dropToSpike;
     public static double distanceRightSensorToCenter = 6.5;
     public static double distanceWebcamToCenter = 6.5;
-    public AutoSensorsPedro sensors;
     /**
      * The variable to store our instance of the AprilTag processor.
      */
@@ -107,8 +106,6 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
         }
         follower = new Follower(hardwareMap);
         // Camera Init
-        initAprilTag();
-        sensors = new AutoSensorsPedro(robot, aprilTag);
 
 
         //setup default value for pathplaning
@@ -271,7 +268,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.WAIT1;
                         follower.followPath(initialScoreOnBackdropWall);
-                        sensors.right_sensor_x = true;
+                        follower.sensors.right_sensor_x = true;
                     }
                     break;
 
@@ -280,8 +277,8 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
-                        sensors.right_sensor_x = false;
-                        sensors.webcam_adjust = true;
+                        follower.sensors.right_sensor_x = false;
+                        follower.sensors.webcam_adjust = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
@@ -291,7 +288,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
-                        sensors.webcam_adjust = false;
+                        follower.sensors.webcam_adjust = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;
@@ -329,7 +326,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT5;
-                        sensors.right_sensor_x = true;
+                        follower.sensors.right_sensor_x = true;
                         follower.followPath(backDropWallToSpikeDrop);
                     }
                     break;
@@ -338,7 +335,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT6;
-                        sensors.right_sensor_x = false;
+                        follower.sensors.right_sensor_x = false;
                         follower.followPath(spikeDropToSpike);
                     }
                     break;
@@ -369,7 +366,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
     }
 
     private void updateDistanceSensor() {
-        if (sensors.right_sensor_x)  {
+        if (follower.sensors.right_sensor_x )  {
             follower.setUseKalmanX();
         } else {
             follower.setDontUseKalmanX();
@@ -378,11 +375,8 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
 
     private void updateWebcam() {
         Pose currentPose = follower.getPose();
-        if (sensors.webcam_adjust && sensors.webcam_target_found) {
-            double x_dist = (APRIL_TAG_X - sensors.webcamPose.x);
-            follower.setXOffset((x_dist - currentPose.getX()) * Math.abs(Math.sin(sensors.webcamPose.bearing)));
-            double y_dist = (sensors.webcamPose.y + distanceWebcamToCenter);
-            follower.setYOffset(((139-y_dist) - currentPose.getY()) * Math.abs(Math.cos(sensors.webcamPose.bearing)));
+        if (follower.sensors.webcam_adjust && follower.sensors.webcam_target_found) {
+            follower.setUseKalmanWebcamBack();
         }
    }
 

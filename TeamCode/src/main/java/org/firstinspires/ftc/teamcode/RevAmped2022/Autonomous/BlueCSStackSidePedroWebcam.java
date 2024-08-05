@@ -18,7 +18,7 @@ import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.AutoSensorsPedro;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -56,7 +56,6 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
     private PathChain initialScoreOnBackdrop, dropToSpike;
     public static double distanceRightSensorToCenter = 6.5;
     public static double distanceWebcamToCenter = 6.5;
-    public AutoSensorsPedro sensors;
     /**
      * The variable to store our instance of the AprilTag processor.
      */
@@ -116,9 +115,6 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
         }
         follower = new Follower(hardwareMap);
         // Camera Init
-        initAprilTag();
-        sensors = new AutoSensorsPedro(robot, aprilTag);
-
 
         //setup default value for pathplaning
         boolean isRed = false;
@@ -280,7 +276,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.WAIT1;
                         follower.followPath(initialScoreOnBackdropWall);
-                        sensors.right_sensor_x = true;
+                        follower.sensors.right_sensor_x = true;
                     }
                     break;
 
@@ -289,8 +285,8 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
-                        sensors.right_sensor_x = false;
-                        sensors.webcam_adjust = true;
+                        follower.sensors.right_sensor_x = false;
+                        follower.sensors.webcam_adjust = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
@@ -300,7 +296,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
-                        sensors.webcam_adjust = false;
+                        follower.sensors.webcam_adjust = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;
@@ -338,7 +334,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT5;
-                        sensors.right_sensor_x = true;
+                        follower.sensors.right_sensor_x = true;
                         follower.followPath(backDropWallToSpikeDrop);
                     }
                     break;
@@ -347,7 +343,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT6;
-                        sensors.right_sensor_x = false;
+                        follower.sensors.right_sensor_x = false;
                         follower.followPath(spikeDropToSpike);
                     }
                     break;
@@ -378,11 +374,11 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
     }
 
     private void updateDistanceSensor() {
-        if (sensors.right_sensor_x && (sensors.rightdistance > 0.0)) {
+        if (follower.sensors.right_sensor_x && (follower.sensors.rightdistance > 0.0)) {
             Pose currentPose = follower.getPose();
             double currentHeading = currentPose.getHeading();
-            //double x_dist = (sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
-            double x_dist = (sensors.rightdistance + distanceRightSensorToCenter);
+            //double x_dist = (follower.sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
+            double x_dist = (follower.sensors.rightdistance + distanceRightSensorToCenter);
             telemetry.addData("sRight", x_dist);
             telemetry.addData("pose.X", currentPose.getX());
             telemetry.update();
@@ -392,11 +388,11 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
     }
 
     private void updateWebcam() {
-        if (sensors.webcam_target_found) {
+        if (follower.sensors.webcam_target_found) {
             // Determine heading, range and Yaw (tag image rotation) error so we can use them to control the robot automatically.
-            double rangeError = (sensors.webcamPose.range - DESIRED_DISTANCE);
-            double headingError = sensors.webcamPose.bearing;
-            double yawError = sensors.webcamPose.yaw;
+            double rangeError = (follower.sensors.webcamPose.range - DESIRED_DISTANCE);
+            double headingError = follower.sensors.webcamPose.bearing;
+            double yawError = follower.sensors.webcamPose.yaw;
 
             // Use the speed and turn "gains" to calculate how we want the robot to move.
             double ddrive = com.qualcomm.robotcore.util.Range.clip(rangeError * SPEED_GAIN, -MAX_AUTO_SPEED, MAX_AUTO_SPEED);
@@ -457,60 +453,6 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
 
     }
 
-    private void initAprilTag() {
-
-        // Create the AprilTag processor.
-        aprilTag = new AprilTagProcessor.Builder()
-                //.setDrawAxes(false)
-                //.setDrawCubeProjection(false)
-                //.setDrawTagOutline(true)
-                // .setTagFamily(AprilTagProcessor.TagFamily.TAG_36h11)
-                .setTagLibrary(AprilTagGameDatabase.getCenterStageTagLibrary())
-                .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-
-                // == CAMERA CALIBRATION ==
-                // If you do not manually specify calibration parameters, the SDK will attempt
-                // to load a predefined calibration for your camera.
-                // get these values by running opencv-python, file name camera.py with 1280x720 res
-                .setLensIntrinsics(1046.846, 1108.509, 609.985, 675.995)
-                // ... these parameters are fx, fy, cx, cy.
-
-                .build();
-
-        // Create the vision portal by using a builder.
-        VisionPortal.Builder builder = new VisionPortal.Builder();
-
-        // Set the camera (webcam vs. built-in RC phone camera).
-//        if (USE_WEBCAM) {
-        builder.setCamera(hardwareMap.get(WebcamName.class, "webcam"));
-//        } else {
-//            builder.setCamera(BuiltinCameraDirection.BACK);
-//        }
-
-        // Choose a camera resolution. Not all cameras support all resolutions.
-        //builder.setCameraResolution(new Size(640, 480));
-
-        // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        //builder.enableCameraMonitoring(true);
-
-        // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
-
-        // Choose whether or not LiveView stops if no processors are enabled.
-        // If set "true", monitor shows solid orange screen if no processors enabled.
-        // If set "false", monitor shows camera view without annotations.
-        //builder.setAutoStopLiveView(false);
-
-        // Set and enable the processor.
-        builder.addProcessor(aprilTag);
-
-        // Build the Vision Portal, using the above settings.
-        visionPortal = builder.build();
-
-        // Disable or re-enable the aprilTag processor at any time.
-        //visionPortal.setProcessorEnabled(aprilTag, true);
-
-    }   // end method initAprilTag()
 
 }
 

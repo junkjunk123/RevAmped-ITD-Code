@@ -37,10 +37,13 @@ import org.firstinspires.ftc.teamcode.pedroPathing.util.Drawing;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.FilteredPIDFController;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.KalmanFilter;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.PIDFController;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.AutoSensors;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 /**
  * This is the Follower class. It handles the actual following of the paths and all the on-the-fly
@@ -134,6 +137,7 @@ public class Follower {
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 
+    public CSAutoSensorsPedro sensors;
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -141,6 +145,7 @@ public class Follower {
      */
     public Follower(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
+        sensors = new CSAutoSensorsPedro(hardwareMap);
         initialize();
     }
 
@@ -172,7 +177,7 @@ public class Follower {
      */
     public void initialize() {
         driveVectorScaler = new DriveVectorScaler(FollowerConstants.frontLeftVector);
-        poseUpdater = new PoseUpdater(hardwareMap);
+        poseUpdater = new PoseUpdater(hardwareMap, sensors);
 
         leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
@@ -936,6 +941,8 @@ public class Follower {
     public void setDontUseKalmanX() {
         poseUpdater.useKalmanX = false;
     }
+
+    public void setUseKalmanWebcamBack() {poseUpdater.useKalmanWebcam = true;}
 
     /**
      * This writes out information about the various motion Vectors to the Telemetry specified.
