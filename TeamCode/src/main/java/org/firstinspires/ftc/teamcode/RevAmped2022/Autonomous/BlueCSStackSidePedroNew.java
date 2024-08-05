@@ -370,9 +370,9 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
 
     private void updateDistanceSensor() {
         if (sensors.right_sensor_x)  {
-            follower.setUseKalman();
+            follower.setUseKalmanX();
         } else {
-            follower.setDontUseKalman();
+            follower.setDontUseKalmanX();
         }
     }
 

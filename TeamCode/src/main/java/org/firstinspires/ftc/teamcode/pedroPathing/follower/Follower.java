@@ -929,11 +929,11 @@ public class Follower {
         }
     }
 
-    public void setUseKalman() {
+    public void setUseKalmanX() {
         poseUpdater.useKalmanX = true;
     }
 
-    public void setDontUseKalman() {
+    public void setDontUseKalmanX() {
         poseUpdater.useKalmanX = false;
     }
 

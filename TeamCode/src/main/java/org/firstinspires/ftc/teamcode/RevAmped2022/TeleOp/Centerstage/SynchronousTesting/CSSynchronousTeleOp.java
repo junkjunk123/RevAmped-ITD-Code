@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.concurrent.ScheduledExecutorService;
 
+import revAmped.components.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Deposition;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Intake;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Rest;
@@ -40,7 +41,7 @@ public class CSSynchronousTeleOp extends OpMode {
     boolean slowmode;
 
     long timestamp = 0;
-    boolean firstcycle = true;
+    Button B_2 = new Button();
 
     @Override
     public void init() {
@@ -77,7 +78,8 @@ public class CSSynchronousTeleOp extends OpMode {
 
         robot.clearBulkCache();
 
-        Gamepads.updateGamepads(gamepadPrevious1, gamepadPrevious2, gamepad1, gamepad2);
+        gamepadPrevious1.copy(gamepad1);
+        gamepadPrevious2.copy(gamepad2);
 
         drive.arcadeDrive(gamepad1, slowmode, 0.15);
 
@@ -114,7 +116,7 @@ public class CSSynchronousTeleOp extends OpMode {
             ses.submit(() -> {rest.openIntakeDoor();return null;});
         }
 
-        if (gamepad2.b && !gamepadPrevious2.b) {
+        if (B_2.isClicked(gamepad2.b)) {
             if (robot.cycleState == RobotRevAmpedCS.CycleState.Depo) {
                 ses.submit(() -> {
                     deposition.dropRight();
@@ -122,6 +124,8 @@ public class CSSynchronousTeleOp extends OpMode {
                 });
             } else if (robot.cycleState == RobotRevAmpedCS.CycleState.Rest){
                 ses.submit(() -> {
+                    telemetry.addData("sent","sent");
+                    telemetry.update();
                     intake.intakeOnFloor();
                     return null;
                 });
@@ -214,7 +218,7 @@ public class CSSynchronousTeleOp extends OpMode {
             robot.slides.setPower(0f);
         }
 
-        if (!robot.slideSwitch.isTouch()) {
+        if (!robot.slideSwitch.isTouch() && !(robot.slides.getTargetPosition() > 0)) {
             robot.slides.setPower(0);
             robot.slides.resetPosition();
         }
@@ -241,10 +245,8 @@ public class CSSynchronousTeleOp extends OpMode {
             ses.submit(() -> {intake.outTake1(); return null;});
         }
 
-        if (firstcycle) {
-            firstcycle = false;
-            telemetry.addData("Cycle Time", System.currentTimeMillis() - timestamp);
-        }
+        telemetry.addData("CycleState",robot.cycleState);
+        telemetry.update();
     }
 
     public void stop() {

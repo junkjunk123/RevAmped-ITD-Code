@@ -9,8 +9,8 @@ public interface GVFConstants {
 
         // This section is for setting the actual drive vector for the front left wheel, if the robot
         // is facing a heading of 0 radians with the wheel centered at (0,0)
-        double xMovement = 81.34056;
-        double yMovement = 65.43028;
+        double xMovement = 64.86614479168864;
+        public static double yMovement = 46.39708938394577;
         double[] convertToPolar = Point.cartesianToPolar(xMovement, -yMovement);
         Vector frontLeftVector = MathFunctions.normalizeVector(new Vector(convertToPolar[0],convertToPolar[1]));
 
@@ -95,10 +95,10 @@ public interface GVFConstants {
                 0);
 
         // Feed forward constant added on to the small drive PIDF
-        public static double smallDrivePIDFFeedForward = 0.01;
+        public static double smallDrivePIDFFeedForward = 0;
 
         // Mass of robot in kilograms
-        public static double mass = 10.65942;
+        public static double mass = 18.9;
 
         // Centripetal force to power scaling
         // todo: there are currently issues with the centripetal force correction, so just don't use it for now
@@ -119,12 +119,12 @@ public interface GVFConstants {
         // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
         // if not negative, then the robot thinks that its going to go faster under 0 power
         // this is for curves
-        public static double forwardZeroPowerAcceleration = -34.62719;
+        public static double forwardZeroPowerAcceleration = -33.96655555886912;
 
         // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
         // if not negative, then the robot thinks that its going to go faster under 0 power
         // this is for curves
-        public static double lateralZeroPowerAcceleration = -78.15554;
+        public static double lateralZeroPowerAcceleration = -97.19463356844787;
 
         // A multiplier for the zero power acceleration to change the speed the robot decelerates at
         // the end of paths.

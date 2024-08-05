@@ -84,7 +84,7 @@ public class RobotRevAmpedCS {
         Depo
     }
 
-    public CycleState cycleState = CycleState.Intake;
+    public volatile CycleState cycleState = CycleState.Rest;
 
     public boolean pixelsInRobot = false;
 

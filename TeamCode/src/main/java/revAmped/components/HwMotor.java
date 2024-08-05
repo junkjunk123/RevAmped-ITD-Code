@@ -22,10 +22,10 @@ import java.util.concurrent.TimeoutException;
 public class HwMotor
     extends HwDevice {
 
-    private DcMotorEx motor;
-    private int encoderBase = 0;
+    private final DcMotorEx motor;
+    private volatile int encoderBase = 0;
 
-    PreemptibleLock lock = new PreemptibleLock();
+    final PreemptibleLock lock = new PreemptibleLock();
 
     /**
      * initialize the motor

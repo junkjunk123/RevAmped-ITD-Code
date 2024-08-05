@@ -200,6 +200,8 @@ public class CSTeleOp extends OpMode {
     boolean intakestop = false;
     boolean dontbringtiltup = false;
     boolean firstcycle = true;
+
+    Button A_1 = new Button();
     @Override
     public void init() {
 
@@ -406,7 +408,7 @@ public class CSTeleOp extends OpMode {
 
         // is reversed by default
 
-        if (gamepad1.right_bumper && SLOW_MODE.canPress(timestamp)) {
+        if (A_1.isClicked(gamepad1.a)) {
             slowMode = !slowMode;
         }
 
@@ -902,10 +904,8 @@ public class CSTeleOp extends OpMode {
             currentIntake = IntakeState.FORWARD;
         }
 
-        if (firstcycle) {
-            telemetry.addData("Cycle Time", System.currentTimeMillis() - timestamp);
-            firstcycle = false;
-        }
+        telemetry.addData("SLOW_MODE", slowMode);
+        telemetry.update();
     }
     @Override
     public void stop() {

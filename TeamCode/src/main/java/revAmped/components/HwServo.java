@@ -18,7 +18,7 @@ import java.util.concurrent.TimeoutException;
 public class HwServo
     extends HwDevice {
 
-    private Servo servo;
+    private final Servo servo;
     float initialPosition;
 
     private Double previousServoPosition = null;

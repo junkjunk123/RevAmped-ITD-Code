@@ -30,7 +30,6 @@ public class Intake {
         try (var scope = HardwareTaskScope.open()) {
             scope.fork(this::closeIntakeDoor);
             scope.fork(() -> robot.intakeTwoBar.setPositionSynchronously(CenterStageConstants.INTAKE_TWOBAR_MIDDLE));
-
             scope.join();
         }
 

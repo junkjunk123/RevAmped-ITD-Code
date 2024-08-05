@@ -89,7 +89,7 @@ public class ThreeWheelLocalizer extends Localizer {
         // replace these with your encoder ports
         leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
         rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rf"));
-        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lb"));
+        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
 
         // TODO: reverse any encoders necessary
         leftEncoder.setDirection(Encoder.REVERSE);

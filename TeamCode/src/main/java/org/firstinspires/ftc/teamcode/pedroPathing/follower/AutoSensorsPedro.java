@@ -16,6 +16,11 @@ public class AutoSensorsPedro implements Runnable {
     double rightmax = 0, rightmin = 0, rightavg = 0, righttotalavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted1 = 0, rightcurrentconverted2 = 0, iterations = 0;
     public static double rightdistanceprevious = 0;
 
+    double xpos, ypos, headingpos;
+
+    double distanceWebcamToCenter_X = 0, distanceWebcamToCenter_Y = 6.5;
+    double APRIL_TAG_X, APRIL_TAG_Y;
+
     public AutoSensorsPedro(RobotRevAmpedCS robotRevAmpedCS, AprilTagProcessor processor) {
         robot = robotRevAmpedCS;
         aprilTag = processor;
@@ -77,6 +82,9 @@ public class AutoSensorsPedro implements Runnable {
         }
         if (webcam_adjust) {
             telemetryAprilTag();
+            xpos = (APRIL_TAG_X - webcamPose.x)*Math.abs(Math.sin(webcamPose.bearing));
+            ypos = (APRIL_TAG_Y - webcamPose.y - distanceWebcamToCenter_Y)*Math.abs(Math.cos(webcamPose.bearing));
+            headingpos = -Math.PI/2 - webcamPose.bearing;
         }
 
         try {
