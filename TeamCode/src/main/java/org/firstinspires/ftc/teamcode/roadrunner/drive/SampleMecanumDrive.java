@@ -42,6 +42,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceBuilder;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceRunner;
@@ -445,5 +446,10 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, double DZ) {
         tankDrive(gamepad1, slowMode, 0.5f, DZ);
+    }
+
+    public Vector getVelocityVector() {
+        Pose2d getVelocity = getPoseVelocity();
+        return new Vector(Math.sqrt(Math.pow(getVelocity.getX(),2)+Math.pow(getVelocity.getY(),2)),Math.atan(getVelocity.getY()/getVelocity.getX()));
     }
 }

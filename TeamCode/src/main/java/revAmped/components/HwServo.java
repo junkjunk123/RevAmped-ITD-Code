@@ -175,4 +175,8 @@ public class HwServo
             }
         }
     }
+
+    public void getDirection() {
+        servo.getDirection();
+    }
 }

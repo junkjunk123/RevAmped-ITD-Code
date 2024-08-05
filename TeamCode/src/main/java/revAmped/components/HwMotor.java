@@ -222,6 +222,24 @@ public class HwMotor
         }
     }
 
+    public void runToInitSynchronously (int init, HwSwitch limitSwitch, boolean switchValuesNotInverted, Duration timeout) throws InterruptedException, TimeoutException {
+        lock.lockInterruptibly();
+        try {
+            runToPosition(init);
+
+            Instant startTime = Instant.now();
+            while (!limitSwitch.isTouch()) {
+                if (Instant.now().since(startTime).isGreaterThan(timeout))
+                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
+
+                Thread.sleep(30);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
     public void runToInitWithoutEncoder (HwSwitch limitSwitch, boolean switchValuesNotInverted) throws InterruptedException {
         motor.setPower(-1f);
 
@@ -270,7 +288,27 @@ public class HwMotor
         return motor.getCurrent(CurrentUnit.AMPS);
     }
 
-    public PIDFCoefficients getPIDFCoefficients(){
-        return motor.getPIDFCoefficients(RUN_USING_ENCODER);
+    public PIDFCoefficients getPIDFCoefficients(DcMotorEx.RunMode runMode) {
+        return motor.getPIDFCoefficients(runMode);
+    }
+
+    public void setPIDFCoefficients(DcMotorEx.RunMode runMode, PIDFCoefficients coefficients) {
+        motor.setPIDFCoefficients(runMode, coefficients);
+    }
+
+    public void setVelocityPIDFCoefficients(double P, double I, double D, double F) {
+        motor.setVelocityPIDFCoefficients(P, I, D, F);
+    }
+
+    public void setTargetPositionTolerance(int tolerance) {
+        motor.setTargetPositionTolerance(tolerance);
+    }
+
+    public double getTargetPositionTolerance() {
+        return motor.getTargetPositionTolerance();
+    }
+
+    public void setPositionPCoefficient(double p) {
+        motor.setPositionPIDFCoefficients(p);
     }
 }

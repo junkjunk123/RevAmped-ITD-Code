@@ -134,11 +134,11 @@ public class CSSynchronousTeleOp extends OpMode {
         }
 
         if (gamepad1.x && !gamepadPrevious1.x) {
-            robot.hang.setPosition(CenterStageConstants.HANGUP);
+            ses.submit(() -> {rest.hang(); return null;});
         }
 
-        if (gamepad1.b) {
-            robot.droneLauncher.setPosition(CenterStageConstants.DRONE_LAUNCH);
+        if (gamepad1.b && !gamepadPrevious1.b) {
+            ses.submit(() -> {rest.drone(); return null;});
         }
 
         if (gamepad2.y && !gamepadPrevious2.y) {

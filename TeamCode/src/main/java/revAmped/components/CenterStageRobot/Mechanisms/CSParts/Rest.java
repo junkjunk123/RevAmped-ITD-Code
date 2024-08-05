@@ -1,5 +1,7 @@
 package revAmped.components.CenterStageRobot.Mechanisms.CSParts;
 
+import com.kuriosityrobotics.shuttle.HardwareTaskScope;
+
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
@@ -10,33 +12,47 @@ public class Rest {
         this.robot = robot;
     }
 
-    public void closeFrontClaw() {
-        robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
+    public void closeFrontClaw() throws InterruptedException {
+        robot.depoFClaw.setPositionSynchronously(CenterStageConstants.DEPO_FCLAW_CLOSE);
     }
 
-    public void closeBackClaw() {
-        robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
+    public void closeBackClaw() throws InterruptedException {
+        robot.depoBClaw.setPositionSynchronously(CenterStageConstants.DEPO_BCLAW_CLOSE);
     }
 
-    public void closeBothClaws() {
-        closeBackClaw();
-        closeFrontClaw();
+    public void closeBothClaws() throws InterruptedException {
+        try (var scope = HardwareTaskScope.open()) {
+            scope.fork(this::closeBackClaw);
+            scope.fork(this::closeFrontClaw);
+            scope.join();
+        }
     }
 
-    public void openFrontClaw() {
-        robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+    public void openFrontClaw() throws InterruptedException {
+        robot.depoFClaw.setPositionSynchronously(CenterStageConstants.DEPO_FCLAW_OPEN);
     }
 
-    public void openBackClaw() {
-        robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
+    public void openBackClaw() throws InterruptedException {
+        robot.depoBClaw.setPositionSynchronously(CenterStageConstants.DEPO_BCLAW_OPEN);
     }
 
-    public void openBothClaws() {
-        openBackClaw();
-        openFrontClaw();
+    public void openBothClaws() throws InterruptedException {
+        try (var scope = HardwareTaskScope.open()) {
+            scope.fork(this::openBackClaw);
+            scope.fork(this::openFrontClaw);
+            scope.join();
+        }
     }
 
-    public void openIntakeDoor() {
-        robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
+    public void openIntakeDoor() throws InterruptedException {
+        robot.intakeDoor.setPositionSynchronously(CenterStageConstants.INTAKE_DOOR_OPEN);
+    }
+
+    public void hang() throws InterruptedException {
+        robot.hang.setPosition(CenterStageConstants.HANGUP);
+    }
+
+    public void drone() throws InterruptedException {
+        robot.droneLauncher.setPosition(CenterStageConstants.DRONE_LAUNCH);
     }
 }
