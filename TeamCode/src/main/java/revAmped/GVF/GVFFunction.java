@@ -231,7 +231,7 @@ public class GVFFunction {
      public Point vectorFieldComposition(ObstacleList obstacleList, Pose2d currentPos, double[] obstacleState, double[] nabla, double foundZ, double currentPsi, double[] psiprimes) {
 
           int obstacle = (int) obstacleState[0];
-          double importantCurrentPsi = obstacleState[3];
+          double importantCurrentPsi = obstacleState[2];
 
           double [] importantPsi = obstacleList.Obstacles.get(obstacle).getPsi();
           Point importantObstacleLocation = obstacleList.Obstacles.get(obstacle).getLocation();
