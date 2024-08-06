@@ -123,40 +123,40 @@ public class BlueCSStackSideGVF extends LinearOpMode {
          double [] f_x = new double[2];
         f_x[0] = -461.5;
         f_x[1] = -13.5;
-        scoreSpikeMark = new LinearGVFFunction(f_x, 0.1, dummyList, spikeMarkGoalPose);
+        scoreSpikeMark = new GVFFunction(f_x, 0.1, dummyList, spikeMarkGoalPose);
 
         initialBackdropGoalPose = new Pose2d(-56.75, 39, Math.toRadians(270));
         f_x[0] = 36.106;
         f_x[1] = -0.051;
-        adjustHeadingFromSpikeMark = new LinearGVFFunction(f_x, 0.1, dummyList, initialBackdropGoalPose);
+        adjustHeadingFromSpikeMark = new GVFFunction(f_x, 0.1, dummyList, initialBackdropGoalPose);
 
         f_x[0] = 106.533;
         f_x[1] = 1.19;
-        initialScoreOnSide = new LinearGVFFunction(f_x, 0.1, dummyList, new Pose2d(-37, 62.5, Math.toRadians(270)));
+        initialScoreOnSide = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(-37, 62.5, Math.toRadians(270)));
 
         double [] f_x1 = new double[1];
         f_x1[0] = 62.5;
-        initialScoreOnBackdropWall = new LinearGVFFunction(f_x1, 0.1, dummyList, new Pose2d(25, 62.5, Math.toRadians(270)));
+        initialScoreOnBackdropWall = new GVFFunction(f_x1, 0.1, dummyList, new Pose2d(25, 62.5, Math.toRadians(270)));
 
 
         f_x[0] = 82.5;
         f_x[1] = -0.8;
-        backDropToDepo = new LinearGVFFunction(f_x, 0.1, dummyList, new Pose2d(50, 42.5, Math.toRadians(270)));
+        backDropToDepo = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(50, 42.5, Math.toRadians(270)));
 
         f_x[0] = 82.5;
         f_x[1] = -0.8;
-        drop_to_park = new LinearGVFFunction(f_x, 0.1, dummyList, new Pose2d(48.3, 64, Math.toRadians(270)));
+        drop_to_park = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(48.3, 64, Math.toRadians(270)));
 
         f_x[0] = 674.85;
         f_x[1] = -12.647;
-        depoToBackdropWall = new LinearGVFFunction(f_x, 0.1, dummyList, new Pose2d(18, 62, Math.toRadians(270)));
+        depoToBackdropWall = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(18, 62, Math.toRadians(270)));
 
         f_x1[0] = 62;
-        backDropWallToSpikeDrop = new LinearGVFFunction(f_x1, 0.1, dummyList, new Pose2d(-37, 62, Math.toRadians(270)));
+        backDropWallToSpikeDrop = new GVFFunction(f_x1, 0.1, dummyList, new Pose2d(-37, 62, Math.toRadians(270)));
 
         f_x[0] = 100.887;
         f_x[1] = 1.051;
-        spikeDropToSpike = new LinearGVFFunction(f_x, 0.1, dummyList, new Pose2d(-56.5, 41.5, Math.toRadians(270)));
+        spikeDropToSpike = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(-56.5, 41.5, Math.toRadians(270)));
 
 
         if (!isPathPlanning) {

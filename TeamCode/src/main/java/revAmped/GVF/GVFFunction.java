@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 
-public abstract class GVFFunction {
+public class GVFFunction {
 
      public GVFFunction(double[] f_x, double k, StopPointList controlPoints, Pose2d endPoint) {
           this.f_x = f_x.clone();
@@ -181,9 +181,6 @@ public abstract class GVFFunction {
                                               Pose2d currentPos, ObstacleList obstacleList, double[] obstacleState, Point guidanceVector, double[] nabla, double currentPsi, double[] psiPrimes) {
          return new Vector();
      }
-
-     protected abstract Pose2d calculateGuidanceVector(Pose2d currentPose);
-     public abstract double calculateCurvature(Pose2d currentPose);
 
      public Pose2d endPoint;
      protected double [] f_x;

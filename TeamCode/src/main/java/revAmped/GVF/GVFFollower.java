@@ -79,7 +79,7 @@ public class GVFFollower {
     public Vector translationalVector;
     public Vector centripetalVector;
     public Vector correctiveVector;
-    public GVFFunction currentGVF;
+    public volatile GVFFunction currentGVF;
 
     public SampleMecanumDrive drive;
     private PIDFController smallTranslationalPIDF = new PIDFController(GVFConstants.smallTranslationalPIDFCoefficients);
@@ -224,8 +224,9 @@ public class GVFFollower {
      * This follows a Path.
      *
      */
-    public void followGVF(GVFFunction func) {
-        followGVF(func, false);
+    public void followGVF(GVFFunction currentGVF) {
+        this.currentGVF = currentGVF;
+        followGVF(currentGVF, false);
     }
 
 
