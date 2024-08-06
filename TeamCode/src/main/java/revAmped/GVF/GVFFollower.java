@@ -107,6 +107,8 @@ public class GVFFollower {
 
     double[] nabla, psiPrimes;
     double currentZ, currentPsi;
+
+    Point guidancePoint;
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -249,34 +251,42 @@ public class GVFFollower {
             }
         } else {
             if (isBusy) {
-                obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
+                if (obstacleList.Obstacles.size() > 0) {
+                    obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
 
-                if (obstacleState[1] != 2) {
+                    if (obstacleState[1] != 2) {
+                        nabla = currentGVF.calcNabla(drive.getPoseEstimate());
+                        currentZ = currentGVF.findZ(drive.getPoseEstimate());
+                    } else {
+                        nabla = new double[]{0, 0};
+                        currentZ = 0;
+                    }
+
+                    if (obstacleState[1] != 0) {
+                        currentPsi = currentGVF.findPsi(drive.getPoseEstimate(), obstacleList, obstacleState);
+                        psiPrimes = currentGVF.findPsiPrimes(drive.getPoseEstimate(), obstacleList, obstacleState);
+                    } else {
+                        currentPsi = 0;
+                        psiPrimes = new double[]{0, 0};
+                    }
+
+                    guidancePoint = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState, nabla, currentZ, currentPsi, psiPrimes);
+                } else {
                     nabla = currentGVF.calcNabla(drive.getPoseEstimate());
                     currentZ = currentGVF.findZ(drive.getPoseEstimate());
-                } else {
-                    nabla = new double[] {0,0};
-                    currentZ = 0;
-                }
-
-                if (obstacleState[1] != 0) {
-                    currentPsi = currentGVF.findPsi(drive.getPoseEstimate(), obstacleList, obstacleState);
-                    psiPrimes = currentGVF.findPsiPrimes(drive.getPoseEstimate(), obstacleList, obstacleState);
-                } else {
                     currentPsi = 0;
-                    psiPrimes = new double[] {0,0};
+                    psiPrimes = new double[]{0, 0};
+                    guidancePoint = currentGVF.resultantVector(nabla, currentZ, drive.getPoseEstimate());
                 }
 
-                Point guidancePoint = currentGVF.vectorFieldComposition(obstacleList, drive.getPoseEstimate(), obstacleState, nabla, currentZ, currentPsi, psiPrimes);
+                    headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
 
-                headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
+                    guidanceVector = new Pose2d(guidancePoint.x, guidancePoint.y, headingGoal);
 
-                guidanceVector = new Pose2d(guidancePoint.x,guidancePoint.y,headingGoal);
+                    drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
 
-                drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
-
-                limitDrivePowers();
-                drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
+                    limitDrivePowers();
+                    drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
             }
             if (currentGVF.isAtFunctionEnd(drive.getPoseEstimate())) {
                 breakFollowing();
