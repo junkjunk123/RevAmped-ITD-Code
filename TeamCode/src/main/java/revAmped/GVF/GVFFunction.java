@@ -64,13 +64,18 @@ public class GVFFunction {
      public double findZ(Pose2d currentPos) {
           if (f_x.length != 2 || f_x[0] != 0) {
                int x_degree = f_x.length - 1;
-               double xsum = 0;
 
-               for (int i = 0; i <= x_degree; i++) {
-                    xsum = xsum + Math.pow(currentPos.getX(), x_degree - i) * f_x[i];
+               if (x_degree > 0) {
+                    double xsum = 0;
+
+                    for (int i = 0; i <= x_degree; i++) {
+                         xsum = xsum + Math.pow(currentPos.getX(), x_degree - i) * f_x[i];
+                    }
+
+                    return xsum - currentPos.getY();
+               } else {
+                    return f_x[0];
                }
-
-               return xsum - currentPos.getY();
           } else {
                return currentPos.getY();
           }
@@ -79,14 +84,19 @@ public class GVFFunction {
      public double[] calcNabla(Pose2d currentPos) {
           if (f_x.length != 2 || f_x[0] != 0) {
                int deriv_degree = f_x.length - 2;
-               double derivsum = 0;
 
-               for (int i = 0; i <= deriv_degree; i++) {
-                    derivsum = derivsum + Math.pow(currentPos.getX(), deriv_degree - i) * f_x[i] * (deriv_degree - i + 1);
+               if (deriv_degree > 0) {
+                    double derivsum = 0;
+
+                    for (int i = 0; i <= deriv_degree; i++) {
+                         derivsum = derivsum + Math.pow(currentPos.getX(), deriv_degree - i) * f_x[i] * (deriv_degree - i + 1);
+                    }
+
+                    double[] nabla = {derivsum, -1};
+                    return nabla;
+               } else {
+                    return new double[] {0,-1};
                }
-
-               double[] nabla = {derivsum, -1};
-               return nabla;
           } else {
                double[] nabla = {1,0};
                return nabla;

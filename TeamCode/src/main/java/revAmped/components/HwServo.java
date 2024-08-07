@@ -96,6 +96,18 @@ public class HwServo
             return Optional.of(previousServoPosition + now.since(movementStartTime).toSeconds() * 415 * Math.signum(targetPosition - previousServoPosition));
     }
 
+    /**
+     * @param startPosition position before rotation (0 to 1)
+     * @param targetPosition position after rotation (0 to 1)
+     * @param startTime time in nanoseconds at start of rotation
+     * @param angularVelocity position (from 0 to 1)/nanoseconds
+     * @return currentposition estimate
+     */
+
+    public double getServoPositionDuringMotion(double startPosition, double targetPosition, double startTime, double angularVelocity) {
+        return Math.signum(targetPosition - startPosition) * angularVelocity * (System.nanoTime() - startTime) + startPosition;
+    }
+
     private Duration estimateTimeToPosition(double targetServoPosition) {
         double previousPosition;
         if (previousServoPosition == null) {

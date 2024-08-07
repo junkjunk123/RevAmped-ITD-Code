@@ -124,8 +124,8 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
 
 
 
-            blueSide = new PipelineBlueStackSide();
-            webcam.setPipeline(blueSide);
+//            blueSide = new PipelineBlueStackSide();
+//            webcam.setPipeline(blueSide);
 
             Pose startPose = new Pose(7, 33, Math.toRadians(180));
 
@@ -136,7 +136,7 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
             scoreSpikeMark = new Path(new BezierLine(new Point(startPose), new Point(34, 31, Point.CARTESIAN)));
             scoreSpikeMark.setReversed(true);
             scoreSpikeMark.setLinearHeadingInterpolation(Math.toRadians(180), Math.toRadians(270), 0.8);
-            scoreSpikeMark.setPathEndTimeoutConstraint(3);
+            scoreSpikeMark.setPathEndTimeoutConstraint(0);
             scoreSpikeMark.setPathEndHeadingConstraint(0.007);
             scoreSpikeMark.setZeroPowerAccelerationMultiplier(2);
 

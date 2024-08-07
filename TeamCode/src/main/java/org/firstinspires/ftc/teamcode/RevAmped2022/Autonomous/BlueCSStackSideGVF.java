@@ -158,6 +158,9 @@ public class BlueCSStackSideGVF extends LinearOpMode {
         f_x[0] = 1.051;
         spikeDropToSpike = new GVFFunction(f_x, 0.1, dummyList, new Pose2d(-56.5, 41.5, Math.toRadians(270)));
 
+//        telemetry.addData("targetpoint",Double.toString(follower.getGuidanceVector().getX()), Double.toString(follower.getGuidanceVector().getY()), Double.toString(follower.getGuidanceVector().getHeading()));
+        telemetry.addData("Nabla",Double.toString(follower.getNabla()[0]), Double.toString(follower.getNabla()[1]));
+        telemetry.addData("currentZ", Double.toString(follower.getCurrentZ()));
 
         if (!isPathPlanning) {
             robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
@@ -185,7 +188,7 @@ public class BlueCSStackSideGVF extends LinearOpMode {
 
         telemetry.addData("starting", pos);
         telemetry.update();
-        follower.setMaxPower(0.8);
+        follower.setMaxPower(1);
         follower.followGVF(scoreSpikeMark, false);
 
         while (opModeIsActive() && !isStopRequested()) {

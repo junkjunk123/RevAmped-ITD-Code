@@ -19,11 +19,11 @@ import java.util.List;
 import revAmped.purepursuit.util.Range;
 
 public class TrajectoryMethods {
-    public void waitWhileDrivingMilliseconds(double delay) { //milliseconds
+    public void waitWhileDrivingMilliseconds(double delay) throws InterruptedException { //milliseconds
         long timestamp = System.currentTimeMillis();
 
         while (System.currentTimeMillis() - timestamp < delay) {
-
+            Thread.sleep(30);
         }
     }
 

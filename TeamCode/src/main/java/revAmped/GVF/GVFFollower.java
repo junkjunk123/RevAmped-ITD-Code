@@ -63,7 +63,7 @@ public class GVFFollower {
 
     private long reachedParametricPathEndTime;
 
-    private double[] drivePowers;
+    private volatile double[] drivePowers;
 
     private Vector[] teleOpMovementVectors = new Vector[]{new Vector(), new Vector(), new Vector()};
 
@@ -99,17 +99,17 @@ public class GVFFollower {
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 
-    public ObstacleList obstacleList;
+    private volatile ObstacleList obstacleList;
 
-    Pose2d guidanceVector;
+    private volatile Pose2d guidanceVector;
 
-    double[] obstacleState;
-    double headingGoal;
+    private volatile double[] obstacleState;
+    private volatile double headingGoal;
 
-    double[] nabla, psiPrimes;
-    double currentZ, currentPsi;
+    private volatile double[] nabla, psiPrimes;
+    private volatile double currentZ, currentPsi;
 
-    Point guidancePoint;
+    private volatile Point guidancePoint;
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -220,7 +220,10 @@ public class GVFFollower {
         isBusy = true;
         followingPathChain = false;
         currentGVF = func;
-        closestPose = guidanceVector;
+    }
+
+    public Pose2d getGuidanceVector() {
+        return guidanceVector;
     }
 
     /**
@@ -252,7 +255,7 @@ public class GVFFollower {
             }
         } else {
             if (isBusy) {
-                if (obstacleList.Obstacles.size() > 0) {
+                if (!obstacleList.Obstacles.isEmpty()) {
                     obstacleState = currentGVF.obstacleState(obstacleList, drive.getPoseEstimate());
 
                     if (obstacleState[1] != 2) {
@@ -283,7 +286,8 @@ public class GVFFollower {
                     headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
 
                     guidanceVector = new Pose2d(guidancePoint.x, guidancePoint.y, headingGoal);
-                    drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
+                    closestPose = guidanceVector;
+                    drivePowers = driveVectorScaler.getDrivePowers(new Vector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
 
                     limitDrivePowers();
                     drive.setPowers(drivePowers[0], drivePowers[1], drivePowers[2], drivePowers[3]);
@@ -299,6 +303,13 @@ public class GVFFollower {
         }
     }
 
+    public double[] getNabla() {
+        return nabla;
+    }
+
+    public double getCurrentZ() {
+        return currentZ;
+    }
     /**
      * This calculates an averaged approximate velocity and acceleration. This is used for a
      * real-time correction of centripetal force, which is used in teleop.

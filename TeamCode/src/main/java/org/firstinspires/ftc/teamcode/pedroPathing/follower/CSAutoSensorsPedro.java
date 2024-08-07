@@ -14,12 +14,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-
 public class CSAutoSensorsPedro implements Runnable {
 
     public HardwareMap map;
-    public volatile boolean right_sensor_x = false, webcam_adjust = false;
+    public volatile boolean right_sensor_x = false, webcam_back = false;
     public volatile boolean webcam_target_found = false;
     public AnalogInput rightUltraSonicSensor;
     double rightmax = 0, rightmin = 0, rightavg = 0, righttotalavg = 0, rightsum = 0, rightcurrent = 0, rightcurrentcoverted1 = 0, rightcurrentconverted2 = 0, iterations = 0;
@@ -38,8 +36,6 @@ public class CSAutoSensorsPedro implements Runnable {
 
     public double rightdistance = 0.0;
     public AprilTagPoseFtc webcamPose;
-
-
     /**
      * The variable to store our instance of the AprilTag processor.
      */
@@ -148,11 +144,20 @@ public class CSAutoSensorsPedro implements Runnable {
             righttotalavg = 0;
             iterations = 0;
         }
-        if (webcam_adjust) {
+        if (webcam_back) {
             telemetryAprilTag();
-            xpos = (APRIL_TAG_X - webcamPose.x)*Math.abs(Math.sin(webcamPose.bearing));
-            ypos = (APRIL_TAG_Y - webcamPose.y - distanceWebcamToCenter_Y)*Math.abs(Math.cos(webcamPose.bearing));
-            headingpos = -Math.PI/2 - webcamPose.bearing;
+            double slope = webcamPose.y/webcamPose.x;
+
+            if (webcamPose.x == 0) {
+                headingpos = 270;
+            } else if (slope > 0){
+                headingpos = Math.atan(slope) + webcamPose.bearing;
+            } else {
+                headingpos = 180 - Math.atan(slope) - webcamPose.bearing;
+            }
+
+            xpos = (APRIL_TAG_X - webcamPose.x)+Math.abs(Math.cos(headingpos))*distanceWebcamToCenter_Y;
+            ypos = (APRIL_TAG_Y - webcamPose.y)+Math.abs(Math.sin(headingpos))*distanceWebcamToCenter_Y;
         }
 
         try {

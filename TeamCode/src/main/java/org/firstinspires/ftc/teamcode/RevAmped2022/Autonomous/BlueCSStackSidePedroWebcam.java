@@ -14,11 +14,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.CSAutoSensorsPedro;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -26,7 +22,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
@@ -130,7 +125,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
         telemetry.addData("Mode", "waiting for start");
         telemetry.update();
 
-
+        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         blueSide = new PipelineBlueStackSide();
 
@@ -171,14 +166,14 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
         drop_to_park.setConstantHeadingInterpolation(Math.toRadians(270));
 
         depoToBackdropWall = new Path(new BezierLine(backDropToDepo.getLastControlPoint(),
-                new Point(10.5, 100, Point.CARTESIAN)));
+                new Point(10.5, 96, Point.CARTESIAN)));
         depoToBackdropWall.setConstantHeadingInterpolation(Math.toRadians(270));
         depoToBackdropWall.setPathEndHeadingConstraint(0.005);
 
         backDropWallToSpikeDrop = new Path(new BezierLine(depoToBackdropWall.getLastControlPoint(),
-                new Point(10.5, 25.25, Point.CARTESIAN)));
+                new Point(11, 25.25, Point.CARTESIAN)));
         backDropWallToSpikeDrop.setConstantHeadingInterpolation(Math.toRadians(270));
-        backDropWallToSpikeDrop.setPathEndHeadingConstraint(0.005);
+        backDropWallToSpikeDrop.setPathEndHeadingConstraint(0.002);
 
         spikeDropToSpike = new Path(new BezierLine(backDropWallToSpikeDrop.getLastControlPoint(),
                 new Point(33, 25.25, Point.CARTESIAN)));
@@ -213,7 +208,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
 
         telemetry.addData("starting", pos);
         telemetry.update();
-        follower.setMaxPower(0.8);
+        follower.setMaxPower(1.0);
         follower.followPath(scoreSpikeMark);
 
         while (opModeIsActive() && !isStopRequested()) {
@@ -227,6 +222,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     break;
 
                 case PARK_TO_MARK:
+
                     //slowly push out purple pixel here
                     if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLELEFTOUT - (15 / 255f)) && pos != "MID") {
                         int temp = (int) (waitTimer1.milliseconds() / 35);
@@ -244,6 +240,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                         currentState = State.MARK_TO_STACK;
                         waitTimer1.reset();
                     }
+
                     break;
 
                 case MARK_TO_STACK:
@@ -286,7 +283,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
                         follower.sensors.right_sensor_x = false;
-                        follower.sensors.webcam_adjust = true;
+                        follower.sensors.webcam_back = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
@@ -296,7 +293,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
-                        follower.sensors.webcam_adjust = false;
+                        follower.sensors.webcam_back = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;

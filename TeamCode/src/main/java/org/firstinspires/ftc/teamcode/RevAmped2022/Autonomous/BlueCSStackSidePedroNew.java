@@ -11,7 +11,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
@@ -278,7 +277,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
                         follower.sensors.right_sensor_x = false;
-                        follower.sensors.webcam_adjust = true;
+                        follower.sensors.webcam_back = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
@@ -288,7 +287,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
-                        follower.sensors.webcam_adjust = false;
+                        follower.sensors.webcam_back = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;
@@ -375,7 +374,7 @@ public class BlueCSStackSidePedroNew extends LinearOpMode {
 
     private void updateWebcam() {
         Pose currentPose = follower.getPose();
-        if (follower.sensors.webcam_adjust && follower.sensors.webcam_target_found) {
+        if (follower.sensors.webcam_back && follower.sensors.webcam_target_found) {
             follower.setUseKalmanWebcamBack();
         }
    }

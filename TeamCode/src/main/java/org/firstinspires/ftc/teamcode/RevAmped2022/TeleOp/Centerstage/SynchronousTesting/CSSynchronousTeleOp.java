@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.SynchronousTesting;
-import static revAmped.components.ScheduledExecutorService.createScheduledExecutor;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -7,7 +6,10 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
+import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import revAmped.components.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Deposition;
@@ -43,9 +45,25 @@ public class CSSynchronousTeleOp extends OpMode {
     long timestamp = 0;
     Button B_2 = new Button();
 
+    public ScheduledExecutorService createScheduledExecutor(OpMode opMode) {
+        ScheduledThreadPoolExecutor ses = new ScheduledThreadPoolExecutor(32,
+                Executors.defaultThreadFactory()) {
+            @Override
+            protected void afterExecute(Runnable r, Throwable t) {
+                super.afterExecute(r, t);
+                if (t != null) {
+                    opMode.telemetry.addData("Exception in ses", t);
+                }
+            }
+        };
+        ses.setMaximumPoolSize(64);
+        ses.setKeepAliveTime(60_000, TimeUnit.MILLISECONDS);
+        return ses;
+    }
+
     @Override
     public void init() {
-        ses = createScheduledExecutor();
+        ses = createScheduledExecutor(this);
 
         robot = new RobotRevAmpedCS(this);
 
