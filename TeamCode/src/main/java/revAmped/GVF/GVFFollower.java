@@ -1,5 +1,6 @@
 package revAmped.GVF;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.headingPIDFSwitch;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.largeHeadingPIDFFeedForward;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.largeTranslationalPIDFFeedForward;
@@ -282,7 +283,6 @@ public class GVFFollower {
                     headingGoal = currentGVF.getPointHeadingGoal(drive.getPoseEstimate());
 
                     guidanceVector = new Pose2d(guidancePoint.x, guidancePoint.y, headingGoal);
-
                     drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), drive.getPoseEstimate().getHeading());
 
                     limitDrivePowers();
