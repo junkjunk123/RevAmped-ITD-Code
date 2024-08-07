@@ -16,6 +16,11 @@ public class GVFFunction {
           this.f_x = f_x.clone();
           this.k = k;
           this.controlPoints = controlPoints;
+          this.controlPoints.addStopPoint(new StopPoint(endPoint, 0, new Runnable() {
+               @Override
+               public void run() {
+               }
+          }));
           this.endPoint = endPoint;
           currentPoint = 0;
      }
@@ -51,7 +56,7 @@ public class GVFFunction {
      }
 
      public double getPointHeadingGoal(Pose2d currentPose) {
-          return MathFunctions.deltaHeading(controlPoints.headingGoal(currentPoint), currentPose.getHeading())/ MathFunctions.distance(currentPose, controlPoints.stopPoints.get(0).getPose());
+          return MathFunctions.deltaHeading(controlPoints.headingGoal(currentPoint), currentPose.getHeading());
      }
 
      //f(x)-y=z, denote the polynomial f(x) as [c_n, c_{n-1},...,c_0]
