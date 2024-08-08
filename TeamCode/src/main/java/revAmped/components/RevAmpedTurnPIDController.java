@@ -1,6 +1,6 @@
 package revAmped.components;
 
-public class ReVampedTurnPIDController{
+public class RevAmpedTurnPIDController {
     private double m_P;                     // factor for "proportional" control
     private double m_I;                     // factor for "integral" control
     private double m_D;                     // factor for "derivative" control
@@ -24,7 +24,7 @@ public class ReVampedTurnPIDController{
      * @param Ki the integral coefficient
      * @param Kd the derivative coefficient
      */
-    public ReVampedTurnPIDController(double Kp, double Ki, double Kd)
+    public RevAmpedTurnPIDController(double Kp, double Ki, double Kd)
     {
         m_P = Kp;
         m_I = Ki;

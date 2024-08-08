@@ -92,14 +92,12 @@ public class GVFFunction {
                          derivsum = derivsum + Math.pow(currentPos.getX(), deriv_degree - i) * f_x[i] * (deriv_degree - i + 1);
                     }
 
-                    double[] nabla = {derivsum, -1};
-                    return nabla;
+                   return new double[] {derivsum, -1};
                } else {
                     return new double[] {0,-1};
                }
           } else {
-               double[] nabla = {1,0};
-               return nabla;
+              return new double[] {1,0};
           }
      }
 

@@ -24,6 +24,8 @@ public class HwServo
     private Double previousServoPosition = null;
     private Instant movementStartTime = null;
 
+    private Double speed = null;
+
     private final PreemptibleLock lock = new PreemptibleLock();
 
     /**
@@ -31,18 +33,25 @@ public class HwServo
      * @param hardwareMap HardwareMap to get servos from
      * @param id name of servo
      * @param initialPosition starting servo position
+     * @param speed 180-degree rotations per second
      * @throws IllegalArgumentException exception
      */
     public HwServo(HardwareMap hardwareMap,
                    String id,
-                   float initialPosition)
+                   float initialPosition, double speed)
         throws IllegalArgumentException
     {
         super(id);
         this.initialPosition = initialPosition;
-
+        this.speed = speed;
         this.servo = hardwareMap.servo.get(id);
         this.servo.setPosition(initialPosition);
+    }
+
+    public HwServo (HardwareMap hardwareMap,
+                    String id,
+                    float initialPosition) {
+        this(hardwareMap, id, initialPosition, 2.9);
     }
 
     /**
@@ -84,6 +93,8 @@ public class HwServo
         servo.setPosition(initialPosition);
     }
 
+    public double getSpeed() {return speed;}
+
     private Optional<Double> getServoPositionWhileMotion(double targetPosition) {
         Instant now = Instant.now();
 
@@ -93,28 +104,31 @@ public class HwServo
         if (now.isAfter(movementEndTime))
             return Optional.of(targetPosition);
         else
-            return Optional.of(previousServoPosition + now.since(movementStartTime).toSeconds() * 415 * Math.signum(targetPosition - previousServoPosition));
+            return Optional.of(previousServoPosition + now.since(movementStartTime).toSeconds() * speed * Math.signum(targetPosition - previousServoPosition));
     }
 
     /**
      * @param startPosition position before rotation (0 to 1)
      * @param targetPosition position after rotation (0 to 1)
      * @param startTime time in nanoseconds at start of rotation
-     * @param angularVelocity position (from 0 to 1)/nanoseconds
      * @return currentposition estimate
      */
 
-    public double getServoPositionDuringMotion(double startPosition, double targetPosition, double startTime, double angularVelocity) {
-        return Math.signum(targetPosition - startPosition) * angularVelocity * (System.nanoTime() - startTime) + startPosition;
+    public double getServoPositionDuringMotion(double startPosition, double targetPosition, double startTime) {
+        return Math.signum(targetPosition - startPosition) * speed * (System.nanoTime() - startTime) * Math.pow(10,-9) + startPosition;
+    }
+
+    public double millisecondsToPosition(double startPosition, double targetPosition) {
+        return Math.abs(targetPosition - startPosition)/speed*1000;
     }
 
     private Duration estimateTimeToPosition(double targetServoPosition) {
         double previousPosition;
         if (previousServoPosition == null) {
             double leftSideDistance = Math.abs(targetServoPosition - 0);
-            double rightSideDistance = Math.abs(targetServoPosition - 2 * Math.PI);
+            double rightSideDistance = Math.abs(targetServoPosition - 1.0);
 
-            previousPosition = leftSideDistance > rightSideDistance ? 0 : 2 * Math.PI;
+            previousPosition = leftSideDistance > rightSideDistance ? 0 : 1.0;
         } else {
             previousPosition = previousServoPosition;
         }
@@ -138,9 +152,9 @@ public class HwServo
             // there are two worst cases:  the current Servo is at the start of its range, and the current Servo at the end.
             // Find the longest-running of the two, given the target position
             double leftSideDistance = Math.abs(targetPosition - 0);
-            double rightSideDistance = Math.abs(targetPosition - 2 * Math.PI);
+            double rightSideDistance = Math.abs(targetPosition - 1.0);
 
-            return leftSideDistance > rightSideDistance ? 0 : 2 * Math.PI;
+            return leftSideDistance > rightSideDistance ? 0 : 1.0;
         });
     }
 

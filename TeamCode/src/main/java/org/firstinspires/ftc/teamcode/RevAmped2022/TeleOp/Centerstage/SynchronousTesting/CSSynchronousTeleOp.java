@@ -16,7 +16,6 @@ import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Deposition;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Intake;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Rest;
 
-import revAmped.components.Gamepads;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
@@ -85,13 +84,14 @@ public class CSSynchronousTeleOp extends OpMode {
 
         gamepadPrevious1 = new Gamepad();
         gamepadPrevious2 = new Gamepad();
-        Gamepads.updateGamepads(gamepadPrevious1, gamepadPrevious2, gamepad1, gamepad2);
 
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     @Override
     public void loop() {
+        gamepadPrevious1.copy(gamepad1);
+        gamepadPrevious2.copy(gamepad2);
         timestamp = System.currentTimeMillis();
 
         robot.clearBulkCache();
