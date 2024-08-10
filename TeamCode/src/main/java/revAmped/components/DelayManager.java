@@ -1,5 +1,7 @@
 package revAmped.components;
 
+import com.qualcomm.robotcore.hardware.AnalogInput;
+
 import java.util.ArrayList;
 
 public class DelayManager {
@@ -13,8 +15,41 @@ public class DelayManager {
         delays.remove(delay);
     }
 
+    /**
+     * @param timeCondition the amount of time we want to elapse before the action occurs
+     * @param action the action we want performed
+     */
     public void addDelay(long timeCondition, Runnable action) {
         delays.add(new Delay(timeCondition, action));
+    }
+
+    /**
+     * @param slides the slide motor
+     * @param threshold the encoder value we are targetting
+     * @param greater do we want greater than the target to execute the action - else false if we want it less than the target
+     * @param action the action we want performed
+     */
+    public void addDelay (HwMotor slides, int threshold, boolean greater, Runnable action) {
+        delays.add(new Delay(slides, threshold, greater, action));
+    }
+
+    /**
+     * @param voltageSensor the voltage sensor
+     * @param threshold the target
+     * @param greater do we want greater or less than target
+     * @param action the action we want performed
+     */
+    public void addDelay (AnalogInput voltageSensor, double threshold, boolean greater, Runnable action) {
+        delays.add(new Delay(voltageSensor, threshold, greater, action));
+    }
+
+    /**
+     * @param limitSwitch the limit switch
+     * @param wantTrue do we want it to read true or false in order to perform the action
+     * @param action the action we want performed
+     */
+    public void addDelay (HwSwitch limitSwitch, boolean wantTrue, Runnable action) {
+        delays.add(new Delay(limitSwitch, wantTrue, action));
     }
 
     public void update() {

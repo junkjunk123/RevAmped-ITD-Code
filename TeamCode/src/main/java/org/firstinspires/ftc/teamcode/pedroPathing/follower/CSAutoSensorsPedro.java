@@ -11,6 +11,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagGameDatabase;
 import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
+import org.opencv.core.Mat;
 
 import java.util.List;
 
@@ -149,15 +150,15 @@ public class CSAutoSensorsPedro implements Runnable {
             double slope = webcamPose.y/webcamPose.x;
 
             if (webcamPose.x == 0) {
-                headingpos = 270;
+                headingpos = Math.toRadians(270);
             } else if (slope > 0){
                 headingpos = Math.atan(slope) + webcamPose.bearing;
             } else {
-                headingpos = 180 - Math.atan(slope) - webcamPose.bearing;
+                headingpos = Math.toRadians(180) - Math.atan(slope) - webcamPose.bearing;
             }
 
-            xpos = (APRIL_TAG_X - webcamPose.x)+Math.abs(Math.cos(headingpos))*distanceWebcamToCenter_Y;
-            ypos = (APRIL_TAG_Y - webcamPose.y)+Math.abs(Math.sin(headingpos))*distanceWebcamToCenter_Y;
+            xpos = (APRIL_TAG_X - webcamPose.x)+Math.abs(Math.cos(headingpos))*distanceWebcamToCenter_Y*Math.signum(headingpos+Math.PI/2);
+            ypos = (APRIL_TAG_Y - webcamPose.y)-Math.abs(Math.sin(headingpos))*distanceWebcamToCenter_Y;
         }
 
         try {
