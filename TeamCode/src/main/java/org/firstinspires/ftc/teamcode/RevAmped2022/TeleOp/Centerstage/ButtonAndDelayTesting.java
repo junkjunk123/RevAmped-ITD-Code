@@ -60,5 +60,6 @@ boolean test1 = false, test2 = false, test3 = false;
         telemetry.addData("a pressed",test1);
         telemetry.addData("a released",test3);
         telemetry.addData("b toggled",test2);
+        telemetry.update();
     }
 }
