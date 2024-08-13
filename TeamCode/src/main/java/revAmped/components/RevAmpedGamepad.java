@@ -4,29 +4,111 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 public class RevAmpedGamepad {
     //The name was created to avoid ambiguity with SDK's Gamepad class
-    public final Button B = new Button();
-    public final Button A = new Button();
-    public final Button X = new Button();
-    public final Button Y = new Button();
-    public final Button Left_Bumper = new Button();
-    public final Button Right_Bumper = new Button();
-    public final Button Start = new Button();
-    public final Button Mode = new Button();
-    public final Button Back = new Button();
-    public final Button DPAD_Left = new Button();
-    public final Button DPAD_Up = new Button();
-    public final Button DPAD_Down = new Button();
-    public final Button DPAD_Right = new Button();
-    public final Button Left_Stick_Button = new Button();
-    public final Button Right_Stick_Button = new Button();
+    public final Button2 b;
+    public final Button2 a;
+    public final Button2 x;
+    public final Button2 y;
+    public final Button2 left_bumper;
+    public final Button2 right_bumper;
+    public final Button2 start;
+    public final Button2 back;
+    public final Button2 dpad_left;
+    public final Button2 dpad_up;
+    public final Button2 dpad_down;
+    public final Button2 dpad_right;
+    public final Button2 left_stick_button;
+    public final Button2 right_stick_button;
 
-    private Gamepad gamepad;
+    public volatile float left_stick_x = 0f;
 
-    public RevAmpedGamepad(Gamepad gamepad, Gamepad gamepad2) {
+    /**
+     * left analog stick vertical axis
+     */
+    public volatile float left_stick_y = 0f;
+
+    /**
+     * right analog stick horizontal axis
+     */
+    public volatile float right_stick_x = 0f;
+
+    /**
+     * right analog stick vertical axis
+     */
+    public volatile float right_stick_y = 0f;
+    /**
+     * dpad up
+    /**
+     * left trigger
+     */
+    public volatile float left_trigger = 0f;
+
+    /**
+     * right trigger
+     */
+    public volatile float right_trigger = 0f;
+
+    private final Gamepad gamepad;
+
+    public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
+        b = new Button2(gamepad.b);
+        a = new Button2(gamepad.a);
+        x = new Button2(gamepad.x);
+        y = new Button2(gamepad.y);
+        left_bumper = new Button2(gamepad.left_bumper);
+        right_bumper = new Button2(gamepad.right_bumper);
+        dpad_down = new Button2(gamepad.dpad_down);
+        dpad_left = new Button2(gamepad.dpad_left);
+        dpad_right = new Button2(gamepad.dpad_right);
+        dpad_up = new Button2(gamepad.dpad_up);
+        start = new Button2(gamepad.start);
+        back = new Button2(gamepad.back);
+        right_stick_button = new Button2(gamepad.right_stick_button);
+        left_stick_button = new Button2(gamepad.left_stick_button);
     }
 
-    public double smoothControls (double value) {
-        return 0.5*Math.tan(1.12*value);
+    public float smoothControls (float value) {
+        return (float) (0.5f*Math.tan(1.12f*value));
+    }
+
+    public boolean isPressed(Button2 button) {
+        return button.isPress();
+    }
+
+    public float getSmooth_left_stick_x(){
+        return smoothControls(gamepad.left_stick_x);
+    }
+
+    public float getSmooth_right_stick_x(){
+        return smoothControls(gamepad.right_stick_x);
+    }
+
+    public float getSmooth_left_stick_y(){
+        return smoothControls(gamepad.left_stick_y);
+    }
+
+    public float getSmooth_right_stick_y(){
+        return smoothControls(gamepad.right_stick_y);
+    }
+
+    public void update() {
+        left_stick_x = gamepad.left_stick_x;
+        right_stick_x = gamepad.right_stick_x;
+        left_stick_y = gamepad.left_stick_y;
+        right_stick_y = gamepad.right_stick_y;
+        b.update(gamepad.b);
+        a.update(gamepad.a);
+        x.update(gamepad.x);
+        y.update(gamepad.y);
+        right_bumper.update(gamepad.right_bumper);
+        left_bumper.update(gamepad.left_bumper);
+        right_stick_button.update(gamepad.right_stick_button);
+        left_stick_button.update(gamepad.left_stick_button);
+        dpad_up.update(gamepad.dpad_up);
+        dpad_right.update(gamepad.dpad_right);
+        dpad_left.update(gamepad.dpad_left);
+        dpad_down.update(gamepad.dpad_down);
+        start.update(gamepad.start);
+        back.update(gamepad.back);
     }
 }
