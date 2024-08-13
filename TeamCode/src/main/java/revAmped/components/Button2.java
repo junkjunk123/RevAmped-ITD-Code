@@ -14,6 +14,10 @@ public class Button2 {
         button = currentButton;
     }
 
+    public boolean getButtonValue() {
+        return button;
+    }
+
     public boolean isPress() {
         boolean isPress = button && !lastButton;
         if (isPress) {
