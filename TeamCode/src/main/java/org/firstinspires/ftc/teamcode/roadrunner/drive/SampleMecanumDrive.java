@@ -333,6 +333,12 @@ public class SampleMecanumDrive extends MecanumDrive {
         trajectorySequenceRunner.breakFollowing();
     }
 
+    /**
+     * positive pwrl and pwrr make the robot strafe right
+     * @param pwrl leftFront, -leftRear
+     * @param pwrr rightFront, -rightRear
+     */
+
     public void setStrafePower(float pwrl,
                                float pwrr)
     {
@@ -343,12 +349,25 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     }
 
+    /**
+     * @param v leftFront
+     * @param v1 leftRear
+     * @param v2 rightFront
+     * @param v3 rightRear
+     */
+
     public void setPowers(double v, double v1, double v2, double v3) {
         leftFront.setPower(v);
         leftRear.setPower(v1);
         rightFront.setPower(v2);
         rightRear.setPower(v3);
     }
+
+    /**
+     * @param pwrl leftPower
+     * @param pwrr rightPower
+     */
+
     public void setPower(float pwrl,
                          float pwrr) {
         leftFront.setPower(pwrl);
@@ -453,6 +472,117 @@ public class SampleMecanumDrive extends MecanumDrive {
         if (getVelocity != null) {
             return new Vector(Math.sqrt(Math.pow(getVelocity.getX(),2)+Math.pow(getVelocity.getY(),2)),Math.atan(getVelocity.getY()/getVelocity.getX()));
         } else return new Vector();
+    }
+
+    public double AngleWrap(double angle){
+        while (angle < -Math.PI){
+            angle += 2 * Math.PI;
+        }
+        while (angle > Math.PI){
+            angle -= 2 * Math.PI;
+        }
+        return angle;
+    }
+
+    /**
+     * @param driveangle the direction of drive, field-centric
+     * @param turn the targetHeading
+     */
+
+    public void driveInDirectionWhileTurn(double driveangle, double turn) {
+        Pose2d currentPos = getPoseEstimate();
+        double theta = currentPos.getHeading() - driveangle;
+        float sin, cos, max;
+        double leftfront, leftrear, rightfront, rightrear;
+
+        sin = (float) Math.sin(theta - Math.PI/4);
+        cos = (float) Math.cos(theta - Math.PI/4);
+        max = Math.max(Math.abs(sin),Math.abs(cos));
+
+        if (turn > 0) {
+            leftfront = cos / max + turn;
+            leftrear = sin / max + turn;
+            rightfront = sin / max - turn;
+            rightrear = sin / max - turn;
+
+            leftfront /= 1+Math.abs(turn);
+            leftrear /= 1+Math.abs(turn);
+            rightfront /= 1+Math.abs(turn);
+            rightrear /= 1+Math.abs(turn);
+
+            setPowers(leftfront,leftrear,rightfront,rightrear);
+        } else {
+            leftfront = cos / max - turn;
+            leftrear = sin / max - turn;
+            rightfront = sin / max + turn;
+            rightrear = sin / max + turn;
+
+            leftfront /= 1+Math.abs(turn);
+            leftrear /= 1+Math.abs(turn);
+            rightfront /= 1+Math.abs(turn);
+            rightrear /= 1+Math.abs(turn);
+
+            setPowers(leftfront,leftrear,rightfront,rightrear);
+        }
+    }
+
+    /**
+     * @param targetPos the target position
+     * @param searchRadius the cartesian distance error tolerance
+     * @param headingThreshold the heading error tolerance
+     */
+    public void driveToPose(Pose2d targetPos, double searchRadius, double headingThreshold) {
+        double deltaX = targetPos.getX() - getPoseEstimate().getX();
+        double deltaY = targetPos.getY() - getPoseEstimate().getY();
+
+        double driveangle = Math.atan2(deltaY,deltaX);
+
+        double theta = getPoseEstimate().getHeading() - driveangle;
+        float sin, cos, max;
+        double turn = AngleWrap(targetPos.getHeading() - getPoseEstimate().getHeading());
+        double leftfront, leftrear, rightfront, rightrear;
+
+        while (Math.sqrt(Math.pow(getPoseEstimate().getX()-targetPos.getX(),2)+Math.pow(getPoseEstimate().getY()-targetPos.getY(),2)) < searchRadius) {
+            sin = (float) Math.sin(theta - Math.PI/4);
+            cos = (float) Math.cos(theta - Math.PI/4);
+            max = Math.max(Math.abs(sin),Math.abs(cos));
+
+            if (turn > 0) {
+                leftfront = cos / max + turn;
+                leftrear = sin / max + turn;
+                rightfront = sin / max - turn;
+                rightrear = sin / max - turn;
+
+                leftfront /= 1+Math.abs(turn);
+                leftrear /= 1+Math.abs(turn);
+                rightfront /= 1+Math.abs(turn);
+                rightrear /= 1+Math.abs(turn);
+
+                setPowers(leftfront,leftrear,rightfront,rightrear);
+            } else {
+                leftfront = cos / max - turn;
+                leftrear = sin / max - turn;
+                rightfront = sin / max + turn;
+                rightrear = sin / max + turn;
+
+                leftfront /= 1+Math.abs(turn);
+                leftrear /= 1+Math.abs(turn);
+                rightfront /= 1+Math.abs(turn);
+                rightrear /= 1+Math.abs(turn);
+
+                setPowers(leftfront,leftrear,rightfront,rightrear);
+            }
+        }
+
+        while (Math.abs(targetPos.getHeading() - getPoseEstimate().getHeading()) < headingThreshold) {
+            if (theta > 0) {
+                setPowers(-1,-1,1,1);
+            } else {
+                setPowers(1,1,-1,-1);
+            }
+        }
+
+        setPowers(0,0,0,0);
     }
 
     public void driveForward(float speed) {

@@ -19,12 +19,16 @@ public class HwServo
     extends HwDevice {
 
     private final Servo servo;
+    private static final float axonMaxSpeed = 2.9f;
+    private static final float axonMiniSpeed = 3.03f;
+    private static final float axonMicroSpeed = 4.44f;
+
     float initialPosition;
 
     private Double previousServoPosition = null;
     private Instant movementStartTime = null;
 
-    private Double speed = null;
+    private float speed = 0f;
 
     private final PreemptibleLock lock = new PreemptibleLock();
 
@@ -33,7 +37,6 @@ public class HwServo
      * @param hardwareMap HardwareMap to get servos from
      * @param id name of servo
      * @param initialPosition starting servo position
-     * @param speed 180-degree rotations per second
      * @throws IllegalArgumentException exception
      */
     public HwServo(HardwareMap hardwareMap,
@@ -43,7 +46,6 @@ public class HwServo
     {
         super(id);
         this.initialPosition = initialPosition;
-        this.speed = speed;
         this.servo = hardwareMap.servo.get(id);
         this.servo.setPosition(initialPosition);
     }
@@ -51,7 +53,7 @@ public class HwServo
     public HwServo (HardwareMap hardwareMap,
                     String id,
                     float initialPosition) {
-        this(hardwareMap, id, initialPosition, 2.9);
+        this(hardwareMap, id, initialPosition, 2.9f);
     }
 
     /**
@@ -89,11 +91,10 @@ public class HwServo
     /**
      * set servo to initial position
      */
-    public void setInitialPosition() {
-        servo.setPosition(initialPosition);
-    }
 
-    public double getSpeed() {return speed;}
+    public float getSpeed() {return speed;}
+
+    public void setMaxSpeed(float speed) {this.speed = speed;}
 
     private Optional<Double> getServoPositionWhileMotion(double targetPosition) {
         Instant now = Instant.now();
@@ -119,7 +120,7 @@ public class HwServo
     }
 
     public double millisecondsToPosition(double startPosition, double targetPosition) {
-        return Math.abs(targetPosition - startPosition)/speed*1000;
+        return Math.abs(targetPosition - startPosition)/(speed-0.15)*1000; //-0.15 is to combat undershooting
     }
 
     private Duration estimateTimeToPosition(double targetServoPosition) {
