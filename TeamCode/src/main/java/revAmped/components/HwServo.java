@@ -123,6 +123,10 @@ public class HwServo
         return Math.abs(targetPosition - startPosition)/(speed-0.15)*1000; //-0.15 is to combat undershooting
     }
 
+    public double millisecondsToPosition(double startPosition, double targetPosition, double speed) {
+        return Math.abs(targetPosition - startPosition)/(speed-0.15)*1000; //-0.15 is to combat undershooting
+    }
+
     private Duration estimateTimeToPosition(double targetServoPosition) {
         double previousPosition;
         if (previousServoPosition == null) {
