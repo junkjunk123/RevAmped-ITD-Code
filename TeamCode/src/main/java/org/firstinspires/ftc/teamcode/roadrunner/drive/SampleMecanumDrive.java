@@ -602,18 +602,18 @@ public class SampleMecanumDrive extends MecanumDrive {
     }
 
     public  void driveForwardRotation(float speed, float rotation){
-        setPower(speed + rotation/speed, speed - rotation/speed);
+        setPower(speed + (rotation*speed), speed - (rotation*speed));
     }
     public  void driveBackwardRotation(float speed, float rotation){
-        setPower(-speed + rotation/speed, -speed - rotation/speed);
+        setPower(-speed + (rotation*speed), -speed - (rotation*speed));
     }
     public  void driveLeftRotation(float speed, float rotation){
-        setPowers(-speed + rotation/speed, -(speed -rotation/speed), -(-speed + rotation/speed), speed - rotation/speed);
+        setPowers(-speed + (rotation*speed), speed -((rotation*speed)), speed + ((rotation*speed)), -speed - ((rotation*speed)));
     }
     public  void driveRightRotation(float speed, float rotation){
-        setPowers(speed + rotation/speed, speed + rotation/speed , - speed - rotation/speed, -speed - rotation/speed);
+        setPowers(speed + (rotation*speed), -speed + (rotation*speed) , - speed - (rotation*speed), speed - (rotation*speed));
     }
     public void rotate(float x,float rotation, float speed){
-        setPowers(rotation/speed, rotation/speed, -rotation/speed, -rotation/speed);
+        setPowers((rotation*speed), (rotation*speed), -(rotation*speed), -(rotation*speed));
     }
 }
