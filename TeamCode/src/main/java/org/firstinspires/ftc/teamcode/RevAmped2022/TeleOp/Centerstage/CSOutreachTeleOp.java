@@ -45,6 +45,7 @@ public class CSOutreachTeleOp extends OpMode {
     public void loop() {
         gamepad_1.update();
         gamepad_2.update();
+        delays.update();
 
         allowRotation = gamepad_2.a.isToggled();
 
