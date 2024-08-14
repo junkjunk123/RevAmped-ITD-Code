@@ -14,7 +14,7 @@ public class Button2 {
         button = currentButton;
     }
 
-    public boolean getButtonValue() {
+    public boolean isTrue() {
         return button;
     }
 
@@ -27,6 +27,7 @@ public class Button2 {
     }
 
     public boolean isToggled() {
+        isPress();
         return isToggled;
     }
 

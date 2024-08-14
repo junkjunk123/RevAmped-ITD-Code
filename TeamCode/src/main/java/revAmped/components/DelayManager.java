@@ -15,6 +15,8 @@ public class DelayManager {
         delays.remove(delay);
     }
 
+    public void removeLastDelay(Delay delay) {removeDelay(delays.get(delays.size() - 1));}
+
     /**
      * @param timeCondition the amount of time we want to elapse before the action occurs
      * @param action the action we want performed

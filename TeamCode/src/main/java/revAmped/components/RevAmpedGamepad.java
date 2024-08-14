@@ -51,6 +51,7 @@ public class RevAmpedGamepad {
 
     public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
+        gamepad.reset();
         b = new Button2(gamepad.b);
         a = new Button2(gamepad.a);
         x = new Button2(gamepad.x);
@@ -110,5 +111,9 @@ public class RevAmpedGamepad {
         dpad_down.update(gamepad.dpad_down);
         start.update(gamepad.start);
         back.update(gamepad.back);
+    }
+
+    public boolean isCurrentlyPressed(Button2 button) {
+       return button.isTrue();
     }
 }

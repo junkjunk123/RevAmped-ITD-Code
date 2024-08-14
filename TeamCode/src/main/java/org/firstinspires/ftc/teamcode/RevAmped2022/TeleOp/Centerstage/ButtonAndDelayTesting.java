@@ -16,12 +16,12 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "ButtonAndDelayTesting", group = "Game")
 public class ButtonAndDelayTesting extends OpMode {
 
-RobotRevAmpedCS robot;
-SampleMecanumDrive drive;
-RevAmpedGamepad gamepad_1;
-DelayManager delays;
+    RobotRevAmpedCS robot;
+    SampleMecanumDrive drive;
+    RevAmpedGamepad gamepad_1;
+    DelayManager delays;
 
-boolean test1 = false, test2 = false, test3 = false;
+    boolean test1 = false, test2 = false, test3 = false;
 
     @Override
     public void init() {

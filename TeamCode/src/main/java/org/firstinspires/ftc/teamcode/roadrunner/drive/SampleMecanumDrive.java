@@ -450,6 +450,40 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     public Vector getVelocityVector() {
         Pose2d getVelocity = getPoseVelocity();
-        return new Vector(Math.sqrt(Math.pow(getVelocity.getX(),2)+Math.pow(getVelocity.getY(),2)),Math.atan(getVelocity.getY()/getVelocity.getX()));
+        if (getVelocity != null) {
+            return new Vector(Math.sqrt(Math.pow(getVelocity.getX(),2)+Math.pow(getVelocity.getY(),2)),Math.atan(getVelocity.getY()/getVelocity.getX()));
+        } else return new Vector();
+    }
+
+    public void driveForward(float speed) {
+        setPower(speed,speed);
+    }
+
+    public void driveBackward(float speed) {
+        setPower(-speed, -speed);
+    }
+
+    public void driveLeft(float speed) {
+        setStrafePower(-speed, -speed);
+    }
+
+    public void driveRight(float speed) {
+        setStrafePower(speed, speed);
+    }
+
+    public  void driveForwardRotation(float speed, float rotation){
+        setPower(speed + rotation/speed, speed - rotation/speed);
+    }
+    public  void driveBackwardRotation(float speed, float rotation){
+        setPower(-speed + rotation/speed, -speed - rotation/speed);
+    }
+    public  void driveLeftRotation(float speed, float rotation){
+        setPowers(-speed + rotation/speed, -(speed -rotation/speed), -(-speed + rotation/speed), speed - rotation/speed);
+    }
+    public  void driveRightRotation(float speed, float rotation){
+        setPowers(speed + rotation/speed, speed + rotation/speed , - speed - rotation/speed, -speed - rotation/speed);
+    }
+    public void rotate(float x,float rotation, float speed){
+        setPowers(rotation/speed, rotation/speed, -rotation/speed, -rotation/speed);
     }
 }
