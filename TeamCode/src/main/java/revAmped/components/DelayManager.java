@@ -2,20 +2,32 @@ package revAmped.components;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 
+import org.checkerframework.checker.units.qual.A;
+
 import java.util.ArrayList;
 
 public class DelayManager {
     private ArrayList<Delay> delays = new ArrayList<>();
+    private ArrayList<OffsetDelay> offsetDelays = new ArrayList<>();
+    private ArrayList<Delay> finishedDelays = new ArrayList<>();
 
     public void addDelay(Delay delay) {
         delays.add(delay);
     }
+
+    public void addOffsetDelay(OffsetDelay offsetDelay) {offsetDelays.add(offsetDelay);}
+
+    public void removeOffsetDelay(OffsetDelay offsetDelay) {offsetDelays.remove(offsetDelay);}
+
+    public void finishOffsetDelay(OffsetDelay offsetDelay) {offsetDelay.getDelay().run();}
 
     public void removeDelay(Delay delay) {
         delays.remove(delay);
     }
 
     public void removeLastDelay(Delay delay) {removeDelay(delays.get(delays.size() - 1));}
+
+    public void finishDelay(Delay delay) {delay.run();}
 
     /**
      * @param timeCondition the amount of time we want to elapse before the action occurs
@@ -57,6 +69,21 @@ public class DelayManager {
     public void update() {
         for (Delay delay : delays) {
             delay.update();
+
+            if (delay.isCompleted()) {
+                removeDelay(delay);
+                finishedDelays.add(delay);
+            }
+        }
+
+        for (OffsetDelay offsetDelay : offsetDelays) {
+            if (offsetDelay.getDelay().isCompleted()) {
+                finishedDelays.add(offsetDelay.getDelay());
+                removeOffsetDelay(offsetDelay);
+            } else if (offsetDelay.getOffset().isCompleted()) {
+                addDelay(offsetDelay.getDelay());
+                removeOffsetDelay(offsetDelay);
+            }
         }
     }
 }

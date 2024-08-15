@@ -14,7 +14,9 @@ public class Delay {
     private HwSwitch limitSwitch;
     private boolean wantTrue;
 
-    private enum delayMethod {
+    private boolean completed = false;
+
+    public enum delayMethod {
         time,
         slideMotor,
         voltageSensor,
@@ -71,22 +73,37 @@ public class Delay {
         }
     }
 
+    public boolean isCompleted() {
+        return completed;
+    }
+
+    public void run() {
+        action.run();
+        completed = true;
+    }
+
     public void update() {
-        if (method == delayMethod.time) {
-            if (System.currentTimeMillis() - startTime > timeCondition) {
-                action.run();
-            }
-        } else if (method == delayMethod.limitSwitch) {
-            if (limitSwitch.isTouch() == wantTrue) {
-                action.run();
-            }
-        } else if (method == delayMethod.slideMotor) {
-            if (slideMotor.getCurrentPosition() > threshold == greater) {
-                action.run();
-            }
-        } else if (method == delayMethod.voltageSensor) {
-            if (voltageSensor.getVoltage() > thresholdValue == greater) {
-                action.run();
+        if (!completed) {
+            if (method == delayMethod.time) {
+                if (System.currentTimeMillis() - startTime > timeCondition) {
+                    action.run();
+                    completed = true;
+                }
+            } else if (method == delayMethod.limitSwitch) {
+                if (limitSwitch.isTouch() == wantTrue) {
+                    action.run();
+                    completed = true;
+                }
+            } else if (method == delayMethod.slideMotor) {
+                if (slideMotor.getCurrentPosition() > threshold == greater) {
+                    action.run();
+                    completed = true;
+                }
+            } else if (method == delayMethod.voltageSensor) {
+                if (voltageSensor.getVoltage() > thresholdValue == greater) {
+                    action.run();
+                    completed = true;
+                }
             }
         }
     }
