@@ -37,6 +37,13 @@ public class Delay {
         method = delayMethod.time;
     }
 
+    /**
+     * @param slideMotor the slide motor
+     * @param threshold the encoder value we are targetting
+     * @param greater do we want greater than the target to execute the action - else false if we want it less than the target
+     * @param action the action we want performed
+     */
+
     public Delay(HwMotor slideMotor, int threshold, boolean greater, Runnable action) {
         this.slideMotor = slideMotor;
         this.threshold = threshold;
@@ -45,6 +52,13 @@ public class Delay {
         method = delayMethod.slideMotor;
     }
 
+    /**
+     * @param voltageSensor the voltage sensor
+     * @param thresholdValue the target
+     * @param greater do we want greater or less than target
+     * @param action the action we want performed
+     */
+
     public Delay(AnalogInput voltageSensor, double thresholdValue, boolean greater, Runnable action) {
         this.voltageSensor = voltageSensor;
         this.thresholdValue = thresholdValue;
@@ -52,6 +66,12 @@ public class Delay {
         this.action = action;
         method = delayMethod.voltageSensor;
     }
+
+    /**
+     * @param limitSwitch the limit switch
+     * @param wantTrue do we want it to read true or false in order to perform the action
+     * @param action the action we want performed
+     */
 
     public Delay(HwSwitch limitSwitch, boolean wantTrue, Runnable action) {
         this.limitSwitch = limitSwitch;
