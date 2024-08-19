@@ -48,15 +48,15 @@ public class PoseUpdater {
     private long previousPoseTime;
     private long currentPoseTime;
 
-    public boolean useKalmanX = false;
-    KalmanFilter filter_x;
+//    public boolean useKalmanX = false;
+//    KalmanFilter filter_x;
 
-    public boolean useKalmanWebcam = false;
-    KalmanFilter filter_webcam_x, filter_webcam_y, filter_webcam_heading;
+//    public boolean useKalmanWebcam = false;
+//    KalmanFilter filter_webcam_x, filter_webcam_y, filter_webcam_heading;
 
-    private double distanceRightSensorToCenter = 6.5;
+//    private double distanceRightSensorToCenter = 6.5;
 
-    CSAutoSensorsPedro autoSensors;
+//    CSAutoSensorsPedro autoSensors;
 
     /**
      * Creates a new PoseUpdater from a HardwareMap and a Localizer.
@@ -64,6 +64,7 @@ public class PoseUpdater {
      * @param hardwareMap the HardwareMap
      * @param localizer the Localizer
      */
+    /*
     public PoseUpdater(HardwareMap hardwareMap, Localizer localizer, CSAutoSensorsPedro autoSensors) {
         this.hardwareMap = hardwareMap;
         this.autoSensors = autoSensors;
@@ -74,6 +75,8 @@ public class PoseUpdater {
 
         this.localizer = localizer;
     }
+
+     */
 
     public PoseUpdater(HardwareMap hardwareMap, Localizer localizer) {
         this.hardwareMap = hardwareMap;
@@ -90,16 +93,20 @@ public class PoseUpdater {
      *
      * @param hardwareMap the HardwareMap
      */
+
+    /*
     public PoseUpdater(HardwareMap hardwareMap, CSAutoSensorsPedro autoSensors) {
         // TODO: replace the second argument with your preferred localizer
-        this(hardwareMap, new ThreeWheelLocalizer(hardwareMap), autoSensors);
+        this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
 
         KalmanFilterParameters param = new KalmanFilterParameters(6, 1);
-        filter_x = new KalmanFilter(param);
-        filter_webcam_heading = new KalmanFilter(param);
-        filter_webcam_x = new KalmanFilter(param);
-        filter_webcam_y = new KalmanFilter(param);
+        //filter_x = new KalmanFilter(param);
+        //filter_webcam_heading = new KalmanFilter(param);
+        //filter_webcam_x = new KalmanFilter(param);
+        //filter_webcam_y = new KalmanFilter(param);
     }
+
+     */
 
     public PoseUpdater(HardwareMap hardwareMap) {
         this(hardwareMap, new ThreeWheelLocalizer(hardwareMap));
@@ -223,6 +230,7 @@ public class PoseUpdater {
         setHeadingOffset(0);
     }
 
+    /*
     public double applyKalmanX(Pose currentPose) {
         filter_x.update(currentPose.getX() - previousPose.getX(), (autoSensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.sin(currentPose.getHeading())),Math.abs(Math.cos(currentPose.getHeading()))));
         return filter_x.getState();
@@ -243,6 +251,8 @@ public class PoseUpdater {
         return filter_webcam_heading.getState();
     }
 
+     */
+
     /**
      * This returns the current pose, with offsets applied. If this is called multiple times in
      * a single update, the current pose is cached so that subsequent calls don't have to repeat
@@ -254,6 +264,7 @@ public class PoseUpdater {
         if (currentPose == null) {
             currentPose = localizer.getPose();
             currentPose = applyOffset(currentPose);
+            /*
             if (useKalmanX && autoSensors.rightdistance > 0.0) {
                 currentPose.setX(applyKalmanX(currentPose));
             } else {
@@ -269,6 +280,8 @@ public class PoseUpdater {
                 filter_webcam_y.reset();
                 filter_x.reset();
             }
+
+             */
 
             return currentPose;
         } else {

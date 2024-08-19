@@ -273,27 +273,27 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                         waitTimer1.reset();
                         currentState = State.WAIT1;
                         follower.followPath(initialScoreOnBackdropWall);
-                        follower.sensors.right_sensor_x = true;
+                        //follower.sensors.right_sensor_x = true;
                     }
                     break;
 
                 case WAIT1:
-                    updateDistanceSensor();
+                    //updateDistanceSensor();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.PRE_DROP_CYCLE_ONTO_BACKDROP;
-                        follower.sensors.right_sensor_x = false;
-                        follower.sensors.webcam_back = true;
+                        //follower.sensors.right_sensor_x = false;
+                        //follower.sensors.webcam_back = true;
                         follower.followPath(initialScoreOnBackdropWall);
                     }
                     break;
 
                 case PRE_DROP_CYCLE_ONTO_BACKDROP:
-                    updateWebcam();
+                    //updateWebcam();
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.DROP_CYCLE_ONTO_BACKDROP;
-                        follower.sensors.webcam_back = false;
+                        //follower.sensors.webcam_back = false;
                         follower.followPath(backDropToDepo);
                     }
                     break;
@@ -331,7 +331,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT5;
-                        follower.sensors.right_sensor_x = true;
+                        //follower.sensors.right_sensor_x = true;
                         follower.followPath(backDropWallToSpikeDrop);
                     }
                     break;
@@ -340,7 +340,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
                     if (!follower.isBusy()) {
                         waitTimer1.reset();
                         currentState = State.WAIT6;
-                        follower.sensors.right_sensor_x = false;
+                        //follower.sensors.right_sensor_x = false;
                         follower.followPath(spikeDropToSpike);
                     }
                     break;
@@ -370,6 +370,7 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
         }
     }
 
+    /*
     private void updateDistanceSensor() {
         if (follower.sensors.right_sensor_x && (follower.sensors.rightdistance > 0.0)) {
             Pose currentPose = follower.getPose();
@@ -400,6 +401,8 @@ public class BlueCSStackSidePedroWebcam extends LinearOpMode {
             moveRobot(ddrive, strafe, turn);
         }
     }
+
+     */
 
     private void updateSlides() {
         //reset slide encoder if switch touched

@@ -9,4 +9,11 @@ public class PedroChanges {
     4. Change sensor thread in follower class
     5. Kalman filter changes in follower (2 methods) + pose updater(constructor)
      */
+
+    //Roadrunner and TeleOp Changes
+
+    /**
+     1. Change configuration in StandardTrackingWheelLocalizer/KalmanTrackingWheelLocalizer
+     2. Change configuration in SampleMecanumDrive
+     */
 }

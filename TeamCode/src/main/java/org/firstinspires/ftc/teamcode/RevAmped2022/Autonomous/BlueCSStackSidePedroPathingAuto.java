@@ -361,6 +361,7 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
                             waitTimer1.reset();
                         } else {
                             isCycle++;
+                            /*
                             if (follower.sensors.right_sensor_x && follower.sensors.rightdistance > 0) {
                                 Pose currentPose = follower.getPose();
                                 double currentHeading = currentPose.getHeading();
@@ -368,6 +369,8 @@ public class BlueCSStackSidePedroPathingAuto extends LinearOpMode {
                                   (follower.sensors.rightdistance + distanceRightSensorToCenter) * Math.max(Math.abs(Math.cos(currentHeading)), Math.abs(Math.sin(currentHeading)));
                                 follower.setXOffset(x_dist - currentPose.getX());
                             }
+
+                             */
                             follower.followPath(dropToSpike);
                             currentState = State.MARK_TO_STACK;
                             waitTimer1.reset();
