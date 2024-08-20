@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import revAmped.components.Button;
 
+@Disabled
 @TeleOp(name = "PurplePixelDropperTest", group = "Test")
 public class PurplePixelDropperTest extends LinearOpMode {
     private Servo purplePixelDropper;

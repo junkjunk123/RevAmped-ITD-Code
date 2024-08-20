@@ -35,6 +35,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
 import android.util.Size;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -59,7 +60,7 @@ import java.util.Locale;
  */
 
 @TeleOp(name = "Utility: Camera Frame Capture", group = "Utility")
-
+@Disabled
 public class UtilityCameraFrameCapture extends LinearOpMode
 {
     /*

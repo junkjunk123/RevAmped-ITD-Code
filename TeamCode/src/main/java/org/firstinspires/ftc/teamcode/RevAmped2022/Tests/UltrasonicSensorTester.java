@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 @TeleOp(name = "UltrasonicSensorTester", group = "Test")
-//@Disabled
+@Disabled
 public class UltrasonicSensorTester extends LinearOpMode {
 
     private RobotRevAmpedCS robot;

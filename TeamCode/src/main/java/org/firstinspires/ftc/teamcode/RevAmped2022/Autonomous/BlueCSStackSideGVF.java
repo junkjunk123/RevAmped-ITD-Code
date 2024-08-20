@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -19,6 +20,7 @@ import revAmped.config.CenterStageConstants;
 
 
 @Autonomous(group = "drive")
+@Disabled
 public class BlueCSStackSideGVF extends LinearOpMode {
     private RobotRevAmpedCS robot;
     private PipelineBlueStackSide blueSide;

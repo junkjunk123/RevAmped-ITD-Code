@@ -9,6 +9,7 @@ import static revAmped.GVF.GVFConstants.STRAFE_GAIN;
 import static revAmped.GVF.GVFConstants.TURN_GAIN;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -30,6 +31,7 @@ import revAmped.config.CenterStageConstants;
 
 
 @Autonomous(group = "drive")
+@Disabled
 public class BlueCSStackSidePedroWebcam extends LinearOpMode {
     private RobotRevAmpedCS robot;
     private PipelineBlueStackSide blueSide;

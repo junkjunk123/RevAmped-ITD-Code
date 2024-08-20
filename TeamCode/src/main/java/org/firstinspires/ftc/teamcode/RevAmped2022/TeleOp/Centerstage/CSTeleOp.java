@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;

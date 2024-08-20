@@ -107,10 +107,10 @@ public class SampleMecanumDrive extends MecanumDrive {
 //        imu.initialize(parameters);
         baseExtHeading = getRawExternalHeading();
 
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
         leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
         motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
 

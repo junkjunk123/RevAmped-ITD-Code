@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.RobotLog;
 
@@ -13,6 +14,7 @@ import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 
 @Autonomous(group = "drive")
+@Disabled
 public class CenterStageVisionTester extends LinearOpMode {
 
     private OpenCvCamera webcam;

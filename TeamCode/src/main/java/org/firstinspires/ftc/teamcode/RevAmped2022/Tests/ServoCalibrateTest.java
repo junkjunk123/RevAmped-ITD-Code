@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -11,7 +12,7 @@ import java.text.DecimalFormat;
 import revAmped.components.Button;
 
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
-//@Disabled
+@Disabled
 public class ServoCalibrateTest extends LinearOpMode {
 
     private Servo servo;

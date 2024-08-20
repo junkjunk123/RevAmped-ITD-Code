@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -10,6 +11,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import revAmped.components.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
+@Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS Drive Controls Test", group = "Game")
 public class CSDriveControlTest extends OpMode{
 

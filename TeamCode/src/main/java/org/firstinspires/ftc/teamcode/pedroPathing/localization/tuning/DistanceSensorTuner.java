@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.localization.tuning;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -21,6 +22,7 @@ import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
  * You can adjust the target distance on FTC Dashboard: 192/168/43/1:8080/dash
  */
 @Autonomous(name = "Distance Sensor Tuner", group = "Autonomous Pathing Tuning")
+@Disabled
 public class DistanceSensorTuner extends OpMode {
 
     RobotRevAmpedCS robot;

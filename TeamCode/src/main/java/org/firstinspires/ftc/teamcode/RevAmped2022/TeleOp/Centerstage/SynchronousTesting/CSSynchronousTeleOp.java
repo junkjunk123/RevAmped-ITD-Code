@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage.SynchronousTesting;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -19,6 +20,7 @@ import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Rest;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
+@Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CSSynchronousTeleOp", group = "Game")
 public class CSSynchronousTeleOp extends OpMode {
 

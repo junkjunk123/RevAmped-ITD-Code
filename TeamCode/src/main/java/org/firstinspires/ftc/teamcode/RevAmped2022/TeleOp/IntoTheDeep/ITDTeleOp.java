@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.Delay;
@@ -10,6 +14,7 @@ import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.RevAmpedGamepad;
 import revAmped.config.ITDConstants;
 
+@TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     RobotRevampedITD robot;
     SampleMecanumDrive drive;
@@ -36,5 +41,7 @@ public class ITDTeleOp extends OpMode {
         delays.update();
 
         drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
+
+        telemetry.update();
     }
 }

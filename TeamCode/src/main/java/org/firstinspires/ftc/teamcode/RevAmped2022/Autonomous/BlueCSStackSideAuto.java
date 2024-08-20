@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -24,6 +25,7 @@ import revAmped.config.CenterStageConstants;
 import revAmped.linear.util.SelectLinear;
 
 @Autonomous(group = "drive")
+@Disabled
 public class BlueCSStackSideAuto extends LinearOpMode {
     private RobotRevAmpedCS robot;
     private OpenCvCamera webcam;
@@ -93,8 +95,8 @@ public class BlueCSStackSideAuto extends LinearOpMode {
                 robot = null;
             }
             SampleMecanumDrive drive = new SampleMecanumDrive(hardwareMap);
-            AutoSensors sensors = new AutoSensors(robot, drive.localizer);
-            drive.localizer.setSensors(sensors);
+//            AutoSensors sensors = new AutoSensors(robot, drive.localizer);
+//            drive.localizer.setSensors(sensors);
 //            // Camera Init
             int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
             webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
@@ -13,6 +14,7 @@ import revAmped.config.CenterStageConstants;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+@Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "ButtonAndDelayTesting", group = "Game")
 public class ButtonAndDelayTesting extends OpMode {
 
