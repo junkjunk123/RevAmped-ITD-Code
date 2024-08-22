@@ -42,6 +42,14 @@ public class ITDTeleOp extends OpMode {
 
         drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
 
-        telemetry.update();
+        if (gamepad1.a) {
+            robot.driveRightBack.setPower(1f);
+        } else if (gamepad1.x) {
+            robot.driveLeftFront.setPower(1f);
+        } else if (gamepad1.b) {
+            robot.driveRightFront.setPower(1f);
+        } else if (gamepad1.y) {
+            robot.driveLeftBack.setPower(1f);
+        }
     }
 }

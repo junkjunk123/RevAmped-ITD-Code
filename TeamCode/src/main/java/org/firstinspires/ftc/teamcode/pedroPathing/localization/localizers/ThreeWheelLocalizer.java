@@ -58,9 +58,9 @@ public class ThreeWheelLocalizer extends Localizer {
 
     //WHEEL_RADIUS * 2 * Math.PI * GEAR_RATIO * ticks / TICKS_PER_REV;
     // 0.689 * 2 * 3.1415926535897 * 1 / 1440 = 0.0030063296365602
-    public static double FORWARD_TICKS_TO_INCHES = 0.00300549831782017115; // * 1.018997;
-    public static double STRAFE_TICKS_TO_INCHES = 0.003021267892440263; // * 1.018997; //
-    public static double TURN_TICKS_TO_RADIANS = 0.003060832461901135; // * 1.01926; //1.019126;
+    public static double FORWARD_TICKS_TO_INCHES = -0.014149587501870935333; // * 1.018997;
+    public static double STRAFE_TICKS_TO_INCHES = 0.004286967044872943; // * 1.018997; //
+    public static double TURN_TICKS_TO_RADIANS = 0.005965358813042166;
 
     /**
      * This creates a new ThreeWheelLocalizer from a HardwareMap, with a starting Pose at (0,0)
@@ -81,21 +81,21 @@ public class ThreeWheelLocalizer extends Localizer {
      */
     public ThreeWheelLocalizer(HardwareMap map, Pose setStartPose) {
         // TODO: replace these with your encoder positions
-        leftEncoderPose = new Pose(0, 7.22, 0);
-        rightEncoderPose = new Pose(0, -7.22, 0);
-        strafeEncoderPose = new Pose(-0.5, 0, Math.toRadians(90));
+        leftEncoderPose = new Pose(0, 6.1, 0);
+        rightEncoderPose = new Pose(0, -6.1, 0);
+        strafeEncoderPose = new Pose(0, 0, Math.toRadians(90));
 
         hardwareMap = map;
 
         // replace these with your encoder ports
-        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
-        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rf"));
-        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
+        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lb"));
+        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
+        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
 
         // TODO: reverse any encoders necessary
         leftEncoder.setDirection(Encoder.REVERSE);
         rightEncoder.setDirection(Encoder.FORWARD);
-        strafeEncoder.setDirection(Encoder.FORWARD);
+        strafeEncoder.setDirection(Encoder.REVERSE);
 
         setStartPose(setStartPose);
         timer = new NanoTimer();

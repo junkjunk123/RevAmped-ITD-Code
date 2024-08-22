@@ -37,7 +37,6 @@ import java.util.List;
  */
 @Config
 @Autonomous (name = "Forward Velocity Tuner", group = "Autonomous Pathing Tuning")
-@Disabled
 public class ForwardVelocityTuner extends OpMode {
     private ArrayList<Double> velocities = new ArrayList<>();
 
@@ -143,6 +142,7 @@ public class ForwardVelocityTuner extends OpMode {
             average /= (double) velocities.size();
 
             telemetryA.addData("forward velocity:", average);
+            telemetry.addData("distance",poseUpdater.getPose().getX());
             telemetryA.update();
         }
     }

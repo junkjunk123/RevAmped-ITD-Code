@@ -409,38 +409,11 @@ public class CSTeleOp extends OpMode {
 
         // is reversed by default
 
-        if (A_1.isClicked(gamepad1.a)) {
+        if (gamepad1.a && A_1.canPress(timestamp)) {
             slowMode = !slowMode;
         }
 
-        if (Math.abs(gamepad1.left_stick_y) > DZ) {
-            y = -0.5*Math.tan(gamepad1.left_stick_y*1.12); // Remember, this is reversed!
-        } else {
-            y = 0;
-        }
-
-        if (Math.abs(gamepad1.left_stick_x) > DZ) {
-            x = 0.5*Math.tan(gamepad1.left_stick_x*1.12);
-        } else {
-            x = 0;
-        }
-
-        if (Math.abs(gamepad1.right_stick_x) > DZ) {
-            rx = 0.5*Math.tan(gamepad1.right_stick_x*1.12);
-        } else {
-            rx = 0;
-        }
-
-        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-        double frontLeftPow = (y + x + rx) / denominator;
-        double backLeftPow = (y - x + rx) / denominator;
-        double frontRightPow = (y - x - rx) / denominator;
-        double backRightPow = (y + x - rx) / denominator;
-
-        robot.driveLeftFront.setPower(slowMode ? SLOW_MULT * frontLeftPow : frontLeftPow);
-        robot.driveLeftBack.setPower(slowMode ? SLOW_MULT * backLeftPow : backLeftPow);
-        robot.driveRightFront.setPower(slowMode ? SLOW_MULT * frontRightPow : frontRightPow);
-        robot.driveRightBack.setPower(slowMode ? SLOW_MULT * backRightPow : backRightPow);
+        drive.arcadeDrive(gamepad1, slowMode, SLOW_MULT, 0.15);
 
         if (gamepad2.right_bumper && INTAKE_F.canPress(timestamp)) {
             intakereversethree = System.currentTimeMillis();
@@ -904,9 +877,6 @@ public class CSTeleOp extends OpMode {
             currentTilt = TiltState.STACK5AND4;
             currentIntake = IntakeState.FORWARD;
         }
-
-        telemetry.addData("SLOW_MODE", slowMode);
-        telemetry.update();
     }
     @Override
     public void stop() {
