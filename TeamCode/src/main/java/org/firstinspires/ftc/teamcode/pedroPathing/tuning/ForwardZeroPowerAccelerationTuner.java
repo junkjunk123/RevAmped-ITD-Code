@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -37,7 +36,6 @@ import java.util.List;
  */
 @Config
 @Autonomous (name = "Forward Zero Power Acceleration Tuner", group = "Autonomous Pathing Tuning")
-@Disabled
 public class ForwardZeroPowerAccelerationTuner extends OpMode {
     private ArrayList<Double> accelerations = new ArrayList<>();
 
@@ -67,10 +65,10 @@ public class ForwardZeroPowerAccelerationTuner extends OpMode {
     public void init() {
         poseUpdater = new PoseUpdater(hardwareMap);
 
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
         leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
         // TODO: Make sure that this is the direction your motors need to be reversed in.
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);

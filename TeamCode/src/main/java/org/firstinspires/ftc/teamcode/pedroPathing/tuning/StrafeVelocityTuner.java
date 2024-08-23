@@ -64,10 +64,10 @@ public class StrafeVelocityTuner extends OpMode {
     public void init() {
         poseUpdater = new PoseUpdater(hardwareMap);
 
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
         leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
         // TODO: Make sure that this is the direction your motors need to be reversed in.
         leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -102,10 +102,10 @@ public class StrafeVelocityTuner extends OpMode {
      */
     @Override
     public void start() {
-        leftFront.setPower(1);
-        leftRear.setPower(-1);
-        rightFront.setPower(-1);
-        rightRear.setPower(1);
+        leftFront.setPower(-1);
+        leftRear.setPower(1);
+        rightFront.setPower(1);
+        rightRear.setPower(-1);
     }
 
     /**

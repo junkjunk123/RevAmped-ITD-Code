@@ -32,7 +32,7 @@ public class CSDriveControlTest extends OpMode{
 
     @Override
     public void init() {
-        follower = new Follower(hardwareMap, false);
+        follower = new Follower(hardwareMap);
 
         gamepad1.reset();
         gamepad2.reset();
@@ -82,9 +82,6 @@ public class CSDriveControlTest extends OpMode{
         driveVector.rotateVector(follower.getPose().getHeading());
 
         headingVector.setComponents(-rx, follower.getPose().getHeading());
-
-        follower.setMovementVectors(follower.getCentripetalForceCorrection(), headingVector, driveVector);
-        follower.update();
 
         telemetry.addData("leftRear",robot.driveLeftBack.getPower());
         telemetry.addData("leftFront",robot.driveLeftFront.getPower());

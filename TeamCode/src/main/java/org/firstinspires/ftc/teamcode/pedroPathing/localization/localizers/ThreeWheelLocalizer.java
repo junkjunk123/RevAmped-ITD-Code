@@ -11,7 +11,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.NanoTimer;
-import org.firstinspires.ftc.teamcode.roadrunner.drive.AutoSensors;
 
 /**
  * This is the ThreeWheelLocalizer class. This class extends the Localizer superclass and is a
@@ -53,14 +52,9 @@ public class ThreeWheelLocalizer extends Localizer {
     private Pose rightEncoderPose;
     private Pose strafeEncoderPose;
     private double totalHeading;
-    public static double LATERAL_DISTANCE = 14.44; // in; distance between the left and right wheels
-    public static double FORWARD_OFFSET = -0.5; // in; offset of the lateral wheel
-
-    //WHEEL_RADIUS * 2 * Math.PI * GEAR_RATIO * ticks / TICKS_PER_REV;
-    // 0.689 * 2 * 3.1415926535897 * 1 / 1440 = 0.0030063296365602
-    public static double FORWARD_TICKS_TO_INCHES = -0.014149587501870935333; // * 1.018997;
-    public static double STRAFE_TICKS_TO_INCHES = 0.004286967044872943; // * 1.018997; //
-    public static double TURN_TICKS_TO_RADIANS = 0.005965358813042166;
+    public static double FORWARD_TICKS_TO_INCHES = 0.0030390048012588178;//8192 * 1.37795 * 2 * Math.PI * 0.5008239963;
+    public static double STRAFE_TICKS_TO_INCHES = 0.00302846147698049173333333333333;//8192 * 1.37795 * 2 * Math.PI * 0.5018874659;
+    public static double TURN_TICKS_TO_RADIANS = 0.00300391434117521746666666666667;//8192 * 1.37795 * 2 * Math.PI * 0.5;
 
     /**
      * This creates a new ThreeWheelLocalizer from a HardwareMap, with a starting Pose at (0,0)
@@ -89,13 +83,13 @@ public class ThreeWheelLocalizer extends Localizer {
 
         // replace these with your encoder ports
         leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lb"));
-        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
-        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
+        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
+        strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
 
         // TODO: reverse any encoders necessary
         leftEncoder.setDirection(Encoder.REVERSE);
         rightEncoder.setDirection(Encoder.FORWARD);
-        strafeEncoder.setDirection(Encoder.REVERSE);
+        strafeEncoder.setDirection(Encoder.FORWARD);
 
         setStartPose(setStartPose);
         timer = new NanoTimer();
