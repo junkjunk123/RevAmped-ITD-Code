@@ -9,6 +9,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
+import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.RevAmpedGamepad;
 
 /**
@@ -29,13 +31,17 @@ public class TeleOpEnhancements extends OpMode {
     private DcMotorEx rightFront;
     private DcMotorEx rightRear;
 
-    private Boolean slowMode = true;
+    private Boolean slowMode = false;
 
     private Boolean useCentripetal = true;
 
     private SampleMecanumDrive drive;
 
     private double slowMult;
+
+//    private RobotRevAmpedCS robot;
+
+    private RevAmpedGamepad gamepad_1;
 
     /**
      * This initializes the drive motors as well as the Follower and motion Vectors.
@@ -61,6 +67,11 @@ public class TeleOpEnhancements extends OpMode {
         }
 
         drive = new SampleMecanumDrive(hardwareMap);
+//        robot = new RobotRevAmpedCS(this);
+
+//        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
     }
 
     /**
@@ -76,11 +87,11 @@ public class TeleOpEnhancements extends OpMode {
             drive.arcadeDrive(gamepad1, slowMode, 0.15);
         }
 
-        if (gamepad1.y) {
+        if (gamepad_1.y.isToggled()) {
             useCentripetal = !useCentripetal;
         }
 
-        if (gamepad1.a) {
+        if (gamepad_1.a.isToggled()) {
             slowMode = !slowMode;
         }
 
@@ -89,5 +100,10 @@ public class TeleOpEnhancements extends OpMode {
         } else {
             slowMult = 1;
         }
+
+        telemetry.addData("useCentripetal",useCentripetal);
+        telemetry.addData("slowMode",slowMode);
+
+        gamepad_1.update();
     }
 }
