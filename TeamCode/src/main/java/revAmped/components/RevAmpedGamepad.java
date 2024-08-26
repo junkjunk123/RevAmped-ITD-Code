@@ -68,7 +68,7 @@ public class RevAmpedGamepad {
         left_stick_button = new Button2(gamepad.left_stick_button);
     }
 
-    public float smoothControls (float value) {
+    public static float smoothControls (float value) {
         return (float) (0.5f*Math.tan(1.12f*value));
     }
 

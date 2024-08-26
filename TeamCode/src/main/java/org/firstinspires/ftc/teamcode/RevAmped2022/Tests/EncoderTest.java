@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,6 +11,7 @@ import revAmped.components.Button;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "EncoderTester", group = "Test")
+@Disabled
 public class EncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");
 

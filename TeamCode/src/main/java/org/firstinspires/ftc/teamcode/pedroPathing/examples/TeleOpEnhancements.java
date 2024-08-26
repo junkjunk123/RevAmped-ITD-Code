@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.examples;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
+
+import revAmped.components.RevAmpedGamepad;
 
 /**
  * This is the TeleOpEnhancements OpMode. It is an example usage of the TeleOp enhancements that
@@ -25,6 +29,14 @@ public class TeleOpEnhancements extends OpMode {
     private DcMotorEx rightFront;
     private DcMotorEx rightRear;
 
+    private Boolean slowMode = true;
+
+    private Boolean useCentripetal = true;
+
+    private SampleMecanumDrive drive;
+
+    private double slowMult;
+
     /**
      * This initializes the drive motors as well as the Follower and motion Vectors.
      */
@@ -32,10 +44,10 @@ public class TeleOpEnhancements extends OpMode {
     public void init() {
         follower = new Follower(hardwareMap);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
+        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -43,6 +55,12 @@ public class TeleOpEnhancements extends OpMode {
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         follower.startTeleopDrive();
+
+        if (gamepad1.a) {
+            slowMode = !slowMode;
+        }
+
+        drive = new SampleMecanumDrive(hardwareMap);
     }
 
     /**
@@ -51,7 +69,25 @@ public class TeleOpEnhancements extends OpMode {
      */
     @Override
     public void loop() {
-        follower.setTeleOpMovementVectors(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x);
-        follower.update();
+        if (useCentripetal) {
+            follower.setTeleOpMovementVectors(0.5 * RevAmpedGamepad.smoothControls(-gamepad1.left_stick_y), 0.5 * RevAmpedGamepad.smoothControls(-gamepad1.left_stick_x), 0.5 * RevAmpedGamepad.smoothControls(-gamepad1.right_stick_x));
+            follower.update();
+        } else {
+            drive.arcadeDrive(gamepad1, slowMode, 0.15);
+        }
+
+        if (gamepad1.y) {
+            useCentripetal = !useCentripetal;
+        }
+
+        if (gamepad1.a) {
+            slowMode = !slowMode;
+        }
+
+        if (slowMode) {
+            slowMult = 0.5;
+        } else {
+            slowMult = 1;
+        }
     }
 }
