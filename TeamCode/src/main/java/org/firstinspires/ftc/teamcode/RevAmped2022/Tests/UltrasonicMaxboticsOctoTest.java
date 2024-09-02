@@ -3,10 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.Gamepad;
-
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.text.DecimalFormat;
 
@@ -37,15 +33,6 @@ public class UltrasonicMaxboticsOctoTest extends LinearOpMode {
         // Set all the encoder inputs to zero
         octoquad.resetAllPositions();
 
-        // By setting these values to new Gamepad(), they will default to all
-        // boolean values as false and all float values as 0
-        Gamepad currentGamepad1 = new Gamepad();
-        Gamepad currentGamepad2 = new Gamepad();
-
-        Gamepad previousGamepad1 = new Gamepad();
-        Gamepad previousGamepad2 = new Gamepad();
-
-
         // Read the Firmware Revision number from the OctoQuad and display it as telemetry.
         telemetry.addData("OctoQuad Firmware Version ", octoquad.getFirmwareVersion());
 
@@ -57,29 +44,11 @@ public class UltrasonicMaxboticsOctoTest extends LinearOpMode {
         while(opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
-            // Store the gamepad values from the previous loop iteration in
-            // previousGamepad1/2 to be used in this loop iteration.
-            // This is equivalent to doing this at the end of the previous
-            // loop iteration, as it will run in the same order except for
-            // the first/last iteration of the loop.
-            previousGamepad1.copy(currentGamepad1);
-            previousGamepad2.copy(currentGamepad2);
-
-            // Store the gamepad values from this loop iteration in
-            // currentGamepad1/2 to be used for the entirety of this loop iteration.
-            // This prevents the gamepad values from changing between being
-            // used and stored in previousGamepad1/2.
-            currentGamepad1.copy(gamepad1);
-            currentGamepad2.copy(gamepad2);
-
-            if (currentGamepad1.start && !previousGamepad1.start) {
+            if (Button.BTN_START.isClicked(gamepad1.start)) {
                 numSonarDistance = 0;
                 maxSonarDistance = 0;
                 minSonarDistance = Float.MAX_VALUE;
                 totalSonarDistance = 0;
-
-                // Reset the position of all encoders to zero.
-                octoquad.resetAllPositions();
             }
 
             int[] positions = octoquad.readAllPositions();
