@@ -54,7 +54,7 @@ public class UltrasonicMaxboticsTest extends LinearOpMode {
             telemetry.addData("Avg Sonar inch", numberFormatter.format(totalSonarDistance/numSonarDistance));
             telemetry.addData("Max Sonar inch", numberFormatter.format(maxSonarDistance));
             telemetry.addData("Min Sonar inch", numberFormatter.format(minSonarDistance));
-            telemetry.addData("Num Sonar inch", numSonarDistance);
+            telemetry.addData("Num Sonar", numSonarDistance);
             telemetry.update();
             //idle();
 
