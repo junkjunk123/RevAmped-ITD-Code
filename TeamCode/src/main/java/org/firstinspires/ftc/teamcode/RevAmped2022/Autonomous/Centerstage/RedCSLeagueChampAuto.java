@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous;
+package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.Centerstage;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueSide;
+import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.HSVData;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineRedSide;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
@@ -19,19 +19,16 @@ import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 
-import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.AutoRedRobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.util.SelectLinear;
 
 @Autonomous(group = "drive")
 @Disabled
-public class BlueCSLeagueChampAuto extends LinearOpMode {
-    private RobotRevAmpedCS robot;
+public class RedCSLeagueChampAuto extends LinearOpMode {
+    private AutoRedRobotRevAmpedCS robot;
     private OpenCvCamera webcam;
-
     private PipelineRedSide redSide;
-    private PipelineBlueSide blueSide;
-
     private static int OVERWRITTEN_MAX_VEL = 45;
     private static int LOWER_ACC = 45;
     private static double LOWER_ANGLE_VEL = Math.toRadians(70);
@@ -97,11 +94,14 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
     String pos = "MID";
 
     long firstDetect = Integer.MAX_VALUE;
+    boolean bruhwhyamihere = false;
+    long timestampbruhwhyamihere = 0;
+    String depoTurnPos = "LEFT_EXTREME";
     @Override
     public void runOpMode() throws InterruptedException {
         try {
             if(!isPathPlanning) {
-                robot = new RobotRevAmpedCS(this);
+                robot = new AutoRedRobotRevAmpedCS(this);
             }else {
                 robot = null;
             }
@@ -151,23 +151,23 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
             telemetry.update();
 
             try {
-                if (!isRed) {
-                    blueSide = new PipelineBlueSide();
-                    webcam.setPipeline(blueSide);
+                if (isRed) {
+                    redSide = new PipelineRedSide();
+                    webcam.setPipeline(redSide);
 
-                    Pose2d startPose = new Pose2d(15, 65, Math.toRadians(90));
+                    Pose2d startPose = new Pose2d(15, -65, Math.toRadians(270));
                     drive.setPoseEstimate(startPose);
-                    
-                    //blue
+
+                    //red
                     park_to_mark_drop_mid = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(19, 37, Math.toRadians(180))) //avoid moving team element
+                            .lineToLinearHeading(new Pose2d(19, -37, Math.toRadians(180))) //avoid moving team element
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.5) // drop pixel
-                            .lineToLinearHeading(new Pose2d(52.65, 39.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(51.65, -40.5, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES+25;
                             })
@@ -178,18 +178,18 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    park_to_mark_drop_left = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(25.5, 47, Math.toRadians(180)))
+                    //red
+                    park_to_mark_drop_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .lineToLinearHeading(new Pose2d(26, -48.25, Math.toRadians(180)))
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.5)
-                            .lineToLinearHeading(new Pose2d(51.25, 45.75, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(51.25, -47.75, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
-                                target = CenterStageConstants.AUTO_SLIDES+125;
+                                target = CenterStageConstants.AUTO_SLIDES + 100;
                             })
                             .addTemporalMarker(1.2, () -> {
                                 if (!isPathPlanning) {
@@ -198,16 +198,16 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    park_to_mark_drop_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .splineToConstantHeading(new Vector2d(11.45,32.85), Math.toRadians(270))
+                    //red
+                    park_to_mark_drop_left = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .splineToConstantHeading(new Vector2d(11.5,-33), Math.toRadians(90))
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.25)
-                            .lineToSplineHeading(new Pose2d(50.75, 31, Math.toRadians(180)))
+                            .lineToSplineHeading(new Pose2d(52.75, -32, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES+25;
                             })
@@ -218,12 +218,12 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
+                    //RED
                     go_get_cycle_mid = drive.trajectorySequenceBuilder(park_to_mark_drop_mid.end())
 //                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
 //                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-33,13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-31.75,-13.5, Math.toRadians(175)))
                             .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
@@ -245,12 +245,12 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    go_get_cycle_right = drive.trajectorySequenceBuilder(park_to_mark_drop_right.end())
+                    //red
+                    go_get_cycle_left = drive.trajectorySequenceBuilder(park_to_mark_drop_left.end())
 //                            .splineTo(new Vector2d(20, -14), Math.toRadians(180))
 //                            .splineTo(new Vector2d(-32, -14), Math.toRadians(180))
-                            .lineToLinearHeading(new Pose2d(20, 15, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-33,17.25, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(20, -15, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-32.25,-17, Math.toRadians(180)))
                             .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
@@ -272,12 +272,12 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    go_get_cycle_left = drive.trajectorySequenceBuilder(park_to_mark_drop_left.end())
+                    //red
+                    go_get_cycle_right = drive.trajectorySequenceBuilder(park_to_mark_drop_right.end())
 //                            .splineTo(new Vector2d(20, -13.5), Math.toRadians(180))
 //                            .splineTo(new Vector2d(-32, -13.5), Math.toRadians(180))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-33.25,14.5, Math.toRadians(183)))
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-31.75,-13.25, Math.toRadians(175)))
                             .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
@@ -300,149 +300,173 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                             })
                             .build();
 
-                    drop_first_cycle_left = drive.trajectorySequenceBuilder(go_get_cycle_mid.end()).setReversed(true)
+                    drop_first_cycle_right = drive.trajectorySequenceBuilder(go_get_cycle_mid.end()).setReversed(true)
 //                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
 //                            .splineTo(new Vector2d(49.5, -38.5), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(49,34, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "MIDDLE";
+                            })
+                            .lineToLinearHeading(new Pose2d(49.25,-40, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
                                 }
                             })
-                            .addTemporalMarker(2, () -> {
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(2.5,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(3.25, () -> {
+                            .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 250;
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                                 }
                             })
                             .build();
-                    //blue
+                    //red
                     drop_first_cycle_mid = drive.trajectorySequenceBuilder(go_get_cycle_mid.end()).setReversed(true)
 //                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
 //                            .splineTo(new Vector2d(49.5, -38.5), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(49.8,34.53, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "LEFT_EXTREME";
+                            })
+                            .lineToLinearHeading(new Pose2d(50.05,-36.5, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
                                 }
                             })
-                            .addTemporalMarker(2, () -> {
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(2.5,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(3.25, () -> {
+                            .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 250;
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                                 }
                             })
                             .build();
 
-                    drop_first_cycle_right = drive.trajectorySequenceBuilder(go_get_cycle_right.end()).setReversed(true)
+                    drop_first_cycle_left = drive.trajectorySequenceBuilder(go_get_cycle_left.end()).setReversed(true)
 //                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
 //                            .splineTo(new Vector2d(49.5, -38.5), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(49.15,38.5, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "MIDDLE";
+                            })
+                            .lineToLinearHeading(new Pose2d(49.8,-38.5, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
                                 }
                             })
-                            .addTemporalMarker(2, () -> {
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(2.5,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(3.25, () -> {
+                            .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 250;
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                                 }
                             })
                             .build();
 
-                    //blue
+                    //RED
                     go_get_2nd_cycle = drive.trajectorySequenceBuilder(drop_first_cycle_mid.end())
-                            .waitSeconds(0.3)
 //                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
 //                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
-                            .lineToLinearHeading(new Pose2d(47,34, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(20, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-32.5,15.5, Math.toRadians(181.5)))
-                            .addTemporalMarker(0.2, () -> {
-                                if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
-                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
-                                }
-                            })
-                            .addTemporalMarker(0.3, () -> {
-                                target = CenterStageConstants.INIT;
-                            }).addTemporalMarker(0.75, 0.0, () -> {
-                                //  will run % of the way through the path, plus 0 seconds
-                                targeth = CenterStageConstants.AUTO_HSLIDES_OUT;
-                            }).addTemporalMarker(0.99, 0.0, () -> {
-                                if(!isPathPlanning) {
-                                    //  will run 90% of the way through the path, plus 0 seconds
-                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_3STACK);
-                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_3STACK);
-                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
-                                }
-                            })
-                            .build();
-
-                    go_get_2nd_cycle_right = drive.trajectorySequenceBuilder(drop_first_cycle_right.end())
-                            .waitSeconds(0.3)
-//                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
-//                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
-                            .lineToLinearHeading(new Pose2d(48.8,38.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(20, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-32.5,17.75, Math.toRadians(178)))
-                            .addTemporalMarker(0.2, () -> {
+                            .lineToLinearHeading(new Pose2d(49,-35, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(20, -13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-32.5,-13.5, Math.toRadians(175)))
+                            .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
                                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
@@ -465,13 +489,12 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                             .build();
 
                     go_get_2nd_cycle_left = drive.trajectorySequenceBuilder(drop_first_cycle_left.end())
-                            .waitSeconds(0.3)
 //                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
 //                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
-                            .lineToLinearHeading(new Pose2d(48.75,40, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(30, 13.5, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(-32.75,15.5, Math.toRadians(183)))
-                            .addTemporalMarker(0.2, () -> {
+                            .lineToLinearHeading(new Pose2d(48.8,-38.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(20, -13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-30.8,-15.75, Math.toRadians(177)))
+                            .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
                                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
@@ -492,73 +515,84 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    drop_2nd_cycle_mid = drive.trajectorySequenceBuilder(go_get_2nd_cycle.end()).setReversed(true)
-//                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
-//                            .splineTo(new Vector2d(50, -34), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(30, 15, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(50,36.5, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
-                                if(!isPathPlanning) {
-                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
-                                }
-                            })
-                            .addTemporalMarker(2, () -> {
-                                if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
-                                }
-                            })
-                            .addTemporalMarker(2.5,() -> {
-                                if(!isPathPlanning) {
-                                    robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
-                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
-                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
-                                }
-                            })
-                            .addTemporalMarker(3.25, () -> {
+
+                    go_get_2nd_cycle_right = drive.trajectorySequenceBuilder(drop_first_cycle_right.end())
+//                            .splineTo(new Vector2d(20, -14), Math.toRadians(178))
+//                            .splineTo(new Vector2d(-32, -14), Math.toRadians(178))
+                            .lineToLinearHeading(new Pose2d(48.75,-40, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(30, -13.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-31.75,-14, Math.toRadians(175)))
+                            .addTemporalMarker(0.1, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 350;
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
+                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                                }
+                            })
+                            .addTemporalMarker(0.3, () -> {
+                                target = CenterStageConstants.INIT;
+                            }).addTemporalMarker(0.75, 0.0, () -> {
+                                //  will run % of the way through the path, plus 0 seconds
+                                targeth = CenterStageConstants.AUTO_HSLIDES_OUT;
+                            }).addTemporalMarker(0.99, 0.0, () -> {
+                                if(!isPathPlanning) {
+                                    //  will run 90% of the way through the path, plus 0 seconds
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_3STACK);
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_3STACK);
+                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
                                 }
                             })
                             .build();
-
-                    drop_2nd_cycle_right = drive.trajectorySequenceBuilder(go_get_2nd_cycle_right.end()).setReversed(true)
+                    //red
+                    drop_2nd_cycle_mid = drive.trajectorySequenceBuilder(go_get_2nd_cycle.end()).setReversed(true)
 //                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
 //                            .splineTo(new Vector2d(50, -34), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(20, 15, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(49.25,36.5, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
+                            .lineToLinearHeading(new Pose2d(30, -15, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "LEFT_EXTREME";
+                            })
+                            .lineToLinearHeading(new Pose2d(50.4,-38, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
                                 }
                             })
-                            .addTemporalMarker(2, () -> {
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(2.5,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(3.25, () -> {
+                            .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 250;
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                                 }
                             })
                             .build();
@@ -566,41 +600,112 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                     drop_2nd_cycle_left = drive.trajectorySequenceBuilder(go_get_2nd_cycle_left.end()).setReversed(true)
 //                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
 //                            .splineTo(new Vector2d(50, -34), Math.toRadians(0))
-                            .lineToLinearHeading(new Pose2d(20, 15, Math.toRadians(180)))
-                            .lineToLinearHeading(new Pose2d(49.75,33, Math.toRadians(180)))
-                            .addTemporalMarker(0.1,() -> {
+                            .lineToLinearHeading(new Pose2d(20, -15, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "MIDDLE";
+                            })
+                            .lineToLinearHeading(new Pose2d(49.5,-36, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
                                 }
                             })
-                            .addTemporalMarker(2, () -> {
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
-                                    // robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(2.5,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
-                                }
-                            })
-                            .addTemporalMarker(2.75, () -> {
-                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(3.25, () -> {
+                            .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                    target = CenterStageConstants.AUTO_SLIDES + 300;
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                                 }
                             })
                             .build();
-                    //blue
+
+                    drop_2nd_cycle_right = drive.trajectorySequenceBuilder(go_get_2nd_cycle_right.end()).setReversed(true)
+//                            .splineTo(new Vector2d(20, -13), Math.toRadians(0))
+//                            .splineTo(new Vector2d(50, -34), Math.toRadians(0))
+                            .lineToLinearHeading(new Pose2d(20, -15, Math.toRadians(180)))
+                            .addDisplacementMarker( () -> {
+                                bruhwhyamihere = true;
+                                target = CenterStageConstants.AUTO_SLIDES + 300;
+                                timestampbruhwhyamihere = System.currentTimeMillis();
+                                depoTurnPos = "MIDDLE";
+                            })
+                            .lineToLinearHeading(new Pose2d(48,-36, Math.toRadians(180)))
+                            .addTemporalMarker(0.1, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
+                                }
+                            })
+                            .addTemporalMarker(0.15, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
+                                }
+                            })
+                            .addTemporalMarker(0.2, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(-0.1f);
+                                }
+                            })
+                            .addTemporalMarker(0.3, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
+                                    robot.intake.setPower(1f);
+                                }
+                            })
+                            .addTemporalMarker(0.32, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_OPEN);
+                                }
+                            })
+                            .addTemporalMarker(0.4, 0.0,() -> {
+                                if(!isPathPlanning) {
+                                    robot.intake.setPower(0f);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
+                                }
+                            })
+                            .addTemporalMarker(1, 0.0, () -> {
+                                if(!isPathPlanning) {
+                                    robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
+                                    robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
+                                }
+                            })
+                            .build();
+                    //red
                     go_to_park_near = drive.trajectorySequenceBuilder(drop_2nd_cycle_mid.end())
-                            .waitSeconds(0.3)
-                            .lineToSplineHeading(new Pose2d(45, 62, Math.toRadians(180)))
+                            .strafeRight(1)
+                            .lineToSplineHeading(new Pose2d(45, -62, Math.toRadians(180)))
                             .addTemporalMarker(0.3, () -> {
                                 if(!isPathPlanning) {
                                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
@@ -611,10 +716,10 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 target = CenterStageConstants.INIT;
                             })
                             .build();
-                    //blue
+                    //RED
                     go_to_park_mid = drive.trajectorySequenceBuilder(drop_2nd_cycle_mid.end())
-                            .waitSeconds(0.3)
-                            .lineToConstantHeading(new Vector2d(47, 38))
+                            .strafeRight(1)
+                            .lineToConstantHeading(new Vector2d(47, -38))
                             .addTemporalMarker(0,0, () -> {
                                 if(!isPathPlanning) {
                                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
@@ -623,9 +728,10 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                             })
                             .build();
 
+
                     go_to_park = drive.trajectorySequenceBuilder(drop_2nd_cycle_mid.end())
-                            .waitSeconds(0.3)
-                            .lineToSplineHeading(new Pose2d(45, 15, Math.toRadians(180)))
+                            .strafeRight(1)
+                            .lineToSplineHeading(new Pose2d(45, -15, Math.toRadians(180)))
                             .addTemporalMarker(0.3, () -> {
                                 if(!isPathPlanning) {
                                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
@@ -636,6 +742,7 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                                 target = CenterStageConstants.INIT;
                             })
                             .build();
+
                 }
 
                 if (!isPathPlanning) {
@@ -655,6 +762,14 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                 robot.hslides.resetPosition();
             }
 
+            while (opModeInInit()) {
+                telemetry.addData("hsv1", HSVData.getHsv1());
+                telemetry.addData("hsv2", HSVData.getHsv2());
+                telemetry.addData("hsv3", HSVData.getHsv3());
+//                telemetry.addData("POSITION", HSVData.POSITION);
+                telemetry.update();
+            }
+
             waitForStart();
 
             if (!isPathPlanning) {
@@ -665,15 +780,9 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
             if(isPathPlanning) {
                 pos = "LEFT"; //force to setup team element position when path planning.
             }else {
-                if (isRed) {
                     if (redSide.position == PipelineRedSide.Position.LEFT) pos = "LEFT";
                     else if (redSide.position == PipelineRedSide.Position.MIDDLE) pos = "MID";
                     else if (redSide.position == PipelineRedSide.Position.RIGHT) pos = "RIGHT";
-                } else {
-                    if (blueSide.position == PipelineBlueSide.Position.LEFT) pos = "LEFT";
-                    else if (blueSide.position == PipelineBlueSide.Position.MIDDLE) pos = "MID";
-                    else if (blueSide.position == PipelineBlueSide.Position.RIGHT) pos = "RIGHT";
-                }
             }
             if (isStopRequested()) return;
 
@@ -691,13 +800,13 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                 switch (currentState) {
                     case PARK_TO_MARK:
                         //slowly push out purple pixel here
-                        if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLELEFTOUT - (10/255f))) {
+                        if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLERIGHTOUT - (10/255f))) {
                             int temp = (int) (waitTimer1.milliseconds() / 35);
-                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTIN + ((1 * temp) / 255f));
+                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTIN + ((1 * temp) / 255f));
                         }
-                        else if(!isPathPlanning && isRed && robot.purplePixelDropper.getPosition() > (CenterStageConstants.PURPLELEFTOUT + (5/255f))){
+                        else if(!isPathPlanning && isRed && robot.purplePixelDropper.getPosition() > (CenterStageConstants.PURPLERIGHTOUT + (5/255f))){
                             int temp = (int) (waitTimer1.milliseconds() / 35);
-                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTIN - ((1 * temp) / 255f));
+                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTIN - ((1 * temp) / 255f));
                         }
                         if ((isPathPlanning && waitTimer1.milliseconds()>8000) || !drive.isBusy()) {
                             waitTimer1.reset();
@@ -736,7 +845,7 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                         break;
                     case COLLECT_PIXEL:
                         updateSensor();
-                        if( (!isPathPlanning && (robot.intakeSensor.getVoltage() < 1.0 && isFirstTime && (System.currentTimeMillis() - firstDetect > 200) || waitTimer1.milliseconds() >= 1250)) || isPathPlanning) {
+                        if(isPathPlanning || (robot.intakeSensor.getVoltage() < 1.0 && isFirstTime && (System.currentTimeMillis() - firstDetect > 200) || waitTimer1.milliseconds() >= 1250)) {
                             targeth = CenterStageConstants.INIT;
                             if(!isPathPlanning) {
                                 robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
@@ -768,9 +877,13 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                         }
                         break;
                     case DROP_FIRST_CYCLE_PIXEL_ONTO_BACKDROP:
+                        /*
                         if(!isPathPlanning && !drive.isBusy() && !robot.hSwitch.isTouch()) {
                             dropPixelOntoBackDrop(waitTimer1);
+                            target = CenterStageConstants.AUTO_SLIDES + 250;
                         }
+
+                         */
                         if ((isPathPlanning && waitTimer1.milliseconds() >=5000) || waitTimer1.milliseconds() >= 2000){
                             isFirstTime = false;
                             firstDetect = Integer.MAX_VALUE;
@@ -829,10 +942,13 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                             currentState = State.DROP_2ND_CYCLE_PIXEL_ONTO_BACKDROP;
                         }
                     case DROP_2ND_CYCLE_PIXEL_ONTO_BACKDROP:
+                        /*
                         if(!isPathPlanning && !drive.isBusy() && !robot.hSwitch.isTouch()) {
                             target = CenterStageConstants.AUTO_SLIDES + 250;
                             dropPixelFlatOntoBackdrop(waitTimer1);
                         }
+                         */
+
                         if ((waitTimer1.milliseconds() >= 2000 && !drive.isBusy()) || (isPathPlanning && waitTimer1.milliseconds() >= 5000)){
                             if (isParkNear)
                                 drive.followTrajectorySequenceAsync(go_to_park_near);
@@ -864,6 +980,26 @@ public class BlueCSLeagueChampAuto extends LinearOpMode {
                 if(!isPathPlanning) {
                     updateSlides();
                     updatehSlides();
+                    robot.droneLauncher.setPosition(CenterStageConstants.DRONE_REST);
+
+                    if (bruhwhyamihere == true && System.currentTimeMillis() - timestampbruhwhyamihere > 300) {
+                        if (depoTurnPos == "MIDDLE") {
+                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO);
+                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_MIDDLE);
+                        }
+
+                        if (depoTurnPos == "LEFT_EXTREME") {
+                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
+                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
+                        }
+
+                        if (depoTurnPos == "RIGHT_EXTREME") {
+                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
+                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_RIGHT_EXTREME);
+                        }
+
+                        bruhwhyamihere = false;
+                    }
                 }
             }
         } catch (Exception e) {

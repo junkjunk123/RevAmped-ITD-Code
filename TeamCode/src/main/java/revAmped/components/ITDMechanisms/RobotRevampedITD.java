@@ -100,4 +100,15 @@ public class RobotRevampedITD {
             hub.clearBulkCache();
         }
     }
+
+    public void close() {
+        RobotLog.vv("Close", "Stopped");
+    }
+
+    public void prepareForTeleOp() {
+        retract();
+        close();
+    }
+
+    public void retract() {}
 }

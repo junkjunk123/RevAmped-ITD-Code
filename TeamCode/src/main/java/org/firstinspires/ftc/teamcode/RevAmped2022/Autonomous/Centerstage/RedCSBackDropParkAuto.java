@@ -1,5 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous;
-
+package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.Centerstage;
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -12,6 +11,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueSide;
+import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineRedSide;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
@@ -19,15 +19,17 @@ import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 
-import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.AutoRedRobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.util.SelectLinear;
 
 @Autonomous(group = "drive")
 @Disabled
-public class BlueCSBackDropParkAuto extends LinearOpMode {
-    private RobotRevAmpedCS robot;
+public class RedCSBackDropParkAuto extends LinearOpMode {
+    private AutoRedRobotRevAmpedCS robot;
     private OpenCvCamera webcam;
+
+    private PipelineRedSide redSide;
     private PipelineBlueSide blueSide;
 
     public int target = 0;
@@ -53,7 +55,6 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
     TrajectorySequence go_to_park_mid;
     TrajectorySequence drop_to_stack;
     TrajectorySequence stack_to_backdrop_side_1;
-
     private enum State{
         PARK_TO_MARK,
         MARK_TO_BACKDROP,
@@ -77,7 +78,7 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         try {
             if(!isPathPlanning) {
-                robot = new RobotRevAmpedCS(this);
+                robot = new AutoRedRobotRevAmpedCS(this);
             }else {
                 robot = null;
             }
@@ -109,7 +110,6 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
             if(!isPathPlanning) {
                 SelectLinear sl = new SelectLinear(this);
                 isRed = sl.selectAlliance();
-                isRed = false;
                 waitToStartSec = sl.waitToStartTimerFunction();
                 waitToDrop = sl.waitToDropTimerFunction();
                 parking = sl.selectParking();
@@ -127,21 +127,22 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
             telemetry.update();
 
             try {
-                    blueSide = new PipelineBlueSide();
-                    webcam.setPipeline(blueSide);
+                if (isRed) {
+                    redSide = new PipelineRedSide();
+                    webcam.setPipeline(redSide);
 
-                    Pose2d startPose = new Pose2d(15, 65, Math.toRadians(90));
+                    Pose2d startPose = new Pose2d(15, -65, Math.toRadians(270));
                     drive.setPoseEstimate(startPose);
                     //red
                     park_to_mark_drop_mid = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(19, 37, Math.toRadians(180))) //avoid moving team element
+                            .lineToLinearHeading(new Pose2d(19, -37, Math.toRadians(180))) //avoid moving team element
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.5) // drop pixel
-                            .lineToLinearHeading(new Pose2d(52.65, 40.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(52.65, -41.5, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES+25;
                             })
@@ -152,16 +153,16 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    park_to_mark_drop_left = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(26, 48.25, Math.toRadians(180)))
+                    //red
+                    park_to_mark_drop_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .lineToLinearHeading(new Pose2d(26, -48.25, Math.toRadians(180)))
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.5)
-                            .lineToLinearHeading(new Pose2d(51.25, 49.5, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(51.25, -47.75, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES + 50;
                             })
@@ -172,16 +173,16 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
-                    park_to_mark_drop_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .splineToConstantHeading(new Vector2d(11.5,33), Math.toRadians(90))
+                    //red
+                    park_to_mark_drop_left = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .splineToConstantHeading(new Vector2d(11.5,-33), Math.toRadians(90))
                             .addDisplacementMarker( () -> {
                                 if(!isPathPlanning) {
-                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTOUT);
+                                    robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT);
                                 }
                             })
                             .waitSeconds(0.25)
-                            .lineToSplineHeading(new Pose2d(52.75, 32, Math.toRadians(180)))
+                            .lineToSplineHeading(new Pose2d(52.75, -32, Math.toRadians(180)))
                             .addTemporalMarker(0.6, () -> {
                                 target = CenterStageConstants.AUTO_SLIDES-50;
                             })
@@ -192,13 +193,13 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //blue
+                    //red
                     drop_to_stack = drive.trajectorySequenceBuilder(park_to_mark_drop_mid.end())
-                            .lineToConstantHeading(new Vector2d(18, 62.5))
-                            .lineToConstantHeading(new Vector2d(-37, 62.5),
-                                    SampleMecanumDrive.getVelocityConstraint(25, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
+                            .lineToConstantHeading(new Vector2d(18, -62.5))
+                            .lineToConstantHeading(new Vector2d(-37, -62.5),
+                                    SampleMecanumDrive.getVelocityConstraint(0.8 * DriveConstants.MAX_VEL, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
                                     SampleMecanumDrive.getAccelerationConstraint(35))
-                            .lineToConstantHeading(new Vector2d(-54.5, 37.5))
+                            .lineToConstantHeading(new Vector2d(-54.5, -36.5))
                             .addTemporalMarker(0.0, () -> {
                                 if(!isPathPlanning) {
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
@@ -225,14 +226,14 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                             })
                             .build();
 
-                    //blue
+                    //red
                     stack_to_backdrop_side_1 = drive.trajectorySequenceBuilder(drop_to_stack.end())
                             .waitSeconds(0.25)
-                            .lineToConstantHeading(new Vector2d(-37, 63))
-                            .lineToConstantHeading(new Vector2d(18, 63),
-                                    SampleMecanumDrive.getVelocityConstraint(25, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
+                            .lineToConstantHeading(new Vector2d(-37, -63))
+                            .lineToConstantHeading(new Vector2d(18, -63),
+                                    SampleMecanumDrive.getVelocityConstraint(0.8 * DriveConstants.MAX_VEL, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
                                     SampleMecanumDrive.getAccelerationConstraint(35))
-                            .lineToConstantHeading(new Vector2d(49, 45))
+                            .lineToConstantHeading(new Vector2d(49, -44))
                             .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
@@ -276,10 +277,11 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
                                 }
                             })
+                            .waitSeconds(0.25)
                             .build();
-                    //blue
+                    //red
                     go_to_park_near = drive.trajectorySequenceBuilder(stack_to_backdrop_side_1.end())
-                            .lineToSplineHeading(new Pose2d(49, 63, Math.toRadians(180)))
+                            .lineToSplineHeading(new Pose2d(49, -63, Math.toRadians(180)))
                             .addTemporalMarker(0.3, () -> {
                                 if(!isPathPlanning) {
                                     robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
@@ -290,9 +292,9 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                 target = CenterStageConstants.INIT;
                             })
                             .build();
-                    //blue
+                    //red
                     go_to_park_mid = drive.trajectorySequenceBuilder(stack_to_backdrop_side_1.end())
-                            .lineToConstantHeading(new Vector2d(47, 38))
+                            .lineToConstantHeading(new Vector2d(47, -38))
                             .addTemporalMarker(0,0, () -> {
                                 if(!isPathPlanning) {
                                     robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
@@ -304,9 +306,9 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                             })
                             .build();
 
-                    //blue
+                    //red
                     go_to_park_far = drive.trajectorySequenceBuilder(stack_to_backdrop_side_1.end())
-                            .lineToSplineHeading(new Pose2d(52, 12, Math.toRadians(180)))
+                            .lineToSplineHeading(new Pose2d(52, -12, Math.toRadians(180)))
                             .addTemporalMarker(0.3, () -> {
                                 if(!isPathPlanning) {
                                     robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
@@ -318,11 +320,19 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                             })
                             .build();
 
+                } else {
+                    blueSide = new PipelineBlueSide();
+                    webcam.setPipeline(blueSide);
 
-            if (!isPathPlanning) {
-                robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                robot.slides.resetPosition();
-            }
+                    Pose2d startPose = new Pose2d(15, 65, Math.toRadians(90));
+                    drive.setPoseEstimate(startPose);
+                    //blue
+                }
+
+                if (!isPathPlanning) {
+                    robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
+                    robot.slides.resetPosition();
+                }
 
             } catch (Exception e) {
                 telemetry.addData("exception", e.getMessage());
@@ -344,9 +354,15 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
             if(isPathPlanning) {
                 pos = "RIGHT"; //force to setup team element position when path planning.
             }else {
-                if (blueSide.position == PipelineBlueSide.Position.LEFT) pos = "LEFT";
-                else if (blueSide.position == PipelineBlueSide.Position.MIDDLE) pos = "MID";
-                else if (blueSide.position == PipelineBlueSide.Position.RIGHT) pos = "RIGHT";
+                if (isRed) {
+                    if (redSide.position == PipelineRedSide.Position.LEFT) pos = "LEFT";
+                    else if (redSide.position == PipelineRedSide.Position.MIDDLE) pos = "MID";
+                    else if (redSide.position == PipelineRedSide.Position.RIGHT) pos = "RIGHT";
+                } else {
+                    if (blueSide.position == PipelineBlueSide.Position.LEFT) pos = "LEFT";
+                    else if (blueSide.position == PipelineBlueSide.Position.MIDDLE) pos = "MID";
+                    else if (blueSide.position == PipelineBlueSide.Position.RIGHT) pos = "RIGHT";
+                }
             }
             if (isStopRequested()) return;
 
@@ -371,9 +387,13 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                         break;
                     case PARK_TO_MARK:
                         //slowly push out purple pixel here
-                        if (!isPathPlanning && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLELEFTOUT - (10/255f))) {
+                        if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLERIGHTOUT - (10/255f))) {
                             int temp = (int) (waitTimer1.milliseconds() / 35);
-                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTIN + ((1 * temp) / 255f));
+                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTIN + ((1 * temp) / 255f));
+                        }
+                        else if(!isPathPlanning && isRed && robot.purplePixelDropper.getPosition() > (CenterStageConstants.PURPLERIGHTOUT + (5/255f))){
+                            int temp = (int) (waitTimer1.milliseconds() / 35);
+                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTIN - ((1 * temp) / 255f));
                         }
                         if ((isPathPlanning && waitTimer1.milliseconds()>8000) || !drive.isBusy()) {
                             waitTimer1.reset();
@@ -409,7 +429,7 @@ public class BlueCSBackDropParkAuto extends LinearOpMode {
                                     drive.followTrajectorySequenceAsync(go_to_park_mid);
                                 }
                                 waitTimer1.reset();
-                                currentState =State.PARK;
+                                currentState = State.PARK;
                             } else {
                                 drive.followTrajectorySequenceAsync(drop_to_stack);
                                 waitTimer1.reset();

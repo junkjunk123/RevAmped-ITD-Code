@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous;
+package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.Centerstage;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 import com.acmerobotics.roadrunner.geometry.Vector2d;
@@ -11,7 +11,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineRedStackSide;
+import org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors.PipelineBlueStackSide;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.DriveConstants;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
@@ -19,16 +19,16 @@ import org.openftc.easyopencv.OpenCvCamera;
 import org.openftc.easyopencv.OpenCvCameraFactory;
 import org.openftc.easyopencv.OpenCvCameraRotation;
 
-import revAmped.components.CenterStageRobot.Mechanisms.AutoRedRobotRevAmpedCS;
+import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.util.SelectLinear;
 
 @Autonomous(group = "drive")
 @Disabled
-public class RedCSStackSideAuto extends LinearOpMode {
-    private AutoRedRobotRevAmpedCS robot;
+public class BlueCSStackSideAuto extends LinearOpMode {
+    private RobotRevAmpedCS robot;
     private OpenCvCamera webcam;
-    private PipelineRedStackSide redSide;
+    private PipelineBlueStackSide blueSide;
 
     public int target = 0;
     public int targeth = 0;
@@ -54,9 +54,12 @@ public class RedCSStackSideAuto extends LinearOpMode {
     TrajectorySequence drop_to_park_far;
     TrajectorySequence drop_to_park_mid;
     TrajectorySequence drop_to_stack;
+
     TrajectorySequence drop_to_stack_mid;
     TrajectorySequence drop_to_stack_right;
     TrajectorySequence drop_to_stack_left;
+
+
 
     private enum State {
         PARK_TO_MARK,
@@ -81,19 +84,18 @@ public class RedCSStackSideAuto extends LinearOpMode {
     boolean isPathPlanning = false;
     String pos = "MID";
     boolean isCycle = false; // update to true after get cycle
-    boolean bruhwhyamihere = false;
-    long timestampbruhwhyamihere = 0;
-    String depoTurnPos = "LEFT_EXTREME";
 
     @Override
     public void runOpMode() throws InterruptedException {
         try {
             if (!isPathPlanning) {
-                robot = new AutoRedRobotRevAmpedCS(this);
+                robot = new RobotRevAmpedCS(this);
             } else {
                 robot = null;
             }
             SampleMecanumDrive drive = new SampleMecanumDrive(hardwareMap);
+//            AutoSensors sensors = new AutoSensors(robot, drive.localizer);
+//            drive.localizer.setSensors(sensors);
 //            // Camera Init
             int cameraMonitorViewId = hardwareMap.appContext.getResources().getIdentifier("cameraMonitorViewId", "id", hardwareMap.appContext.getPackageName());
             webcam = OpenCvCameraFactory.getInstance().createWebcam(hardwareMap.get(WebcamName.class, "webcam"), cameraMonitorViewId);
@@ -136,55 +138,29 @@ public class RedCSStackSideAuto extends LinearOpMode {
             telemetry.update();
 
             try {
-                if (isRed) {
-                    redSide = new PipelineRedStackSide();
-                    webcam.setPipeline(redSide);
+                if (!isRed) {
+                    blueSide = new PipelineBlueStackSide();
+                    webcam.setPipeline(blueSide);
 
-                    Pose2d startPose = new Pose2d(-39, -65, Math.toRadians(270));
+                    Pose2d startPose = new Pose2d(-39, 65, Math.toRadians(90));
                     drive.setPoseEstimate(startPose);
 
-                    //red
-                    park_to_mark_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(-37, -38, Math.toRadians(180)))
-                            .lineToConstantHeading(new Vector2d(-20, -41))
-                            .build();
-                    //red
-                    park_to_mark_mid = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(-37, -38, Math.toRadians(180)))
-                            .build();
-                    //red
                     park_to_mark_left = drive.trajectorySequenceBuilder(startPose).setReversed(true)
-                            .lineToLinearHeading(new Pose2d(-44, -39, Math.toRadians(180)))
+                            .lineToLinearHeading(new Pose2d(-38, 38, Math.toRadians(180)))
+                            .lineToConstantHeading(new Vector2d(-20, 41))
+                            .build();
+                    //blue
+                    park_to_mark_mid = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .lineToLinearHeading(new Pose2d(-37, 38, Math.toRadians(180)))
+                            .build();
+                    //blue
+                    park_to_mark_right = drive.trajectorySequenceBuilder(startPose).setReversed(true)
+                            .lineToLinearHeading(new Pose2d(-44, 38.5, Math.toRadians(180)))
                             .build();
 
-                    //red
-                    right_mark_to_stack = drive.trajectorySequenceBuilder(park_to_mark_right.end())
-                            .lineToConstantHeading(new Vector2d(-56, -39))
-                            .addDisplacementMarker( () -> {
-                                if(!isPathPlanning) {
-                                    //  will run 90% of the way through the path, plus 0 seconds
-                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_TOP);
-                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_TOP);
-                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
-                                }
-                            })
-                            .lineToConstantHeading(new Vector2d(-57, -39))
-                            .build();
-                    //red
-                    mid_mark_to_stack = drive.trajectorySequenceBuilder(park_to_mark_mid.end())
-                            .lineToConstantHeading(new Vector2d(-57, -39))
-                            .addTemporalMarker(1, 0.0, () -> {
-                                if(!isPathPlanning) {
-                                    //  will run 90% of the way through the path, plus 0 seconds
-                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_TOP);
-                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_TOP);
-                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
-                                }
-                            })
-                            .build();
-                    //red
+                    //blue
                     left_mark_to_stack = drive.trajectorySequenceBuilder(park_to_mark_left.end())
-                            .lineToConstantHeading(new Vector2d(-57.25, -39))
+                            .lineToConstantHeading(new Vector2d(-55, 39))
                             .addTemporalMarker(1, 0.0, () -> {
                                 if(!isPathPlanning) {
                                     //  will run 90% of the way through the path, plus 0 seconds
@@ -194,10 +170,35 @@ public class RedCSStackSideAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //red
+                    //blue
+                    mid_mark_to_stack = drive.trajectorySequenceBuilder(park_to_mark_mid.end())
+                            .lineToConstantHeading(new Vector2d(-56.75, 39))
+                            .addTemporalMarker(1, 0.0, () -> {
+                                if(!isPathPlanning) {
+                                    //  will run 90% of the way through the path, plus 0 seconds
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_TOP);
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_TOP);
+                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
+                                }
+                            })
+                            .build();
+                    //blue
+                    right_mark_to_stack = drive.trajectorySequenceBuilder(park_to_mark_right.end())
+                            .lineToConstantHeading(new Vector2d(-55, 38.5))
+                            .addTemporalMarker(1, 0.0, () -> {
+                                if(!isPathPlanning) {
+                                    //  will run 90% of the way through the path, plus 0 seconds
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_TOP);
+                                    robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_TOP);
+                                    robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
+                                }
+                            })
+                            .build();
+                    //blue
                     stack_to_backdrop_side = drive.trajectorySequenceBuilder(mid_mark_to_stack.end())
-                            .lineToConstantHeading(new Vector2d(-37, -62.5))
-                            .lineToConstantHeading(new Vector2d(18, -62.5))
+                            .waitSeconds(0.5)
+                            .lineToConstantHeading(new Vector2d(-37, 62.5))
+                            .lineToConstantHeading(new Vector2d(25, 62.5))
                             .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
@@ -243,12 +244,12 @@ public class RedCSStackSideAuto extends LinearOpMode {
                                 }
                             })
                             .build();
-                    //red
-                    backdrop_side_to_drop_right = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
-                            .splineTo(new Vector2d(50.5, -44), Math.toRadians(0))
+                    //blue
+                    backdrop_side_to_drop_left = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
+                            .splineTo(new Vector2d(50, 42.5), Math.toRadians(0))
                             .addTemporalMarker(0.2, 0.0, () -> {
-                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES + 250;
-                                else  target = CenterStageConstants.AUTO_SLIDES + 300;
+                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES+175;
+                                else  target = CenterStageConstants.AUTO_SLIDES+300;
                             })
                             .addTemporalMarker(0.7,0,() ->{
                                 if (!isPathPlanning) {
@@ -256,34 +257,13 @@ public class RedCSStackSideAuto extends LinearOpMode {
                                     robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
                                 }
                             })
-                            .waitSeconds(0.25)
                             .build();
 
-                    //red
-                    backdrop_side_to_drop_left = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
-                            .splineTo(new Vector2d(51, -32), Math.toRadians(0))
+                    //blue
+                    backdrop_side_to_drop_right = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
+                            .splineTo(new Vector2d(50.5, 31.75), Math.toRadians(0))
                             .addTemporalMarker(0.2, 0.0, () -> {
-                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES+100;
-                                else  target = CenterStageConstants.AUTO_SLIDES+300;
-                            })
-                            .addTemporalMarker(0.7,0,() ->{
-                                if (!isPathPlanning) {
-                                    if (!isCycle) {
-                                        robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
-                                        robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT);
-                                    } else {
-                                        robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
-                                        robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
-                                    }
-                                }
-                            })
-                            .waitSeconds(0.25)
-                            .build();
-                    //red
-                    backdrop_side_to_drop_mid = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
-                            .splineTo(new Vector2d(50.75, -38.5),Math.toRadians(0))
-                            .addTemporalMarker(0.2, 0.0, () -> {
-                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES+150;
+                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES+175;
                                 else  target = CenterStageConstants.AUTO_SLIDES+300;
                             })
                             .addTemporalMarker(0.7,0,() ->{
@@ -294,29 +274,40 @@ public class RedCSStackSideAuto extends LinearOpMode {
                             })
                             .waitSeconds(0.25)
                             .build();
-                    //red
-                    drop_to_stack = drive.trajectorySequenceBuilder(backdrop_side_to_drop_right.end())
-                            .lineToConstantHeading(new Vector2d(18, -62.5))
-                            .lineToConstantHeading(new Vector2d(-37, -62.5),
-                                    SampleMecanumDrive.getVelocityConstraint(DriveConstants.MAX_VEL*0.8, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
+                    //blue
+                    backdrop_side_to_drop_mid = drive.trajectorySequenceBuilder(stack_to_backdrop_side.end()).setReversed(true)
+                            .splineTo(new Vector2d(50.75, 38),Math.toRadians(0))
+                            .addTemporalMarker(0.2, 0.0, () -> {
+                                if(!isCycle) target = CenterStageConstants.AUTO_SLIDES+175;
+                                else  target = CenterStageConstants.AUTO_SLIDES+300;
+                            })
+                            .addTemporalMarker(0.7,0,() ->{
+                                if (!isPathPlanning) {
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
+                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
+                                }
+                            })
+                            .build();
+                    //blue
+                    drop_to_stack = drive.trajectorySequenceBuilder(backdrop_side_to_drop_mid.end())
+                            .lineToConstantHeading(new Vector2d(18, 62))
+                            .lineToConstantHeading(new Vector2d(-37, 62),
+                                    SampleMecanumDrive.getVelocityConstraint(0.8*DriveConstants.MAX_VEL, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
                                     SampleMecanumDrive.getAccelerationConstraint(35))
-                            .lineToConstantHeading(new Vector2d(-54,-38))
-                            .lineToConstantHeading(new Vector2d(-57,-38))
-                            .addTemporalMarker(0.0, () -> {
+                            .lineToConstantHeading(new Vector2d(-55,41.5))
+                            .lineToConstantHeading(new Vector2d(-56.5,41.5))
+                            .addTemporalMarker(0.01, () -> {
                                 if(!isPathPlanning) {
-                                    target = CenterStageConstants.AUTO_SLIDES + 300;
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
-                                }
-                            })
-                            .addTemporalMarker(0.1,0, () -> {
-                                if(!isPathPlanning) {
-                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
                                     robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
                                 }
                             })
-                            .addTemporalMarker(0.15,0, () -> {
+                            .addTemporalMarker(0.05,0, () -> {
                                 if(!isPathPlanning) {
-                                    target = CenterStageConstants.INIT;
+                                    if (robot.slideSwitch.isTouch()) {
+                                        target = CenterStageConstants.INIT;
+                                    }
                                 }
                             })
                             .addTemporalMarker(0.7,0.0,() -> {
@@ -328,23 +319,22 @@ public class RedCSStackSideAuto extends LinearOpMode {
                             })
                             .build();
 
-                    //red
+                    //blue
                     stack_to_backdrop_side_1 = drive.trajectorySequenceBuilder(drop_to_stack.end())
-                            .lineToConstantHeading(new Vector2d(-37, -61.5))
-                            .lineToConstantHeading(new Vector2d(18, -61.5),
+                            .waitSeconds(0.25)
+                            .lineToConstantHeading(new Vector2d(-37, 61.5))
+                            .lineToConstantHeading(new Vector2d(25, 61.5),
                                     SampleMecanumDrive.getVelocityConstraint(0.8*DriveConstants.MAX_VEL, Math.toRadians(70), DriveConstants.TRACK_WIDTH),
                                     SampleMecanumDrive.getAccelerationConstraint(35))
+   //                         .lineToConstantHeading(new Vector2d(50,60))
                             .addTemporalMarker(0.1, 0.0,() -> {
                                 if(!isPathPlanning) {
-                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_MIDDLE);
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_UP);
+                                    robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
                                     robot.intake.setPower(-0.1f);
                                 }
                             })
-                            .addTemporalMarker(0.15,0.0,() -> {
-                                robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_IN);
-                            })
-                            .addTemporalMarker(0.25, 0.0,() -> {
+                            .addTemporalMarker(0.4, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DEPO);
                                     robot.intake.setPower(1f);
@@ -358,35 +348,69 @@ public class RedCSStackSideAuto extends LinearOpMode {
                             .addTemporalMarker(0.75, 0.0,() -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
+                                }
+                            })
+                            .addTemporalMarker(0.9, 0.0, () -> {
+                                if(!isPathPlanning) {
                                     robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_CLOSE);
                                     robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_CLOSE);
                                 }
                             })
-                            .addTemporalMarker(0.8, 0.0, () -> {
+                            .addTemporalMarker(0.99, 0.0, () -> {
                                 if(!isPathPlanning) {
                                     robot.intake.setPower(0f);
                                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
                                 }
                             })
                             .build();
-                    //red
+                    //blue
                     drop_to_park_near = drive.trajectorySequenceBuilder(backdrop_side_to_drop_mid.end())
-                            .strafeRight(1)
-                            .lineToConstantHeading(new Vector2d(48, -64))
+                            .lineToConstantHeading(new Vector2d(48.3, 64))
+                            .addTemporalMarker(0.3,0, () -> {
+                                if(!isPathPlanning) {
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
+                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                                }
+                            })
+                            .addTemporalMarker(0.5,0, () -> {
+                                if(!isPathPlanning) {
+                                    target = CenterStageConstants.INIT;
+                                }
+                            })
                             .build();
-                    //red
+                    //blue
                     drop_to_park_far = drive.trajectorySequenceBuilder(backdrop_side_to_drop_mid.end())
-                            .strafeRight(1)
-                            .lineToConstantHeading(new Vector2d(48.3, -14.5))
+                            .back(1)
+                            .lineToConstantHeading(new Vector2d(48.3, 14.5))
+                            .addTemporalMarker(0.3,0, () -> {
+                                if(!isPathPlanning) {
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
+                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                                }
+                            })
+                            .addTemporalMarker(0.5,0, () -> {
+                                if(!isPathPlanning) {
+                                    target = CenterStageConstants.INIT;
+                                }
+                            })
                             .build();
-                    //red
+                    //blue
                     drop_to_park_mid = drive.trajectorySequenceBuilder(backdrop_side_to_drop_mid.end())
-                            .strafeRight(1)
-                            .lineToConstantHeading(new Vector2d(48, -38))
+                            .lineToConstantHeading(new Vector2d(48.3, 37.5))
+                            .splineTo(new Vector2d(49, 31.75), Math.toRadians(0))
+                            .addTemporalMarker(0.3,0, () -> {
+                                if(!isPathPlanning) {
+                                    robot.twoBar.setPosition(CenterStageConstants.TWOBAR_IN);
+                                    robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_INIT);
+                                }
+                            })
+                            .addTemporalMarker(0.5,0, () -> {
+                                if(!isPathPlanning) {
+                                    target = CenterStageConstants.INIT;
+                                }
+                            })
                             .build();
-
                 }
-
                 if (!isPathPlanning) {
                     robot.intakeDoor.setPosition(CenterStageConstants.INTAKE_DOOR_CLOSE);
                     robot.slides.resetPosition();
@@ -410,9 +434,9 @@ public class RedCSStackSideAuto extends LinearOpMode {
             if (isPathPlanning) {
                 pos = "LEFT"; //force to setup team element position when path planning.
             } else {
-                    if (redSide.position == PipelineRedStackSide.Position.LEFT) pos = "LEFT";
-                    else if (redSide.position == PipelineRedStackSide.Position.MIDDLE) pos = "MID";
-                    else if (redSide.position == PipelineRedStackSide.Position.RIGHT) pos = "RIGHT";
+                    if (blueSide.position == PipelineBlueStackSide.Position.LEFT) pos = "LEFT";
+                    else if (blueSide.position == PipelineBlueStackSide.Position.MIDDLE) pos = "MID";
+                    else if (blueSide.position == PipelineBlueStackSide.Position.RIGHT) pos = "RIGHT";
 
             }
             if (isStopRequested()) return;
@@ -436,10 +460,10 @@ public class RedCSStackSideAuto extends LinearOpMode {
                         break;
                     case PARK_TO_MARK:
                         //slowly push out purple pixel here
-                        if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLERIGHTOUT - (15/255f)) && pos != "MID") {
+                        if (!isPathPlanning && !isRed && robot.purplePixelDropper.getPosition() < (CenterStageConstants.PURPLELEFTOUT - (15/255f)) && pos != "MID") {
                             int temp = (int) (waitTimer1.milliseconds() / 35);
                             if(pos == "LEFT") temp = (int) (waitTimer1.milliseconds() / 65);
-                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLERIGHTOUT + ((1 * temp) / 255f));
+                            robot.purplePixelDropper.setPosition(CenterStageConstants.PURPLELEFTIN + ((1 * temp) / 255f));
                         }
                         else if(!isPathPlanning && isRed && robot.purplePixelDropper.getPosition() > (CenterStageConstants.PURPLERIGHTOUT + (15/255f))){
                             int temp = (int) (waitTimer1.milliseconds() / 35);
@@ -478,14 +502,13 @@ public class RedCSStackSideAuto extends LinearOpMode {
                         }
                         break;
                     case STACK_TO_BACKDROP_SIDE:
-                        if ((isPathPlanning && waitTimer1.milliseconds() >=3000) || !drive.isBusy()){
+                        if ((isPathPlanning && waitTimer1.milliseconds() >=6000) || !drive.isBusy()){
                             waitTimer1.reset();
                             currentState = State.WAIT1;
                         }
                         break;
                     case WAIT1:
-                        if ((isCycle) || (
-                                !isCycle && waitTimer1.seconds() >= waitToBackDropSec)){
+                        if ((isPathPlanning && waitTimer1.milliseconds() >= 2000) || (!isCycle && waitTimer1.seconds() >= waitToBackDropSec)){
                             if (!isCycle) {
                                 if (pos == "MID") {
                                     drive.followTrajectorySequenceAsync(backdrop_side_to_drop_mid);
@@ -495,13 +518,11 @@ public class RedCSStackSideAuto extends LinearOpMode {
                                     drive.followTrajectorySequenceAsync(backdrop_side_to_drop_left);
                                 }
                             } else { //drop cycled pixel at different location
-                                telemetry.addData("STATE","REACHED");
-                                telemetry.update();
                                 if (pos == "MID") {
                                     if(isRed) drive.followTrajectorySequenceAsync(backdrop_side_to_drop_right);
                                     else drive.followTrajectorySequenceAsync(backdrop_side_to_drop_mid);
                                 } else if (pos == "RIGHT") {
-                                    if(isRed) drive.followTrajectorySequenceAsync(backdrop_side_to_drop_mid);
+                                    if(isRed) drive.followTrajectorySequenceAsync(backdrop_side_to_drop_right);
                                     else drive.followTrajectorySequenceAsync(backdrop_side_to_drop_mid);
                                 } else if (pos == "LEFT") {
                                     if(isRed) drive.followTrajectorySequenceAsync(backdrop_side_to_drop_right);
@@ -522,9 +543,8 @@ public class RedCSStackSideAuto extends LinearOpMode {
                         if(!isPathPlanning){
                             robot.depoBClaw.setPosition(CenterStageConstants.DEPO_BCLAW_OPEN);
                             robot.depoFClaw.setPosition(CenterStageConstants.DEPO_FCLAW_OPEN);
-                            target = CenterStageConstants.AUTO_SLIDES+200;
                         }
-                        if ((isPathPlanning && waitTimer1.milliseconds() > 3000) || waitTimer1.milliseconds() >= 1000){
+                        if ((isPathPlanning && waitTimer1.milliseconds() > 3000) || waitTimer1.milliseconds() >= 1000) {
                             if(skipCycle || isCycle || overallTimer.seconds() >= 19 ) {
                                 if (isParkNear) {
                                     drive.followTrajectorySequenceAsync(drop_to_park_near);
@@ -536,13 +556,7 @@ public class RedCSStackSideAuto extends LinearOpMode {
                                 waitTimer1.reset();
                                 currentState = State.PARK;
                             }else {
-                                if(!isRed){
-                                    if(pos == "MID") drive.followTrajectorySequenceAsync(drop_to_stack_mid);
-                                    else if(pos == "LEFT") drive.followTrajectorySequenceAsync(drop_to_stack_left);
-                                    else drive.followTrajectorySequenceAsync(drop_to_stack_right);
-                                } else {
                                     drive.followTrajectorySequenceAsync(drop_to_stack);
-                                }
                                 waitTimer1.reset();
                                 currentState = State.GO_GET_CYCLE;
                             }
@@ -568,26 +582,6 @@ public class RedCSStackSideAuto extends LinearOpMode {
                 if (!isPathPlanning) {
                     updateSlides();
                     updatehSlides();
-                    robot.droneLauncher.setPosition(CenterStageConstants.DRONE_REST);
-
-                    if (bruhwhyamihere == true && System.currentTimeMillis() - timestampbruhwhyamihere > 300) {
-                        if (depoTurnPos == "MIDDLE") {
-                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO);
-                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_MIDDLE);
-                        }
-
-                        if (depoTurnPos == "LEFT_EXTREME") {
-                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
-                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_LEFT_EXTREME);
-                        }
-
-                        if (depoTurnPos == "RIGHT_EXTREME") {
-                            robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO_TURNED);
-                            robot.depoTurn.setPosition(CenterStageConstants.DEPO_TURN_RIGHT_EXTREME);
-                        }
-
-                        bruhwhyamihere = false;
-                    }
                 }
             }
         } catch (Exception e) {

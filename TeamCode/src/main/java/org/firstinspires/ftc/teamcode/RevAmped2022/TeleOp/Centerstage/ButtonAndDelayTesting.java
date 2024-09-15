@@ -10,6 +10,7 @@ import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.components.Delay;
 import revAmped.components.DelayManager;
 import revAmped.components.RevAmpedGamepad;
+import revAmped.components.SlideEncoderDelay;
 import revAmped.config.CenterStageConstants;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -49,7 +50,7 @@ public class ButtonAndDelayTesting extends OpMode {
 
         if (gamepad_1.x.isPress()) {
             robot.slides.runToPosition(CenterStageConstants.LEVELTWO);
-            Delay depo = new Delay(robot.slides, CenterStageConstants.MINIMUMSLIDE, true, new Runnable() {
+            Delay depo = new SlideEncoderDelay(robot.slides, CenterStageConstants.MINIMUMSLIDE, true, new Runnable() {
                 @Override
                 public void run() {
                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO);

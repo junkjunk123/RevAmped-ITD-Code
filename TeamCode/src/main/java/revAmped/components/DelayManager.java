@@ -34,7 +34,7 @@ public class DelayManager {
      * @param action the action we want performed
      */
     public void addDelay(long timeCondition, Runnable action) {
-        delays.add(new Delay(timeCondition, action));
+        delays.add(new TimeDelay(timeCondition, action));
     }
 
     /**
@@ -44,7 +44,7 @@ public class DelayManager {
      * @param action the action we want performed
      */
     public void addDelay (HwMotor slides, int threshold, boolean greater, Runnable action) {
-        delays.add(new Delay(slides, threshold, greater, action));
+        delays.add(new SlideEncoderDelay(slides, threshold, greater, action));
     }
 
     /**
@@ -54,7 +54,7 @@ public class DelayManager {
      * @param action the action we want performed
      */
     public void addDelay (AnalogInput voltageSensor, double threshold, boolean greater, Runnable action) {
-        delays.add(new Delay(voltageSensor, threshold, greater, action));
+        delays.add(new VoltageDelay(voltageSensor, threshold, greater, action));
     }
 
     /**
@@ -63,7 +63,7 @@ public class DelayManager {
      * @param action the action we want performed
      */
     public void addDelay (HwSwitch limitSwitch, boolean wantTrue, Runnable action) {
-        delays.add(new Delay(limitSwitch, wantTrue, action));
+        delays.add(new LimitSwitchDelay(limitSwitch, wantTrue, action));
     }
 
     public void update() {

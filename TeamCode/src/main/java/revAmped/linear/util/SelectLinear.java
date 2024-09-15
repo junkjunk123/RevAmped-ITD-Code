@@ -122,6 +122,18 @@ public class SelectLinear
         return park[index];
     }
 
+    /**
+     * Into the Deep
+     * @return Basket Scoring Position
+     * @throws InterruptedException
+     */
+    public String selectScoring() throws InterruptedException {
+        String[] score = new String[] {"Parallel", "Perpendicular", "Diagonal"};
+        int index = select(score,
+                "Basket Depositing Position");
+        return score[index];
+    }
+
     public boolean selectSkipCycle()
             throws InterruptedException {
         String[] detect = new String[] {"Yes", "No"};
