@@ -72,8 +72,6 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
                     updater.depoThirdSampleRed();
                     break;
             }
-
-            robot.prepareForTeleOp();
         }
     }
 }
