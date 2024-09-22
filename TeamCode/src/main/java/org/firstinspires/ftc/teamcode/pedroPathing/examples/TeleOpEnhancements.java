@@ -1,5 +1,10 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.examples;
 
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftFrontMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftRearMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightFrontMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightRearMotorName;
+
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -23,6 +28,7 @@ import revAmped.components.RevAmpedGamepad;
  * @version 1.0, 3/21/2024
  */
 @TeleOp(name = "Pedro Pathing TeleOp Enhancements", group = "Test")
+@Disabled
 public class TeleOpEnhancements extends OpMode {
     private Follower follower;
 
@@ -50,10 +56,10 @@ public class TeleOpEnhancements extends OpMode {
     public void init() {
         follower = new Follower(hardwareMap);
 
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
-        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
+        leftFront = hardwareMap.get(DcMotorEx.class, leftFrontMotorName);
+        leftRear = hardwareMap.get(DcMotorEx.class, leftRearMotorName);
+        rightRear = hardwareMap.get(DcMotorEx.class, rightRearMotorName);
+        rightFront = hardwareMap.get(DcMotorEx.class, rightFrontMotorName);
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -81,7 +87,7 @@ public class TeleOpEnhancements extends OpMode {
     @Override
     public void loop() {
         if (useCentripetal) {
-            follower.setTeleOpMovementVectors(0.5 * RevAmpedGamepad.smoothControls(-gamepad1.left_stick_y), 0.5 * RevAmpedGamepad.smoothControls(-gamepad1.left_stick_x), 0.5 * RevAmpedGamepad.smoothControls(-gamepad1.right_stick_x));
+            follower.setTeleOpMovementVectors(RevAmpedGamepad.smoothControls(-gamepad1.left_stick_y), RevAmpedGamepad.smoothControls(-gamepad1.left_stick_x), RevAmpedGamepad.smoothControls(-gamepad1.right_stick_x));
             follower.update();
         } else {
             drive.arcadeDrive(gamepad1, slowMode, 0.15);
