@@ -2,8 +2,6 @@ package revAmped.components;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 
-import org.checkerframework.checker.units.qual.A;
-
 import java.util.ArrayList;
 
 public class DelayManager {
