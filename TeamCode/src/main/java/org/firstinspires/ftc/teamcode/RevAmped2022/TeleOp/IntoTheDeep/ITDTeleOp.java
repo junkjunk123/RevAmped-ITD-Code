@@ -41,5 +41,7 @@ public class ITDTeleOp extends OpMode {
         delays.update();
 
         drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
+
+        drive.setPowers(0.15,0.15,0.15,0.15);
     }
 }
