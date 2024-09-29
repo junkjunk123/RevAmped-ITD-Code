@@ -16,7 +16,7 @@ import java.util.List;
 import revAmped.config.CenterStageConstants;
 
 /*
- * Sample tracking wheel localizer implementation assuming the standard configuration:
+ * SampleDetection tracking wheel localizer implementation assuming the standard configuration:
  *
  *    /--------------\
  *    |     ____     |

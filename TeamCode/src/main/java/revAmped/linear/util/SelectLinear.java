@@ -255,7 +255,7 @@ public class SelectLinear
     }
 
     /**
-     * Select Sample
+     * Select SampleDetection
      * @throws InterruptedException
      */
     public boolean selectSample ()
@@ -268,7 +268,7 @@ public class SelectLinear
     }
 
     /**
-     * Select Double Sample
+     * Select Double SampleDetection
      * @throws InterruptedException
      */
     public boolean selectDoubleSample ()

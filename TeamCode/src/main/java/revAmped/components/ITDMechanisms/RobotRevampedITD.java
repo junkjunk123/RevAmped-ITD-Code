@@ -1,14 +1,19 @@
 package revAmped.components.ITDMechanisms;
 
 import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.List;
+
+import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
 public class RobotRevampedITD {
     protected Telemetry telemetry;
@@ -19,6 +24,13 @@ public class RobotRevampedITD {
     public final DcMotorEx driveRightBack;
 
     public List<LynxModule> allHubs;
+
+    public final ITDWebcam webcam;
+
+    public final AnalogInput leftDistanceSensor;
+    public final AnalogInput rightDistanceSensor;
+
+    public final SparkFunOTOS otos;
 
     public RobotRevampedITD(OpMode op) {
         int numberMissing = 0;
@@ -68,6 +80,29 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.driveRightBack = driveRightBack;
+
+        ITDWebcam webcam = null;
+        try {
+            webcam = hardwareMap.get(ITDWebcam.class,"webcam");
+        } catch (Exception e) {
+            RobotLog.e("missing: webcam" + e.getMessage());
+            telemetry.addLine("missing: webcam");
+            numberMissing++;
+        }
+        this.webcam = webcam;
+
+        SparkFunOTOS otos = null;
+        try {
+            otos = hardwareMap.get(SparkFunOTOS.class, "otos");
+        } catch (Exception e) {
+            RobotLog.e("missing: otos" + e.getMessage());
+            telemetry.addLine("missing: otos");
+            numberMissing++;
+        }
+        this.otos = otos;
+
+        leftDistanceSensor = null;
+        rightDistanceSensor = null;
     }
 
     /**
@@ -102,6 +137,7 @@ public class RobotRevampedITD {
     }
 
     public void close() {
+        webcam.close();
         RobotLog.vv("Close", "Stopped");
     }
 

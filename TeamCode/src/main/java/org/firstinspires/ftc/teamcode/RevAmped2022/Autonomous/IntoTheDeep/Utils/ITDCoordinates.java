@@ -22,7 +22,7 @@ public interface ITDCoordinates {
     Pose INTAKE_BLUE_BLOCK_2 = new Pose(0,0,0);
     Pose INTAKE_BLUE_BLOCK_3 = new Pose(0,0,0);
 
-    //Preset Sample Intake
+    //Preset SampleDetection Intake
     Path PATH_INTAKE_RED_BLOCK_1_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
     Path PATH_INTAKE_RED_BLOCK_1_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
     Path PATH_INTAKE_RED_BLOCK_1_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());

@@ -37,7 +37,9 @@ public class AutoUpdater {
         follower.update();
     }
 
-    public void intakeFromSubmersible(boolean useWebcam) {}
+    public void intakeFromSubmersible(boolean useWebcam) {
+
+    }
     public void depoBasket() {}
     public void depoSpecimen() {}
     public void intakePresetSample() {}
