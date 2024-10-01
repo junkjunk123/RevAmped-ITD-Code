@@ -319,7 +319,7 @@ public class AutoRedRobotRevAmpedCS {
         try {
             slideSwitch = new HwSwitch(hardwareMap,
                     "slide_switch",
-                    true);
+                    true, true);
         } catch (Exception e) {
             RobotLog.e("missing: slideSwitch" + e.getMessage());
             numberMissing++;
@@ -330,7 +330,7 @@ public class AutoRedRobotRevAmpedCS {
         try {
             hSwitch = new HwSwitch(hardwareMap,
                     "hSwitch",
-                    true);
+                    true, true);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             numberMissing++;

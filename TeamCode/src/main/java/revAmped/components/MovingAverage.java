@@ -44,4 +44,16 @@ public class MovingAverage {
     public double getMovingAverageForNum() {
         return sum / Dataset.size();
     }
+
+    public double getSampleSize() {
+        return Dataset.size();
+    }
+
+    public boolean isCompleted() {
+        if (Dataset.size() >= period) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }

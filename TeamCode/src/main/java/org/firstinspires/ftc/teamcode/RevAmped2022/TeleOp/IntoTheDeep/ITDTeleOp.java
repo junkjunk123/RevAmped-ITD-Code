@@ -17,7 +17,6 @@ import revAmped.config.ITDConstants;
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     RobotRevampedITD robot;
-    SampleMecanumDrive drive;
     RevAmpedGamepad gamepad_1;
     RevAmpedGamepad gamepad_2;
     DelayManager delays;
@@ -25,7 +24,6 @@ public class ITDTeleOp extends OpMode {
     @Override
     public void init() {
         robot = new RobotRevampedITD(this);
-        drive = new SampleMecanumDrive(hardwareMap);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         delays = new DelayManager();
@@ -40,8 +38,6 @@ public class ITDTeleOp extends OpMode {
         gamepad_2.update();
         delays.update();
 
-        drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
-
-        drive.setPowers(0.15,0.15,0.15,0.15);
+        robot.drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
     }
 }

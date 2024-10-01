@@ -13,6 +13,7 @@ public class HwSwitch
     private AnalogInput analog;
     private DigitalChannel digital;
     private boolean isDigital;
+    private boolean flipped;
 
     /**
      * initialize the switches
@@ -23,7 +24,14 @@ public class HwSwitch
     public HwSwitch(HardwareMap hardwareMap,
                     String switchName,
                     boolean isDigital) {
+        this(hardwareMap, switchName, isDigital, false);
+    }
+
+    public HwSwitch(HardwareMap hardwareMap,
+                    String switchName,
+                    boolean isDigital, boolean flipped) {
         super(switchName);
+        this.flipped = flipped;
         this.isDigital = isDigital;
         if (isDigital) {
             // get a reference to our digitalTouch object.
@@ -43,10 +51,18 @@ public class HwSwitch
      */
     public boolean isTouch () {
         if (isDigital) {
-            return digital.getState();
+            if (flipped) {
+                return digital.getState();
+            } else {
+                return !digital.getState();
+            }
         }
         else {
-            return analog.getVoltage() / analog.getMaxVoltage() > 0.99;
+            if (flipped) {
+                return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
+            } else {
+                return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
+            }
         }
     }
 }

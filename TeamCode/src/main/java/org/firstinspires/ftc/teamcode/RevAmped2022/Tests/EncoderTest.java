@@ -4,6 +4,9 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import java.text.DecimalFormat;
 
@@ -15,19 +18,32 @@ import revAmped.components.ITDMechanisms.RobotRevampedITD;
 public class EncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");
 
+    private DcMotorEx driveLeftFront;
+    private DcMotorEx driveLeftBack;
+    private DcMotorEx driveRightFront;
+    private DcMotorEx driveRightBack;
+
     @Override
     public void runOpMode() throws InterruptedException {
         RobotRevampedITD robot = new RobotRevampedITD(this);
 
-        robot.driveLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        robot.driveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        robot.driveRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        robot.driveRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        driveLeftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        driveLeftBack = hardwareMap.get(DcMotorEx.class, "motor_lb");
+        driveRightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        driveRightBack = hardwareMap.get(DcMotorEx.class, "motor_rb");
 
-        int driveLeftFrontInitialPosition = robot.driveLeftFront.getCurrentPosition();
-        int driveLeftBackInitialPosition = robot.driveLeftBack.getCurrentPosition();
-        int driveRightFrontInitialPosition = robot.driveRightFront.getCurrentPosition();
-        int driveRightBackInitialPosition = robot.driveRightBack.getCurrentPosition();
+        driveLeftFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        driveLeftBack.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        driveLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        driveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        driveRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        driveRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        int driveLeftFrontInitialPosition = driveLeftFront.getCurrentPosition();
+        int driveLeftBackInitialPosition = driveLeftBack.getCurrentPosition();
+        int driveRightFrontInitialPosition = driveRightFront.getCurrentPosition();
+        int driveRightBackInitialPosition = driveRightBack.getCurrentPosition();
 
         waitForStart();
 
@@ -36,10 +52,10 @@ public class EncoderTest extends LinearOpMode {
 
             if (gamepad1.start && Button.BTN_START.canPress(timeStamp)) {
 
-                driveLeftFrontInitialPosition = robot.driveLeftFront.getCurrentPosition();
-                driveLeftBackInitialPosition = robot.driveLeftBack.getCurrentPosition();
-                driveRightFrontInitialPosition = robot.driveRightFront.getCurrentPosition();
-                driveRightBackInitialPosition = robot.driveRightBack.getCurrentPosition();
+                driveLeftFrontInitialPosition = driveLeftFront.getCurrentPosition();
+                driveLeftBackInitialPosition = driveLeftBack.getCurrentPosition();
+                driveRightFrontInitialPosition = driveRightFront.getCurrentPosition();
+                driveRightBackInitialPosition = driveRightBack.getCurrentPosition();
 
 
                 idle();
@@ -49,21 +65,21 @@ public class EncoderTest extends LinearOpMode {
 
             telemetry.addData("Test", "Encoder");
             telemetry.addData("Front",
-                    "Left:" + integerFormatter.format(robot.driveLeftFront.getCurrentPosition() - driveLeftFrontInitialPosition) +
-                            " Right:" + integerFormatter.format(robot.driveRightFront.getCurrentPosition() - driveRightFrontInitialPosition));
+                    "Left:" + integerFormatter.format(driveLeftFront.getCurrentPosition() - driveLeftFrontInitialPosition) +
+                            " Right:" + integerFormatter.format(driveRightFront.getCurrentPosition() - driveRightFrontInitialPosition));
             telemetry.addData("Back",
-                    "Left:" + integerFormatter.format(robot.driveLeftBack.getCurrentPosition() - driveLeftBackInitialPosition) +
-                            " Right:" + integerFormatter.format(robot.driveRightBack.getCurrentPosition() - driveRightBackInitialPosition));
+                    "Left:" + integerFormatter.format(driveLeftBack.getCurrentPosition() - driveLeftBackInitialPosition) +
+                            " Right:" + integerFormatter.format(driveRightBack.getCurrentPosition() - driveRightBackInitialPosition));
             telemetry.addData("Reset", "Start");
             telemetry.addData("Back", "LeftStick");
             telemetry.update();
             idle();
         }
 
-        robot.driveLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robot.driveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robot.driveRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robot.driveRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        driveLeftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        driveLeftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        driveRightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        driveRightBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         idle();
     }
 }

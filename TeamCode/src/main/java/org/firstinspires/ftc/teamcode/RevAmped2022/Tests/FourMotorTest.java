@@ -10,14 +10,16 @@ import com.qualcomm.robotcore.util.Range;
 import java.text.DecimalFormat;
 
 import revAmped.components.Button;
+import revAmped.components.MovingAverage;
 
 @TeleOp(name = "FourMotorTest", group = "Test")
-
 public class FourMotorTest extends LinearOpMode {
     private DcMotorEx motor_rf;
     private DcMotorEx motor_rb;
     private DcMotorEx motor_lf;
     private DcMotorEx motor_lb;
+
+    MovingAverage average;
 
     private final static DecimalFormat powerFormatter = new DecimalFormat("#.##");
     private final static DecimalFormat tickFormatter = new DecimalFormat("######.#");
@@ -25,10 +27,12 @@ public class FourMotorTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        motor_rf = hardwareMap.get(DcMotorEx.class, "rf");
-        motor_rb = hardwareMap.get(DcMotorEx.class, "rb");
-        motor_lf = hardwareMap.get(DcMotorEx.class, "lf");
-        motor_lb = hardwareMap.get(DcMotorEx.class, "lb");
+        motor_rf = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        motor_rb = hardwareMap.get(DcMotorEx.class, "motor_rb");
+        motor_lf = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        motor_lb = hardwareMap.get(DcMotorEx.class, "motor_lb");
+
+        average = new MovingAverage(1000);
 
         motor_rf.setMode(RUN_WITHOUT_ENCODER);
         motor_rb.setMode(RUN_WITHOUT_ENCODER);
@@ -40,7 +44,7 @@ public class FourMotorTest extends LinearOpMode {
 
         waitForStart();
         float power = 0.8f;
-        while (opModeIsActive()) {
+        while (opModeIsActive() && !average.isCompleted()) {
             long timeStamp = System.currentTimeMillis();
 
             if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
@@ -61,11 +65,12 @@ public class FourMotorTest extends LinearOpMode {
             motor_lf.setPower(power);
             motor_lb.setPower(power);
 
+            average.addData(motor_lb.getVelocity());
             telemetry.addData("Power", powerFormatter.format(power));
             telemetry.addData("Motor_rf", tickFormatter.format(motor_rf.getVelocity()));
             telemetry.addData("Motor_rb", tickFormatter.format(motor_rb.getVelocity()));
             telemetry.addData("Motor_lf", tickFormatter.format(motor_lf.getVelocity()));
-            telemetry.addData("Motor_lb", tickFormatter.format(motor_lb.getVelocity()));
+            telemetry.addData("Motor_lb", tickFormatter.format(average.getMovingAverageForNum()));
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
 
             telemetry.update();

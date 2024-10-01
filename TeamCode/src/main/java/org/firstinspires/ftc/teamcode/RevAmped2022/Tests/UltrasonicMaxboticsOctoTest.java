@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
 import com.qualcomm.hardware.digitalchickenlabs.OctoQuad;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -13,7 +14,7 @@ import java.text.DecimalFormat;
 import revAmped.components.Button;
 
 @TeleOp(name = "UltrasonicMaxboticsOctoTest", group = "Test")
-//@Disabled
+@Disabled
 public class UltrasonicMaxboticsOctoTest extends LinearOpMode {
 
     private final int PWM_MAXBOTICS  = 7; // Pulse Width Decoder for Maxbotics Ultrasonic sensor

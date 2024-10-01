@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.List;
 
@@ -17,11 +18,6 @@ import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
 public class RobotRevampedITD {
     protected Telemetry telemetry;
-
-    public final DcMotorEx driveLeftFront;
-    public final DcMotorEx driveLeftBack;
-    public final DcMotorEx driveRightFront;
-    public final DcMotorEx driveRightBack;
 
     public List<LynxModule> allHubs;
 
@@ -32,6 +28,8 @@ public class RobotRevampedITD {
 
     public final SparkFunOTOS otos;
 
+    public SampleMecanumDrive drive;
+
     public RobotRevampedITD(OpMode op) {
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
@@ -41,45 +39,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        DcMotorEx driveLeftFront = null;
-        try {
-            driveLeftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_lf " + e.getMessage());
-            telemetry.addLine("missing: motor lf");
-            numberMissing++;
-        }
-        this.driveLeftFront = driveLeftFront;
-
-        DcMotorEx driveLeftBack = null;
-        try {
-            driveLeftBack = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_lb " + e.getMessage());
-            telemetry.addLine("missing: motor lb");
-            numberMissing++;
-        }
-        this.driveLeftBack = driveLeftBack;
-
-        DcMotorEx driveRightFront = null;
-        try {
-            driveRightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_rf " + e.getMessage());
-            telemetry.addLine("missing: motor rf");
-            numberMissing++;
-        }
-        this.driveRightFront = driveRightFront;
-
-        DcMotorEx driveRightBack = null;
-        try {
-            driveRightBack = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_rb" + e.getMessage());
-            telemetry.addLine("missing: motor rb");
-            numberMissing++;
-        }
-        this.driveRightBack = driveRightBack;
+        drive = new SampleMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
         try {
