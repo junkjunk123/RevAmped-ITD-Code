@@ -1,15 +1,18 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.AutoUpdater;
 import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.ITDCoordinates;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
 
+@Autonomous(name = "RedLM0ITDBasketSideAuto",group = "Game")
 public class RedLM0ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
@@ -26,7 +29,8 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        robot = new RobotRevampedITD(this);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
+        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap);
         autoSelector = new SelectLinear(this);
 

@@ -30,7 +30,20 @@ public class RobotRevampedITD {
 
     public SampleMecanumDrive drive;
 
+    public enum AllianceColor {
+        None,
+        Blue,
+        Red;
+    }
+
+    private AllianceColor allianceColor;
+
     public RobotRevampedITD(OpMode op) {
+        this(op, AllianceColor.None);
+    }
+
+    public RobotRevampedITD(OpMode op, AllianceColor allianceColor) {
+        this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
@@ -107,4 +120,28 @@ public class RobotRevampedITD {
     }
 
     public void retract() {}
+
+    public AllianceColor getAllianceColor() {
+        return allianceColor;
+    }
+
+    public boolean isRed() {
+        if (allianceColor == AllianceColor.Red) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean isBlue() {
+        if (allianceColor == AllianceColor.Blue) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public void setAllianceColor(AllianceColor allianceColor) {
+        this.allianceColor = allianceColor;
+    }
 }

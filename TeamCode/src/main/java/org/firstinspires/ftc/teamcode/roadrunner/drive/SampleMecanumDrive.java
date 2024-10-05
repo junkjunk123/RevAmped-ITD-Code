@@ -43,6 +43,7 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceBuilder;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceRunner;
@@ -391,23 +392,42 @@ public class SampleMecanumDrive extends MecanumDrive {
         this.setPoseEstimate(new Pose2d(getPoseEstimate().vec(), getIMUHeading()));
     }
 
+    private Point smoothGamepadAngle(double x, double y) {
+        if (x == 0 || y==0) {
+            return new Point(x,y);
+        } else if (Math.abs(y/x) < Math.tan(Math.toRadians(15))) {
+            return new Point(x, 0);
+        } else if (Math.abs(x/y) < Math.tan(Math.toRadians(15))) {
+            return new Point(0,y);
+        } else {
+            return new Point(x,y);
+        }
+    }
+
     public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ) {
         double x,y,rx;
 
-        if (Math.abs(gamepad1.left_stick_y) > DZ) {
-            y = -0.5*Math.tan(gamepad1.left_stick_y*1.12); // Remember, this is reversed!
+        x = gamepad1.left_stick_x;
+        y = gamepad1.left_stick_y;
+        rx = gamepad1.right_stick_x;
+
+
+        Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x,gamepad1.left_stick_y);
+
+        if (Math.abs(y) > DZ) {
+            y = -0.5*Math.tan(movementVector.y*1.12); // Remember, this is reversed!
         } else {
             y = 0;
         }
 
-        if (Math.abs(gamepad1.left_stick_x) > DZ) {
-            x = 0.5*Math.tan(gamepad1.left_stick_x*1.12);
+        if (Math.abs(x) > DZ) {
+            x = 0.5*Math.tan(movementVector.x*1.12);
         } else {
             x = 0;
         }
 
-        if (Math.abs(gamepad1.right_stick_x) > DZ) {
-            rx = 0.5*Math.tan(gamepad1.right_stick_x*1.12);
+        if (Math.abs(rx) > DZ) {
+            rx = 0.5*Math.tan(rx*1.12);
         } else {
             rx = 0;
         }
