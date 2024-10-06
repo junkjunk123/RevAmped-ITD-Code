@@ -1,17 +1,18 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep;
 
+import com.outoftheboxrobotics.photoncore.Photon;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.AutoUpdater;
-import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.ITDCoordinates;
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
 
+//@Photon
 @Autonomous(name = "RedLM0ITDBasketSideAuto",group = "Game")
 public class RedLM0ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
@@ -37,6 +38,8 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
         cycling = autoSelector.selectSkipCycle();
         basketDeposit = autoSelector.selectScoring();
 
+        robot.setBulkReadManual();
+
         updater = new AutoUpdater(robot, follower, true, true, basketDeposit);
 
         telemetry.addData("Cycling",cycling);
@@ -49,6 +52,8 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             updater.update(state);
+            robot.clearBulkCache();
+
             switch (state) {
                 case SPECIMEN_SCORE:
                     updater.specimenScoreRed(true, false);

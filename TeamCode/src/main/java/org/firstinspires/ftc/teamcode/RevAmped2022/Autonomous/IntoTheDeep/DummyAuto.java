@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.AutoUpdater;
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;

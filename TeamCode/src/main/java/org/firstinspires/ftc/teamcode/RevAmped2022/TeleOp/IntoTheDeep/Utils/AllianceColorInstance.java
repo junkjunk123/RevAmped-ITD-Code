@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep;
+package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 

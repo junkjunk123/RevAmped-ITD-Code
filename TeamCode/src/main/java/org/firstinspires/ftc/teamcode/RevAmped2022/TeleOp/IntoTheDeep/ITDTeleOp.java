@@ -1,19 +1,17 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep;
 
+import com.outoftheboxrobotics.photoncore.Photon;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
-import revAmped.components.Delay;
 import revAmped.components.DelayManager;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.RevAmpedGamepad;
-import revAmped.config.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
+//@Photon
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     RobotRevampedITD robot;
@@ -39,7 +37,7 @@ public class ITDTeleOp extends OpMode {
         gamepad_2.update();
         delays.update();
 
-        robot.drive.arcadeDrive(gamepad1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
 
         if (gamepad_1.start.isToggled()) {
             allianceColor = RobotRevampedITD.AllianceColor.None;
@@ -60,5 +58,6 @@ public class ITDTeleOp extends OpMode {
 
     public void stop() {
         AllianceColorInstance.reset();
+        robot.close();
     }
 }

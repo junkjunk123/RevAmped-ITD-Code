@@ -112,8 +112,4 @@ public class RevAmpedGamepad {
         start.update(gamepad.start);
         back.update(gamepad.back);
     }
-
-    public boolean isCurrentlyPressed(Button2 button) {
-       return button.isTrue();
-    }
 }
