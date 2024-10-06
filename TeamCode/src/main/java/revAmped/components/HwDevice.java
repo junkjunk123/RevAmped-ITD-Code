@@ -18,4 +18,6 @@ public class HwDevice
     public String toString () {
         return id;
     }
+
+    public void update() {}
 }

@@ -14,6 +14,8 @@ public class HwSwitch
     private DigitalChannel digital;
     private boolean isDigital;
     private boolean flipped;
+    private volatile boolean on = false;
+    private boolean isTouching = false;
 
     /**
      * initialize the switches
@@ -21,15 +23,16 @@ public class HwSwitch
      * @param switchName name of switches
      * @param isDigital digital port or not
      */
-    public HwSwitch(HardwareMap hardwareMap,
-                    String switchName,
-                    boolean isDigital) {
-        this(hardwareMap, switchName, isDigital, false);
+
+    public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital) {
+        this(hardwareMap, switchName, isDigital, false, false);
     }
 
-    public HwSwitch(HardwareMap hardwareMap,
-                    String switchName,
-                    boolean isDigital, boolean flipped) {
+    public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped) {
+        this(hardwareMap, switchName, isDigital, flipped, false);
+    }
+
+    public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped, boolean startOn) {
         super(switchName);
         this.flipped = flipped;
         this.isDigital = isDigital;
@@ -43,6 +46,8 @@ public class HwSwitch
         else {
             analog = hardwareMap.get(AnalogInput.class, switchName);
         }
+
+        isTouching = isTouch();
     }
 
     /**
@@ -64,5 +69,27 @@ public class HwSwitch
                 return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
             }
         }
+    }
+
+    public boolean isOn() {
+        return on;
+    }
+
+    public void setOn() {
+        on = true;
+    }
+
+    public void setOff() {
+        on = false;
+    }
+
+    public void update() {
+        if (on) {
+            isTouching = isTouch();
+        }
+    }
+
+    public boolean isTouching() {
+        return isTouching;
     }
 }

@@ -25,6 +25,8 @@ public class HwMotor
     private final DcMotorEx motor;
     private volatile int encoderBase = 0;
 
+    private volatile float power;
+
     final PreemptibleLock lock = new PreemptibleLock();
 
     /**
@@ -64,7 +66,7 @@ public class HwMotor
         this.motor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
-    public DcMotor getMotor () {
+    public DcMotorEx getMotor () {
        return motor;
    }
 
@@ -72,8 +74,14 @@ public class HwMotor
      * set motor power
      * @param power power to set the motor to
      */
+
     public void setPower(float power) {
         motor.setPower(power);
+        this.power = power;
+    }
+
+    public void setPower(double power) {
+        setPower((float) power);
     }
 
     /**
@@ -81,6 +89,20 @@ public class HwMotor
      */
     public float getPower() {
         return (float) motor.getPower();
+    }
+
+    public void setPowerFaster(float power) {
+        if (this.power != power) {
+            setPower(power);
+        }
+    }
+
+    public void setPowerFaster(double power) {
+        setPowerFaster((float) power);
+    }
+
+    public float getPowerFaster() {
+        return power;
     }
 
     /**
@@ -187,13 +209,6 @@ public class HwMotor
         runToPosition(targetPosition);
     }
 
-    public void runToPositionWithDistToTargetBlocking (int targetPosition, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
-        if (Math.abs(motor.getCurrentPosition() - targetPosition) < Math.abs(continuePosition - targetPosition)) {
-            runToPositionSynchronous((int) (targetPosition-continuePosition*Math.signum(targetPosition - motor.getCurrentPosition())), 0, timeout);
-        }
-        runToPosition(targetPosition);
-    }
-
     public boolean isMotorReached (int distanceFromTarget) {
         if (Math.abs(motor.getCurrentPosition() - motor.getTargetPosition()) <= distanceFromTarget) {
             return true;
@@ -206,70 +221,6 @@ public class HwMotor
         motor.setTargetPosition(targetPosition);
         motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         motor.setPower(1f);
-    }
-
-    public void runToInit (int init, HwSwitch limitSwitch, boolean switchValuesNotInverted) throws InterruptedException {
-        runToPosition(init);
-
-        if (switchValuesNotInverted) {
-            while (!limitSwitch.isTouch()) {
-                Thread.sleep(30);
-            }
-        } else {
-            while (limitSwitch.isTouch()) {
-                Thread.sleep(30);
-            }
-        }
-    }
-
-    public void runToInitSynchronously (int init, HwSwitch limitSwitch, boolean switchValuesNotInverted, Duration timeout) throws InterruptedException, TimeoutException {
-        lock.lockInterruptibly();
-        try {
-            runToPosition(init);
-
-            Instant startTime = Instant.now();
-            while (!limitSwitch.isTouch()) {
-                if (Instant.now().since(startTime).isGreaterThan(timeout))
-                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
-
-                Thread.sleep(30);
-            }
-
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    public void runToInitWithoutEncoder (HwSwitch limitSwitch, boolean switchValuesNotInverted) throws InterruptedException {
-        motor.setPower(-1f);
-
-        if (switchValuesNotInverted) {
-            while (!limitSwitch.isTouch()) {
-                Thread.sleep(30);
-            }
-        } else {
-            while (limitSwitch.isTouch()) {
-                Thread.sleep(30);
-            }
-        }
-    }
-
-    public void runToInitWithoutEncoderSynchronous (HwSwitch limitSwitch, boolean switchValuesNotInverted, Duration timeout) throws InterruptedException, TimeoutException{
-        lock.lockInterruptibly();
-        try {
-            motor.setPower(-1f);
-
-            Instant startTime = Instant.now();
-            while (!limitSwitch.isTouch()) {
-                if (Instant.now().since(startTime).isGreaterThan(timeout))
-                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
-
-                Thread.sleep(30);
-            }
-
-        } finally {
-            lock.unlock();
-        }
     }
 
     public double getVelocity() {

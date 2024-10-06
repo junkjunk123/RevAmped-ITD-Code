@@ -4,11 +4,9 @@ import com.kuriosityrobotics.shuttle.Duration;
 import com.kuriosityrobotics.shuttle.Instant;
 import com.kuriosityrobotics.shuttle.PreemptibleLock;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import java.util.Optional;
 import java.util.concurrent.TimeoutException;
@@ -19,12 +17,13 @@ import java.util.concurrent.TimeoutException;
 public class HwServo
     extends HwDevice {
 
-    private final Servo servo;
+    private final ServoImplEx servo;
     private static final float axonMaxSpeed = 2.9f;
     private static final float axonMiniSpeed = 3.03f;
     private static final float axonMicroSpeed = 4.44f;
 
     float initialPosition;
+    private volatile float position;
 
     private Double previousServoPosition = null;
     private Instant movementStartTime = null;
@@ -47,7 +46,8 @@ public class HwServo
     {
         super(id);
         this.initialPosition = initialPosition;
-        this.servo = hardwareMap.servo.get(id);
+        position = initialPosition;
+        this.servo = hardwareMap.get(ServoImplEx.class, id);
         this.servo.setPosition(initialPosition);
     }
 
@@ -61,7 +61,7 @@ public class HwServo
      * get servo
      * @return current servo
      */
-    public Servo getServo() {
+    public ServoImplEx getServo() {
         return servo;
     }
 
@@ -73,12 +73,31 @@ public class HwServo
         return (float)servo.getPosition();
     }
 
+    public float getPositionFaster() {
+        return position;
+    }
+
+    public void setPositionFaster(float position) {
+        if (this.position != position) {
+            setPosition(position);
+        }
+    }
+
+    public void setPositionFaster(double position) {
+        setPositionFaster((float) position);
+    }
+
     /**
      * set servo position
      * @param position position to set servo to
      */
     public void setPosition(float position) {
         servo.setPosition(position);
+        this.position = position;
+    }
+
+    public void setPosition(double position) {
+        setPosition((float) position);
     }
 
     /**
@@ -149,7 +168,7 @@ public class HwServo
             throw new IllegalArgumentException("Servo position out of range: " + targetPosition);
 
         this.movementStartTime = Instant.now();
-        servo.setPosition(targetPosition);
+        setPosition(targetPosition);
     }
 
     private void conservativelySetPreviousPosition(double targetPosition) {
@@ -177,7 +196,7 @@ public class HwServo
     public void setPositionSynchronouslyWithVoltageSensor(float position, AnalogInput voltageSensor, float targetVoltage, boolean overTargetWanted, Duration timeout) throws InterruptedException, TimeoutException {
         lock.lockInterruptibly();
         try {
-            servo.setPosition(position);
+            setPosition(position);
 
             Instant startTime = Instant.now();
             while (!isServoReached(voltageSensor, targetVoltage, overTargetWanted)) {
@@ -210,5 +229,25 @@ public class HwServo
 
     public void getDirection() {
         servo.getDirection();
+    }
+
+    public PwmControl.PwmRange getPWMRange() {
+        return servo.getPwmRange();
+    }
+
+    public void setPWMRange(PwmControl.PwmRange range) {
+        servo.setPwmRange(range);
+    }
+
+    public boolean isPWMEnabled() {
+        return servo.isPwmEnabled();
+    }
+
+    public void setPWMDisable() {
+        servo.setPwmDisable();
+    }
+
+    public void setPWMEnable(){
+        servo.setPwmEnable();
     }
 }
