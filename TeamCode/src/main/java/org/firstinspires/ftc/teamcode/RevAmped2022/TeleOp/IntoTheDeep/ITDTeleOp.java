@@ -18,12 +18,10 @@ public class ITDTeleOp extends OpMode {
     RevAmpedGamepad gamepad_1;
     RevAmpedGamepad gamepad_2;
     DelayManager delays;
-    RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;
 
     @Override
     public void init() {
-        allianceColor = AllianceColorInstance.getAllianceColor();
-        robot = new RobotRevampedITD(this, allianceColor);
+        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         delays = new DelayManager();
@@ -40,19 +38,17 @@ public class ITDTeleOp extends OpMode {
         robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
 
         if (gamepad_1.start.isToggled()) {
-            allianceColor = RobotRevampedITD.AllianceColor.None;
-            robot.setAllianceColor(allianceColor);
+            robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
         } else if (gamepad_1.back.isPress()) {
-            if (allianceColor == RobotRevampedITD.AllianceColor.Blue) {
-                allianceColor = RobotRevampedITD.AllianceColor.Red;
-            } else if (allianceColor == RobotRevampedITD.AllianceColor.Red){
-                allianceColor = RobotRevampedITD.AllianceColor.Blue;
-            } else if (AllianceColorInstance.getAllianceColor() != AllianceColorInstance.getAllianceColor()){
-                allianceColor = AllianceColorInstance.getAllianceColor();
+            if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Blue) {
+                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+            } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red){
+                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+            } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
+                robot.setAllianceColor(AllianceColorInstance.getAllianceColor());
             } else {
-                allianceColor = RobotRevampedITD.AllianceColor.Red;
+                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
             }
-            robot.setAllianceColor(allianceColor);
         }
     }
 
