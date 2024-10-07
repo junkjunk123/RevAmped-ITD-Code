@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
@@ -15,7 +15,7 @@ public class HwSwitch
     private boolean isDigital;
     private boolean flipped;
     private volatile boolean on = false;
-    private boolean isTouching = false;
+    private volatile boolean isTouching = false;
 
     /**
      * initialize the switches
@@ -71,15 +71,15 @@ public class HwSwitch
         }
     }
 
-    public boolean isOn() {
+    public boolean isRunning() {
         return on;
     }
 
-    public void setOn() {
+    public void run() {
         on = true;
     }
 
-    public void setOff() {
+    public void pause() {
         on = false;
     }
 

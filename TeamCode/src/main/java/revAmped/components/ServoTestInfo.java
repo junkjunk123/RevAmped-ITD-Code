@@ -1,5 +1,7 @@
 package revAmped.components;
 
+import revAmped.components.Hardware.HwServo;
+
 /**
  * Created by zwang on 10/30/2017.
  */

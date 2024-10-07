@@ -1,6 +1,6 @@
 package revAmped.util;
 
-import revAmped.components.HwMotor;
+import revAmped.components.Hardware.HwMotor;
 
 /**
  * Interlace braking and floating for a gradual braking

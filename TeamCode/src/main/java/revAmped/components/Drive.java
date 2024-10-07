@@ -2,6 +2,7 @@ package revAmped.components;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import revAmped.components.Hardware.HwMotor;
 import revAmped.config.OldRobotConstants;
 import revAmped.util.GradualBrake;
 

@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Hardware;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;

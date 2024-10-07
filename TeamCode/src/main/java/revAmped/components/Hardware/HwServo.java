@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Hardware;
 
 import com.kuriosityrobotics.shuttle.Duration;
 import com.kuriosityrobotics.shuttle.Instant;

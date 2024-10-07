@@ -4,6 +4,10 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 
 import java.util.ArrayList;
 
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwVoltageSensor;
+
 public class DelayManager {
     private ArrayList<Delay> delays = new ArrayList<>();
     private ArrayList<OffsetDelay> offsetDelays = new ArrayList<>();
@@ -51,7 +55,7 @@ public class DelayManager {
      * @param greater do we want greater or less than target
      * @param action the action we want performed
      */
-    public void addDelay (AnalogInput voltageSensor, double threshold, boolean greater, Runnable action) {
+    public void addDelay (HwVoltageSensor voltageSensor, double threshold, boolean greater, Runnable action) {
         delays.add(new VoltageDelay(voltageSensor, threshold, greater, action));
     }
 

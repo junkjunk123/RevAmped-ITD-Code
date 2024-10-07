@@ -7,7 +7,7 @@ import static revAmped.linear.components.HwLed.ELedStatus.LED_ON;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import revAmped.components.HwDevice;
+import revAmped.components.Hardware.HwDevice;
 
 
 /**

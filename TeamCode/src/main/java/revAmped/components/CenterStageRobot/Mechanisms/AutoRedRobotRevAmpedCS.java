@@ -17,9 +17,9 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
-import revAmped.components.HwMotor;
-import revAmped.components.HwServo;
-import revAmped.components.HwSwitch;
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
 import revAmped.linear.components.HwLed;
 

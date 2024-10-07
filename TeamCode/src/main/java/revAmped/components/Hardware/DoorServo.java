@@ -1,8 +1,8 @@
-package revAmped.components;
+package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class DoorServo extends HwServo{
+public class DoorServo extends HwServo {
     private boolean isOpen;
     private boolean holdOpen;
 

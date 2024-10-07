@@ -1,5 +1,7 @@
 package revAmped.components;
 
+import revAmped.components.Hardware.HwMotor;
+
 public class SlideEncoderDelay extends Delay{
     private final HwMotor slideMotor;
     private final int threshold;

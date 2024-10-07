@@ -9,8 +9,8 @@ import java.util.Queue;
 public class MovingAverage {
     // queue used to store list so that we get the average
     private final ArrayList<Double> Dataset = new ArrayList<Double>();
-    private final int period;
-    private double sum;
+    private int period;
+    private volatile double sum = 0;
 
     // constructor to initialize period
     public MovingAverage(int period) {
@@ -55,5 +55,14 @@ public class MovingAverage {
         } else {
             return false;
         }
+    }
+
+    public void setPeriod(int period) {
+        this.period = period;
+    }
+
+    public void reset() {
+        Dataset.clear();
+        sum = 0;
     }
 }

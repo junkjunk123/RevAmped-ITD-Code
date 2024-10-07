@@ -1,5 +1,7 @@
 package revAmped.components;
 
+import revAmped.components.Hardware.HwSwitch;
+
 public class LimitSwitchDelay extends Delay {
     private final HwSwitch limitSwitch;
     private final boolean wantTrue;
@@ -11,7 +13,8 @@ public class LimitSwitchDelay extends Delay {
     }
 
     public void update() {
-        if (limitSwitch.isTouch() == wantTrue && !completed) {
+        limitSwitch.run();
+        if (limitSwitch.isTouching() == wantTrue && !completed) {
             action.run();
             completed = true;
         }

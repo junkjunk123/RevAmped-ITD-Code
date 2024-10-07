@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Hardware;
 
 /**
  * Created by zwang on 2/15/2016.

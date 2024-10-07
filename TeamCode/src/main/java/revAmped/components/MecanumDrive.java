@@ -2,6 +2,8 @@ package revAmped.components;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import revAmped.components.Hardware.HwMotor;
+
 /**
  * Created by swang on 11/30/2017.
  */
@@ -11,9 +13,9 @@ public class MecanumDrive
 
 
     public MecanumDrive(HwMotor driveLeftFront,
-                       HwMotor driveLeftBack,
-                       HwMotor driveRightFront,
-                       HwMotor driveRightBack)
+                        HwMotor driveLeftBack,
+                        HwMotor driveRightFront,
+                        HwMotor driveRightBack)
     {
         super(driveLeftFront,
                 driveLeftBack,

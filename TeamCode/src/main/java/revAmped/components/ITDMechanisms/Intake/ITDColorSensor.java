@@ -1,9 +1,6 @@
 package revAmped.components.ITDMechanisms.Intake;
 
-import com.qualcomm.hardware.rev.RevColorSensorV3;
-
-import revAmped.components.HwDevice;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.components.Hardware.HwDevice;
 
 public class ITDColorSensor extends HwDevice {
     protected ITDColorSensor(String id) {

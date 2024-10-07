@@ -3,8 +3,8 @@ package revAmped.components.ITDMechanisms.Intake;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import revAmped.components.HwMotor;
-import revAmped.components.HwSwitch;
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwSwitch;
 
 public class ITDHslides extends HwMotor {
     public HwSwitch hslideSwitch;

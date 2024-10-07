@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import java.util.Arrays;
 
-import revAmped.components.HwDevice;
+import revAmped.components.Hardware.HwDevice;
 
 /**
  * This class perform an update multiple times until it is comfirmed.
