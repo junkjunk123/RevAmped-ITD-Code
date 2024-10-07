@@ -2,12 +2,14 @@ package revAmped.components;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 
+import revAmped.components.Hardware.HwVoltageSensor;
+
 public class VoltageDelay extends Delay{
-    private final AnalogInput voltageSensor;
+    private final HwVoltageSensor voltageSensor;
     private final double thresholdValue;
     private final boolean greater;
 
-    public VoltageDelay(AnalogInput voltageSensor, double thresholdValue, boolean greater, Runnable action) {
+    public VoltageDelay(HwVoltageSensor voltageSensor, double thresholdValue, boolean greater, Runnable action) {
         super(action, DelayMethod.voltageSensor);
         this.voltageSensor = voltageSensor;
         this.thresholdValue = thresholdValue;
@@ -15,6 +17,7 @@ public class VoltageDelay extends Delay{
     }
 
     public void update() {
+        voltageSensor.run();
         if (voltageSensor.getVoltage() > thresholdValue == greater && !completed) {
             action.run();
             completed = true;

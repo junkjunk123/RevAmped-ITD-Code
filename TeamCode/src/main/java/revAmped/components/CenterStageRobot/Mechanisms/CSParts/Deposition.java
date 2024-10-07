@@ -175,6 +175,6 @@ public class Deposition {
             scope.join();
         }
 
-        robot.slides.runToInitSynchronously(-30, robot.slideSwitch, false, Duration.ofSeconds(6));
+        robot.slides.runToPosition(-30);
     }
 }
