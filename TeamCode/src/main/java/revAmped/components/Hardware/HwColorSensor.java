@@ -25,7 +25,7 @@ public class HwColorSensor extends HwDevice {
         running = starton;
     }
 
-    private int getAlpha() {
+    public int getAlpha() {
         return colorSensor.alpha();
     }
 
