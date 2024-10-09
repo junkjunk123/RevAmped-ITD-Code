@@ -3,6 +3,7 @@ package revAmped.components.Hardware;
 import com.qualcomm.hardware.rev.Rev2mDistanceSensor;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
@@ -15,36 +16,24 @@ public class HwLidarSensor extends HwDevice {
     private volatile double averageDistance;
     private volatile boolean running;
     private MovingAverage movingAverage;
-    private boolean takeMovingAverage;
+    private volatile boolean takeMovingAverage;
     public LinearEquation sensorCoefficients;
 
-    public HwLidarSensor(String id, DistanceSensor distanceSensor, boolean startRunning, int period) {
-        super(id);
-        this.distanceSensor = distanceSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(period);
-        sensorCoefficients = new LinearEquation(0,0);
+    public HwLidarSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period) {
+        this(hardwareMap, id, startRunning, period, 0, 0);
     }
 
-    public HwLidarSensor(String id, DistanceSensor distanceSensor, boolean startRunning) {
-        super(id);
-        this.distanceSensor = distanceSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(1);
-        sensorCoefficients = new LinearEquation(0,0);
+    public HwLidarSensor(HardwareMap hardwareMap, String id, boolean startRunning) {
+        this(hardwareMap, id, startRunning, 0, 0,0);
     }
 
-    public HwLidarSensor(String id, DistanceSensor distanceSensor, boolean startRunning, double slope, double y_intercept) {
-        super(id);
-        this.distanceSensor = distanceSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(1);
-        sensorCoefficients = new LinearEquation(slope,y_intercept);
+    public HwLidarSensor(HardwareMap hardwareMap, String id, boolean startRunning, double slope, double y_intercept) {
+        this(hardwareMap, id, startRunning, 0, slope, y_intercept);
     }
 
-    public HwLidarSensor(String id, DistanceSensor distanceSensor, boolean startRunning, int period, double slope, double y_intercept) {
+    public HwLidarSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period, double slope, double y_intercept) {
         super(id);
-        this.distanceSensor = distanceSensor;
+        this.distanceSensor = hardwareMap.get(DistanceSensor.class, id);
         running = startRunning;
         movingAverage = new MovingAverage(period);
         sensorCoefficients = new LinearEquation(slope,y_intercept);
@@ -78,6 +67,7 @@ public class HwLidarSensor extends HwDevice {
 
     public void resumeMovingAverage() {
         takeMovingAverage = true;
+        run();
     }
 
     public void pauseMovingAverage() {
@@ -106,4 +96,6 @@ public class HwLidarSensor extends HwDevice {
     public boolean isRunning() {
         return running;
     }
+    public void run() {running = true;}
+    public void pause() {running = false;}
 }

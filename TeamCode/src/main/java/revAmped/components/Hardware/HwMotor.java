@@ -23,7 +23,7 @@ public class HwMotor
     extends HwDevice {
 
     private final DcMotorEx motor;
-    private volatile int encoderBase = 0;
+    private int encoderBase = 0;
 
     private volatile float power;
 

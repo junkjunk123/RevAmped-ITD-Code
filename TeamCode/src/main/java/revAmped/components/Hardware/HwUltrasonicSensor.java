@@ -1,6 +1,8 @@
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
@@ -16,35 +18,23 @@ public class HwUltrasonicSensor extends HwDevice {
     private boolean takeMovingAverage;
     public LinearEquation sensorCoefficients;
 
-    public HwUltrasonicSensor(String id, AnalogInput ultrasonicSensor, boolean startRunning, int period) {
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period) {
+        this(hardwareMap, id, startRunning, period, 0, 0);
+    }
+
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning) {
+        this(hardwareMap, id, startRunning, 0, 0,0);
+    }
+
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, double slope, double y_intercept) {
+        this(hardwareMap, id, startRunning, 0, slope, y_intercept);
+    }
+
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period, double slope, double y_intercept) {
         super(id);
-        this.ultrasonicSensor = ultrasonicSensor;
+        this.ultrasonicSensor = hardwareMap.get(AnalogInput.class, id);
         running = startRunning;
         movingAverage = new MovingAverage(period);
-        sensorCoefficients = new LinearEquation(0,0);
-    }
-
-    public HwUltrasonicSensor(String id, AnalogInput ultrasonicSensor, boolean startRunning) {
-        super(id);
-        this.ultrasonicSensor = ultrasonicSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(1);
-        sensorCoefficients = new LinearEquation(0,0);
-    }
-
-    public HwUltrasonicSensor(String id, AnalogInput ultrasonicSensor, boolean startRunning, int period, double slope, double y_intercept) {
-        super(id);
-        this.ultrasonicSensor = ultrasonicSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(period);
-        sensorCoefficients = new LinearEquation(slope,y_intercept);
-    }
-
-    public HwUltrasonicSensor(String id, AnalogInput ultrasonicSensor, boolean startRunning, double slope, double y_intercept) {
-        super(id);
-        this.ultrasonicSensor = ultrasonicSensor;
-        running = startRunning;
-        movingAverage = new MovingAverage(1);
         sensorCoefficients = new LinearEquation(slope,y_intercept);
     }
 
@@ -76,6 +66,7 @@ public class HwUltrasonicSensor extends HwDevice {
 
     public void resumeMovingAverage() {
         takeMovingAverage = true;
+        run();
     }
 
     public void pauseMovingAverage() {
