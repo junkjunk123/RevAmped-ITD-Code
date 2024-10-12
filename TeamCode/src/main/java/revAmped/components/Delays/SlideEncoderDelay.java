@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Delays;
 
 import revAmped.components.Hardware.HwMotor;
 

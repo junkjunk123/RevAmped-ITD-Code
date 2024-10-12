@@ -1,6 +1,4 @@
-package revAmped.components;
-
-import com.qualcomm.robotcore.hardware.AnalogInput;
+package revAmped.components.Delays;
 
 import revAmped.components.Hardware.HwVoltageSensor;
 

@@ -1,10 +1,6 @@
-package revAmped.components;
-
-import com.qualcomm.robotcore.hardware.AnalogInput;
+package revAmped.components.MathUtil;
 
 import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.Queue;
 
 public class MovingAverage {
     // queue used to store list so that we get the average

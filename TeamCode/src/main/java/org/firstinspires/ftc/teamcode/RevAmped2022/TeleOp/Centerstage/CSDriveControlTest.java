@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 @Disabled

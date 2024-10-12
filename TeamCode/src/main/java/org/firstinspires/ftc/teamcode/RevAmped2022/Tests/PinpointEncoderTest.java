@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.text.DecimalFormat;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "PinpointEncoderTester", group = "Test")

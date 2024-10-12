@@ -14,9 +14,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
-import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.RevAmpedGamepad;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 /**
  * This is the TeleOpEnhancements OpMode. It is an example usage of the TeleOp enhancements that

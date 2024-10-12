@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.MathUtil;
 
 public class HSVValue {
     private double H;

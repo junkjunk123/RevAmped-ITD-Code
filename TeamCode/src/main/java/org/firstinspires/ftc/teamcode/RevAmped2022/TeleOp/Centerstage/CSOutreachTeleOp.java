@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.Centerstage;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -8,9 +7,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delay;
-import revAmped.components.DelayManager;
-import revAmped.components.RevAmpedGamepad;
+import revAmped.components.Delays.DelayManager;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.purepursuit.util.Range;
 
 @TeleOp(name = "CS BabyOp", group = "Game")

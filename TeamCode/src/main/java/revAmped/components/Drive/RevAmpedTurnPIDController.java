@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Drive;
 
 public class RevAmpedTurnPIDController {
     private double m_P;                     // factor for "proportional" control

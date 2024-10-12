@@ -7,13 +7,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delay;
-import revAmped.components.DelayManager;
-import revAmped.components.RevAmpedGamepad;
-import revAmped.components.SlideEncoderDelay;
+import revAmped.components.Delays.Delay;
+import revAmped.components.Delays.DelayManager;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.Delays.SlideEncoderDelay;
 import revAmped.config.CenterStageConstants;
-
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 @Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "ButtonAndDelayTesting", group = "Game")

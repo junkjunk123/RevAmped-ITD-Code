@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import java.text.DecimalFormat;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
 @Disabled

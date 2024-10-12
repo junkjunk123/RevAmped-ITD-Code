@@ -1,6 +1,4 @@
-package revAmped.components;
-
-import com.qualcomm.robotcore.hardware.AnalogInput;
+package revAmped.components.Delays;
 
 public class Delay {
     protected Runnable action;

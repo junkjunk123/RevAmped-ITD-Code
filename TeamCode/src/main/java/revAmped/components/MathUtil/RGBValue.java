@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.MathUtil;
 
 public class RGBValue {
     private int R=0,G=0,B=0;

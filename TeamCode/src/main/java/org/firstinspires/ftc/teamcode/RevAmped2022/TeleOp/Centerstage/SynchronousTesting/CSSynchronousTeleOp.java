@@ -12,7 +12,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Deposition;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Intake;
 import revAmped.components.CenterStageRobot.Mechanisms.CSParts.Rest;

@@ -1,13 +1,11 @@
-package revAmped.linear.components;
+package revAmped.components.Hardware;
 
-import static revAmped.linear.components.HwLed.ELedStatus.LED_BLINK;
-import static revAmped.linear.components.HwLed.ELedStatus.LED_OFF;
-import static revAmped.linear.components.HwLed.ELedStatus.LED_ON;
+import static revAmped.components.Hardware.HwLed.ELedStatus.LED_BLINK;
+import static revAmped.components.Hardware.HwLed.ELedStatus.LED_OFF;
+import static revAmped.components.Hardware.HwLed.ELedStatus.LED_ON;
 
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import revAmped.components.Hardware.HwDevice;
 
 
 /**

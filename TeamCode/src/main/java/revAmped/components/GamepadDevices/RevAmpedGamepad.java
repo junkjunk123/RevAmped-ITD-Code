@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.GamepadDevices;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 

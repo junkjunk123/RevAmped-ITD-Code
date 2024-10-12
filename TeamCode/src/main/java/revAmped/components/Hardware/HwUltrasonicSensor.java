@@ -1,13 +1,12 @@
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-import revAmped.components.LinearEquation;
-import revAmped.components.MovingAverage;
+import revAmped.components.MathUtil.LinearEquation;
+import revAmped.components.MathUtil.MovingAverage;
 
 public class HwUltrasonicSensor extends HwDevice {
     private final AnalogInput ultrasonicSensor;

@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Drive;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 

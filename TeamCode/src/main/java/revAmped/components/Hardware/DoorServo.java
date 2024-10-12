@@ -19,11 +19,11 @@ public class DoorServo extends HwServo {
         }
     }
 
-    public void Open() {
+    public void open() {
         setPositionFaster(OPEN_POSITION);
     }
 
-    public void Close() {
+    public void close() {
         setPositionFaster(CLOSE_POSITION);
     }
 

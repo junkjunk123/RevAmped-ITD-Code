@@ -24,7 +24,7 @@ import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
-import revAmped.linear.components.HwLed;
+import revAmped.components.Hardware.HwLed;
 
 public class RobotRevAmpedCS {
     protected Telemetry telemetry;

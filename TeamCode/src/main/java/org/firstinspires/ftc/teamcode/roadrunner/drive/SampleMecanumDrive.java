@@ -53,8 +53,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import revAmped.components.Button;
-import revAmped.components.RevAmpedGamepad;
+import revAmped.components.GamepadDevices.Button;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 /*
  * Simple mecanum drive hardware implementation for REV hardware.

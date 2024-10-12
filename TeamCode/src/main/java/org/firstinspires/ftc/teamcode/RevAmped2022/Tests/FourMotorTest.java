@@ -9,8 +9,8 @@ import com.qualcomm.robotcore.util.Range;
 
 import java.text.DecimalFormat;
 
-import revAmped.components.Button;
-import revAmped.components.MovingAverage;
+import revAmped.components.GamepadDevices.Button;
+import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "FourMotorTest", group = "Test")
 public class FourMotorTest extends LinearOpMode {

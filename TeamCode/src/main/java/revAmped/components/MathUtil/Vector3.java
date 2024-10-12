@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.MathUtil;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
 

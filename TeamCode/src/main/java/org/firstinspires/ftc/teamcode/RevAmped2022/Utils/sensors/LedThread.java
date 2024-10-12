@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2022.Utils.sensors;
 
 import com.qualcomm.robotcore.util.RobotLog;
 
-import revAmped.components.QwiicLEDStrip;
+import revAmped.components.Hardware.QwiicLEDStrip;
 
 
 public class LedThread implements Runnable {

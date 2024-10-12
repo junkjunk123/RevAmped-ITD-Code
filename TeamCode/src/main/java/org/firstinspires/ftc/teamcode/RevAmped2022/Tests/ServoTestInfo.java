@@ -1,4 +1,4 @@
-package revAmped.components;
+package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
 
 import revAmped.components.Hardware.HwServo;
 

@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Delays;
 
 public class OffsetDelay {
     private final Delay delay;

@@ -3,8 +3,8 @@ package revAmped.components.Hardware;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import revAmped.components.HSVValue;
-import revAmped.components.RGBValue;
+import revAmped.components.MathUtil.HSVValue;
+import revAmped.components.MathUtil.RGBValue;
 
 public class HwColorSensor extends HwDevice {
     private ColorSensor colorSensor;

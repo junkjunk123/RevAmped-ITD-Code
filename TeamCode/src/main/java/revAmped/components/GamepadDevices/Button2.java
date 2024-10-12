@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.GamepadDevices;
 
 public class Button2 {
     private volatile boolean button;

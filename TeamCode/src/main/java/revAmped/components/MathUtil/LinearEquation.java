@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.MathUtil;
 
 public class LinearEquation {
     private double slope;

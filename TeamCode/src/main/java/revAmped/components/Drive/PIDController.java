@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.components.Drive;
 
 
 // PID controller courtesy of Peter Tischler, with modifications.

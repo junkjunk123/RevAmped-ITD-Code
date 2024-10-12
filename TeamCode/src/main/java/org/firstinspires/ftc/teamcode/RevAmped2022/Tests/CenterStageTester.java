@@ -18,10 +18,9 @@ import org.openftc.easyopencv.OpenCvCamera;
 import java.text.DecimalFormat;
 import java.util.List;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.ServoTestInfo;
 import revAmped.config.CenterStageConstants;
 
 @TeleOp(name = "CenterStageTester", group = "Test")

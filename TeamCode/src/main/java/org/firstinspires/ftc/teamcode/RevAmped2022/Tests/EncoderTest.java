@@ -6,11 +6,10 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.util.RobotLog;
 
 import java.text.DecimalFormat;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "EncoderTester", group = "Test")

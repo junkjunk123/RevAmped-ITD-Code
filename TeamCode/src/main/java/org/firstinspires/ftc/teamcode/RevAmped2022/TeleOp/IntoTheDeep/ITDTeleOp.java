@@ -1,14 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep;
 
-import com.outoftheboxrobotics.photoncore.Photon;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
-import revAmped.components.DelayManager;
+import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.RevAmpedGamepad;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
 //@Photon

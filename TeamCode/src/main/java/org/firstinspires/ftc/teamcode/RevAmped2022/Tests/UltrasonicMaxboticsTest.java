@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 
 import java.text.DecimalFormat;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 
 @TeleOp(name = "UltrasonicMaxboticsTest", group = "Test")
 @Disabled

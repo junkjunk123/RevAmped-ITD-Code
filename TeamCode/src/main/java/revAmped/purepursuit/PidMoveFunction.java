@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
-import revAmped.components.Drive;
+import revAmped.components.Drive.Drive;
 
 public class PidMoveFunction {
 

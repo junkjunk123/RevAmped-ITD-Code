@@ -1,10 +1,9 @@
 package revAmped.linear.util;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 
 /**
  * For selection using game pad before waitForStart()

@@ -1,4 +1,4 @@
-package revAmped.components;
+package revAmped.purepursuit;
 
 import static revAmped.purepursuit.PidMoveFunction.AngleWrap;
 

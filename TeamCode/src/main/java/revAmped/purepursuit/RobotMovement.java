@@ -11,7 +11,7 @@ import org.opencv.core.Point;
 
 import java.util.ArrayList;
 
-import revAmped.components.Drive;
+import revAmped.components.Drive.Drive;
 import revAmped.purepursuit.util.Range;
 
 
