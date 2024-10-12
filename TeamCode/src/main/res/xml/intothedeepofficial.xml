@@ -6,7 +6,7 @@
             <goBILDA5202SeriesMotor name="motor_lb" port="1" />
             <goBILDA5202SeriesMotor name="motor_rf" port="2" />
             <goBILDA5202SeriesMotor name="motor_rb" port="3" />
-            <SparkFunOTOS name="otos" port="0" bus="0" />
+            <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

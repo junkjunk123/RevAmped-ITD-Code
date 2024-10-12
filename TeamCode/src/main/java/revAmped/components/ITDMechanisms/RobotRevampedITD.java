@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.List;
@@ -26,9 +27,9 @@ public class RobotRevampedITD {
     public final AnalogInput leftDistanceSensor;
     public final AnalogInput rightDistanceSensor;
 
-    public final SparkFunOTOS otos;
-
     public SampleMecanumDrive drive;
+
+    public final GoBildaPinpointDriver pinpoint;
 
     public enum AllianceColor {
         None,
@@ -64,15 +65,15 @@ public class RobotRevampedITD {
         }
         this.webcam = webcam;
 
-        SparkFunOTOS otos = null;
+        GoBildaPinpointDriver pinpoint = null;
         try {
-            otos = hardwareMap.get(SparkFunOTOS.class, "otos");
+            pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
         } catch (Exception e) {
-            RobotLog.e("missing: otos" + e.getMessage());
-            telemetry.addLine("missing: otos");
+            RobotLog.e("missing: pinpoint" + e.getMessage());
+            telemetry.addLine("missing: pinpoint");
             numberMissing++;
         }
-        this.otos = otos;
+        this.pinpoint = pinpoint;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
