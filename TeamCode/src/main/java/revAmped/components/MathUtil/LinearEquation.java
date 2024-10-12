@@ -26,10 +26,12 @@ public class LinearEquation {
     }
 
     public double findRoot() {
-        return -y_intercept/slope;
+        return findInput(0);
     }
 
     public double evaluateAtInput(double x) {
         return slope*x+y_intercept;
     }
+
+    public double findInput(double y) {return (y-y_intercept)/slope;}
 }
