@@ -32,8 +32,8 @@ public class FollowerConstants {
 
     // This section is for setting the actual drive vector for the front left wheel, if the robot
     // is facing a heading of 0 radians with the wheel centered at (0,0)
-    private static double xMovement = 86.657802582958415;
-    private static double yMovement = 64.54050038505229;
+    private static double xMovement = 85.11305982596821;
+    private static double yMovement = 71.63762644002374;
     private static double[] convertToPolar = Point.cartesianToPolar(xMovement, -yMovement);
     public static Vector frontLeftVector = MathFunctions.normalizeVector(new Vector(convertToPolar[0],convertToPolar[1]));
 
@@ -71,7 +71,7 @@ public class FollowerConstants {
     public static CustomFilteredPIDFCoefficients drivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
             0.007,
             0,
-            0.0000099,
+            0.000009966565,
             0.6,
             0);
 
@@ -85,7 +85,7 @@ public class FollowerConstants {
 
 
     // Mass of robot in kilograms
-    public static double mass = 5.90;
+    public static double mass = 5.95;
 
     // Centripetal force to power scaling
     public static double centripetalScaling = 0.0004925;
@@ -93,11 +93,11 @@ public class FollowerConstants {
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double forwardZeroPowerAcceleration = -43.1815530241767604;
+    public static double forwardZeroPowerAcceleration = -31.602801431120112333333333333333;
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double lateralZeroPowerAcceleration = -71.923963471820494285714285714286;
+    public static double lateralZeroPowerAcceleration = -55.25687178942223;
 
     // A multiplier for the zero power acceleration to change the speed the robot decelerates at
     // the end of paths.

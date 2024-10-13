@@ -10,7 +10,6 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "PinpointEncoderTester", group = "Test")
-@Disabled
 public class PinpointEncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");
 
