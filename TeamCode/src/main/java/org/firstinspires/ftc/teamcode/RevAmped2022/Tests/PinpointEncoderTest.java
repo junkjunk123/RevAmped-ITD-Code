@@ -29,8 +29,8 @@ public class PinpointEncoderTest extends LinearOpMode {
             }
 
             telemetry.addData("Pos:",
-                    "X:" + integerFormatter.format(robot.pinpoint.getEncoderX()) +
-                            "Y:" + integerFormatter.format(robot.pinpoint.getEncoderY()));
+                    "X:" + integerFormatter.format(robot.pinpoint.getSensor().getEncoderX()) +
+                            "Y:" + integerFormatter.format(robot.pinpoint.getSensor().getEncoderY()));
             telemetry.update();
             idle();
         }

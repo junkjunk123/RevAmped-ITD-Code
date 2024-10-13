@@ -10,7 +10,9 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.List;
@@ -29,7 +31,7 @@ public class RobotRevampedITD {
 
     public SampleMecanumDrive drive;
 
-    public final GoBildaPinpointDriver pinpoint;
+    public final ITDPinPointSensor pinpoint;
 
     public enum AllianceColor {
         None,
@@ -73,7 +75,7 @@ public class RobotRevampedITD {
             telemetry.addLine("missing: pinpoint");
             numberMissing++;
         }
-        this.pinpoint = pinpoint;
+        this.pinpoint = new ITDPinPointSensor("pinpoint",pinpoint,AllianceColorInstance.getStartPose());
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
@@ -118,6 +120,11 @@ public class RobotRevampedITD {
     public void prepareForTeleOp() {
         retract();
         close();
+    }
+
+    public void prepareForTeleOp(Pose endPose) {
+        AllianceColorInstance.setStartPose(endPose);
+        prepareForTeleOp();
     }
 
     public void retract() {}

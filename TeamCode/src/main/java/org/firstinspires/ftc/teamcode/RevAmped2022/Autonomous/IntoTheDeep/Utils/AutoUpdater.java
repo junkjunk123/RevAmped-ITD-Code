@@ -331,7 +331,7 @@ public class AutoUpdater {
             }
         }
 
-        robot.prepareForTeleOp();
+        robot.prepareForTeleOp(follower.getPose());
     }
 
     public void parkRed() {
@@ -353,6 +353,6 @@ public class AutoUpdater {
             }
         }
 
-        robot.prepareForTeleOp();
+        robot.prepareForTeleOp(follower.getPose());
     }
 }

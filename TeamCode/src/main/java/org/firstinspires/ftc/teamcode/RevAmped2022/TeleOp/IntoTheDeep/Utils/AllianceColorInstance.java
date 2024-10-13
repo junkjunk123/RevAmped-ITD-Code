@@ -1,9 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils;
 
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class AllianceColorInstance {
     private static RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;
+
+    private static Pose startPose = new Pose();
 
     public static void setAllianceColor(RobotRevampedITD.AllianceColor allianceColor) {
         AllianceColorInstance.allianceColor = allianceColor;
@@ -15,5 +19,17 @@ public class AllianceColorInstance {
 
     public static void reset() {
         allianceColor = RobotRevampedITD.AllianceColor.None;
+    }
+
+    public static Pose getStartPose() {
+        return startPose;
+    }
+
+    public static void setStartPose(Pose startPose) {
+        AllianceColorInstance.startPose = startPose;
+    }
+
+    public static void resetStartPose() {
+        startPose = new Pose();
     }
 }
