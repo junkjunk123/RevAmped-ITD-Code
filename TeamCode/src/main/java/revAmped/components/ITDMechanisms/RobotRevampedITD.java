@@ -75,7 +75,7 @@ public class RobotRevampedITD {
             telemetry.addLine("missing: pinpoint");
             numberMissing++;
         }
-        this.pinpoint = new ITDPinPointSensor("pinpoint",pinpoint,AllianceColorInstance.getStartPose());
+        this.pinpoint = new ITDPinPointSensor("pinpoint",pinpoint);
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
@@ -151,5 +151,10 @@ public class RobotRevampedITD {
 
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
+    }
+
+    public void teleopInit() {
+        //Remember: No visible movement allowed here
+        pinpoint.getPoseUpdater().setStartingPose(AllianceColorInstance.getStartPose());
     }
 }

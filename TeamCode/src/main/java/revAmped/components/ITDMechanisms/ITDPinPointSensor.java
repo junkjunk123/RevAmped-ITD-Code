@@ -15,16 +15,14 @@ import revAmped.components.Hardware.HwDevice;
 
 public class ITDPinPointSensor extends HwDevice {
     private final GoBildaPinpointDriver pinpoint;
-
     private final PoseUpdater poseUpdater;
 
     private boolean running = false;
 
-    protected ITDPinPointSensor(String id, GoBildaPinpointDriver pinpoint, Pose startPose) {
+    protected ITDPinPointSensor(String id, GoBildaPinpointDriver pinpoint) {
         super(id);
         this.pinpoint = pinpoint;
         poseUpdater = new PoseUpdater(hardwareMap);
-        poseUpdater.setStartingPose(startPose);
     }
 
     public void update() {

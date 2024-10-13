@@ -25,6 +25,7 @@ public class ITDTeleOp extends OpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         delays = new DelayManager();
         robot.setBulkReadManual();
+        robot.teleopInit();
     }
 
     @Override
