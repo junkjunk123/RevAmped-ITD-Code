@@ -10,12 +10,14 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.ITDCoordinates;
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.List;
+import java.util.Objects;
 
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
@@ -151,11 +153,21 @@ public class RobotRevampedITD {
 
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
+
+        if (allianceColor == AllianceColor.Blue) {
+            pinpoint.getPoseUpdater().setStartingPose(ITDCoordinates.BLUE_BASKET_SIDE_START_POSITION);
+        } else if (allianceColor == AllianceColor.Red) {
+            pinpoint.getPoseUpdater().setStartingPose(ITDCoordinates.RED_BASKET_SIDE_START_POSITION);
+        } else {
+            pinpoint.getPoseUpdater().setStartingPose(new Pose());
+        }
     }
 
     public void teleopInit() {
         //Remember: No visible movement allowed here
-        pinpoint.getPoseUpdater().setStartingPose(AllianceColorInstance.getStartPose());
+        if (!Objects.equals(AllianceColorInstance.getStartPose(), new Pose())) {
+            pinpoint.getPoseUpdater().setStartingPose(AllianceColorInstance.getStartPose());
+        }
         pinpoint.start();
     }
 
