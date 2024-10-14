@@ -18,7 +18,7 @@ public class DummyAuto extends LinearOpMode {
     private AutoUpdater updater;
 
     private SelectLinear autoSelector;
-    private boolean cycling = false;
+    private boolean isRed = false;
     private String basketDeposit;
 
     ElapsedTime overallTimer = new ElapsedTime();
@@ -32,17 +32,25 @@ public class DummyAuto extends LinearOpMode {
         follower = new Follower(hardwareMap);
         autoSelector = new SelectLinear(this);
 
-        cycling = autoSelector.selectSkipCycle();
-        basketDeposit = autoSelector.selectScoring();
+        isRed = autoSelector.selectAlliance();
 
         updater = new AutoUpdater(robot, follower, true, true, basketDeposit);
 
-        telemetry.addData("Cycling",cycling);
-        telemetry.addData("BasketDeposit",basketDeposit);
+        if(isRed) {
+            telemetry.addData("alliance:", "red");
+        } else {
+            telemetry.addData("alliance:", "blue");
+        }
         telemetry.update();
 
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-
         waitForStart();
+
+        if (isRed) {
+            AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        } else {
+            AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        }
+
+        robot.prepareForTeleOp(follower.getPose());
     }
 }

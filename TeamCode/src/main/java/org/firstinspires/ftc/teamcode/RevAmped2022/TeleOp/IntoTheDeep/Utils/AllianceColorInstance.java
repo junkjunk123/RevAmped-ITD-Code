@@ -32,4 +32,16 @@ public class AllianceColorInstance {
     public static void resetStartPose() {
         startPose = new Pose();
     }
+
+    public static void handleAllianceColor(RobotRevampedITD robot) {
+        if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Blue) {
+            robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red){
+            robot.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
+            robot.setAllianceColor(AllianceColorInstance.getAllianceColor());
+        } else {
+            robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        }
+    }
 }

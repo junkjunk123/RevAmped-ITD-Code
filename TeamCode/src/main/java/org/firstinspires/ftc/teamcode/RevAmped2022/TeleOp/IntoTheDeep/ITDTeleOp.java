@@ -30,7 +30,7 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        robot.clearBulkCache();
+        robot.update();
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
@@ -40,15 +40,13 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_1.start.isToggled()) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
         } else if (gamepad_1.back.isPress()) {
-            if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Blue) {
-                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-            } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red){
-                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
-            } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
-                robot.setAllianceColor(AllianceColorInstance.getAllianceColor());
-            } else {
-                robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-            }
+            AllianceColorInstance.handleAllianceColor(robot);
+        }
+
+        if (!gamepad_2.start.isToggled()) {
+            robot.pinpoint.start();
+        } else {
+            robot.pinpoint.pause();
         }
     }
 

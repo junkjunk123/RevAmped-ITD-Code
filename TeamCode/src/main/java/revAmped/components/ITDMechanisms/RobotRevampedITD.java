@@ -156,5 +156,11 @@ public class RobotRevampedITD {
     public void teleopInit() {
         //Remember: No visible movement allowed here
         pinpoint.getPoseUpdater().setStartingPose(AllianceColorInstance.getStartPose());
+        pinpoint.start();
+    }
+
+    public void update() {
+        clearBulkCache();
+        pinpoint.update();
     }
 }
