@@ -32,6 +32,7 @@ public class StraightBackAndForth extends OpMode {
     private Telemetry telemetryA;
 
     public static double DISTANCE = 40;
+    public static double MAXPOWER = 0.2;
 
     private boolean forward = true;
 
@@ -54,6 +55,7 @@ public class StraightBackAndForth extends OpMode {
         backwards.setConstantHeadingInterpolation(0);
 
         follower.followPath(forwards);
+        follower.setMaxPower(MAXPOWER);
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
         telemetryA.addLine("This will run the robot in a straight line going " + DISTANCE
@@ -80,6 +82,8 @@ public class StraightBackAndForth extends OpMode {
         }
 
         telemetryA.addData("going forward", forward);
+        telemetryA.addData("velocity error",follower.getDriveVelocityError());
         follower.telemetryDebug(telemetryA);
+        telemetryA.update();
     }
 }

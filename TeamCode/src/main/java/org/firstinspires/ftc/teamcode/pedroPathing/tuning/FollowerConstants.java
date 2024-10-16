@@ -204,7 +204,7 @@ public class FollowerConstants {
     public static CustomFilteredPIDFCoefficients secondaryDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
             0.036,
             0,
-            0.000004,
+            0.00000375,
             0.6,
             0);
 

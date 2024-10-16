@@ -33,8 +33,6 @@ public class RobotRevampedITD {
 
     public SampleMecanumDrive drive;
 
-    public final ITDPinPointSensor pinpoint;
-
     public enum AllianceColor {
         None,
         Blue,
@@ -68,16 +66,6 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.webcam = webcam;
-
-        GoBildaPinpointDriver pinpoint = null;
-        try {
-            pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
-        } catch (Exception e) {
-            RobotLog.e("missing: pinpoint" + e.getMessage());
-            telemetry.addLine("missing: pinpoint");
-            numberMissing++;
-        }
-        this.pinpoint = new ITDPinPointSensor("pinpoint",pinpoint);
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
@@ -115,7 +103,6 @@ public class RobotRevampedITD {
     }
 
     public void close() {
-        webcam.close();
         RobotLog.vv("Close", "Stopped");
     }
 
@@ -153,26 +140,13 @@ public class RobotRevampedITD {
 
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
-
-        if (allianceColor == AllianceColor.Blue) {
-            pinpoint.getPoseUpdater().setStartingPose(ITDCoordinates.BLUE_BASKET_SIDE_START_POSITION);
-        } else if (allianceColor == AllianceColor.Red) {
-            pinpoint.getPoseUpdater().setStartingPose(ITDCoordinates.RED_BASKET_SIDE_START_POSITION);
-        } else {
-            pinpoint.getPoseUpdater().setStartingPose(new Pose());
-        }
     }
 
     public void teleopInit() {
         //Remember: No visible movement allowed here
-        if (!Objects.equals(AllianceColorInstance.getStartPose(), new Pose())) {
-            pinpoint.getPoseUpdater().setStartingPose(AllianceColorInstance.getStartPose());
-        }
-        pinpoint.start();
     }
 
     public void update() {
         clearBulkCache();
-        pinpoint.update();
     }
 }

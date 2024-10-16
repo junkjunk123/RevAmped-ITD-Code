@@ -150,6 +150,22 @@ public class SampleMecanumDrive extends MecanumDrive {
         );
     }
 
+    public DcMotorEx getLeftFront() {
+        return leftFront;
+    }
+
+    public DcMotorEx getRightFront() {
+        return rightFront;
+    }
+
+    public DcMotorEx getRightRear() {
+        return rightRear;
+    }
+
+    public DcMotorEx getLeftRear() {
+        return leftRear;
+    }
+
     public TrajectoryBuilder trajectoryBuilder(Pose2d startPose) {
         return new TrajectoryBuilder(startPose, VEL_CONSTRAINT, ACCEL_CONSTRAINT);
     }
@@ -486,6 +502,8 @@ public class SampleMecanumDrive extends MecanumDrive {
             leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
             rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
             rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
+        } else {
+            setPower(0,0);
         }
     }
 

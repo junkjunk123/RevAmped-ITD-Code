@@ -55,9 +55,9 @@ public class PinpointLocalizer extends Localizer {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 
         //This uses mm, to use inches divide these numbers by 25.4
-        odo.setOffsets(78, 6); //these are tuned for 3110-0002-0001 Product Insight #1
+        odo.setOffsets(-78, 2.5); //these are tuned for 3110-0002-0001 Product Insight #1
         //TODO: Tune urself if needed
-        odo.setYawScalar(1.0);
+//        odo.setYawScalar(1.0);
 
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         //odo.setEncoderResolution(13.26291192);
@@ -75,20 +75,20 @@ public class PinpointLocalizer extends Localizer {
     @Override
     public Pose getPose() {
         Pose2D pose = odo.getPosition();
-        return new Pose(pose.getY(DistanceUnit.INCH), pose.getX(DistanceUnit.INCH), pose.getHeading(AngleUnit.RADIANS));
+        return new Pose(pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH), pose.getHeading(AngleUnit.RADIANS));
     }
 
     @Override
     public Pose getVelocity() {
         Pose2D pose = odo.getVelocity();
-        return new Pose(pose.getY(DistanceUnit.INCH), pose.getX(DistanceUnit.INCH), pose.getHeading(AngleUnit.RADIANS));
+        return new Pose(pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH), pose.getHeading(AngleUnit.RADIANS));
     }
 
     @Override
     public Vector getVelocityVector() {
         Pose2D pose = odo.getVelocity();
         Vector returnVector = new Vector();
-        returnVector.setOrthogonalComponents(pose.getY(DistanceUnit.INCH), pose.getX(DistanceUnit.INCH));
+        returnVector.setOrthogonalComponents(pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH));
         return returnVector;
     }
 

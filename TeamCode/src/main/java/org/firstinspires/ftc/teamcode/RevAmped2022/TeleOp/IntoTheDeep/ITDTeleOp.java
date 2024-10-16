@@ -43,11 +43,12 @@ public class ITDTeleOp extends OpMode {
             AllianceColorInstance.handleAllianceColor(robot);
         }
 
-        if (!gamepad_2.start.isToggled()) {
-            robot.pinpoint.start();
-        } else {
-            robot.pinpoint.pause();
-        }
+        telemetry.addData("leftfront",robot.drive.getLeftRear().getPower());
+        telemetry.addData("rightrear",robot.drive.getRightRear().getPower());
+        telemetry.addData("leftrear",robot.drive.getRightFront().getPower());
+        telemetry.addData("rightfront",robot.drive.getLeftFront().getPower());
+        telemetry.addData("gamepad_1 x",gamepad_1.left_stick_x);
+        telemetry.addData("gamepad1 x",gamepad1.left_stick_x);
     }
 
     public void stop() {
