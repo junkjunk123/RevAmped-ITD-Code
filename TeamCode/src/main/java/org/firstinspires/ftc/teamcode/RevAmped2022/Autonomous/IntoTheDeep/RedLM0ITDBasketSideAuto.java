@@ -45,6 +45,8 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
     private AutoState state = AutoState.SPECIMEN_SCORE;
 
+    public void buildPaths() {}
+
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
@@ -67,6 +69,7 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             robot.clearBulkCache();
+            follower.update();
 
             switch (state) {
                 case SPECIMEN_SCORE:

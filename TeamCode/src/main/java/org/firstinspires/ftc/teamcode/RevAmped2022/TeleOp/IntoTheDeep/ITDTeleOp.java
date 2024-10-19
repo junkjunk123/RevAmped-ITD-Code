@@ -30,25 +30,21 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void loop() {
+        //Update Functions - Called Once at Start of Every Loop
         robot.update();
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
 
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15);
+        // Arcade Drive
+        // The last two constants can be tuned to driver's preference.
+        // The 3rd parameter changes the minimum the joystick should move in order to count.
+        //The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15, Math.tan(Math.toRadians(15)));
 
-        if (gamepad_1.start.isToggled()) {
-            robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
-        } else if (gamepad_1.back.isPress()) {
-            AllianceColorInstance.handleAllianceColor(robot);
-        }
-
-        telemetry.addData("leftfront",robot.drive.getLeftRear().getPower());
-        telemetry.addData("rightrear",robot.drive.getRightRear().getPower());
-        telemetry.addData("leftrear",robot.drive.getRightFront().getPower());
-        telemetry.addData("rightfront",robot.drive.getLeftFront().getPower());
-        telemetry.addData("gamepad_1 x",gamepad_1.left_stick_x);
-        telemetry.addData("gamepad1 x",gamepad1.left_stick_x);
+        //Change alliance colors (for intake)
+        if (gamepad_1.start.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
+        else if (gamepad_1.back.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
     }
 
     public void stop() {

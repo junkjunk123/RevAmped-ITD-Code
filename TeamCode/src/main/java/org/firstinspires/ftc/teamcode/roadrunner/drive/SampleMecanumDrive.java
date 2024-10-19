@@ -48,6 +48,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySe
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceBuilder;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceRunner;
 import org.firstinspires.ftc.teamcode.roadrunner.util.LynxModuleUtil;
+import org.opencv.core.Mat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -409,19 +410,19 @@ public class SampleMecanumDrive extends MecanumDrive {
         this.setPoseEstimate(new Pose2d(getPoseEstimate().vec(), getIMUHeading()));
     }
 
-    private Point smoothGamepadAngle(double x, double y) {
+    private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
         if (x == 0 || y==0) {
             return new Point(x,y);
-        } else if (Math.abs(y/x) < Math.tan(Math.toRadians(15))) {
+        } else if (Math.abs(y/x) < zeroAngle) {
             return new Point(x, 0);
-        } else if (Math.abs(x/y) < Math.tan(Math.toRadians(15))) {
+        } else if (Math.abs(x/y) < zeroAngle) {
             return new Point(0,y);
         } else {
             return new Point(x,y);
         }
     }
 
-    public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ) {
+    public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ, double angleZero) {
         if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
             double x, y, rx;
 
@@ -430,7 +431,7 @@ public class SampleMecanumDrive extends MecanumDrive {
             rx = gamepad1.right_stick_x;
 
 
-            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y);
+            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y, Math.tan(Math.toRadians(15)));
 
             if (Math.abs(y) > DZ) {
                 y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
@@ -463,7 +464,7 @@ public class SampleMecanumDrive extends MecanumDrive {
         }
     }
 
-    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, double slowMult, double DZ) {
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, double slowMult, double DZ, double angleZero) {
         if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
             double x, y, rx;
 
@@ -472,7 +473,7 @@ public class SampleMecanumDrive extends MecanumDrive {
             rx = gamepad1.right_stick_x;
 
 
-            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y);
+            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y, angleZero);
 
             if (Math.abs(y) > DZ) {
                 y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
@@ -509,6 +510,10 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     public void arcadeDrive (Gamepad gamepad1, boolean slowMode, double DZ) {
         arcadeDrive(gamepad1, slowMode, 0.5, DZ);
+    }
+
+    public void arcadeDrive (Gamepad gamepad1, boolean slowMode, double DZ, double angleZero) {
+        arcadeDrive(gamepad1, slowMode, 0.5, DZ, angleZero);
     }
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {
