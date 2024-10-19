@@ -18,29 +18,19 @@ public interface ITDCoordinates {
     Pose INTAKE_RED_BLOCK_1 = new Pose(0,0,0);
     Pose INTAKE_RED_BLOCK_2 = new Pose(0,0,0);
     Pose INTAKE_RED_BLOCK_3 = new Pose(0,0,0);
+    Pose INTAKE_RED_BLOCK_4 = new Pose(0,0,0);
+    Pose INTAKE_RED_BLOCK_5 = new Pose(0,0,0);
+    Pose INTAKE_RED_BLOCK_6 = new Pose(0,0,0);
     Pose INTAKE_BLUE_BLOCK_1 = new Pose(0,0,0);
     Pose INTAKE_BLUE_BLOCK_2 = new Pose(0,0,0);
     Pose INTAKE_BLUE_BLOCK_3 = new Pose(0,0,0);
 
-    //Preset SampleDetection Intake
-    Path PATH_INTAKE_RED_BLOCK_1_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_1_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_1_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_2_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_2_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_2_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_3_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_3_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_RED_BLOCK_3_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_1_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_1_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_1_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_2_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_2_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_2_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());Path PATH_INTAKE_BLUE_BLOCK_2 = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_3_FROM_PARALLEL_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_3_FROM_PERPENDICULAR_DEPO = new Path(new BezierCurve());
-    Path PATH_INTAKE_BLUE_BLOCK_3_FROM_DIAGONAL_DEPO = new Path(new BezierCurve());
+    Pose RED_INTAKE_SPECIMENSIDE_NEAR = new Pose(0,0,0);
+    Pose RED_INTAKE_SPECIMENSIDE_FAR = new Pose(0,0,0);
+    Pose RED_INTAKE_HANGSIDE_NEAR = new Pose(0,0,0);
+    Pose BLUE_INTAKE_SPECIMENSIDE_NEAR = new Pose(0,0,0);
+    Pose BLUE_INTAKE_SPECIMENSIDE_FAR = new Pose(0,0,0);
+    Pose BLUE_INTAKE_HANGSIDE_NEAR = new Pose(0,0,0);
 
     //Basket Positions
     //Start Positions are Parallel
@@ -50,58 +40,14 @@ public interface ITDCoordinates {
     Pose BLUE_BASKET_PARALLEL = new Pose();
     Pose BLUE_BASKET_PERPENDICULAR = new Pose();
     Pose BLUE_BASKET_DIAGONAL = new Pose();
-    Path PATH_BLUE_BASKET_PARALLEL_SCORE = new Path(new BezierCurve());
-    Path PATH_BLUE_BASKET_PERPENDICULAR_SCORE = new Path(new BezierCurve());
-    Path PATH_BLUE_BASKET_DIAGONAL_SCORE = new Path(new BezierCurve());
-    Path PATH_RED_BASKET_PARALLEL_SCORE = new Path(new BezierCurve());
-    Path PATH_RED_BASKET_PERPENDICULAR_SCORE = new Path(new BezierCurve());
-    Path PATH_RED_BASKET_DIAGONAL_SCORE = new Path(new BezierCurve());
-
-    //Sample1Deposit
-    Path PATH_RED_BASKET_SAMPLE1_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE1_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE1_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE1_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE1_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE1_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-
-    //Sample2Deposit
-    Path PATH_RED_BASKET_SAMPLE2_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE2_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE2_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE2_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE2_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE2_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-
-    //Sample3Deposit
-    Path PATH_RED_BASKET_SAMPLE3_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE3_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_RED_BASKET_SAMPLE3_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE3_DIAGONAL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE3_PERPENDICULAR_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
-    Path PATH_BLUE_BASKET_SAMPLE3_PARALLEL_DEPOSIT = new Path(new BezierLine(new Point(new Pose()), new Point(new Pose())));
 
     //Specimen Depo Positions
     Pose RED_BASKET_SIDE_SPECIMEN_DEPOSIT = new Pose();
     Pose RED_FAR_SIDE_SPECIMEN_DEPOSIT = new Pose();
     Pose BLUE_BASKET_SIDE_SPECIMEN_DEPOSIT = new Pose();
     Pose BLUE_FAR_SIDE_SPECIMEN_DEPOSIT = new Pose();
-    Path PATH_BLUE_BASKET_SIDE_SCORE_SPECIMEN = new Path(new BezierCurve(new Point(BLUE_BASKET_SIDE_START_POSITION), new Point(BLUE_BASKET_SIDE_SPECIMEN_DEPOSIT)));
-    Path PATH_BLUE_FAR_SIDE_SCORE_SPECIMEN = new Path(new BezierCurve(new Point(BLUE_FAR_SIDE_START_POSITION), new Point(BLUE_FAR_SIDE_SPECIMEN_DEPOSIT)));
-    Path PATH_RED_BASKET_SIDE_SCORE_SPECIMEN = new Path(new BezierCurve(new Point(RED_BASKET_SIDE_START_POSITION), new Point(RED_BASKET_SIDE_SPECIMEN_DEPOSIT)));
-    Path PATH_RED_FAR_SIDE_SCORE_SPECIMEN = new Path(new BezierCurve(new Point(RED_FAR_SIDE_START_POSITION), new Point(RED_FAR_SIDE_SPECIMEN_DEPOSIT)));
 
-    //Intake
-    Path PATH_BLUE_DIAGONAL_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_BLUE_PARALLEL_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_BLUE_PERPENDICULAR_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_RED_DIAGONAL_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_RED_PARALLEL_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_RED_PERPENDICULAR_DEPO_TO_INTAKE_NEAR = new Path(new BezierCurve());
-    Path PATH_BLUE_DIAGONAL_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
-    Path PATH_BLUE_PARALLEL_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
-    Path PATH_BLUE_PERPENDICULAR_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
-    Path PATH_RED_DIAGONAL_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
-    Path PATH_RED_PARALLEL_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
-    Path PATH_RED_PERPENDICULAR_DEPO_TO_INTAKE_FAR = new Path(new BezierCurve());
+    //Specimen Intake Positions
+    Pose RED_SPECIMEN_INTAKE = new Pose();
+    Pose BLUE_SPECIMEN_INTAKE = new Pose();
 }

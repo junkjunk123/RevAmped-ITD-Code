@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep;
 
-import com.outoftheboxrobotics.photoncore.Photon;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.AutoUpdater;
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 
@@ -17,7 +15,6 @@ import revAmped.linear.util.SelectLinear;
 public class RedLM0ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
-    private AutoUpdater updater;
 
     private SelectLinear autoSelector;
     private boolean cycling = false;
@@ -26,7 +23,27 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
 
-    private AutoUpdater.AutoState state = AutoUpdater.AutoState.SPECIMEN_SCORE;
+    public enum AutoState {
+        SPECIMEN_SCORE,
+        FIRST_SAMPLE_INTAKE,
+        FIRST_SAMPLE_DEPO,
+        SECOND_SAMPLE_INTAKE,
+        SECOND_SAMPLE_DEPO,
+        THIRD_SAMPLE_INTAKE,
+        THIRD_SAMPLE_DEPO,
+        FOURTH_SAMPLE_INTAKE,
+        FOURTH_SAMPLE_TO_SPECIMEN,
+        FIFTH_SAMPLE_INTAKE,
+        FIFTH_SAMPLE_TO_SPECIMEN,
+        SIXTH_SAMPLE_INTAKE,
+        SIXTH_SAMPLE_TO_SPECIMEN,
+        SUBMERSIBLE_CYCLE_INTAKE_WITHOUT_WEBCAM,
+        SUBMERSIBLE_CYCLE_INTAKE_WITH_WEBCAM,
+        SUBMERSIBLE_CYCLE_DEPO,
+        PARK;
+    }
+
+    private AutoState state = AutoState.SPECIMEN_SCORE;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -40,8 +57,6 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
         robot.setBulkReadManual();
 
-        updater = new AutoUpdater(robot, follower, true, true, basketDeposit);
-
         telemetry.addData("Cycling",cycling);
         telemetry.addData("BasketDeposit",basketDeposit);
         telemetry.update();
@@ -51,35 +66,30 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
         overallTimer.reset();
 
         while (opModeIsActive() && !isStopRequested()) {
-            updater.update(state);
             robot.clearBulkCache();
 
             switch (state) {
                 case SPECIMEN_SCORE:
-                    updater.specimenScoreRed(true, false);
-                    state = AutoUpdater.AutoState.SUBMERSIBLE_CYCLE_DEPO;
+                    state = AutoState.SUBMERSIBLE_CYCLE_DEPO;
                     break;
                 case SUBMERSIBLE_CYCLE_DEPO:
-                    updater.submersibleDepoRed();
                     break;
                 case FIRST_SAMPLE_INTAKE:
-                    updater.intakeFirstSampleRed();
                     break;
                 case FIRST_SAMPLE_DEPO:
-                    updater.depoFirstSampleRed();
                     break;
                 case SECOND_SAMPLE_INTAKE:
-                    updater.intakeSecondSampleRed();
                     break;
                 case SECOND_SAMPLE_DEPO:
-                    updater.depoSecondSampleRed();
                     break;
                 case THIRD_SAMPLE_INTAKE:
-                    updater.intakeThirdSampleRed();
                     break;
                 case THIRD_SAMPLE_DEPO:
-                    updater.depoThirdSampleRed();
                     break;
+                case PARK:
+                    if (follower.atParametricEnd()) {
+                        robot.prepareForTeleOp(follower.getPose());
+                    }
             }
         }
     }
