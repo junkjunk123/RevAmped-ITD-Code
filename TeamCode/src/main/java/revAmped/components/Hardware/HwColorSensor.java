@@ -18,6 +18,10 @@ public class HwColorSensor extends HwDevice {
     }
 
     public HwColorSensor(HardwareMap hardwareMap, String id, boolean starton) {
+        this(hardwareMap, id, starton, false);
+    }
+
+    public HwColorSensor(HardwareMap hardwareMap, String id, boolean starton, boolean useHSV) {
         super(id);
         colorSensor = hardwareMap.get(ColorSensor.class, id);
         rgbValues = new RGBValue(0,0,0);
@@ -46,14 +50,6 @@ public class HwColorSensor extends HwDevice {
         this.useHSV = useHSV;
     }
 
-    public void run() {
-        running = true;
-    }
-
-    public void pause() {
-        running = false;
-    }
-
     public void update() {
         updateRGBValues();
 
@@ -68,5 +64,22 @@ public class HwColorSensor extends HwDevice {
 
     public RGBValue getRgbValues() {
         return rgbValues;
+    }
+
+    public void setRunning(boolean running) {
+        this.running = running;
+    }
+
+    public boolean usingHSV () {
+        return useHSV;
+    }
+
+    public void setUseHSV(boolean useHSV) {
+        this.useHSV = useHSV;
+    }
+
+    public void setRunning(boolean running, boolean useHSV) {
+        this.running = running;
+        this.useHSV = useHSV;
     }
 }

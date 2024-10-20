@@ -1,5 +1,7 @@
 package revAmped.components.MathUtil;
 
+import androidx.annotation.NonNull;
+
 public class HSVValue {
     private double H;
     private double S;
@@ -39,5 +41,11 @@ public class HSVValue {
 
     public double getV() {
         return V;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "H:" + H + "S:" + S + "V" + V;
     }
 }

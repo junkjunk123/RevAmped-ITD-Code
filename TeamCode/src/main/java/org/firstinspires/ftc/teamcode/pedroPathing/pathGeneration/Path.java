@@ -483,4 +483,8 @@ public class Path {
     public double[][] getDashboardDrawingPoints() {
         return curve.getDashboardDrawingPoints();
     }
+
+    public BezierCurve getCurve() {
+        return curve;
+    }
 }

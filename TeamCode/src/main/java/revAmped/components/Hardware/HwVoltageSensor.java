@@ -13,12 +13,8 @@ public class HwVoltageSensor extends HwDevice {
         this.voltageSensor = hardwareMap.get(AnalogInput.class,id);
     }
 
-    public void run() {
-        running = true;
-    }
-
-    public void pause() {
-        running = false;
+    public void setRunning(boolean running) {
+        this.running = running;
     }
 
     public void update(){

@@ -75,12 +75,8 @@ public class HwSwitch
         return on;
     }
 
-    public void run() {
-        on = true;
-    }
-
-    public void pause() {
-        on = false;
+    public void setRunning(boolean running) {
+        on = running;
     }
 
     public void update() {

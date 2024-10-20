@@ -10,7 +10,6 @@ import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
-//@Photon
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     RobotRevampedITD robot;
@@ -39,7 +38,7 @@ public class ITDTeleOp extends OpMode {
         // Arcade Drive
         // The last two constants can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
-        //The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
+        // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
         robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15, Math.tan(Math.toRadians(15)));
 
         //Change alliance colors (for intake)

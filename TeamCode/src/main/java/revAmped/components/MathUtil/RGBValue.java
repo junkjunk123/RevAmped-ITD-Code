@@ -1,5 +1,7 @@
 package revAmped.components.MathUtil;
 
+import androidx.annotation.NonNull;
+
 public class RGBValue {
     private int R=0,G=0,B=0;
 
@@ -95,5 +97,11 @@ public class RGBValue {
 
     public HSVValue toHSV() {
         return rgb_to_hsv(R, G, B);
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "R:" + R + "G" + G + "B" + B;
     }
 }

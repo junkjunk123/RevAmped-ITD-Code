@@ -65,7 +65,7 @@ public class HwLidarSensor extends HwDevice {
 
     public void resumeMovingAverage() {
         takeMovingAverage = true;
-        run();
+        setRunning(true);
     }
 
     public void pauseMovingAverage() {
@@ -94,6 +94,8 @@ public class HwLidarSensor extends HwDevice {
     public boolean isRunning() {
         return running;
     }
-    public void run() {running = true;}
-    public void pause() {running = false;}
+
+    public void setRunning(boolean running) {
+        this.running = running;
+    }
 }
