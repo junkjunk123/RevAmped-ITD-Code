@@ -7,7 +7,6 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwColorSensor;
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
@@ -52,16 +51,20 @@ public class ColorSensorTest extends OpMode {
     @Override
     public void loop() {
         revampedColorSensor.update();
+        gamepad_1.update();
 
         rawRGB.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.blue());
         rawHSV = rawRGB.toHSV();
 
         if (revampedColorSensor.isRunning()) {
-            filteredRGB = revampedColorSensor.getRgbValues();
+            filteredRGB = revampedColorSensor.getRGBValues();
             filteredHSV = revampedColorSensor.getHSVValues();
         }
 
-        if (gamepad_1.a.isToggled()) {revampedColorSensor.setRunning(!revampedColorSensor.isRunning(), !revampedColorSensor.usingHSV());}
+        if (gamepad_1.a.isPress()) {
+            revampedColorSensor.setRunning(!revampedColorSensor.isRunning(), !revampedColorSensor.usingHSV());
+            telemetry.addData("running",revampedColorSensor.isRunning());
+        }
 
         telemetry.addData("Raw RGB",rawRGB.toString());
         telemetry.addData("Filtered RGB",filteredRGB.toString());

@@ -46,6 +46,6 @@ public class HSVValue {
     @NonNull
     @Override
     public String toString() {
-        return "H:" + H + "S:" + S + "V" + V;
+        return "H: " + H + " S: " + S + " V: " + V;
     }
 }

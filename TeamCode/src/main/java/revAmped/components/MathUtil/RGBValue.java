@@ -102,6 +102,6 @@ public class RGBValue {
     @NonNull
     @Override
     public String toString() {
-        return "R:" + R + "G" + G + "B" + B;
+        return "R: " + R + " G: " + G + " B: " + B;
     }
 }

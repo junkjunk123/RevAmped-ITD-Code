@@ -13,7 +13,7 @@ public class LimitSwitchDelay extends Delay {
     }
 
     public void update() {
-        limitSwitch.run();
+        limitSwitch.setRunning(true);
         if (limitSwitch.isTouching() == wantTrue && !completed) {
             action.run();
             completed = true;

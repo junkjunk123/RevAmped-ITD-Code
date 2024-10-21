@@ -15,7 +15,7 @@ public class VoltageDelay extends Delay{
     }
 
     public void update() {
-        voltageSensor.run();
+        voltageSensor.setRunning(true);
         if (voltageSensor.getVoltage() > thresholdValue == greater && !completed) {
             action.run();
             completed = true;

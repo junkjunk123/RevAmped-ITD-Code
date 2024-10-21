@@ -27,6 +27,7 @@ public class HwColorSensor extends HwDevice {
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
         running = starton;
+        this.useHSV = useHSV;
     }
 
     public int getAlpha() {
@@ -34,7 +35,7 @@ public class HwColorSensor extends HwDevice {
     }
 
     protected void updateRGBValues() {
-        rgbValues.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.green());
+        rgbValues.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.blue());
     }
 
     protected void updateHSVValues() {
@@ -62,7 +63,7 @@ public class HwColorSensor extends HwDevice {
         return hsvValues;
     }
 
-    public RGBValue getRgbValues() {
+    public RGBValue getRGBValues() {
         return rgbValues;
     }
 
