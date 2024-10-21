@@ -6,7 +6,7 @@ import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class AllianceColorInstance {
     private static RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;
-
+    private static boolean cycling = true;
     private static Pose startPose = new Pose();
 
     public static void setAllianceColor(RobotRevampedITD.AllianceColor allianceColor) {
@@ -43,5 +43,13 @@ public class AllianceColorInstance {
         } else {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         }
+    }
+
+    public static boolean isCycling() {
+        return cycling;
+    }
+
+    public static void setCycling(boolean cycling) {
+        AllianceColorInstance.cycling = cycling;
     }
 }

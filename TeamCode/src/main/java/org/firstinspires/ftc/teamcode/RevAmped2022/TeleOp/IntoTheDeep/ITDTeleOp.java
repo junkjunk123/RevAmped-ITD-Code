@@ -12,10 +12,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDC
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
-    RobotRevampedITD robot;
-    RevAmpedGamepad gamepad_1;
-    RevAmpedGamepad gamepad_2;
-    DelayManager delays;
+    private RobotRevampedITD robot;
+    private RevAmpedGamepad gamepad_1;
+    private RevAmpedGamepad gamepad_2;
+    private DelayManager delays;
 
     @Override
     public void init() {

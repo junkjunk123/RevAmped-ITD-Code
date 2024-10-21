@@ -18,7 +18,6 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
     private SelectLinear autoSelector;
     private boolean cycling = false;
-    private String basketDeposit;
 
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
@@ -52,15 +51,12 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap);
-        autoSelector = new SelectLinear(this);
 
-        cycling = autoSelector.selectSkipCycle();
-        basketDeposit = autoSelector.selectScoring();
+        cycling = AllianceColorInstance.isCycling();
 
         robot.setBulkReadManual();
 
         telemetry.addData("Cycling",cycling);
-        telemetry.addData("BasketDeposit",basketDeposit);
         telemetry.update();
 
         waitForStart();
