@@ -329,10 +329,11 @@ public class ITDTester extends LinearOpMode {
                 break;
             }
 
-            robot.colorSensor.update();
+            robot.colorSensor.update(true);
 
             telemetry.addData("Back", "LeftStick");
-            telemetry.addData("colorSensor",robot.colorSensor.detectionColorToString());
+            telemetry.addData("colorSensor HSV Values", robot.colorSensor.getHSVValues().toString());
+            telemetry.addData("colorSensor Color Output",robot.colorSensor.detectionColorToString());
             telemetry.update();
         }
     }
@@ -369,8 +370,8 @@ public class ITDTester extends LinearOpMode {
             }
 
             telemetry.addData("Back", "LeftStick");
-            telemetry.addData("Instructions:","Moving the robot left should increase the y and moving the robot forward should increase the x.");
-            telemetry.addData("Note:","Make sure the pinpoint has a green light before starting.");
+            telemetry.addData("Instructions","Moving the robot left should increase the y and moving the robot forward should increase the x.");
+            telemetry.addData("Note","Make sure the pinpoint has a green light before starting.");
             telemetry.addData("x", poseUpdater.getPose().getX());
             telemetry.addData("y", poseUpdater.getPose().getY());
             telemetry.addData("heading", poseUpdater.getPose().getHeading());
