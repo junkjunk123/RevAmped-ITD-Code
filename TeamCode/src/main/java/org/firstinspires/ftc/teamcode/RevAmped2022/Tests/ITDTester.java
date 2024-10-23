@@ -1,0 +1,312 @@
+package org.firstinspires.ftc.teamcode.RevAmped2022.Tests;
+
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
+
+import java.text.DecimalFormat;
+import java.util.List;
+
+import revAmped.components.GamepadDevices.Button;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.Hardware.HwServo;
+import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.config.CenterStageConstants;
+
+@TeleOp(name = "IntoTheDeepTester", group = "Test")
+public class ITDTester extends LinearOpMode {
+    private RobotRevampedITD robot;
+
+    private final static float MIN_SERVO_TICK = 1;
+    private final static DecimalFormat integerFormatter = new DecimalFormat("######");
+
+    private final static DecimalFormat decimalFormatter = new DecimalFormat("###.##");
+
+    private ServoTestInfo[] servoTestInfos;
+
+    private int servoCalibrateCounter = 0;
+    private int servoTestCounter = 0;
+
+    public enum ETest {
+        NONE,
+        SERVO,
+        SERVO_CALIBRATE,
+        DRIVE,
+        LOCALIZATION,
+        SLIDETEST,
+        COLORSENSOR;
+
+        private static int numberTests = 0;
+
+        public static ITDTester.ETest getTest(int ordinal) {
+            for (ITDTester.ETest e : values()) {
+                if (e.ordinal() == ordinal) {
+                    return e;
+                }
+            }
+
+            return NONE;
+        }
+
+        public static int getNumberTests() {
+            if (numberTests == 0) {
+                for (ITDTester.ETest e : values()) {
+                    numberTests++;
+                }
+            }
+            return numberTests;
+        }
+    }
+
+    RevAmpedGamepad gamepad_1;
+    RevAmpedGamepad gamepad_2;
+
+    @Override
+    public void runOpMode() throws InterruptedException {
+        robot = new RobotRevampedITD(this);
+
+        servoTestInfos = new ServoTestInfo[]{
+                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_DOWN,
+                        ITDConstants.INTAKE_FLIPPER_IN),
+                new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
+                        ITDConstants.INTAKE_TRAPDOOR_CLOSED),
+        };
+
+        int testCounter = 0;
+        ETest currentTest = ETest.NONE;
+
+        telemetry.addData("Waiting", "LinearTester");
+        telemetry.update();
+        waitForStart();
+
+        while (opModeIsActive()) {
+            long timeStamp = System.currentTimeMillis();
+
+            //choosing
+            if (gamepad1.right_trigger > 0.9 && Button.BTN_NEXT.canPress(timeStamp)) {
+                testCounter++;
+                if (testCounter >= ETest.getNumberTests()) {
+                    testCounter = 0;
+                }
+                currentTest = ETest.getTest(testCounter);
+            } else if (gamepad1.left_trigger > 0.9 && Button.BTN_PREV.canPress(timeStamp)) {
+                testCounter--;
+                if (testCounter < 0) {
+                    testCounter = ETest.getNumberTests() - 1;
+                }
+                currentTest = ETest.getTest(testCounter);
+            }
+
+            telemetry.addData("Test", currentTest);
+            telemetry.addData("Select", "Next:RightTrigger Prev:LeftTrigger");
+            telemetry.addData("Run", "Start");
+
+            // test loop
+            if (gamepad1.start && Button.BTN_START.canPress(timeStamp)) {
+                switch (currentTest) {
+                    case DRIVE:
+                        driveTest();
+                        break;
+                    case SERVO:
+                        servoTest(servoTestInfos);
+                        break;
+                    case SERVO_CALIBRATE:
+                        servoCalibrate(robot.servos);
+                        break;
+                    case LOCALIZATION:
+                        break;
+                    case SLIDETEST:
+                        break;
+                    case COLORSENSOR:
+                        break;
+                    case NONE:
+                    default:
+                        break;
+                }
+            }
+            telemetry.update();
+            idle();
+        }
+    }
+
+    private void driveTest()
+            throws InterruptedException {
+        float[][] p = new float[][]{
+                {0.25f, 0.25f},
+                {-0.25f, -0.25f},
+                {0.25f, -0.25f},
+                {-0.25f, 0.25f},
+        };
+
+        back:
+        for (int i = 0; i < 4; i++) {
+//            robot.driveLeftFront.motor.resetDeviceConfigurationForOpMode();
+//            robot.driveLeftBack.motor.resetDeviceConfigurationForOpMode();
+//            robot.driveRightFront.motor.resetDeviceConfigurationForOpMode();
+//            robot.driveRightBack.motor.resetDeviceConfigurationForOpMode();
+
+            long startTimestamp = System.currentTimeMillis();
+            long timeStamp = startTimestamp;
+
+            while (opModeIsActive() && timeStamp - startTimestamp < 5000) {
+                gamepad_1.update();
+                gamepad_2.update();
+
+                robot.drive.getLeftFront().setPower(p[i][0]);
+                robot.drive.getLeftRear().setPower(p[i][0]);
+                robot.drive.getRightFront().setPower((p[i][1]));
+                robot.drive.getRightRear().setPower((p[i][1]));
+
+                telemetry.addData("Test", "Drive");
+                telemetry.addData("Front",
+                        "Left:" + integerFormatter.format(robot.drive.getLeftFront().getCurrentPosition()) +
+                                " Right:" + integerFormatter.format(robot.drive.getRightFront().getCurrentPosition()));
+                telemetry.addData("Back",
+                        "Left:" + integerFormatter.format(robot.drive.getLeftRear().getCurrentPosition()) +
+                                " Right:" + integerFormatter.format(robot.drive.getRightRear().getCurrentPosition()));
+                telemetry.addData("Back", "LeftStick");
+
+                if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
+                    break back;
+                }
+
+                telemetry.update();
+                idle();
+                timeStamp = System.currentTimeMillis();
+            }
+
+            //drive.stop();
+        }
+
+        robot.drive.setPower(0,0);
+        robot.drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        idle();
+    }
+
+    private void servoCalibrate(List<HwServo> servoCalibrateList)
+            throws InterruptedException {
+
+        int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
+
+        while (opModeIsActive()) {
+            gamepad_1.update();
+            gamepad_2.update();
+
+            long timeStamp = System.currentTimeMillis();
+
+            if (gamepad1.right_trigger > 0.9 && Button.BTN_NEXT.canPress(timeStamp)) {
+                servoCalibrateCounter++;
+                if (servoCalibrateCounter >= servoCalibrateList.size()) {
+                    servoCalibrateCounter = 0;
+                }
+                posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
+            } else if (gamepad1.left_trigger > 0.9 && Button.BTN_PREV.canPress(timeStamp)) {
+                servoCalibrateCounter--;
+                if (servoCalibrateCounter < 0) {
+                    servoCalibrateCounter = servoCalibrateList.size() - 1;
+                }
+                posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
+            }
+
+            //calibration
+            if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
+                posJoy1 -= MIN_SERVO_TICK;
+            } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {
+                posJoy1 += MIN_SERVO_TICK;
+            } else if (gamepad1.y && Button.BTN_MAX.canPress(timeStamp)) {
+                posJoy1 = 255;
+            } else if (gamepad1.a && Button.BTN_MIN.canPress(timeStamp)) {
+                posJoy1 = 0;
+            }
+
+            posJoy1 = Range.clip(posJoy1, 0, 255);
+            servoCalibrateList.get(servoCalibrateCounter).setPosition(posJoy1 / 255f);
+
+            if (gamepad_1.right_bumper.isPress()) {
+                robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
+            } else if (gamepad_1.left_bumper.isPress()) {
+                robot.intake.setPower(-CenterStageConstants.POWER_SPINNER);
+            } else if(gamepad_1.dpad_left.isPress()) {
+                robot.intake.setPower(0f);
+            }
+
+            telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RightStick");
+            telemetry.addData("Position", Integer.toString(posJoy1));
+            telemetry.addData("Servo", servoCalibrateList.get(servoCalibrateCounter));
+            telemetry.addData("Select", "Next: RightTrigger Prev: LeftTrigger");
+            telemetry.addData("Back", "LeftStick");
+            telemetry.update();
+            idle();
+        }
+    }
+
+    private void servoTest(ServoTestInfo[] servoTestInfos) throws InterruptedException {
+        while (opModeIsActive()) {
+            long timeStamp = System.currentTimeMillis();
+
+            if (gamepad1.right_trigger > 0.9 && Button.BTN_NEXT.canPress(timeStamp)) {
+                servoTestCounter++;
+                if (servoTestCounter >= servoTestInfos.length) {
+                    servoTestCounter = 0;
+                }
+            } else if (gamepad1.left_trigger > 0.9 && Button.BTN_PREV.canPress(timeStamp)) {
+                servoTestCounter--;
+                if (servoTestCounter < 0) {
+                    servoTestCounter = servoTestInfos.length - 1;
+                }
+            } else if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
+                return;
+            } else if (gamepad1.start && Button.BTN_START.canPress(timeStamp)) {
+                servoTest(servoTestInfos[servoTestCounter]);
+            }
+
+            telemetry.addData("Select", "Next:RightTrigger Prev:LeftTrigger");
+            telemetry.addData("Servo", servoTestInfos[servoTestCounter].servo);
+            telemetry.addData("Run", "Start");
+            telemetry.addData("Back", "LeftStick");
+
+            telemetry.update();
+
+            idle();
+        }
+    }
+
+    private void servoTest(ServoTestInfo servoTestInfo)
+            throws InterruptedException {
+        for (int i = 0; i <= servoTestInfo.positions.length; i++) {
+            float currentPosition = servoTestInfo.servo.getPosition();
+            float position;
+            if (i < servoTestInfo.positions.length) {
+                position = servoTestInfo.positions[i];
+            } else {
+                position = servoTestInfo.servo.getInitialPosition();
+            }
+
+            long startTimestamp = System.currentTimeMillis();
+            long timeStamp = startTimestamp;
+            long timeout = (long) (Math.abs(position - currentPosition) * 1000 * servoTestInfo.timeScale);
+            //test
+            telemetry.addData("Position", Float.toString(servoTestInfo.servo.getPosition()));
+            telemetry.addData("Servo", servoTestInfo.servo);
+            //============
+            while (opModeIsActive() &&
+                    timeStamp - startTimestamp < timeout) {
+                servoTestInfo.servo.setPosition(position);
+
+                if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
+                    return;
+                }
+
+                telemetry.addData("Position", Float.toString(servoTestInfo.servo.getPosition()));
+                telemetry.addData("Servo", servoTestInfo.servo);
+                telemetry.addData("Back", "LeftStick");
+                telemetry.update();
+                idle();
+                timeStamp = System.currentTimeMillis();
+            }
+        }
+    }
+}

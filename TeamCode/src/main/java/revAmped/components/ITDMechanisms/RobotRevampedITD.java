@@ -1,24 +1,24 @@
 package revAmped.components.ITDMechanisms;
 
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.hardware.sparkfun.SparkFunOTOS;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.AnalogInput;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import org.firstinspires.ftc.robotcontroller.external.samples.SensorSparkFunOTOS;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RevAmped2022.Autonomous.IntoTheDeep.Utils.ITDCoordinates;
 import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
+import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwServo;
+import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
 public class RobotRevampedITD {
@@ -27,6 +27,13 @@ public class RobotRevampedITD {
     public List<LynxModule> allHubs;
 
     public final ITDWebcam webcam;
+
+    public final HwServo intakeFlipper;
+    public final HwServo intakeTrapdoor;
+
+    public final HwMotor intake;
+
+    public final ITDColorSensor colorSensor;
 
     public final AnalogInput leftDistanceSensor;
     public final AnalogInput rightDistanceSensor;
@@ -40,6 +47,8 @@ public class RobotRevampedITD {
     }
 
     private AllianceColor allianceColor;
+
+    public List<HwServo> servos = new ArrayList<>();
 
     public RobotRevampedITD(OpMode op) {
         this(op, AllianceColor.None);
@@ -66,6 +75,48 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.webcam = webcam;
+
+        HwServo intakeFlipper = null;
+        try {
+            intakeFlipper = new HwServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_IN);
+        } catch (Exception e) {
+            RobotLog.e("missing: twobar" + e.getMessage());
+            telemetry.addLine("missing: twobar");
+            numberMissing++;
+        }
+        this.intakeFlipper = intakeFlipper;
+        servos.add(this.intakeFlipper);
+
+        HwServo intakeTrapdoor = null;
+        try {
+            intakeTrapdoor = new HwServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
+            telemetry.addLine("missing: intakeTrapdoor");
+            numberMissing++;
+        }
+        this.intakeTrapdoor = intakeTrapdoor;
+        servos.add(this.intakeTrapdoor);
+
+        HwMotor intake = null;
+        try {
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+        } catch (Exception e) {
+            RobotLog.e("missing: intake" + e.getMessage());
+            telemetry.addLine("missing: intake");
+            numberMissing++;
+        }
+        this.intake = intake;
+
+        ITDColorSensor colorSensor = null;
+        try {
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+        } catch (Exception e) {
+            RobotLog.e("missing: colorSensor" + e.getMessage());
+            telemetry.addLine("missing: colorSensor");
+            numberMissing++;
+        }
+        this.colorSensor = colorSensor;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
