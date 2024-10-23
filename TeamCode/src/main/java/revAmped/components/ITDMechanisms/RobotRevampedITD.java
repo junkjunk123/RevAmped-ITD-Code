@@ -35,7 +35,7 @@ public class RobotRevampedITD {
     public final HwMotor intake;
     public final HwMotor hslides;
 
-    public final HwSwitch hswitch;
+    public final HwSwitch hSwitch;
 
     public final ITDColorSensor colorSensor;
 
@@ -132,16 +132,15 @@ public class RobotRevampedITD {
         }
         this.hslides = hslides;
 
-        HwSwitch hwSwitch = null;
+        HwSwitch hSwitch = null;
         try {
-            hswitch = new HwSwitch(hardwareMap, "hswitch", false, false, false);
+            hSwitch = new HwSwitch(hardwareMap,
+                    "hSwitch", true, false, false);
         } catch (Exception e) {
-            RobotLog.e("missing: hswitch" + e.getMessage());
-            telemetry.addLine("missing: hswitch");
+            RobotLog.e("missing: hSwitch" + e.getMessage());
             numberMissing++;
         }
-
-        this.hswitch = hwSwitch;
+        this.hSwitch = hSwitch;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;

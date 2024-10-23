@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
+import org.firstinspires.ftc.teamcode.pedroPathing.util.DashboardPoseTracker;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -36,8 +40,8 @@ public class ITDTester extends LinearOpMode {
         SERVO_CALIBRATE,
         DRIVE,
         LOCALIZATION,
-        SLIDETEST,
-        COLORSENSOR;
+        SLIDE,
+        SENSOR;
 
         private static int numberTests = 0;
 
@@ -117,10 +121,13 @@ public class ITDTester extends LinearOpMode {
                         servoCalibrate(robot.servos);
                         break;
                     case LOCALIZATION:
+                        localizationTest();
                         break;
-                    case SLIDETEST:
+                    case SLIDE:
+                        slideTest();
                         break;
-                    case COLORSENSOR:
+                    case SENSOR:
+                        sensorTest();
                         break;
                     case NONE:
                     default:
@@ -245,6 +252,8 @@ public class ITDTester extends LinearOpMode {
 
     private void servoTest(ServoTestInfo[] servoTestInfos) throws InterruptedException {
         while (opModeIsActive()) {
+            gamepad_1.update();
+
             long timeStamp = System.currentTimeMillis();
 
             if (gamepad1.right_trigger > 0.9 && Button.BTN_NEXT.canPress(timeStamp)) {
@@ -276,6 +285,7 @@ public class ITDTester extends LinearOpMode {
 
     private void servoTest(ServoTestInfo servoTestInfo)
             throws InterruptedException {
+
         for (int i = 0; i <= servoTestInfo.positions.length; i++) {
             float currentPosition = servoTestInfo.servo.getPosition();
             float position;
@@ -295,9 +305,10 @@ public class ITDTester extends LinearOpMode {
             while (opModeIsActive() &&
                     timeStamp - startTimestamp < timeout) {
                 servoTestInfo.servo.setPosition(position);
+                gamepad_1.update();
 
-                if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
-                    return;
+                if (gamepad_1.left_stick_button.isPress()) {
+                    break;
                 }
 
                 telemetry.addData("Position", Float.toString(servoTestInfo.servo.getPosition()));
@@ -307,6 +318,63 @@ public class ITDTester extends LinearOpMode {
                 idle();
                 timeStamp = System.currentTimeMillis();
             }
+        }
+    }
+
+    private void sensorTest() throws InterruptedException {
+        while (opModeIsActive()) {
+            gamepad_1.update();
+
+            if (gamepad_1.left_stick_button.isPress()) {
+                break;
+            }
+
+            robot.colorSensor.update();
+
+            telemetry.addData("Back", "LeftStick");
+            telemetry.addData("colorSensor",robot.colorSensor.detectionColorToString());
+            telemetry.update();
+        }
+    }
+
+    private void slideTest() throws InterruptedException {
+        while (opModeIsActive()) {
+            gamepad_1.update();
+
+            if (gamepad_1.left_stick_button.isPress()) {
+                break;
+            }
+
+            telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
+            telemetry.addData("hswitch",robot.hSwitch.isTouch());
+
+            if (robot.hSwitch.isTouch()) {
+                robot.hslides.resetPosition();
+            }
+
+            telemetry.addData("Back", "LeftStick");
+            telemetry.update();
+        }
+    }
+
+    private void localizationTest() throws InterruptedException {
+        PoseUpdater poseUpdater = new PoseUpdater(hardwareMap);
+        gamepad_1.update();
+
+        while (opModeIsActive()) {
+            poseUpdater.update();
+
+            if (gamepad_1.left_stick_button.isPress()) {
+                break;
+            }
+
+            telemetry.addData("Back", "LeftStick");
+            telemetry.addData("Instructions:","Moving the robot left should increase the y and moving the robot forward should increase the x.");
+            telemetry.addData("Note:","Make sure the pinpoint has a green light before starting.");
+            telemetry.addData("x", poseUpdater.getPose().getX());
+            telemetry.addData("y", poseUpdater.getPose().getY());
+            telemetry.addData("heading", poseUpdater.getPose().getHeading());
+            telemetry.update();
         }
     }
 }
