@@ -7,11 +7,18 @@ import revAmped.components.Hardware.HwDevice;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class ITDColorSensor extends HwColorSensor {
+    public enum DetectionColor {
+        None,
+        Blue,
+        Yellow,
+        Red;
+    }
+
     public ITDColorSensor(HardwareMap hardwareMap, String id, boolean starton) {
         super(hardwareMap, id, starton);
     }
 
-    public RobotRevampedITD.AllianceColor getColor() {
+    public DetectionColor getColor() {
         return null;
     }
 }

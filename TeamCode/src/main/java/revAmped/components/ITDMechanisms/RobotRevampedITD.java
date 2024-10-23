@@ -8,8 +8,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
-import org.firstinspires.ftc.teamcode.RevAmped2022.TeleOp.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
@@ -18,6 +18,7 @@ import java.util.List;
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
@@ -32,6 +33,9 @@ public class RobotRevampedITD {
     public final HwServo intakeTrapdoor;
 
     public final HwMotor intake;
+    public final HwMotor hslides;
+
+    public final HwSwitch hswitch;
 
     public final ITDColorSensor colorSensor;
 
@@ -118,8 +122,34 @@ public class RobotRevampedITD {
         }
         this.colorSensor = colorSensor;
 
+        HwMotor hslides = null;
+        try {
+            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD);
+        } catch (Exception e) {
+            RobotLog.e("missing: hslides" + e.getMessage());
+            telemetry.addLine("missing: hslides");
+            numberMissing++;
+        }
+        this.hslides = hslides;
+
+        HwSwitch hwSwitch = null;
+        try {
+            hswitch = new HwSwitch(hardwareMap, "hswitch", false, false, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: hswitch" + e.getMessage());
+            telemetry.addLine("missing: hswitch");
+            numberMissing++;
+        }
+
+        this.hswitch = hwSwitch;
+
         leftDistanceSensor = null;
         rightDistanceSensor = null;
+
+        if (numberMissing > 0) {
+            telemetry.addData("Missing Devices", numberMissing);
+        }
+        telemetry.update();
     }
 
     /**
