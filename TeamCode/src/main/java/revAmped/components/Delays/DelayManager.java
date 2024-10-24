@@ -29,6 +29,18 @@ public class DelayManager {
 
     public void finishDelay(Delay delay) {delay.run();}
 
+    public ArrayList<Delay> getDelays() {
+        return delays;
+    }
+
+    public ArrayList<Delay> getFinishedDelays() {
+        return finishedDelays;
+    }
+
+    public ArrayList<OffsetDelay> getOffsetDelays() {
+        return offsetDelays;
+    }
+
     public void update() {
         for (Delay delay : delays) {
             delay.update();

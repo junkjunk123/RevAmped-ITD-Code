@@ -87,10 +87,10 @@ public class RGBValue {
         if (cmax == 0)
             s = 0;
         else
-            s = (diff / cmax) * 100;
+            s = (diff / cmax);
 
         // compute v
-        double v = cmax * 100;
+        double v = cmax;
 
         return new HSVValue(h, s, v);
     }

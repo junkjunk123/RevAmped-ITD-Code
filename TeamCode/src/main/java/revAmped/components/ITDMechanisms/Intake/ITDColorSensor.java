@@ -18,7 +18,7 @@ public class ITDColorSensor extends HwColorSensor {
     private DetectionColor detectionColor = DetectionColor.None;
 
     public ITDColorSensor(HardwareMap hardwareMap, String id, boolean starton) {
-        super(hardwareMap, id, starton);
+        super(hardwareMap, id, starton, starton);
     }
 
     public DetectionColor getColor() {
@@ -60,13 +60,13 @@ public class ITDColorSensor extends HwColorSensor {
         float distanceToRed = calculateDistance(h, s, v, 0, 1, 1);     // Red
         float distanceToYellow = calculateDistance(h, s, v, 60, 1, 1);  // Yellow
         float distanceToBlue = calculateDistance(h, s, v, 240, 1, 1);   // Blue
-        float distanceToWhite = calculateDistance(h, s, v, 0, 0, 1);
+        float distanceToSilver = calculateDistance(h, s, v, 43, 0.14f, 0.69f); // Silver (HSV(43, 0.14, 0.69))
 
-        if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToWhite) {
+        if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToSilver) {
             return DetectionColor.Red;
-        } else if (distanceToYellow <= distanceToRed && distanceToYellow <= distanceToBlue && distanceToYellow <= distanceToWhite) {
+        } else if (distanceToYellow <= distanceToRed && distanceToYellow <= distanceToBlue && distanceToYellow <= distanceToSilver) {
             return DetectionColor.Yellow;
-        } else if (distanceToBlue <= distanceToRed && distanceToBlue <= distanceToYellow && distanceToBlue <= distanceToWhite) {
+        } else if (distanceToBlue <= distanceToRed && distanceToBlue <= distanceToYellow && distanceToBlue <= distanceToSilver) {
             return DetectionColor.Blue;
         } else {
             return DetectionColor.None;
@@ -90,7 +90,7 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     private float calculateDistance(float h1, float s1, float v1, float h2, float s2, float v2) {
-        return (h1 - h2) * (h1 - h2) + (s1 - s2) * (s1 - s2) + (v1 - v2) * (v1 - v2);
+        return (h1 - h2) * (h1 - h2) / 1296 + (s1 - s2) * (s1 - s2) + (v1 - v2) * (v1 - v2);
     }
 
 }

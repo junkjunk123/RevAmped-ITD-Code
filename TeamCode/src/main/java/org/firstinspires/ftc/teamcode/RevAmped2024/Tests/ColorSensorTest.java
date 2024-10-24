@@ -7,13 +7,14 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwColorSensor;
+import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
 @TeleOp(name = "ColorSensorTester", group = "Test")
 public class ColorSensorTest extends OpMode {
     private ColorSensor colorSensor;
-    private HwColorSensor revampedColorSensor;
+    private ITDColorSensor revampedColorSensor;
     private RGBValue rawRGB;
     private RGBValue filteredRGB;
     private HSVValue rawHSV;
@@ -31,9 +32,9 @@ public class ColorSensorTest extends OpMode {
         }
         this.colorSensor = colorSensor;
 
-        HwColorSensor revampedColorSensor = null;
+        ITDColorSensor revampedColorSensor = null;
         try {
-            revampedColorSensor = new HwColorSensor(hardwareMap, "ColorSensor",true, true);
+            revampedColorSensor = new ITDColorSensor(hardwareMap, "ColorSensor", true);
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
@@ -62,7 +63,7 @@ public class ColorSensorTest extends OpMode {
         }
 
         if (gamepad_1.a.isPress()) {
-            revampedColorSensor.setRunning(!revampedColorSensor.isRunning(), !revampedColorSensor.usingHSV());
+            revampedColorSensor.setRunning(!revampedColorSensor.isRunning());
             telemetry.addData("running",revampedColorSensor.isRunning());
         }
 
@@ -70,6 +71,7 @@ public class ColorSensorTest extends OpMode {
         telemetry.addData("Filtered RGB",filteredRGB.toString());
         telemetry.addData("Raw HSV",rawHSV.toString());
         telemetry.addData("Filtered HSV",filteredHSV.toString());
+        telemetry.addData("Color",revampedColorSensor.getColor());
         telemetry.update();
     }
 }
