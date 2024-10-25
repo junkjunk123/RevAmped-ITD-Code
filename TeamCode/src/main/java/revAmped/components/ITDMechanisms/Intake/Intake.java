@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.Delays.LimitSwitchDelay;
+import revAmped.components.Delays.TimeDelay;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class Intake {
@@ -85,6 +86,7 @@ public class Intake {
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+            delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else {
             outtake(0.65f);
         }

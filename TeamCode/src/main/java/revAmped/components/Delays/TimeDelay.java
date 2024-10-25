@@ -5,6 +5,10 @@ public class TimeDelay extends Delay{
     private final long timeCondition;
     private final long startTime;
 
+    /**
+     * @param timeCondition in milliseconds
+     * @param action the action to be completed
+     */
     public TimeDelay(long timeCondition, Runnable action) {
         super(action, DelayMethod.time);
         this.timeCondition = timeCondition;
