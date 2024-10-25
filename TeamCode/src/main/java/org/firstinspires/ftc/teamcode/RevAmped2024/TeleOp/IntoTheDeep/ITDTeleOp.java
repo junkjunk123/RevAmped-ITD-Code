@@ -41,6 +41,7 @@ public class ITDTeleOp extends OpMode {
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
+        intake.update();
 
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.
