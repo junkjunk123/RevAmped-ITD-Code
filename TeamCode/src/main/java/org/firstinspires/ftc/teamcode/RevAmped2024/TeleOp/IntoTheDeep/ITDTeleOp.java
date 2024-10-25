@@ -2,10 +2,15 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
 import revAmped.components.Delays.DelayManager;
+import revAmped.components.Delays.LimitSwitchDelay;
+import revAmped.components.Delays.VoltageDelay;
+import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad1;
+import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
@@ -13,16 +18,18 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     private RobotRevampedITD robot;
-    private RevAmpedGamepad gamepad_1;
+    private Intake intake;
+    private ITDRevAmpedGamepad1 gamepad_1;
     private RevAmpedGamepad gamepad_2;
     private DelayManager delays;
 
     @Override
     public void init() {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
-        gamepad_1 = new RevAmpedGamepad(gamepad1);
+        gamepad_1 = new ITDRevAmpedGamepad1(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         delays = new DelayManager();
+        intake = new Intake(robot,delays);
         robot.setBulkReadManual();
         robot.teleopInit();
     }
@@ -36,14 +43,33 @@ public class ITDTeleOp extends OpMode {
         delays.update();
 
         // Arcade Drive
-        // The last two constants can be tuned to driver's preference.
+        // The last 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
         // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15, Math.tan(Math.toRadians(15)));
+        // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15f, (float) Math.tan(Math.toRadians(15)), 0.8f);
 
         //Change alliance colors (for intake)
         if (gamepad_1.start.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
         else if (gamepad_1.back.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
+
+        //Extend Hslide
+        if (gamepad_1.left_trigger_button.isPress()) {intake.extend(ITDConstants.HSLIDES_EXTENSION);}
+
+        //Retract Hslide
+        if (gamepad_1.right_trigger_button.isPress()) {intake.retract();}
+
+        //Intake Goes Down
+        if (gamepad_2.b.isPress()) {intake.goDown();}
+
+        //Transfer
+        if (gamepad_2.y.isPress()) {intake.goUp();}
+
+        //Hslides Finetune Upwards
+        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
+
+        //Hslides Finetune Downwards
+        if(gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
     }
 
     public void stop() {

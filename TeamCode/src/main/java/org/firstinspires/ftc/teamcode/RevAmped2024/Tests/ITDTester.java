@@ -1,15 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
-import org.firstinspires.ftc.teamcode.pedroPathing.util.DashboardPoseTracker;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -74,7 +71,7 @@ public class ITDTester extends LinearOpMode {
 
         servoTestInfos = new ServoTestInfo[]{
                 new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_DOWN,
-                        ITDConstants.INTAKE_FLIPPER_IN),
+                        ITDConstants.INTAKE_FLIPPER_UP),
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
         };

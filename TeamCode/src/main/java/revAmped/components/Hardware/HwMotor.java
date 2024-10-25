@@ -220,7 +220,7 @@ public class HwMotor
     public void runToPosition (int targetPosition) {
         motor.setTargetPosition(targetPosition);
         motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        motor.setPower(1f);
+        setPowerFaster(1f);
     }
 
     public double getVelocity() {

@@ -464,7 +464,11 @@ public class SampleMecanumDrive extends MecanumDrive {
         }
     }
 
-    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, double slowMult, double DZ, double angleZero) {
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero) {
+        arcadeDrive(gamepad1, slowMode, slowMult, DZ, angleZero, 1.0f);
+    }
+
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
         if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
             double x, y, rx;
 

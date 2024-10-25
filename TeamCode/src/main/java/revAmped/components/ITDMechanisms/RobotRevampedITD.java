@@ -82,7 +82,7 @@ public class RobotRevampedITD {
 
         HwServo intakeFlipper = null;
         try {
-            intakeFlipper = new HwServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_IN);
+            intakeFlipper = new HwServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -227,6 +227,15 @@ public class RobotRevampedITD {
     }
 
     public void update() {
+        for (HwServo servo : servos) {
+            servo.update();
+        }
+
+        colorSensor.update();
+        intake.update();
+        hslides.update();
+        hSwitch.update();
+
         clearBulkCache();
     }
 }
