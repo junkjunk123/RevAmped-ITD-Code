@@ -112,4 +112,21 @@ public class Intake {
             checkSampleColor();
         }
     }
+
+    public void outtakeToggle() {
+        if (robot.intake.getPowerFaster() == 0f) {
+            outtake(0.5f);
+        } else {
+            robot.intake.setPower(0f);
+        }
+    }
+
+    public void trapdoorToggle() {
+        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
+            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        } else {
+            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+        }
+    }
 }

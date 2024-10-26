@@ -57,7 +57,7 @@ public class ITDTeleOp extends OpMode {
         else if (gamepad_1.back.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
 
         //Extend Hslide
-        if (gamepad_1.left_bumper.isPress()) {intake.extend(ITDConstants.HSLIDES_EXTENSION);}
+        if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
 
         //Retract Hslide
         if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
@@ -69,29 +69,16 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.y.isPress()) {intake.transfer();}
 
         //Hslides Finetune Upwards
-//        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
+        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
 
         //Hslides Finetune Downwards
-//        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
+        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
 
         //Outtake
-        if (gamepad_2.left_bumper.isPress()) {
-            if (robot.intake.getPowerFaster() == 0f) {
-                intake.outtake(0.5f);
-            } else {
-                robot.intake.setPower(0f);
-            }
-        }
+        if (gamepad_2.left_bumper.isPress()) {intake.outtakeToggle();}
 
         //Trapdoor
-        if (gamepad_2.right_bumper.isPress()) {
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-            if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
-                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-            } else {
-                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            }
-        }
+        if (gamepad_2.right_bumper.isPress()) {intake.trapdoorToggle();}
     }
 
     public void stop() {
