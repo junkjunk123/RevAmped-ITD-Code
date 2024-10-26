@@ -31,7 +31,7 @@ public class RobotRevampedITD {
     //public final ITDWebcam webcam;
 
     public final HwServo intakeFlipper;
-    public final DoorServo intakeTrapdoor;
+    public final HwServo intakeTrapdoor;
     public final HwServo hslideLock;
 
     public final HwMotor intake;
@@ -95,9 +95,9 @@ public class RobotRevampedITD {
         this.intakeFlipper = intakeFlipper;
         servos.add(this.intakeFlipper);
 
-        DoorServo intakeTrapdoor = null;
+        HwServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new DoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED,ITDConstants.INTAKE_TRAPDOOR_OPEN,ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new HwServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");

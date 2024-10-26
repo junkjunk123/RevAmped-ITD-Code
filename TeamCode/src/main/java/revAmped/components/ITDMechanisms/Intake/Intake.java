@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
+import java.util.ConcurrentModificationException;
+
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.Delays.LimitSwitchDelay;
@@ -43,18 +45,17 @@ public class Intake {
     public void retract() {
         robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         robot.hslides.setPower(-1f);
-
-        delays.addDelay(new LimitSwitchDelay(robot.hSwitch,true,this::resetHslides, false));
+        delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
     }
 
-    public void transfer() {
+    public void transfer() throws ConcurrentModificationException {
         goUp();
         delays.addDelay(new TimeDelay(200, this::retract));
     }
 
     public void resetHslides() {
         robot.hslides.setPowerFaster(0f);
-        robot.intake.setPowerFaster(0f);
+        delays.addDelay(new TimeDelay(1500, () -> robot.intake.setPowerFaster(0f)));
         hslidePosition = 0;
         robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT);
@@ -65,7 +66,7 @@ public class Intake {
     }
 
     public void goDown() {
-        robot.intakeTrapdoor.close();
+        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPowerFaster(1f);
     }
@@ -116,6 +117,14 @@ public class Intake {
     public void outtakeToggle() {
         if (robot.intake.getPowerFaster() == 0f) {
             outtake(0.5f);
+        } else {
+            robot.intake.setPower(0f);
+        }
+    }
+
+    public void intakeToggle() {
+        if (robot.intake.getPowerFaster() == 0f) {
+            robot.intake.setPowerFaster(1f);
         } else {
             robot.intake.setPower(0f);
         }

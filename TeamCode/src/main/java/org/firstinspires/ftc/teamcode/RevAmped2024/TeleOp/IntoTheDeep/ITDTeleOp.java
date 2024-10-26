@@ -60,7 +60,7 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
 
         //Retract Hslide
-        if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
+        //if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
 
         //Intake Goes Down
         if (gamepad_2.b.isPress()) {intake.goDown();}
@@ -78,7 +78,11 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.left_bumper.isPress()) {intake.outtakeToggle();}
 
         //Trapdoor
-        if (gamepad_2.right_bumper.isPress()) {intake.trapdoorToggle();}
+        if (gamepad_2.right_bumper.isTrue()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);}
+        if (gamepad_2.right_bumper.isReleased()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);}
+
+        //Intake
+        if (gamepad_2.a.isPress()) {intake.intakeToggle();}
     }
 
     public void stop() {

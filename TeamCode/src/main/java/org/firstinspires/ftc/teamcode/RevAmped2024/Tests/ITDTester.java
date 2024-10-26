@@ -346,7 +346,7 @@ public class ITDTester extends LinearOpMode {
             gamepad_1.update();
 
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            robot.intakeTrapdoor.close();
+            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
 
             if (gamepad_1.left_stick_button.isPress()) {
                 break;

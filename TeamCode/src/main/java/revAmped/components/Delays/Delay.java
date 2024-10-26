@@ -1,5 +1,7 @@
 package revAmped.components.Delays;
 
+import revAmped.components.Hardware.HwDevice;
+
 public class Delay {
     protected Runnable action;
     protected boolean completed = false;
@@ -38,4 +40,6 @@ public class Delay {
     }
 
     public long getRemainingTime() {return 0;}
+
+    public HwDevice getSensor(){return null;}
 }
