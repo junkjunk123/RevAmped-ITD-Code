@@ -18,6 +18,9 @@ public class Intake {
     private DelayManager delays;
     public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
     private volatile boolean limitSwitchDelayActive = false;
+    private volatile boolean timeDelay1 = false;
+    private volatile boolean timeDelay2 = false;
+    private volatile boolean timeDelay3 = false;
 
     public Intake(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
@@ -29,13 +32,17 @@ public class Intake {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            delays.addDelay(new TimeDelay(100, new Runnable() {
-                @Override
-                public void run() {
-                    extendHslides(finalPosition);
-                }
-            }));
+
+            if (!timeDelay1) {
+                delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
+                timeDelay1 = true;
+            }
         }
+    }
+
+    private void extension(int position) {
+        timeDelay1 = false;
+        extendHslides(position);
     }
 
     private void extendHslides(int position) {
@@ -55,16 +62,36 @@ public class Intake {
 
     public void transfer() throws ConcurrentModificationException {
         goUp();
-        delays.addDelay(new TimeDelay(200, this::retract));
+
+        if (!timeDelay3) {
+            delays.addDelay(new TimeDelay(200, new Runnable() {
+                @Override
+                public void run() {
+                    retract();
+                    timeDelay3 = false;
+                }
+            }));
+
+            timeDelay3 = true;
+        }
     }
 
-    public void resetHslides() {
+    private void resetHslides() {
+        limitSwitchDelayActive = false;
         robot.hslides.setPowerFaster(0f);
-        delays.addDelay(new TimeDelay(1500, () -> robot.intake.setPowerFaster(0f)));
+        if (!timeDelay2) {
+            delays.addDelay(new TimeDelay(1500, new Runnable() {
+                @Override
+                public void run() {
+                    robot.intake.setPowerFaster(0f);
+                    timeDelay2 = false;
+                }
+            }));
+            timeDelay2 = true;
+        }
         hslidePosition = 0;
         robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT);
-        limitSwitchDelayActive = false;
     }
 
     public void fullExtend() {
