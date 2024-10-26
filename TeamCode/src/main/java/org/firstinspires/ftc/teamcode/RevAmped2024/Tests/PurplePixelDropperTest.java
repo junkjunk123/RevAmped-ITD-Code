@@ -8,8 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import revAmped.components.GamepadDevices.Button;
 
-@Disabled
-@TeleOp(name = "PurplePixelDropperTest", group = "Test")
+@TeleOp(name = "ServoCalibrater", group = "Test")
 public class PurplePixelDropperTest extends LinearOpMode {
     private Servo purplePixelDropper;
     private final static float MIN_SERVO_TICK = 1;
@@ -17,7 +16,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        purplePixelDropper = hardwareMap.get(Servo.class, "purplePixelDropper");
+        purplePixelDropper = hardwareMap.get(Servo.class, "intakeLock");
         long timestamp = 0;
         int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);
 

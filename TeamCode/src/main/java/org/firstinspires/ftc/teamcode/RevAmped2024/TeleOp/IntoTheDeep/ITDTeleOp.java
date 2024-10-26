@@ -6,10 +6,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
+import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.Delays.LimitSwitchDelay;
-import revAmped.components.Delays.VoltageDelay;
-import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad1;
+import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
@@ -19,19 +18,22 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 public class ITDTeleOp extends OpMode {
     private RobotRevampedITD robot;
     private Intake intake;
-    private ITDRevAmpedGamepad1 gamepad_1;
+    private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
     private DelayManager delays;
 
     @Override
     public void init() {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
-        gamepad_1 = new ITDRevAmpedGamepad1(gamepad1);
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         delays = new DelayManager();
         intake = new Intake(robot,delays);
         robot.setBulkReadManual();
         robot.teleopInit();
+
+        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robot.hslides.resetPosition();
     }
 
     @Override
@@ -55,22 +57,41 @@ public class ITDTeleOp extends OpMode {
         else if (gamepad_1.back.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
 
         //Extend Hslide
-        if (gamepad_1.left_trigger_button.isPress()) {intake.extend(ITDConstants.HSLIDES_EXTENSION);}
+        if (gamepad_1.left_bumper.isPress()) {intake.extend(ITDConstants.HSLIDES_EXTENSION);}
 
         //Retract Hslide
-        if (gamepad_1.right_trigger_button.isPress()) {intake.retract();}
+        if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
 
         //Intake Goes Down
         if (gamepad_2.b.isPress()) {intake.goDown();}
 
         //Transfer
-        if (gamepad_2.y.isPress()) {intake.goUp();}
+        if (gamepad_2.y.isPress()) {intake.transfer();}
 
         //Hslides Finetune Upwards
-        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
+//        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
 
         //Hslides Finetune Downwards
-        if(gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
+//        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
+
+        //Outtake
+        if (gamepad_2.left_bumper.isPress()) {
+            if (robot.intake.getPowerFaster() == 0f) {
+                intake.outtake(0.5f);
+            } else {
+                robot.intake.setPower(0f);
+            }
+        }
+
+        //Trapdoor
+        if (gamepad_2.right_bumper.isPress()) {
+            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
+                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            } else {
+                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+            }
+        }
     }
 
     public void stop() {

@@ -1,5 +1,7 @@
 package revAmped.components.Delays;
 
+import java.util.ConcurrentModificationException;
+
 import revAmped.components.Hardware.HwSwitch;
 
 public class LimitSwitchDelay extends Delay {
@@ -12,14 +14,14 @@ public class LimitSwitchDelay extends Delay {
         this.limitSwitch = limitSwitch;
         this.wantTrue = wantTrue;
         this.continueRunning = continueRunning;
+        limitSwitch.setRunning(true);
     }
 
     public LimitSwitchDelay(HwSwitch limitSwitch, boolean wantTrue, Runnable action) {
         this(limitSwitch, wantTrue, action, false);
     }
 
-    public void update() {
-        limitSwitch.setRunning(true);
+    public void update() throws ConcurrentModificationException {
         if (limitSwitch.isTouching() == wantTrue && !completed) {
             action.run();
             completed = true;

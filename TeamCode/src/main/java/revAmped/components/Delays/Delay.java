@@ -36,4 +36,6 @@ public class Delay {
             action.run();
         }
     }
+
+    public long getRemainingTime() {return 0;}
 }

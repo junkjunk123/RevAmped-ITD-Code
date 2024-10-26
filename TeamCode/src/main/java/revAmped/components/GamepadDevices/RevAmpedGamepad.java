@@ -97,6 +97,8 @@ public class RevAmpedGamepad {
         right_stick_x = gamepad.right_stick_x;
         left_stick_y = gamepad.left_stick_y;
         right_stick_y = gamepad.right_stick_y;
+        //left_trigger = gamepad.left_trigger;
+        //right_trigger = gamepad.right_trigger;
         b.update(gamepad.b);
         a.update(gamepad.a);
         x.update(gamepad.x);

@@ -62,18 +62,22 @@ public class ITDTester extends LinearOpMode {
         }
     }
 
-    RevAmpedGamepad gamepad_1;
-    RevAmpedGamepad gamepad_2;
+    private RevAmpedGamepad gamepad_1;
+    private RevAmpedGamepad gamepad_2;
 
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new RobotRevampedITD(this);
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
+        gamepad_2 = new RevAmpedGamepad(gamepad2);
 
         servoTestInfos = new ServoTestInfo[]{
-                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_DOWN,
+                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_INIT,
                         ITDConstants.INTAKE_FLIPPER_UP),
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
+                new ServoTestInfo(robot.hslideLock, ITDConstants.HSLIDE_LOCK_UP,
+                        ITDConstants.HSLIDE_LOCK_DOWN)
         };
 
         int testCounter = 0;
@@ -84,6 +88,8 @@ public class ITDTester extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            gamepad_1.update();
+
             long timeStamp = System.currentTimeMillis();
 
             //choosing
@@ -106,7 +112,7 @@ public class ITDTester extends LinearOpMode {
             telemetry.addData("Run", "Start");
 
             // test loop
-            if (gamepad1.start && Button.BTN_START.canPress(timeStamp)) {
+            if (gamepad_1.start.isPress()) {
                 switch (currentTest) {
                     case DRIVE:
                         driveTest();
@@ -173,7 +179,7 @@ public class ITDTester extends LinearOpMode {
                                 " Right:" + integerFormatter.format(robot.drive.getRightRear().getCurrentPosition()));
                 telemetry.addData("Back", "LeftStick");
 
-                if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
+                if (gamepad_1.left_stick_button.isPress()) {
                     break back;
                 }
 
@@ -193,7 +199,7 @@ public class ITDTester extends LinearOpMode {
     private void servoCalibrate(List<HwServo> servoCalibrateList)
             throws InterruptedException {
 
-        int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
+        int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
 
         while (opModeIsActive()) {
             gamepad_1.update();
@@ -201,13 +207,13 @@ public class ITDTester extends LinearOpMode {
 
             long timeStamp = System.currentTimeMillis();
 
-            if (gamepad1.right_trigger > 0.9 && Button.BTN_NEXT.canPress(timeStamp)) {
+            if (gamepad1.right_trigger > 0.9) {
                 servoCalibrateCounter++;
                 if (servoCalibrateCounter >= servoCalibrateList.size()) {
                     servoCalibrateCounter = 0;
                 }
                 posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
-            } else if (gamepad1.left_trigger > 0.9 && Button.BTN_PREV.canPress(timeStamp)) {
+            } else if (gamepad1.left_trigger > 0.9) {
                 servoCalibrateCounter--;
                 if (servoCalibrateCounter < 0) {
                     servoCalibrateCounter = servoCalibrateList.size() - 1;
@@ -216,13 +222,13 @@ public class ITDTester extends LinearOpMode {
             }
 
             //calibration
-            if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
+            if (gamepad_1.x.isPress()) {
                 posJoy1 -= MIN_SERVO_TICK;
-            } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {
+            } else if (gamepad_1.b.isPress()) {
                 posJoy1 += MIN_SERVO_TICK;
-            } else if (gamepad1.y && Button.BTN_MAX.canPress(timeStamp)) {
+            } else if (gamepad_1.y.isPress()) {
                 posJoy1 = 255;
-            } else if (gamepad1.a && Button.BTN_MIN.canPress(timeStamp)) {
+            } else if (gamepad_1.a.isPress()) {
                 posJoy1 = 0;
             }
 
@@ -263,9 +269,9 @@ public class ITDTester extends LinearOpMode {
                 if (servoTestCounter < 0) {
                     servoTestCounter = servoTestInfos.length - 1;
                 }
-            } else if (gamepad1.left_stick_button && Button.BTN_BACK.canPress(timeStamp)) {
+            } else if (gamepad_1.left_stick_button.isPress()) {
                 return;
-            } else if (gamepad1.start && Button.BTN_START.canPress(timeStamp)) {
+            } else if (gamepad1.start) {
                 servoTest(servoTestInfos[servoTestCounter]);
             }
 
@@ -339,9 +345,14 @@ public class ITDTester extends LinearOpMode {
         while (opModeIsActive()) {
             gamepad_1.update();
 
+            robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
+            robot.intakeTrapdoor.close();
+
             if (gamepad_1.left_stick_button.isPress()) {
                 break;
             }
+
+            robot.hSwitch.setRunning(true);
 
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
             telemetry.addData("hswitch",robot.hSwitch.isTouch());

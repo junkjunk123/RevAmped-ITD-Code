@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.components.Hardware.DoorServo;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
@@ -27,10 +28,11 @@ public class RobotRevampedITD {
 
     public List<LynxModule> allHubs;
 
-    public final ITDWebcam webcam;
+    //public final ITDWebcam webcam;
 
     public final HwServo intakeFlipper;
-    public final HwServo intakeTrapdoor;
+    public final DoorServo intakeTrapdoor;
+    public final HwServo hslideLock;
 
     public final HwMotor intake;
     public final HwMotor hslides;
@@ -71,6 +73,7 @@ public class RobotRevampedITD {
         drive = new SampleMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
+        /*
         try {
             webcam = hardwareMap.get(ITDWebcam.class,"webcam");
         } catch (Exception e) {
@@ -79,6 +82,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.webcam = webcam;
+         */
 
         HwServo intakeFlipper = null;
         try {
@@ -91,9 +95,9 @@ public class RobotRevampedITD {
         this.intakeFlipper = intakeFlipper;
         servos.add(this.intakeFlipper);
 
-        HwServo intakeTrapdoor = null;
+        DoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new HwServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new DoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED,ITDConstants.INTAKE_TRAPDOOR_OPEN,ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -101,6 +105,17 @@ public class RobotRevampedITD {
         }
         this.intakeTrapdoor = intakeTrapdoor;
         servos.add(this.intakeTrapdoor);
+
+        HwServo hslideLock = null;
+        try {
+            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_UP);
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeLock" + e.getMessage());
+            telemetry.addLine("missing: intakeLock");
+            numberMissing++;
+        }
+        this.hslideLock = hslideLock;
+        servos.add(this.hslideLock);
 
         HwMotor intake = null;
         try {
@@ -124,7 +139,7 @@ public class RobotRevampedITD {
 
         HwMotor hslides = null;
         try {
-            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD);
+            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -135,7 +150,7 @@ public class RobotRevampedITD {
         HwSwitch hSwitch = null;
         try {
             hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, false, false);
+                    "hSwitch", true, true, false);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             numberMissing++;

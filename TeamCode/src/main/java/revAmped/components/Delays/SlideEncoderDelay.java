@@ -1,5 +1,7 @@
 package revAmped.components.Delays;
 
+import java.util.ConcurrentModificationException;
+
 import revAmped.components.Hardware.HwMotor;
 
 public class SlideEncoderDelay extends Delay{
@@ -14,7 +16,7 @@ public class SlideEncoderDelay extends Delay{
         this.greater = greater;
     }
 
-    public void update() {
+    public void update() throws ConcurrentModificationException {
         if (slideMotor.getCurrentPosition() > threshold == greater) {
             action.run();
             completed = true;

@@ -1,5 +1,7 @@
 package revAmped.components.Delays;
 
+import java.util.ConcurrentModificationException;
+
 public class TimeDelay extends Delay{
 
     private final long timeCondition;
@@ -15,7 +17,7 @@ public class TimeDelay extends Delay{
         this.startTime = System.currentTimeMillis();
     }
 
-    public void update() {
+    public void update() throws ConcurrentModificationException {
         if (System.currentTimeMillis() - startTime > timeCondition && !completed) {
             action.run();
             completed = true;

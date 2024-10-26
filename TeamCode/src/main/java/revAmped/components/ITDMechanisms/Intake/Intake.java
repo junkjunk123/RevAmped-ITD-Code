@@ -9,6 +9,7 @@ import revAmped.components.Delays.DelayManager;
 import revAmped.components.Delays.LimitSwitchDelay;
 import revAmped.components.Delays.TimeDelay;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.purepursuit.util.Range;
 
 public class Intake {
     private final RobotRevampedITD robot;
@@ -22,29 +23,41 @@ public class Intake {
 
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPowerFaster()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
-            robot.hslides.runToPosition(position);
-        } else {
-            for (Delay delay : delays.getDelays()) {
-                if (delay.getDelayMethod() == Delay.DelayMethod.limitSwitch) {
-                    delays.removeDelay(delay);
+            int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
+            robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+            robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
+            delays.addDelay(new TimeDelay(100, new Runnable() {
+                @Override
+                public void run() {
+                    extendHslides(finalPosition);
                 }
-            }
-            robot.hslides.runToPosition(position);
+            }));
         }
+    }
 
+    private void extendHslides(int position) {
+        robot.hslides.runToPosition(position);
         hslidePosition = position;
     }
 
     public void retract() {
         robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        robot.hslides.setPowerFaster(-1f);
+        robot.hslides.setPower(-1f);
 
         delays.addDelay(new LimitSwitchDelay(robot.hSwitch,true,this::resetHslides, false));
     }
 
+    public void transfer() {
+        goUp();
+        delays.addDelay(new TimeDelay(200, this::retract));
+    }
+
     public void resetHslides() {
         robot.hslides.setPowerFaster(0f);
+        robot.intake.setPowerFaster(0f);
         hslidePosition = 0;
+        robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
+        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT);
     }
 
     public void fullExtend() {
@@ -52,15 +65,15 @@ public class Intake {
     }
 
     public void goDown() {
-        robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_DOWN);
+        robot.intakeTrapdoor.close();
+        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPowerFaster(1f);
     }
 
     public void goUp() {
         robot.colorSensor.setRunning(false);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-        robot.intake.setPowerFaster(0f);
+        robot.intake.setPowerFaster(1f);
     }
 
     public void outtake() {
@@ -68,7 +81,7 @@ public class Intake {
     }
 
     public void outtake(float power) {
-        if (Math.signum(power) == -1f) {
+        if (Math.signum(power) != -1f) {
             power = - power;
         }
 
@@ -76,6 +89,7 @@ public class Intake {
     }
 
     public void checkSampleColor() {
+        /*
         ITDColorSensor.DetectionColor sampleColor;
         RobotRevampedITD.AllianceColor allianceColor;
 
@@ -85,15 +99,16 @@ public class Intake {
 
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
-            robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
-        } else {
-            outtake(0.65f);
+            robot.intakeTrapdoor.open();
+            delays.addDelay(new TimeDelay(500, robot.intakeTrapdoor::close));
+        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)){
+            outtake(0.5f);
         }
+         */
     }
 
     public void update() {
-        if (robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_DOWN) {
+        if (robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT) {
             checkSampleColor();
         }
     }

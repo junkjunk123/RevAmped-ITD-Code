@@ -1,5 +1,7 @@
 package revAmped.components.Delays;
 
+import java.util.ConcurrentModificationException;
+
 import revAmped.components.Hardware.HwVoltageSensor;
 
 public class VoltageDelay extends Delay{
@@ -20,7 +22,7 @@ public class VoltageDelay extends Delay{
         this(voltageSensor, thresholdValue, greater, action, false);
     }
 
-    public void update() {
+    public void update() throws ConcurrentModificationException {
         voltageSensor.setRunning(true);
         if (voltageSensor.getVoltage() > thresholdValue == greater && !completed) {
             action.run();

@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class DoorServo extends HwServo {
     private boolean isOpen;
-    private boolean holdOpen;
+    private boolean holdOpen = false;
 
     private float OPEN_POSITION;
     private float CLOSE_POSITION;
@@ -17,14 +17,19 @@ public class DoorServo extends HwServo {
         } else if (INITIAL_POSITION == CLOSE_POSITION) {
             isOpen = false;
         }
+
+        this.OPEN_POSITION = OPEN_POSITION;
+        this.CLOSE_POSITION = CLOSE_POSITION;
     }
 
     public void open() {
         setPositionFaster(OPEN_POSITION);
+        isOpen = true;
     }
 
     public void close() {
         setPositionFaster(CLOSE_POSITION);
+        isOpen = false;
     }
 
     public float getPosition() {
@@ -51,5 +56,9 @@ public class DoorServo extends HwServo {
         } else {
             setPositionFaster(CLOSE_POSITION);
         }
+    }
+
+    public boolean isOpen() {
+        return isOpen;
     }
 }
