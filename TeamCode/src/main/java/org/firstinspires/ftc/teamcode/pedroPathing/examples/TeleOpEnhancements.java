@@ -1,13 +1,20 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.examples;
 
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftFrontMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftRearMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightFrontMotorName;
+import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightRearMotorName;
+
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
+
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 /**
  * This is the TeleOpEnhancements OpMode. It is an example usage of the TeleOp enhancements that
@@ -19,6 +26,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
  * @version 1.0, 3/21/2024
  */
 @TeleOp(name = "Pedro Pathing TeleOp Enhancements", group = "Test")
+@Disabled
 public class TeleOpEnhancements extends OpMode {
     private Follower follower;
 
@@ -27,28 +35,47 @@ public class TeleOpEnhancements extends OpMode {
     private DcMotorEx rightFront;
     private DcMotorEx rightRear;
 
-    private Vector driveVector;
-    private Vector headingVector;
+    private Boolean slowMode = false;
+
+    private Boolean useCentripetal = true;
+
+    private SampleMecanumDrive drive;
+
+    private double slowMult;
+
+//    private RobotRevAmpedCS robot;
+
+    private RevAmpedGamepad gamepad_1;
 
     /**
      * This initializes the drive motors as well as the Follower and motion Vectors.
      */
     @Override
     public void init() {
-        follower = new Follower(hardwareMap, false);
+        follower = new Follower(hardwareMap);
 
-        leftFront = hardwareMap.get(DcMotorEx.class, "leftFront");
-        leftRear = hardwareMap.get(DcMotorEx.class, "leftRear");
-        rightRear = hardwareMap.get(DcMotorEx.class, "rightRear");
-        rightFront = hardwareMap.get(DcMotorEx.class, "rightFront");
+        leftFront = hardwareMap.get(DcMotorEx.class, leftFrontMotorName);
+        leftRear = hardwareMap.get(DcMotorEx.class, leftRearMotorName);
+        rightRear = hardwareMap.get(DcMotorEx.class, rightRearMotorName);
+        rightFront = hardwareMap.get(DcMotorEx.class, rightFrontMotorName);
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightRear.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
-        driveVector = new Vector();
-        headingVector = new Vector();
+        follower.startTeleopDrive();
+
+        if (gamepad1.a) {
+            slowMode = !slowMode;
+        }
+
+        drive = new SampleMecanumDrive(hardwareMap);
+//        robot = new RobotRevAmpedCS(this);
+
+//        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
     }
 
     /**
@@ -57,15 +84,30 @@ public class TeleOpEnhancements extends OpMode {
      */
     @Override
     public void loop() {
-        driveVector.setOrthogonalComponents(-gamepad1.left_stick_y, -gamepad1.left_stick_x);
-        driveVector.setMagnitude(MathFunctions.clamp(driveVector.getMagnitude(), 0, 1));
+        if (useCentripetal) {
+            follower.setTeleOpMovementVectors(RevAmpedGamepad.smoothControls(-gamepad1.left_stick_y), RevAmpedGamepad.smoothControls(-gamepad1.left_stick_x), RevAmpedGamepad.smoothControls(-gamepad1.right_stick_x));
+            follower.update();
+        } else {
+            drive.arcadeDrive(gamepad1, slowMode, 0.15);
+        }
 
-        // TODO: if you want to make this field centric, then just remove this line
-        driveVector.rotateVector(follower.getPose().getHeading());
+        if (gamepad_1.y.isToggled()) {
+            useCentripetal = !useCentripetal;
+        }
 
-        headingVector.setComponents(-gamepad1.right_stick_x, follower.getPose().getHeading());
+        if (gamepad_1.a.isToggled()) {
+            slowMode = !slowMode;
+        }
 
-        follower.setMovementVectors(follower.getCentripetalForceCorrection(), headingVector, driveVector);
-        follower.update();
+        if (slowMode) {
+            slowMult = 0.5;
+        } else {
+            slowMult = 1;
+        }
+
+        telemetry.addData("useCentripetal",useCentripetal);
+        telemetry.addData("slowMode",slowMode);
+
+        gamepad_1.update();
     }
 }

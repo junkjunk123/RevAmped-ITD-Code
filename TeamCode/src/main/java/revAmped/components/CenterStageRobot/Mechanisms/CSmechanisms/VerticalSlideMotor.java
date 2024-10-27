@@ -2,8 +2,8 @@ package revAmped.components.CenterStageRobot.Mechanisms.CSmechanisms;
 
 import com.kuriosityrobotics.shuttle.hardware.LinearMotorControl;
 
-import revAmped.components.HwMotor;
-import revAmped.components.HwSwitch;
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
 
 public class VerticalSlideMotor extends LinearMotorControl {

@@ -5,8 +5,8 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import revAmped.components.HwDevice;
-import revAmped.components.HwMotor;
+import revAmped.components.Hardware.HwDevice;
+import revAmped.components.Hardware.HwMotor;
 
 /**
  * Created by zwang on 2/22/2016.

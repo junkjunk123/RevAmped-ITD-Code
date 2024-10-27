@@ -17,11 +17,11 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
-import revAmped.components.HwMotor;
-import revAmped.components.HwServo;
-import revAmped.components.HwSwitch;
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
-import revAmped.linear.components.HwLed;
+import revAmped.components.Hardware.HwLed;
 
 public class AutoRedRobotRevAmpedCS {
     protected Telemetry telemetry;
@@ -319,7 +319,7 @@ public class AutoRedRobotRevAmpedCS {
         try {
             slideSwitch = new HwSwitch(hardwareMap,
                     "slide_switch",
-                    true);
+                    true, true);
         } catch (Exception e) {
             RobotLog.e("missing: slideSwitch" + e.getMessage());
             numberMissing++;
@@ -330,7 +330,7 @@ public class AutoRedRobotRevAmpedCS {
         try {
             hSwitch = new HwSwitch(hardwareMap,
                     "hSwitch",
-                    true);
+                    true, true);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             numberMissing++;

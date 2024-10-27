@@ -43,16 +43,19 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceBuilder;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequenceRunner;
 import org.firstinspires.ftc.teamcode.roadrunner.util.LynxModuleUtil;
+import org.opencv.core.Mat;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 /*
  * Simple mecanum drive hardware implementation for REV hardware.
@@ -84,7 +87,7 @@ public class SampleMecanumDrive extends MecanumDrive {
     private List<Integer> lastEncPositions = new ArrayList<>();
     private List<Integer> lastEncVels = new ArrayList<>();
     private double baseExtHeading;
-    public KalmanTrackingWheelLocalizer localizer;
+    public StandardTrackingWheelLocalizer localizer;
 
     public SampleMecanumDrive(HardwareMap hardwareMap) {
         super(kV, kA, kStatic, TRACK_WIDTH, TRACK_WIDTH, LATERAL_MULTIPLIER);
@@ -107,10 +110,10 @@ public class SampleMecanumDrive extends MecanumDrive {
 //        imu.initialize(parameters);
         baseExtHeading = getRawExternalHeading();
 
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
         leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
 
         motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
 
@@ -138,7 +141,7 @@ public class SampleMecanumDrive extends MecanumDrive {
         List<Integer> lastTrackingEncVels = new ArrayList<>();
 
         // TODO: if desired, use setLocalizer() to change the localization method
-        localizer = new KalmanTrackingWheelLocalizer(hardwareMap, lastTrackingEncPositions, lastTrackingEncVels);
+        localizer = new StandardTrackingWheelLocalizer(hardwareMap, lastTrackingEncPositions, lastTrackingEncVels);
         setLocalizer(localizer);
         //setLocalizer(new TwoWheelTrackingLocalizer(hardwareMap, this));
 
@@ -146,6 +149,22 @@ public class SampleMecanumDrive extends MecanumDrive {
                 follower, HEADING_PID, batteryVoltageSensor,
                 lastEncPositions, lastEncVels, lastTrackingEncPositions, lastTrackingEncVels
         );
+    }
+
+    public DcMotorEx getLeftFront() {
+        return leftFront;
+    }
+
+    public DcMotorEx getRightFront() {
+        return rightFront;
+    }
+
+    public DcMotorEx getRightRear() {
+        return rightRear;
+    }
+
+    public DcMotorEx getLeftRear() {
+        return leftRear;
     }
 
     public TrajectoryBuilder trajectoryBuilder(Pose2d startPose) {
@@ -240,6 +259,10 @@ public class SampleMecanumDrive extends MecanumDrive {
         for (DcMotorEx motor : motors) {
             motor.setZeroPowerBehavior(zeroPowerBehavior);
         }
+    }
+
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior, DcMotorEx motor) {
+        motor.setZeroPowerBehavior(zeroPowerBehavior);
     }
 
     public void setPIDFCoefficients(DcMotor.RunMode runMode, PIDFCoefficients coefficients) {
@@ -387,41 +410,114 @@ public class SampleMecanumDrive extends MecanumDrive {
         this.setPoseEstimate(new Pose2d(getPoseEstimate().vec(), getIMUHeading()));
     }
 
-    public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ) {
-        double x,y,rx;
-
-        if (Math.abs(gamepad1.left_stick_y) > DZ) {
-            y = -0.5*Math.tan(gamepad1.left_stick_y*1.12); // Remember, this is reversed!
+    private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
+        if (x == 0 || y==0) {
+            return new Point(x,y);
+        } else if (Math.abs(y/x) < zeroAngle) {
+            return new Point(x, 0);
+        } else if (Math.abs(x/y) < zeroAngle) {
+            return new Point(0,y);
         } else {
-            y = 0;
+            return new Point(x,y);
         }
+    }
 
-        if (Math.abs(gamepad1.left_stick_x) > DZ) {
-            x = 0.5*Math.tan(gamepad1.left_stick_x*1.12);
+    public void arcadeDrive(Gamepad gamepad1, boolean slowMode, double slowMult, double DZ, double angleZero) {
+        if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
+            double x, y, rx;
+
+            x = gamepad1.left_stick_x;
+            y = gamepad1.left_stick_y;
+            rx = gamepad1.right_stick_x;
+
+
+            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y, Math.tan(Math.toRadians(15)));
+
+            if (Math.abs(y) > DZ) {
+                y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
+            } else {
+                y = 0;
+            }
+
+            if (Math.abs(x) > DZ) {
+                x = 0.5 * Math.tan(movementVector.x * 1.12);
+            } else {
+                x = 0;
+            }
+
+            if (Math.abs(rx) > DZ) {
+                rx = 0.5 * Math.tan(rx * 1.12);
+            } else {
+                rx = 0;
+            }
+
+            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            double frontLeftPow = (y + x + rx) / denominator;
+            double backLeftPow = (y - x + rx) / denominator;
+            double frontRightPow = (y - x - rx) / denominator;
+            double backRightPow = (y + x - rx) / denominator;
+
+            leftFront.setPower(slowMode ? slowMult * frontLeftPow : frontLeftPow);
+            leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
+            rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
+            rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
+        }
+    }
+
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero) {
+        arcadeDrive(gamepad1, slowMode, slowMult, DZ, angleZero, 1.0f);
+    }
+
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
+        if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
+            double x, y, rx;
+
+            x = gamepad1.left_stick_x;
+            y = gamepad1.left_stick_y;
+            rx = gamepad1.right_stick_x;
+
+
+            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y, angleZero);
+
+            if (Math.abs(y) > DZ) {
+                y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
+            } else {
+                y = 0;
+            }
+
+            if (Math.abs(x) > DZ) {
+                x = 0.5 * Math.tan(movementVector.x * 1.12);
+            } else {
+                x = 0;
+            }
+
+            if (Math.abs(rx) > DZ) {
+                rx = 0.5 * Math.tan(rx * 1.12);
+            } else {
+                rx = 0;
+            }
+
+            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            double frontLeftPow = (y + x + rx) / denominator;
+            double backLeftPow = (y - x + rx) / denominator;
+            double frontRightPow = (y - x - rx) / denominator;
+            double backRightPow = (y + x - rx) / denominator;
+
+            leftFront.setPower(slowMode ? slowMult * frontLeftPow : frontLeftPow);
+            leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
+            rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
+            rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
         } else {
-            x = 0;
+            setPower(0,0);
         }
-
-        if (Math.abs(gamepad1.right_stick_x) > DZ) {
-            rx = 0.5*Math.tan(gamepad1.right_stick_x*1.12);
-        } else {
-            rx = 0;
-        }
-
-        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-        double frontLeftPow = (y + x + rx) / denominator;
-        double backLeftPow = (y - x + rx) / denominator;
-        double frontRightPow = (y - x - rx) / denominator;
-        double backRightPow = (y + x - rx) / denominator;
-
-        leftFront.setPower(slowMode ? slowMult * frontLeftPow : frontLeftPow);
-        leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
-        rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
-        rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
     }
 
     public void arcadeDrive (Gamepad gamepad1, boolean slowMode, double DZ) {
-        arcadeDrive(gamepad1, slowMode, 0.5, 0.15);
+        arcadeDrive(gamepad1, slowMode, 0.5, DZ);
+    }
+
+    public void arcadeDrive (Gamepad gamepad1, boolean slowMode, double DZ, double angleZero) {
+        arcadeDrive(gamepad1, slowMode, 0.5, DZ, angleZero);
     }
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {
