@@ -11,28 +11,30 @@ import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.pedroPathing.util.NanoTimer;
-import org.firstinspires.ftc.teamcode.roadrunner.drive.AutoSensors;
 
 /**
  * This is the ThreeWheelLocalizer class. This class extends the Localizer superclass and is a
- * localizer that uses the three wheel odometry set up. The diagram below, which is taken from
+ * localizer that uses the three wheel odometry set up. The diagram below, which is modified from
  * Road Runner, shows a typical set up.
  *
- * The view is from the bottom of the robot looking upwards.
+ * The view is from the top of the robot looking downwards.
  *
- * left on robot is y pos
+ * left on robot is the y positive direction
  *
- * front on robot is x pos
+ * forward on robot is the x positive direction
  *
  *    /--------------\
  *    |     ____     |
  *    |     ----     |
  *    | ||        || |
- *    | ||        || |   left (y pos)
+ *    | ||        || |  ----> left (y positive)
  *    |              |
  *    |              |
  *    \--------------/
- *      front (x pos)
+ *           |
+ *           |
+ *           V
+ *    forward (x positive)
  *
  * @author Anyi Lin - 10158 Scott's Bots
  * @version 1.0, 4/2/2024
@@ -53,14 +55,9 @@ public class ThreeWheelLocalizer extends Localizer {
     private Pose rightEncoderPose;
     private Pose strafeEncoderPose;
     private double totalHeading;
-    public static double LATERAL_DISTANCE = 14.44; // in; distance between the left and right wheels
-    public static double FORWARD_OFFSET = -0.5; // in; offset of the lateral wheel
-
-    //WHEEL_RADIUS * 2 * Math.PI * GEAR_RATIO * ticks / TICKS_PER_REV;
-    // 0.689 * 2 * 3.1415926535897 * 1 / 1440 = 0.0030063296365602
-    public static double FORWARD_TICKS_TO_INCHES = 0.00300549831782017115; // * 1.018997;
-    public static double STRAFE_TICKS_TO_INCHES = 0.003021267892440263; // * 1.018997; //
-    public static double TURN_TICKS_TO_RADIANS = 0.003060832461901135; // * 1.01926; //1.019126;
+    public static double FORWARD_TICKS_TO_INCHES = 0.0030390048012588178;//8192 * 1.37795 * 2 * Math.PI * 0.5008239963;
+    public static double STRAFE_TICKS_TO_INCHES = 0.00302846147698049173333333333333;//8192 * 1.37795 * 2 * Math.PI * 0.5018874659;
+    public static double TURN_TICKS_TO_RADIANS = 0.00300391434117521746666666666667;//8192 * 1.37795 * 2 * Math.PI * 0.5;
 
     /**
      * This creates a new ThreeWheelLocalizer from a HardwareMap, with a starting Pose at (0,0)
@@ -81,15 +78,15 @@ public class ThreeWheelLocalizer extends Localizer {
      */
     public ThreeWheelLocalizer(HardwareMap map, Pose setStartPose) {
         // TODO: replace these with your encoder positions
-        leftEncoderPose = new Pose(0, 7.22, 0);
-        rightEncoderPose = new Pose(0, -7.22, 0);
-        strafeEncoderPose = new Pose(-0.5, 0, Math.toRadians(90));
+        leftEncoderPose = new Pose(0, 6.1, 0);
+        rightEncoderPose = new Pose(0, -6.1, 0);
+        strafeEncoderPose = new Pose(0, 0, Math.toRadians(90));
 
         hardwareMap = map;
 
         // replace these with your encoder ports
-        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
-        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rf"));
+        leftEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lb"));
+        rightEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_lf"));
         strafeEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
 
         // TODO: reverse any encoders necessary
@@ -285,5 +282,11 @@ public class ThreeWheelLocalizer extends Localizer {
      */
     public double getTurningMultiplier() {
         return TURN_TICKS_TO_RADIANS;
+    }
+
+    /**
+     * This does nothing since this localizer does not use the IMU.
+     */
+    public void resetIMU() {
     }
 }

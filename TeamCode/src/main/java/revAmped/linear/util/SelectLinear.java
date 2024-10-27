@@ -3,7 +3,7 @@ package revAmped.linear.util;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import revAmped.components.Button;
+import revAmped.components.GamepadDevices.Button;
 
 /**
  * For selection using game pad before waitForStart()
@@ -120,6 +120,18 @@ public class SelectLinear
         int index = select(park,
                 "Parking");
         return park[index];
+    }
+
+    /**
+     * Into the Deep
+     * @return Basket Scoring Position
+     * @throws InterruptedException
+     */
+    public String selectScoring() throws InterruptedException {
+        String[] score = new String[] {"Parallel", "Perpendicular", "Diagonal"};
+        int index = select(score,
+                "Basket Depositing Position");
+        return score[index];
     }
 
     public boolean selectSkipCycle()
@@ -243,7 +255,7 @@ public class SelectLinear
     }
 
     /**
-     * Select Sample
+     * Select SampleDetection
      * @throws InterruptedException
      */
     public boolean selectSample ()
@@ -256,7 +268,7 @@ public class SelectLinear
     }
 
     /**
-     * Select Double Sample
+     * Select Double SampleDetection
      * @throws InterruptedException
      */
     public boolean selectDoubleSample ()

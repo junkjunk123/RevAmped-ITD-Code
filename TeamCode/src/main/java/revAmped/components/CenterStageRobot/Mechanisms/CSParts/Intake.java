@@ -108,7 +108,7 @@ public class Intake {
     public void transfer() throws InterruptedException, TimeoutException {
         if (robot.hslides.getTargetPosition() != 0 || robot.hslides.getCurrentPosition() != 0) {
             try (var scope = HardwareTaskScope.open()) {
-                scope.fork(()->robot.hslides.runToInitWithoutEncoder(robot.hSwitch, false));
+                scope.fork(()->robot.hslides.setPower(-1f));
                 scope.fork(() -> robot.intakeTilt.setPositionSynchronously(CenterStageConstants.INTAKE_TILT_UP));
                 scope.join();
             }

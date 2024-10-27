@@ -193,10 +193,10 @@ public class RobotAutoDriveToAprilTag extends LinearOpMode
      */
     public void moveRobot(SampleMecanumDrive mdrive, double x, double y, double yaw) {
         // Calculate wheel powers.
-        double leftBackPower    =  x -y -yaw;
-        double rightBackPower   =  x +y +yaw;
-        double leftFrontPower     =  x +y -yaw;
-        double rightFrontPower    =  x -y +yaw;
+        double leftBackPower =  x -y -yaw;
+        double rightBackPower =  x +y +yaw;
+        double leftFrontPower =  x +y -yaw;
+        double rightFrontPower =  x -y +yaw;
 
         mdrive.setPowers(leftFrontPower, leftBackPower, rightFrontPower, rightBackPower);
     }
@@ -229,7 +229,7 @@ public class RobotAutoDriveToAprilTag extends LinearOpMode
      Manually set the camera gain and exposure.
      This can only be called AFTER calling initAprilTag(), and only works for Webcams;
     */
-    private void    setManualExposure(int exposureMS, int gain) {
+    private void setManualExposure(int exposureMS, int gain) {
         // Wait for the camera to be open, then use the controls
 
         if (visionPortal == null) {
