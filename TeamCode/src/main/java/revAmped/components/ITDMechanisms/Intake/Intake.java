@@ -7,7 +7,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import java.util.ConcurrentModificationException;
 
 import revAmped.components.Delays.Delay;
+import revAmped.components.Delays.Delay2;
 import revAmped.components.Delays.DelayManager;
+import revAmped.components.Delays.DelayManager2;
 import revAmped.components.Delays.LimitSwitchDelay;
 import revAmped.components.Delays.TimeDelay;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
@@ -15,10 +17,11 @@ import revAmped.purepursuit.util.Range;
 
 public class Intake {
     private final RobotRevampedITD robot;
-    private DelayManager delays;
+    //private DelayManager delays;
+    private DelayManager2 delays;
     public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
 
-    public Intake(RobotRevampedITD robot, DelayManager delays) {
+    public Intake(RobotRevampedITD robot, DelayManager2 delays) { //DelayManager delays
         this.robot = robot;
         this.delays = delays;
     }
@@ -28,7 +31,8 @@ public class Intake {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
+            //delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
+            delays.add(new Delay2(100, () -> extension(finalPosition)));
         }
     }
 
@@ -45,20 +49,25 @@ public class Intake {
         if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
             robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             robot.hslides.setPower(-1f);
-            delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
+            //delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
+            delays.add(new Delay2(robot.hSwitch::isTouch, this::resetHslides));
         }
     }
 
     public void transfer() throws ConcurrentModificationException {
         goUp();
-        delays.addDelay(new TimeDelay(200,this::retract));
+        //delays.addDelay(new TimeDelay(200,this::retract));
+        delays.add(new Delay2(200,this::retract));
     }
 
     private void resetHslides() {
         robot.hslides.setPowerFaster(0f);
         robot.hslides.resetPosition();
-        delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
-        delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
+        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
+        //delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
+        //delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
+        delays.add(new Delay2(1000,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
+        delays.add(new Delay2(2000, () -> robot.intake.setPowerFaster(0f)));
         hslidePosition = 0;
 
     }
@@ -106,7 +115,8 @@ public class Intake {
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
+            //delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
+            delays.add(new Delay2(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)){
             outtake(0.5f);
         }
@@ -125,6 +135,14 @@ public class Intake {
             outtake(0.5f);
         } else {
             robot.intake.setPower(0f);
+        }
+    }
+
+    public void intakeDown() {
+        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)){
+            goDown();
+        } else {
+            slightExtension();
         }
     }
 
