@@ -17,17 +17,6 @@ public class Intake {
     private final RobotRevampedITD robot;
     private DelayManager delays;
     public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
-    private volatile boolean limitSwitchDelayActive = false;
-    private volatile boolean timeDelay1 = false;
-    private final long waitTime1 = 100;
-    private volatile long currentTime1 = 0;
-    private volatile boolean timeDelay2 = false;
-    private final long waitTime2 = 200;
-    private volatile long currentTime2 = 0;
-    private volatile boolean timeDelay3 = false;
-    private final long waitTime3 = 1500;
-    private volatile long currentTime3 = 0;
-    private volatile int finalPosition;
 
     public Intake(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
@@ -36,27 +25,14 @@ public class Intake {
 
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPowerFaster()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
-            finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
+            int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-
-            if (!timeDelay1) {
-                timeDelay1 = true;
-                currentTime1 = System.currentTimeMillis();
-            }
-
-            /*
-            if (!timeDelay1) {
-                delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
-                timeDelay1 = true;
-            }
-
-             */
+            delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
         }
     }
 
     private void extension(int position) {
-        timeDelay1 = false;
         extendHslides(position);
     }
 
@@ -66,71 +42,25 @@ public class Intake {
     }
 
     public void retract() {
-        robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        robot.hslides.setPower(-1f);
-
-        if (!limitSwitchDelayActive) {
-            limitSwitchDelayActive = true;
-        }
-
-        /*
-        if (!limitSwitchDelayActive) {
+        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
+            robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            robot.hslides.setPower(-1f);
             delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
-            limitSwitchDelayActive = true;
         }
-
-         */
     }
 
     public void transfer() throws ConcurrentModificationException {
         goUp();
-
-        /*
-        if (!timeDelay3) {
-            delays.addDelay(new TimeDelay(200, new Runnable() {
-                @Override
-                public void run() {
-                    retract();
-                    timeDelay3 = false;
-                }
-            }));
-
-            timeDelay3 = true;
-        }
-
-         */
-
-        if (!timeDelay3) {
-            timeDelay3 = true;
-            currentTime3 = System.currentTimeMillis();
-        }
+        delays.addDelay(new TimeDelay(200,this::retract));
     }
 
     private void resetHslides() {
-        limitSwitchDelayActive = false;
         robot.hslides.setPowerFaster(0f);
-
-        if (!timeDelay2) {
-            timeDelay2 = true;
-            currentTime2 = System.currentTimeMillis();
-        }
-
-        /*
-        if (!timeDelay2) {
-            delays.addDelay(new TimeDelay(1500, new Runnable() {
-                @Override
-                public void run() {
-                    robot.intake.setPowerFaster(0f);
-                    timeDelay2 = false;
-                }
-            }));
-            timeDelay2 = true;
-        }
-
-         */
+        robot.hslides.resetPosition();
+        delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
+        delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
         hslidePosition = 0;
-        robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT);
+
     }
 
     public void fullExtend() {
@@ -141,6 +71,10 @@ public class Intake {
         robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPowerFaster(1f);
+    }
+
+    public void slightExtension() {
+        extend(ITDConstants.HSLIDES_MIN_EXTENSION);
     }
 
     public void goUp() {
@@ -184,26 +118,6 @@ public class Intake {
             checkSampleColor();
         }
          */
-
-        if (timeDelay1 && ((System.currentTimeMillis() - currentTime1) < waitTime1)) {
-            extension(finalPosition);
-            timeDelay1 = false;
-        }
-
-        if (timeDelay2 && ((System.currentTimeMillis() - currentTime2) < waitTime2)) {
-            robot.intake.setPowerFaster(0f);
-            timeDelay2 = false;
-        }
-
-        if (timeDelay3 && ((System.currentTimeMillis() - currentTime3) < waitTime3)) {
-            retract();
-            timeDelay3 = false;
-        }
-
-        if (limitSwitchDelayActive && robot.hSwitch.isTouch()) {
-            resetHslides();
-            limitSwitchDelayActive = false;
-        }
     }
 
     public void outtakeToggle() {
