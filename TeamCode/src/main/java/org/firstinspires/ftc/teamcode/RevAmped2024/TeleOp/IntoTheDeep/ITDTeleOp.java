@@ -39,12 +39,15 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void loop() {
+        //TODO: Try-Catch Everything Before Competition
+
         //Update Functions - Called Once at Start of Every Loop
         robot.update();
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
         intake.update();
+        telemetry.update();
 
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.

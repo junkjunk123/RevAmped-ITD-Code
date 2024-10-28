@@ -54,7 +54,7 @@ public class Intake {
         }
     }
 
-    public void transfer() throws ConcurrentModificationException {
+    public void transfer() {
         goUp();
         //delays.addDelay(new TimeDelay(200,this::retract));
         delays.add(new Delay2(200,this::retract));

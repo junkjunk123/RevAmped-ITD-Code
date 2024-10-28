@@ -25,7 +25,7 @@ public class ColorSensorTest extends OpMode {
     public void init() {
         ColorSensor colorSensor = null;
         try {
-            colorSensor = hardwareMap.get(ColorSensor.class,"ColorSensor");
+            colorSensor = hardwareMap.get(ColorSensor.class,"colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
@@ -34,7 +34,7 @@ public class ColorSensorTest extends OpMode {
 
         ITDColorSensor revampedColorSensor = null;
         try {
-            revampedColorSensor = new ITDColorSensor(hardwareMap, "ColorSensor", true);
+            revampedColorSensor = new ITDColorSensor(hardwareMap, "colorSensor", true);
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
@@ -67,9 +67,10 @@ public class ColorSensorTest extends OpMode {
             telemetry.addData("running",revampedColorSensor.isRunning());
         }
 
+        telemetry.addData("Blue",colorSensor.blue());
         telemetry.addData("Raw RGB",rawRGB.toString());
         telemetry.addData("Filtered RGB",filteredRGB.toString());
-        telemetry.addData("Raw HSV",rawHSV.toString());
+        //telemetry.addData("Raw HSV",rawHSV.toString());
         telemetry.addData("Filtered HSV",filteredHSV.toString());
         telemetry.addData("Color",revampedColorSensor.getColor());
         telemetry.update();
