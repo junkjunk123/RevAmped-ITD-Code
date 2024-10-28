@@ -57,10 +57,14 @@ public class ITDColorSensor extends HwColorSensor {
         float s = (float) getHSVValues().getS();
         float v = (float) getHSVValues().getV();
 
-        float distanceToRed = calculateDistance(h, s, v, 0, 1, 1);     // Red
-        float distanceToYellow = calculateDistance(h, s, v, 60, 1, 1);  // Yellow
-        float distanceToBlue = calculateDistance(h, s, v, 240, 1, 1);   // Blue
-        float distanceToSilver = calculateDistance(h, s, v, 43, 0.14f, 0.69f); // Silver (HSV(43, 0.14, 0.69))
+        //float distanceToRed = calculateDistance(h, s, v, 0, 1, 1);     // Red
+        float distanceToRed = findDistanceHue(h, 19f);
+        float distanceToYellow = findDistanceHue(h, 85f);
+        float distanceToBlue = findDistanceHue(h, 225f);
+        float distanceToSilver = findDistanceHue(h, 183f);
+        //float distanceToYellow = calculateDistance(h, s, v, 60, 1, 1);  // Yellow
+        //float distanceToBlue = calculateDistance(h, s, v, 240, 1, 1);   // Blue
+        //float distanceToSilver = calculateDistance(h, s, v, 43, 0.14f, 0.69f); // Silver (HSV(43, 0.14, 0.69))
 
         if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToSilver) {
             return DetectionColor.Red;
@@ -93,4 +97,7 @@ public class ITDColorSensor extends HwColorSensor {
         return (h1 - h2) * (h1 - h2) / 1296 + (s1 - s2) * (s1 - s2) + (v1 - v2) * (v1 - v2);
     }
 
+    private float findDistanceHue(float h1, float h2) {
+        return Math.abs(h1-h2);
+    }
 }

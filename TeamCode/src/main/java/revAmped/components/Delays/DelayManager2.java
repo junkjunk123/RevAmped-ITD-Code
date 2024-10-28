@@ -1,6 +1,9 @@
 package revAmped.components.Delays;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.RobotLog;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.Collections;
 import java.util.HashSet;
