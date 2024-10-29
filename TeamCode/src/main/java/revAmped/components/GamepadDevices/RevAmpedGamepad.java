@@ -18,6 +18,7 @@ public class RevAmpedGamepad {
     public final Button2 dpad_right;
     public final Button2 left_stick_button;
     public final Button2 right_stick_button;
+    public final Button2 touchpad;
 
     public volatile float left_stick_x = 0f;
 
@@ -66,6 +67,7 @@ public class RevAmpedGamepad {
         back = new Button2(gamepad.back);
         right_stick_button = new Button2(gamepad.right_stick_button);
         left_stick_button = new Button2(gamepad.left_stick_button);
+        touchpad = new Button2(gamepad.touchpad);
     }
 
     public static float smoothControls (float value) {
@@ -113,5 +115,38 @@ public class RevAmpedGamepad {
         dpad_down.update(gamepad.dpad_down);
         start.update(gamepad.start);
         back.update(gamepad.back);
+        touchpad.update(gamepad.touchpad);
+    }
+
+    public void rumble(int durationms) {
+        gamepad.rumble(durationms);
+    }
+
+    public void rumbleContinuous() {
+        gamepad.rumble(Gamepad.RUMBLE_DURATION_CONTINUOUS);
+    }
+
+    public void rumble(double rumble1, double rumble2, int ms) {
+        gamepad.rumble(rumble1, rumble2, ms);
+    }
+
+    public void rumble(Gamepad.RumbleEffect effect) {
+        gamepad.runRumbleEffect(effect);
+    }
+
+    public void rumbleBlips(int blips) {
+        gamepad.rumbleBlips(blips);
+    }
+
+    public void stopRumble() {
+        gamepad.stopRumble();
+    }
+
+    public void setLED(int r, int g, int b, int ms) {
+        gamepad.setLedColor(r,g,b,ms);
+    }
+
+    public void setLED(Gamepad.LedEffect effect) {
+        gamepad.runLedEffect(effect);
     }
 }

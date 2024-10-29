@@ -12,6 +12,8 @@ import revAmped.components.Delays.DelayManager;
 import revAmped.components.Delays.DelayManager2;
 import revAmped.components.Delays.LimitSwitchDelay;
 import revAmped.components.Delays.TimeDelay;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.purepursuit.util.Range;
 
@@ -20,10 +22,14 @@ public class Intake {
     //private DelayManager delays;
     private DelayManager2 delays;
     public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
+    private ITDRevAmpedGamepad gamepad_1;
+    private ITDRevAmpedGamepad gamepad_2;
 
-    public Intake(RobotRevampedITD robot, DelayManager2 delays) { //DelayManager delays
+    public Intake(RobotRevampedITD robot, DelayManager2 delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) { //DelayManager delays
         this.robot = robot;
         this.delays = delays;
+        this.gamepad_1 = gamepad_1;
+        this.gamepad_2 = gamepad_2;
     }
 
     public void extend(int position) {
@@ -108,7 +114,6 @@ public class Intake {
         ITDColorSensor.DetectionColor sampleColor;
         RobotRevampedITD.AllianceColor allianceColor;
 
-        robot.colorSensor.setRunning(true);
         sampleColor = robot.colorSensor.getColor();
         allianceColor = robot.getAllianceColor();
 
@@ -117,17 +122,20 @@ public class Intake {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
             //delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
             delays.add(new Delay2(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
-        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)){
+        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)) {
             outtake(0.5f);
+            robot.colorSensor.setRunning(false);
+            gamepad_1.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+            gamepad_2.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+            delays.add(new Delay2(500, this::transfer));
         }
     }
 
     public void update() {
-        /*
-        if (robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT) {
+        if (robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
+            robot.colorSensor.setRunning(true);
             checkSampleColor();
         }
-         */
     }
 
     public void outtakeToggle() {

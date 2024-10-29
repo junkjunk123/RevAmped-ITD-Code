@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwColorSensor;
+import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
@@ -19,7 +20,7 @@ public class ColorSensorTest extends OpMode {
     private RGBValue filteredRGB;
     private HSVValue rawHSV;
     private HSVValue filteredHSV;
-    private RevAmpedGamepad gamepad_1;
+    private ITDRevAmpedGamepad gamepad_1;
 
     @Override
     public void init() {
@@ -46,7 +47,7 @@ public class ColorSensorTest extends OpMode {
         filteredHSV = new HSVValue(0,0,0);
         filteredRGB = new RGBValue(0,0,0);
 
-        gamepad_1 = new RevAmpedGamepad(gamepad1);
+        gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
     }
 
     @Override
@@ -67,12 +68,16 @@ public class ColorSensorTest extends OpMode {
             telemetry.addData("running",revampedColorSensor.isRunning());
         }
 
+        ITDColorSensor.DetectionColor color = revampedColorSensor.getColor();
+
+        gamepad_1.sendGamepadSignals(color);
+
         telemetry.addData("Blue",colorSensor.blue());
         telemetry.addData("Raw RGB",rawRGB.toString());
         telemetry.addData("Filtered RGB",filteredRGB.toString());
         //telemetry.addData("Raw HSV",rawHSV.toString());
         telemetry.addData("Filtered HSV",filteredHSV.toString());
-        telemetry.addData("Color",revampedColorSensor.getColor());
+        telemetry.addData("Color",color);
         telemetry.update();
     }
 }

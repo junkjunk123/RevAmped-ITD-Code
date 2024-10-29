@@ -6,6 +6,7 @@ import revAmped.components.Hardware.HwColorSensor;
 import revAmped.components.Hardware.HwDevice;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.MathUtil.HSVValue;
+import revAmped.components.MathUtil.RGBValue;
 
 public class ITDColorSensor extends HwColorSensor {
     public enum DetectionColor {

@@ -19,17 +19,17 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 public class ITDTeleOp extends OpMode {
     private RobotRevampedITD robot;
     private Intake intake;
-    private RevAmpedGamepad gamepad_1;
-    private RevAmpedGamepad gamepad_2;
+    private ITDRevAmpedGamepad gamepad_1;
+    private ITDRevAmpedGamepad gamepad_2;
     private DelayManager2 delays;
 
     @Override
     public void init() {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
-        gamepad_1 = new RevAmpedGamepad(gamepad1);
-        gamepad_2 = new RevAmpedGamepad(gamepad2);
+        gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
+        gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
         delays = new DelayManager2();
-        intake = new Intake(robot,delays);
+        intake = new Intake(robot,delays,gamepad_1,gamepad_2);
         robot.setBulkReadManual();
         robot.teleopInit();
 
@@ -88,6 +88,8 @@ public class ITDTeleOp extends OpMode {
 
         //Intake
         if (gamepad_2.a.isPress()) {intake.intakeToggle();}
+
+
     }
 
     public void stop() {
