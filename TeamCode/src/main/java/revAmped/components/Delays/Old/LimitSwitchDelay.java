@@ -1,10 +1,10 @@
-package revAmped.components.Delays;
+package revAmped.components.Delays.Old;
 
 import java.util.ConcurrentModificationException;
 
 import revAmped.components.Hardware.HwSwitch;
 
-public class LimitSwitchDelay extends Delay {
+public class LimitSwitchDelay extends DelayOld {
     private final HwSwitch limitSwitch;
     private final boolean wantTrue;
     private final boolean continueRunning;

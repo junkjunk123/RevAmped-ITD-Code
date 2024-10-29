@@ -1,8 +1,8 @@
-package revAmped.components.Delays;
+package revAmped.components.Delays.Old;
 
 import java.util.ConcurrentModificationException;
 
-public class TimeDelay extends Delay{
+public class TimeDelay extends DelayOld {
 
     private final long timeCondition;
     private final long startTime;

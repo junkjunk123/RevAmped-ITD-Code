@@ -7,10 +7,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.Delays.Old.DelayManagerOld;
+import revAmped.components.Delays.Old.DelayOld;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
-import revAmped.components.Delays.SlideEncoderDelay;
+import revAmped.components.Delays.Old.SlideEncoderDelay;
 import revAmped.config.CenterStageConstants;
 
 @Disabled
@@ -20,7 +20,7 @@ public class ButtonAndDelayTesting extends OpMode {
     RobotRevAmpedCS robot;
     SampleMecanumDrive drive;
     RevAmpedGamepad gamepad_1;
-    DelayManager delays;
+    DelayManagerOld delays;
 
     boolean test1 = false, test2 = false, test3 = false;
 
@@ -30,7 +30,7 @@ public class ButtonAndDelayTesting extends OpMode {
         drive = new SampleMecanumDrive(hardwareMap);
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
-        delays = new DelayManager();
+        delays = new DelayManagerOld();
     }
 
     @Override
@@ -48,7 +48,7 @@ public class ButtonAndDelayTesting extends OpMode {
 
         if (gamepad_1.x.isPress()) {
             robot.slides.runToPosition(CenterStageConstants.LEVELTWO);
-            Delay depo = new SlideEncoderDelay(robot.slides, CenterStageConstants.MINIMUMSLIDE, true, new Runnable() {
+            DelayOld depo = new SlideEncoderDelay(robot.slides, CenterStageConstants.MINIMUMSLIDE, true, new Runnable() {
                 @Override
                 public void run() {
                     robot.twoBar.setPosition(CenterStageConstants.TWOBAR_DEPO);
