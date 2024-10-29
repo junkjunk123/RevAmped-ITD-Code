@@ -5,7 +5,6 @@ import static java.lang.Thread.sleep;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 
 public class SensorThreadCS implements Runnable {
-
     public RobotRevAmpedCS robot;
     public volatile boolean running = true;
     public double distancefrombackboard;
@@ -16,9 +15,7 @@ public class SensorThreadCS implements Runnable {
 
     @Override
     public void run() {
-
         while (running) {
-
             if (CSTeleOp.currentIntake != CSTeleOp.IntakeState.STOP) {
                 if (robot.intakeSensor.getVoltage() > 1) {
                     pixelinrobot = false;
