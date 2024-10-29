@@ -4,28 +4,21 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
-import java.util.ConcurrentModificationException;
-
 import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.Delay2;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.Delays.DelayManager2;
-import revAmped.components.Delays.LimitSwitchDelay;
-import revAmped.components.Delays.TimeDelay;
-import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.purepursuit.util.Range;
 
 public class Intake {
     private final RobotRevampedITD robot;
-    //private DelayManager delays;
-    private DelayManager2 delays;
+    //private DelayManagerOld delays;
+    private DelayManager delays;
     public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
 
-    public Intake(RobotRevampedITD robot, DelayManager2 delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) { //DelayManager delays
+    public Intake(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) { //DelayManagerOld delays
         this.robot = robot;
         this.delays = delays;
         this.gamepad_1 = gamepad_1;
@@ -38,7 +31,7 @@ public class Intake {
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
             //delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
-            delays.add(new Delay2(100, () -> extension(finalPosition)));
+            delays.add(new Delay(100, () -> extension(finalPosition)));
         }
     }
 
@@ -56,14 +49,14 @@ public class Intake {
             robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             robot.hslides.setPower(-1f);
             //delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
-            delays.add(new Delay2(robot.hSwitch::isTouch, this::resetHslides));
+            delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
         }
     }
 
     public void transfer() {
         goUp();
         //delays.addDelay(new TimeDelay(200,this::retract));
-        delays.add(new Delay2(200,this::retract));
+        delays.add(new Delay(200,this::retract));
     }
 
     private void resetHslides() {
@@ -72,8 +65,8 @@ public class Intake {
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         //delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
         //delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
-        delays.add(new Delay2(1000,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
-        delays.add(new Delay2(2000, () -> robot.intake.setPowerFaster(0f)));
+        delays.add(new Delay(1000,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
+        delays.add(new Delay(2000, () -> robot.intake.setPowerFaster(0f)));
         hslidePosition = 0;
 
     }
@@ -121,13 +114,13 @@ public class Intake {
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
             //delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
-            delays.add(new Delay2(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
+            delays.add(new Delay(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)) {
             outtake(0.5f);
             robot.colorSensor.setRunning(false);
             gamepad_1.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
             gamepad_2.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
-            delays.add(new Delay2(500, this::transfer));
+            delays.add(new Delay(500, this::transfer));
         }
     }
 

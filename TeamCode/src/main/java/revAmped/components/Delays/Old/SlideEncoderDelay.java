@@ -1,10 +1,10 @@
-package revAmped.components.Delays;
+package revAmped.components.Delays.Old;
 
 import java.util.ConcurrentModificationException;
 
 import revAmped.components.Hardware.HwMotor;
 
-public class SlideEncoderDelay extends Delay{
+public class SlideEncoderDelay extends DelayOld {
     private final HwMotor slideMotor;
     private final int threshold;
     private final boolean greater;

@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.Delays.Old.DelayManagerOld;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.purepursuit.util.Range;
 
@@ -17,7 +17,7 @@ public class CSOutreachTeleOp extends OpMode {
     SampleMecanumDrive drive;
     RevAmpedGamepad gamepad_1;
     RevAmpedGamepad gamepad_2;
-    DelayManager delays;
+    DelayManagerOld delays;
 
     float speed = 0.75f;
     boolean override;
@@ -38,7 +38,7 @@ public class CSOutreachTeleOp extends OpMode {
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
-        delays = new DelayManager();
+        delays = new DelayManagerOld();
     }
 
     @Override

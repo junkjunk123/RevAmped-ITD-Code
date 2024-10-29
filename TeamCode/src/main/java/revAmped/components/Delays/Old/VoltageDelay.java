@@ -1,10 +1,10 @@
-package revAmped.components.Delays;
+package revAmped.components.Delays.Old;
 
 import java.util.ConcurrentModificationException;
 
 import revAmped.components.Hardware.HwVoltageSensor;
 
-public class VoltageDelay extends Delay{
+public class VoltageDelay extends DelayOld {
     private final HwVoltageSensor voltageSensor;
     private final double thresholdValue;
     private final boolean greater;

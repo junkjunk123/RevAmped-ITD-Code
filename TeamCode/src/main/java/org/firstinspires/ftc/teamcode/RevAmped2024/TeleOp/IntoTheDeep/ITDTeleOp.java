@@ -6,13 +6,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
-import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.Delays.DelayManager2;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.GamepadDevices.RevAmpedGamepad;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
@@ -21,14 +19,14 @@ public class ITDTeleOp extends OpMode {
     private Intake intake;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
-    private DelayManager2 delays;
+    private DelayManager delays;
 
     @Override
     public void init() {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
-        delays = new DelayManager2();
+        delays = new DelayManager();
         intake = new Intake(robot,delays,gamepad_1,gamepad_2);
         robot.setBulkReadManual();
         robot.teleopInit();

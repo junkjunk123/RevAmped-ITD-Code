@@ -1,94 +1,50 @@
 package revAmped.components.Delays;
 
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class DelayManager {
-    private final CopyOnWriteArrayList<Delay> delays = new CopyOnWriteArrayList<>();
-    private final CopyOnWriteArrayList<OffsetDelay> offsetDelays = new CopyOnWriteArrayList<>();
-    private final CopyOnWriteArrayList<Delay> finishedDelays = new CopyOnWriteArrayList<>();
-    private LinearOpMode op;
+    private final Set<Delay> delays = ConcurrentHashMap.newKeySet();
 
     public DelayManager(){}
 
-    public DelayManager(LinearOpMode op) {
-        this.op = op;
+    /**
+     * Adds a Delay object to the set.
+     */
+    public void add(Delay delay) {
+        delays.add(delay);
     }
 
-    public void addDelay(Delay delay) {
-        // Only synchronize the check and add to prevent duplicates
-        synchronized (delays) {
-            if (!delays.contains(delay)) {
-                delays.add(delay);
-            }
-        }
+    /**
+     * Removes a Delay object from the set.
+     */
+    public void remove(Delay delay) {
+        delays.remove(delay);
     }
 
-    public void addOffsetDelay(OffsetDelay offsetDelay) {
-        synchronized (offsetDelays) {
-            if (!offsetDelays.contains(offsetDelay)) {
-                offsetDelays.add(offsetDelay);
-            }
-        }
-    }
-
-    public void removeDelay(Delay delay) {
-        synchronized (delays) {
-            delays.remove(delay);
-        }
-    }
-
-    public void removeOffsetDelay(OffsetDelay offsetDelay) {
-        synchronized (offsetDelays) {
-            offsetDelays.remove(offsetDelay);
-        }
-    }
-
-    public void finishDelay(Delay delay) {
-        delay.run();
-    }
-
-    public void update() {
-        if (op == null || op.opModeIsActive()) {
-            // Use local copies to avoid concurrent modification issues
-            CopyOnWriteArrayList<Delay> currentDelays = new CopyOnWriteArrayList<>(delays);
-            CopyOnWriteArrayList<OffsetDelay> currentOffsetDelays = new CopyOnWriteArrayList<>(offsetDelays);
-
-            for (Delay delay : currentDelays) {
-                delay.update();
-                if (delay.isCompleted()) {
-                    finishedDelays.add(delay);
-                    removeDelay(delay); // This can still safely be called since we're using a local copy
-                }
-            }
-
-            for (OffsetDelay offsetDelay : currentOffsetDelays) {
-                if (offsetDelay.getDelay().isCompleted()) {
-                    finishedDelays.add(offsetDelay.getDelay());
-                    removeOffsetDelay(offsetDelay); // Same here
-                } else if (offsetDelay.getOffset().isCompleted()) {
-                    addDelay(offsetDelay.getDelay());
-                    removeOffsetDelay(offsetDelay);
-                }
-            }
-        }
-    }
-
-    public CopyOnWriteArrayList<Delay> getDelays() {
-        return new CopyOnWriteArrayList<>(delays); // Return a copy for safety
-    }
-
-    public CopyOnWriteArrayList<Delay> getFinishedDelays() {
-        return new CopyOnWriteArrayList<>(finishedDelays); // Return a copy for safety
-    }
-
-    public CopyOnWriteArrayList<OffsetDelay> getOffsetDelays() {
-        return new CopyOnWriteArrayList<>(offsetDelays); // Return a copy for safety
+    /**
+     * Returns a safe, unmodifiable copy of the current set of delays.
+     * Useful for asynchronous access without risk of ConcurrentModificationException.
+     */
+    public Set<Delay> getDelays() {
+        // Return an unmodifiable copy of the set to ensure thread safety
+        return Set.copyOf(delays);
     }
 
     public void clear() {
         delays.clear();
+    }
+
+    /**
+     * Updates all Delay objects in the set.
+     * If a Delay is completed, it is removed from the set.
+     */
+    public void update() {
+        delays.forEach(delay -> {
+            delay.update();
+            if (delay.isCompleted()) {
+                delays.remove(delay);
+            }
+        });
     }
 }

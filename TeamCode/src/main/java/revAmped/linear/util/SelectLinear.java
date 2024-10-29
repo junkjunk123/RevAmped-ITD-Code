@@ -24,7 +24,7 @@ public class SelectLinear
     public int adjustDelay ()
         throws InterruptedException {
         // 30 second max
-        return adjust("Delay", 30) * 1000;
+        return adjust("DelayOld", 30) * 1000;
     }
 
     /**

@@ -1,29 +1,32 @@
 package revAmped.components.Delays;
-
 import java.util.Objects;
-
-import revAmped.components.Hardware.HwDevice;
+import java.util.function.BooleanSupplier;
 
 public class Delay {
-    protected Runnable action;
-    protected boolean completed = false;
+    private Runnable action;
+    private boolean completed;
+    private BooleanSupplier condition;
 
-    public enum DelayMethod {
-        time,
-        slideMotor,
-        voltageSensor,
-        limitSwitch
-    }
-
-    private DelayMethod method;
-
-    public Delay(Runnable action, DelayMethod delayMethod) {
+    public Delay(BooleanSupplier condition, Runnable action) {
         this.action = action;
-        method = delayMethod;
+        this.condition = condition;
     }
 
-    public DelayMethod getDelayMethod() {
-        return method;
+    /**
+     * @param wait millis
+     */
+    public Delay(double wait, Runnable action) {
+        long initialTime = System.currentTimeMillis();
+        this.action = action;
+        condition = () -> (System.currentTimeMillis() - initialTime) >= wait;
+    }
+
+    public BooleanSupplier getCondition() {
+        return condition;
+    }
+
+    public Runnable getAction() {
+        return action;
     }
 
     public boolean isCompleted() {
@@ -31,30 +34,29 @@ public class Delay {
     }
 
     public void run() {
-        action.run();
         completed = true;
+        action.run();
     }
 
     public void update() {
         if (!completed) {
-            action.run();
+            if (condition.getAsBoolean()) {
+                completed = true;
+                action.run();
+            }
         }
     }
-
-    public long getRemainingTime() {return 0;}
-
-    public HwDevice getSensor(){return null;}
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof Delay)) return false;
-        Delay delay = (Delay) o;
-        return isCompleted() == delay.isCompleted() && Objects.equals(action, delay.action) && method == delay.method;
+        Delay delay2 = (Delay) o;
+        return isCompleted() == delay2.isCompleted() && Objects.equals(getAction(), delay2.getAction()) && Objects.equals(getCondition(), delay2.getCondition());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(action, isCompleted(), method);
+        return Objects.hash(getAction(), isCompleted(), getCondition());
     }
 }
