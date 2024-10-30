@@ -3,12 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Autonomous.IntoTheDeep.Utils
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
 public interface ITDCoordinates {
-    //Starting Positions
-    Pose RED_BASKET_SIDE_START_POSITION = new Pose(0,0,0);
-    Pose RED_FAR_SIDE_START_POSITION = new Pose(0,0,0);
-    Pose BLUE_BASKET_SIDE_START_POSITION = new Pose(0,0,0);
-    Pose BLUE_FAR_SIDE_START_POSITION = new Pose(0,0,0);
-
     //Intake Positions
     //Blocks 1,2,3,4,5,6 are the samples preset on the field ordered by distance to basket wall. 1,2,3 are alliance-specific and 4,5,6 are yellow
     Pose INTAKE_RED_BLOCK_1 = new Pose(0,0,0);

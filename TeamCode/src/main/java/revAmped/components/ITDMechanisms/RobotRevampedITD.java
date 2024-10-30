@@ -238,7 +238,7 @@ public class RobotRevampedITD {
     }
 
     public void teleopInit() {
-        //Remember: No visible movement allowed here
+
     }
 
     public void update() {

@@ -7,12 +7,14 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 
+import revAmped.components.Delays.DelayManager;
+import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
 
 //@Photon
-@Autonomous(name = "RedLM0ITDBasketSideAuto",group = "Game")
-public class RedLM0ITDBasketSideAuto extends LinearOpMode {
+@Autonomous(name = "RedLM1ITDBasketSideAuto",group = "Game")
+public class RedLM1ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
 
@@ -21,6 +23,9 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
 
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
+
+    DelayManager delays;
+    AutonomousRobotMethods methods;
 
     public enum AutoState {
         SPECIMEN_SCORE,
@@ -51,6 +56,8 @@ public class RedLM0ITDBasketSideAuto extends LinearOpMode {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap);
+        delays = new DelayManager();
+        methods = new AutonomousRobotMethods(robot,delays);
 
         cycling = AllianceColorInstance.isCycling();
 

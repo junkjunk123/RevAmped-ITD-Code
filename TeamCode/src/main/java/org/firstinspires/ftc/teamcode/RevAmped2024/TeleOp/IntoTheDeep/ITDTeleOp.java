@@ -23,13 +23,17 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void init() {
-        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
         delays = new DelayManager();
-        intake = new Intake(robot,delays,gamepad_1,gamepad_2);
+    }
+
+    @Override
+    public void start() {
+        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
         robot.setBulkReadManual();
         robot.teleopInit();
+        intake = new Intake(robot,delays,gamepad_1,gamepad_2);
 
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         robot.hslides.resetPosition();
@@ -55,8 +59,8 @@ public class ITDTeleOp extends OpMode {
         robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15f, (float) Math.tan(Math.toRadians(15)), 0.8f);
 
         //Change alliance colors (for intake)
-        if (gamepad_1.start.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
-        else if (gamepad_1.back.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
+        if (gamepad_1.dpad_up.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
+        else if (gamepad_1.dpad_down.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
 
         //Extend Hslide
         if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
@@ -86,8 +90,6 @@ public class ITDTeleOp extends OpMode {
 
         //Intake
         if (gamepad_2.a.isPress()) {intake.intakeToggle();}
-
-
     }
 
     public void stop() {

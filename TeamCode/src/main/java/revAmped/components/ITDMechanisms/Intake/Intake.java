@@ -68,7 +68,6 @@ public class Intake {
         delays.add(new Delay(1000,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
         delays.add(new Delay(2000, () -> robot.intake.setPowerFaster(0f)));
         hslidePosition = 0;
-
     }
 
     public void fullExtend() {
