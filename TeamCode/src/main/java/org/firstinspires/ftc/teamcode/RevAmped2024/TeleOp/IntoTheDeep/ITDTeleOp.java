@@ -97,6 +97,4 @@ public class ITDTeleOp extends OpMode {
         delays.clear();
         robot.close();
     }
-
-
 }
