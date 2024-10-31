@@ -68,4 +68,5 @@ public class AutonomousRobotMethods {
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
     }
 
+    public void grapSpecimen(){}
 }

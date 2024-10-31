@@ -18,7 +18,6 @@ import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
 
-//@Photon
 @Autonomous(name = "BlueLM1ITDBasketSideAuto",group = "Game")
 public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
@@ -31,11 +30,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
     private DelayManager delays;
     private AutonomousRobotMethods methods;
 
-    PathChain initialSpecimenDeposit;
-    PathChain nearYellowSample;
-    PathChain furthestYellowSample;
-    PathChain farYellowSample;
-    PathChain middleYellowSample;
+    PathChain initialSpecimenDeposit, nearYellowSample, farYellowSample, middleYellowSample, farBlueSample, middleBlueSample, nearBlueSample, specimenCycle;
 
     public enum AutoState {
         SPECIMEN_SCORE,
@@ -67,8 +62,13 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         Pose depositNearYellowSample = new Pose(17,130,0);
         Pose intakeMiddleYellowSample = new Pose(20.5,131.5,0);
         Pose depositMiddleYellowSample = new Pose(19.5,137.5,0);
-        Pose intakeFarYellowSample = new Pose(21,137.5,3);
+        Pose intakeFarYellowSample = new Pose(21,136,Math.toRadians(10));
         Pose depositFarYellowSample = new Pose(19.5,135.5,0);
+        Pose fullAxisTraversalHeadingChange = new Pose(21,22,Math.toRadians(-89.2));
+        Pose intakeFarBlueSample = new Pose(21,8,Math.toRadians(350));
+        Pose intakeMiddleBlueSample = new Pose(21,12.75,0);
+        Pose intakeNearBlueSample = new Pose(21,24,0);
+        Pose getFromHumanPlayer = new Pose(21,24,0);
 
         initialSpecimenDeposit = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(startPose), new Point(depositSpecimenBasketSide))))
@@ -91,10 +91,35 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                 .build();
         farYellowSample = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositMiddleYellowSample), new Point(intakeFarYellowSample))))
-                .setConstantHeadingInterpolation(0)
+                .setLinearHeadingInterpolation(0, intakeFarYellowSample.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .addParametricCallback(1, methods::intakePresetSample)
                 .addPath(new Path(new BezierLine(new Point(intakeFarYellowSample), new Point(depositFarYellowSample))))
+                .build();
+        farBlueSample = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(depositFarYellowSample), new Point(fullAxisTraversalHeadingChange))))
+                .setTangentHeadingInterpolation()
+                .setPathEndTimeoutConstraint(0)
+                .addPath(new Path(new BezierLine(new Point(fullAxisTraversalHeadingChange), new Point(intakeFarBlueSample))))
+                .setLinearHeadingInterpolation(fullAxisTraversalHeadingChange.getHeading(), intakeFarBlueSample.getHeading(), 1.5)
+                .setPathEndTimeoutConstraint(0)
+                .build();
+        middleBlueSample = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeFarBlueSample), new Point(intakeMiddleBlueSample))))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .build();
+        nearBlueSample = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeMiddleBlueSample), new Point(intakeNearBlueSample))))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .build();
+        specimenCycle = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeNearBlueSample), new Point(getFromHumanPlayer))))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .addParametricCallback(1,methods::grapSpecimen)
+                .addPath(new Path(new BezierLine(new Point(getFromHumanPlayer), new Point(depositSpecimenFarSide))))
                 .build();
     }
 
@@ -109,6 +134,8 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         cycling = AllianceColorInstance.isCycling();
 
         robot.setBulkReadManual();
+
+        buildPaths();
 
         telemetry.addData("Cycling",cycling);
         telemetry.update();
