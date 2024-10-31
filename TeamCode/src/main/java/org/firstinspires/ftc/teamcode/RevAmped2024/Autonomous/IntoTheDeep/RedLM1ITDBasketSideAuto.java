@@ -67,6 +67,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
         Pose depositFarYellowSample = new Pose(144-19.5,144-135.5,Math.toRadians(180));
         Pose fullAxisTraversalHeadingChange = new Pose(144-21,144-22,Math.toRadians(-269.2));
         Pose intakeFarRedSample = new Pose(144-21,144-8,Math.toRadians(170));
+
         Pose intakeMiddleRedSample = new Pose(144-21,144-12.75,Math.toRadians(180));
         Pose intakeNearRedSample = new Pose(144-21,144-24,Math.toRadians(180));
         Pose getFromHumanPlayer = new Pose(144-21,144-24,Math.toRadians(180));
