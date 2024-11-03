@@ -335,7 +335,6 @@ public class ITDTester extends LinearOpMode {
             robot.colorSensor.update(true);
 
             telemetry.addData("Back", "LeftStick");
-            telemetry.addData("colorSensor HSV Values", robot.colorSensor.getHSVValues().toString());
             telemetry.addData("colorSensor Color Output",robot.colorSensor.detectionColorToString());
             telemetry.update();
         }
