@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?>
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
+        <LynxModule name="Expansion Hub 2" port="2">
+            <goBILDA5202SeriesMotor name="mcp0" port="0"/>
+            <goBILDA5202SeriesMotor name="mcp1" port="1"/>
+            <goBILDA5202SeriesMotor name="mcp2" port="2"/>
+            <goBILDA5202SeriesMotor name="mcp3" port="3"/>
+            <goBILDA5202SeriesMotor name="mcp4" port="4"/>
+            <Servo name="scp0" port="0"/>
+            <Servo name="scp1" port="1"/>
+            <Servo name="scp2" port="2"/>
+            <Servo name="scp3" port="3"/>
+            <Servo name="scp4" port="4"/>
+            <Servo name="scp5" port="5"/>
+            <DigitalDevice name="dcp0" port="0"/>
+            <DigitalDevice name="dcp1" port="1"/>
+            <DigitalDevice name="dcp2" port="2"/>
+            <DigitalDevice name="dcp3" port="3"/>
+            <DigitalDevice name="dcp4" port="4"/>
+            <DigitalDevice name="dcp5" port="5"/>
+            <DigitalDevice name="dcp6" port="6"/>
+            <DigitalDevice name="dcp7" port="7"/>
+            <AnalogInput name="acp0" port="0"/>
+            <AnalogInput name="acp1" port="0"/>
+            <AnalogInput name="acp2" port="0"/>
+            <AnalogInput name="acp3" port="0"/>
+        </LynxModule>
+        <LynxModule name="Control Hub" port="173">
+            <goBILDA5202SeriesMotor name="mep0" port="0"/>
+            <goBILDA5202SeriesMotor name="mep1" port="1"/>
+            <goBILDA5202SeriesMotor name="mep2" port="2"/>
+            <goBILDA5202SeriesMotor name="mep3" port="3"/>
+            <goBILDA5202SeriesMotor name="mep4" port="4"/>
+            <Servo name="sep0" port="0"/>
+            <Servo name="sep1" port="1"/>
+            <Servo name="sep2" port="2"/>
+            <Servo name="sep3" port="3"/>
+            <Servo name="sep4" port="4"/>
+            <Servo name="sep5" port="5"/>
+        </LynxModule>
+    </LynxUsbDevice>
+</Robot>
