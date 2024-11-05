@@ -31,7 +31,9 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
     DelayManager delays;
     AutonomousRobotMethods methods;
 
-    PathChain initialSpecimenDeposit, nearYellowSample, farYellowSample, middleYellowSample, farRedSample, middleRedSample, nearRedSample, specimenCycle;
+    PathChain initialSpecimenDeposit, nearYellowSampleIntake, nearYellowSampleDepo, farYellowSampleIntake,
+            farYellowSampleDepo, middleYellowSampleIntake, middleYellowSampleDepo, farRedSample, middleRedSample,
+            nearRedSample, specimenCycleIntake, specimenCycleDepo;
 
     public enum AutoState {
         SPECIMEN_SCORE,
@@ -76,26 +78,35 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
                 .build();
-        nearYellowSample = follower.pathBuilder()
+        nearYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositSpecimenBasketSide), new Point(intakeNearYellowSample))))
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(1, methods::intakePresetSample)
-                .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositNearYellowSample))))
                 .build();
-        middleYellowSample = follower.pathBuilder()
+        nearYellowSampleDepo = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositNearYellowSample))))
+                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setPathEndTimeoutConstraint(0)
+                .build();
+        middleYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositNearYellowSample), new Point(intakeMiddleYellowSample))))
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(1, methods::intakePresetSample)
-                .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositMiddleYellowSample))))
                 .build();
-        farYellowSample = follower.pathBuilder()
+        middleYellowSampleDepo = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositMiddleYellowSample))))
+                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setPathEndTimeoutConstraint(0)
+                .build();
+        farYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositMiddleYellowSample), new Point(intakeFarYellowSample))))
                 .setLinearHeadingInterpolation(Math.toRadians(180), intakeFarYellowSample.getHeading())
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(1, methods::intakePresetSample)
+                .build();
+        farYellowSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeFarYellowSample), new Point(depositFarYellowSample))))
+                .setLinearHeadingInterpolation(Math.toRadians(180), intakeFarYellowSample.getHeading())
+                .setPathEndTimeoutConstraint(0)
                 .build();
         farRedSample = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositFarYellowSample), new Point(fullAxisTraversalHeadingChange))))
@@ -115,12 +126,15 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
                 .build();
-        specimenCycle = follower.pathBuilder()
+        specimenCycleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearRedSample), new Point(getFromHumanPlayer))))
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(1,methods::grapSpecimen)
+                .build();
+        specimenCycleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(getFromHumanPlayer), new Point(depositSpecimenFarSide))))
+                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setPathEndTimeoutConstraint(0)
                 .build();
     }
 
