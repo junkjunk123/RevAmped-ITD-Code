@@ -27,7 +27,7 @@ public class Intake {
 
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPowerFaster()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
-            int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
+            int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
             //delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
@@ -71,7 +71,7 @@ public class Intake {
     }
 
     public void fullExtend() {
-        extend(ITDConstants.HSLIDESMAX);
+        extend(ITDConstants.HSLIDES_MAX);
     }
 
     public void goDown() {
