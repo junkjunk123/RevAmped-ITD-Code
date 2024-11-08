@@ -17,7 +17,9 @@ public class HwVoltageSensor extends HwDevice {
         this.running = running;
     }
 
-    public void update(){
+    public void update() {
+        voltage = Double.parseDouble(null);
+
         if (running) {
             voltage = voltageSensor.getVoltage();
         }
@@ -34,4 +36,10 @@ public class HwVoltageSensor extends HwDevice {
     public double getVoltage() {
         return voltage;
     }
+
+    public double getVoltage(boolean setRunning) {
+        running = setRunning;
+        return voltage;
+    }
+
 }

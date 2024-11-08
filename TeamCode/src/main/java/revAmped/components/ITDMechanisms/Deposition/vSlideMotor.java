@@ -37,7 +37,7 @@ public class vSlideMotor {
         topMotor.runToPosition(position);
     }
 
-    public void runToInit() {
+    public void retract() {
         bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         bottomMotor.setPowerFaster(-1f);
@@ -50,6 +50,11 @@ public class vSlideMotor {
 
     public int getTargetPosition() {
         return (bottomMotor.getTargetPosition() + topMotor.getTargetPosition())/2;
+    }
+
+    public void setPower(float power) {
+        bottomMotor.setPowerFaster(power);
+        topMotor.setPowerFaster(power);
     }
 
     public void update() {

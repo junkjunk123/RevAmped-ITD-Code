@@ -336,6 +336,7 @@ public class ITDTester extends LinearOpMode {
 
             telemetry.addData("Back", "LeftStick");
             telemetry.addData("colorSensor Color Output",robot.colorSensor.detectionColorToString());
+            telemetry.addData("depoVoltageSensor",robot.depoArmVoltageSensor.getVoltage());
             telemetry.update();
         }
     }
