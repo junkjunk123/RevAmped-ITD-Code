@@ -31,6 +31,6 @@ public class Deposition {
 
     private void basketDepositionHigh() {
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_BASKET_DEPOSIT);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TI);
+        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_BASKET);
     }
 }
