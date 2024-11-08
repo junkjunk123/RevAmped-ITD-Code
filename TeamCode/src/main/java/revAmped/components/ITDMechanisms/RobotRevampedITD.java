@@ -41,6 +41,8 @@ public class RobotRevampedITD {
     public final HwSwitch hSwitch;
     public final HwSwitch vSwitch;
 
+    public final HwServo VHStage1; //Right
+    public final HwServo VHStage2; //Left
     public final HwServo depoArm; //Primary arm motion - changes between basket and specimen position
     public final HwServo depoTilt; //Up and down motion
     public final HwServo depoWrist; //Side to side motion
