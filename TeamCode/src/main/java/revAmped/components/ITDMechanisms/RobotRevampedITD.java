@@ -16,10 +16,10 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
-import revAmped.components.Hardware.DoorServo;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
@@ -36,8 +36,15 @@ public class RobotRevampedITD {
 
     public final HwMotor intake;
     public final HwMotor hslides;
+    public final vSlideMotor vslides;
 
     public final HwSwitch hSwitch;
+    public final HwSwitch vSwitch;
+
+    public final HwServo depoArm; //Primary arm motion - changes between basket and specimen position
+    public final HwServo depoTilt; //Up and down motion
+    public final HwServo depoWrist; //Side to side motion
+    public final HwServo depoClaw;
 
     public final ITDColorSensor colorSensor;
 
@@ -147,15 +154,54 @@ public class RobotRevampedITD {
         }
         this.hslides = hslides;
 
+        vSlideMotor vslides = null;
+        try {
+            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
+        } catch (Exception e) {
+            numberMissing++;
+        }
+        this.vslides = vslides;
+
+        HwSwitch vSwitch = null;
+        try {
+            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false,false);
+        } catch (Exception e) {
+            RobotLog.e("missing: vSwitch" + e.getMessage());
+            telemetry.addLine("missing: vSwitch");
+            numberMissing++;
+        }
+        this.vSwitch = vSwitch;
+
         HwSwitch hSwitch = null;
         try {
             hSwitch = new HwSwitch(hardwareMap,
                     "hSwitch", true, true, false);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
+            telemetry.addLine("missing: hswitch");
             numberMissing++;
         }
         this.hSwitch = hSwitch;
+
+        HwServo depoClaw = null;
+        try {
+            depoClaw = new HwServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
+        } catch (Exception e) {
+            RobotLog.e("missing: depoClaw" + e.getMessage());
+            telemetry.addLine("missing: depoClaw");
+            numberMissing++;
+        }
+        this.depoClaw = depoClaw;
+
+        HwServo depoArm = null;
+        try {
+            depoArm = new HwServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_REST);
+        } catch (Exception e) {
+            RobotLog.e("missing: depoArm" + e.getMessage());
+            telemetry.addLine("missing: depoArm");
+            numberMissing++;
+        }
+        this.depoArm = depoArm;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
@@ -237,9 +283,7 @@ public class RobotRevampedITD {
         this.allianceColor = allianceColor;
     }
 
-    public void teleopInit() {
-
-    }
+    public void teleopInit() {}
 
     public void update() {
         for (HwServo servo : servos) {
@@ -250,6 +294,9 @@ public class RobotRevampedITD {
         intake.update();
         hslides.update();
         hSwitch.update();
+        vSwitch.update();
+        vslides.update();
+        hslides.update();
 
         clearBulkCache();
     }

@@ -7,7 +7,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
-import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.purepursuit.util.Range;
 
 public class AutonomousRobotMethods {
@@ -20,11 +19,11 @@ public class AutonomousRobotMethods {
     }
 
     public void intakePresetSample() {
-        intakePresetSample(ITDConstants.HSLIDESMAX);
+        intakePresetSample(ITDConstants.HSLIDES_MAX);
     }
 
     public void intakePresetSample(int position) {
-        int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDESMAX);
+        int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
         robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
         delays.add(new Delay(200,() -> robot.hslides.runToPosition(finalPosition)));
