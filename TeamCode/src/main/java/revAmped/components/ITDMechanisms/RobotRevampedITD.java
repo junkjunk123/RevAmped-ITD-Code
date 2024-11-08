@@ -185,6 +185,7 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
+
         HwServo depoClaw = null;
         try {
             depoClaw = new HwServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
@@ -194,6 +195,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.depoClaw = depoClaw;
+        servos.add(this.depoClaw);
 
         HwServo depoArm = null;
         try {
@@ -204,6 +206,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.depoArm = depoArm;
+        servos.add(this.depoArm);
 
         HwServo depoTilt = null;
         try {
@@ -214,16 +217,41 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.depoTilt = depoTilt;
+        servos.add(this.depoTilt);
 
         HwServo depoWrist = null;
         try{
-            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_REST);
+            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.VHSLIDE_STAGE1_REST);
         } catch(Exception e){
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
             numberMissing++;
         }
         this.depoWrist = depoWrist;
+        servos.add(this.depoWrist);
+
+        HwServo VHStage1 = null;
+        try {
+            VHStage1 = new HwServo(hardwareMap, "VHStage1", ITDConstants.VHSLIDE_STAGE2_REST);
+        } catch (Exception e) {
+            RobotLog.e("missing: VHStage1" + e.getMessage());
+            telemetry.addLine("missing : VHStage1");
+            numberMissing++;
+        }
+        this.VHStage1 = VHStage1;
+        servos.add(this.VHStage1);
+
+        HwServo VHStage2 = null;
+        try {
+            VHStage2 = new HwServo(hardwareMap, "VHStage2", ITDConstants.DEPO_TILT_REST);
+        } catch (Exception e) {
+            RobotLog.e("missing: VHStage2" + e.getMessage());
+            telemetry.addLine("missing : VHStage2");
+            numberMissing++;
+        }
+        this.VHStage2 = VHStage2;
+
+        servos.add(this.VHStage2);
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
