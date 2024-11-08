@@ -2,7 +2,6 @@ package revAmped.components.ITDMechanisms;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -19,6 +18,9 @@ import java.util.List;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwUltrasonicSensor;
+import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.Hardware.HwVoltageSensor2;
 import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
@@ -50,8 +52,10 @@ public class RobotRevampedITD {
 
     public final ITDColorSensor colorSensor;
 
-    public final AnalogInput leftDistanceSensor;
-    public final AnalogInput rightDistanceSensor;
+    public final HwUltrasonicSensor leftDistanceSensor;
+    public final HwUltrasonicSensor rightDistanceSensor;
+
+    public final HwVoltageSensor2 depoArmVoltageSensor;
 
     public SampleMecanumDrive drive;
 
@@ -126,66 +130,6 @@ public class RobotRevampedITD {
         this.hslideLock = hslideLock;
         servos.add(this.hslideLock);
 
-        HwMotor intake = null;
-        try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: intake" + e.getMessage());
-            telemetry.addLine("missing: intake");
-            numberMissing++;
-        }
-        this.intake = intake;
-
-        ITDColorSensor colorSensor = null;
-        try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
-        } catch (Exception e) {
-            RobotLog.e("missing: colorSensor" + e.getMessage());
-            telemetry.addLine("missing: colorSensor");
-            numberMissing++;
-        }
-        this.colorSensor = colorSensor;
-
-        HwMotor hslides = null;
-        try {
-            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-        vSlideMotor vslides = null;
-        try {
-            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            numberMissing++;
-        }
-        this.vslides = vslides;
-
-        HwSwitch vSwitch = null;
-        try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false,false);
-        } catch (Exception e) {
-            RobotLog.e("missing: vSwitch" + e.getMessage());
-            telemetry.addLine("missing: vSwitch");
-            numberMissing++;
-        }
-        this.vSwitch = vSwitch;
-
-        HwSwitch hSwitch = null;
-        try {
-            hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: hSwitch" + e.getMessage());
-            telemetry.addLine("missing: hswitch");
-            numberMissing++;
-        }
-        this.hSwitch = hSwitch;
-
-
         HwServo depoClaw = null;
         try {
             depoClaw = new HwServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
@@ -250,8 +194,76 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.VHStage2 = VHStage2;
-
         servos.add(this.VHStage2);
+
+        HwMotor intake = null;
+        try {
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+        } catch (Exception e) {
+            RobotLog.e("missing: intake" + e.getMessage());
+            telemetry.addLine("missing: intake");
+            numberMissing++;
+        }
+        this.intake = intake;
+
+        ITDColorSensor colorSensor = null;
+        try {
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+        } catch (Exception e) {
+            RobotLog.e("missing: colorSensor" + e.getMessage());
+            telemetry.addLine("missing: colorSensor");
+            numberMissing++;
+        }
+        this.colorSensor = colorSensor;
+
+        HwMotor hslides = null;
+        try {
+            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
+        } catch (Exception e) {
+            RobotLog.e("missing: hslides" + e.getMessage());
+            telemetry.addLine("missing: hslides");
+            numberMissing++;
+        }
+        this.hslides = hslides;
+
+        vSlideMotor vslides = null;
+        try {
+            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
+        } catch (Exception e) {
+            numberMissing++;
+        }
+        this.vslides = vslides;
+
+        HwSwitch vSwitch = null;
+        try {
+            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false,false);
+        } catch (Exception e) {
+            RobotLog.e("missing: vSwitch" + e.getMessage());
+            telemetry.addLine("missing: vSwitch");
+            numberMissing++;
+        }
+        this.vSwitch = vSwitch;
+
+        HwSwitch hSwitch = null;
+        try {
+            hSwitch = new HwSwitch(hardwareMap,
+                    "hSwitch", true, true, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: hSwitch" + e.getMessage());
+            telemetry.addLine("missing: hswitch");
+            numberMissing++;
+        }
+        this.hSwitch = hSwitch;
+
+        HwVoltageSensor2 depoArmVoltageSensor = null;
+        try {
+            depoArmVoltageSensor = new HwVoltageSensor2(hardwareMap, "depoArmVoltageSensor");
+        } catch (Exception e) {
+            RobotLog.e("missing: depoArmVoltageSensor" + e.getMessage());
+            telemetry.addLine("missing: depoArmVoltageSensor");
+            numberMissing++;
+        }
+        this.depoArmVoltageSensor = depoArmVoltageSensor;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;

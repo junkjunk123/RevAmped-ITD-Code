@@ -56,7 +56,7 @@ public class ITDTeleOp extends OpMode {
         // The 3rd parameter changes the minimum the joystick should move in order to count.
         // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
         // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), ITDConstants.SLOW_MULT, 0.15f, (float) Math.tan(Math.toRadians(15)), 0.8f);
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 0.8f);
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_up.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
