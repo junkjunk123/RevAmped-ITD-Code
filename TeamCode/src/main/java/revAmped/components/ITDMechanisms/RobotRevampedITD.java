@@ -203,6 +203,26 @@ public class RobotRevampedITD {
         }
         this.depoArm = depoArm;
 
+        HwServo depoTilt = null;
+        try {
+            depoTilt = new HwServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_REST);
+        } catch (Exception e) {
+            RobotLog.e("missing: depoTilt" + e.getMessage());
+            telemetry.addLine("missing : depoArm");
+            numberMissing++;
+        }
+        this.depoTilt = depoTilt;
+
+        HwServo depoWrist = null;
+        try{
+            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_REST);
+        } catch(Exception e){
+            RobotLog.e("missing: depoWrist" + e.getMessage());
+            telemetry.addLine("missing : depoWrist");
+            numberMissing++;
+        }
+        this.depoWrist = depoWrist;
+
         leftDistanceSensor = null;
         rightDistanceSensor = null;
 
