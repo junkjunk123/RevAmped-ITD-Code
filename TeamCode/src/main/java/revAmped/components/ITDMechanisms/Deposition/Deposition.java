@@ -135,6 +135,13 @@ public class Deposition {
         }));
     }
 
+    public void ClawToggle() {
+        if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_OPEN) {
+            robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_CLOSED);
+        } else {
+            robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        }
+    }
     public void collapse() {
         if (specimen) {
             collapseFromRungDeposit();
@@ -154,6 +161,19 @@ public class Deposition {
             robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
         }
     }
-
+    public void JoystickToWristPosition(float x, float y){
+        if (y>0.75){
+            setWristPosition(Deposition.WristPosition.PERPENDICULAR);
+        }
+        if (y<-0.75) {
+            setWristPosition(Deposition.WristPosition.REST);
+        }
+        if (x>0.75){
+            setWristPosition(Deposition.WristPosition.RIGHT);
+        }
+        if (y<-0.75){
+            setWristPosition(Deposition.WristPosition.LEFT);
+        }
+    }
     public void update(){}
 }
