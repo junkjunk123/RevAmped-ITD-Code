@@ -52,7 +52,9 @@ public class ITDTeleOp extends OpMode {
         gamepad_2.update();
         delays.update();
         intake.update();
+        depo.update();
         telemetry.update();
+
 
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.
@@ -71,11 +73,27 @@ public class ITDTeleOp extends OpMode {
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
 
+        //Wrist
+        depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);
+
         //Intake Goes Down
         if (gamepad_2.b.isPress()) {intake.intakeDown();}
 
-        //Transfer
-        if (gamepad_2.y.isPress()) {intake.transfer();}
+        //High Basket Drop Depo
+        if (gamepad_2.dpad_up.isPress()) {depo.highBasketDepo();}
+
+        //Low Basket Drop Depo
+        if (gamepad_2.dpad_right.isPress()) {depo.lowBasketDepo();}
+
+        //Claw
+        if (gamepad_2.a.isPress()) {depo.ClawToggle();}
+
+        //High Rung Extend
+        if (gamepad_2.dpad_down.isPress()) {depo.specimenDepo();}
+
+        //Transfer/Collapse
+        if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.transfer();}
+        else if (gamepad_2.y.isPress()) {depo.collapse();}
 
         //Hslides Finetune Upwards
         if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
