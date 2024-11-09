@@ -166,23 +166,30 @@ public class Deposition {
             robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
         }
     }
+
     public void JoystickToWristPosition(float x, float y){
-        if (y>0.75){
+        if (y >= 0.85f) {
             setWristPosition(Deposition.WristPosition.PERPENDICULAR);
-        }
-        if (y<-0.75) {
+        } else if (y <= -0.85f) {
             setWristPosition(Deposition.WristPosition.REST);
-        }
-        if (x>0.75){
+        } else if (x <= -0.85f) {
             setWristPosition(Deposition.WristPosition.RIGHT);
-        }
-        if (y<-0.75){
+        } if (x >= 0.75f){
             setWristPosition(Deposition.WristPosition.LEFT);
         }
     }
 
     public boolean isSpecimen() {
         return specimen;
+    }
+
+    public void giveToHumanPlayer() {
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+        delays.add(new Delay(200, () -> {
+            retractVHSlides();
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM + 50);
+            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, () -> robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF)));
+        }));
     }
 
     public void update(){}

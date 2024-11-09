@@ -157,7 +157,7 @@ public class AutonomousRobotMethods {
     }
 
     private void dropOff() {
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_LOW_BASKET);
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
         delays.add(new Delay(200,() -> robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN)));
     }
 
