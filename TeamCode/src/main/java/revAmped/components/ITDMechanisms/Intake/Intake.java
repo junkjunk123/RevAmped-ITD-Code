@@ -155,10 +155,9 @@ public class Intake {
     }
 
     public void trapdoorToggle() {
-        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        } else {
+        } else if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_CLOSED){
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
         }
     }

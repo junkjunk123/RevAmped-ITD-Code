@@ -145,6 +145,8 @@ public class Follower {
     public static boolean useHeading = true;
     public static boolean useDrive = true;
 
+    private boolean wasBusy = false;
+
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -366,6 +368,7 @@ public class Follower {
     public void holdPoint(BezierPoint point, double heading) {
         breakFollowing();
         holdingPosition = true;
+        wasBusy = isBusy;
         isBusy = false;
         followingPathChain = false;
         currentPath = new Path(point);
@@ -382,6 +385,7 @@ public class Follower {
     public void followPath(Path path, boolean holdEnd) {
         breakFollowing();
         holdPositionAtEnd = holdEnd;
+        wasBusy = isBusy;
         isBusy = true;
         followingPathChain = false;
         currentPath = path;
@@ -408,6 +412,7 @@ public class Follower {
         holdPositionAtEnd = holdEnd;
         pathStartTimes = new long[pathChain.size()];
         pathStartTimes[0] = System.currentTimeMillis();
+        wasBusy = isBusy;
         isBusy = true;
         followingPathChain = true;
         chainIndex = 0;
@@ -475,6 +480,7 @@ public class Follower {
                             // Not at last path, keep going
                             breakFollowing();
                             pathStartTimes[chainIndex] = System.currentTimeMillis();
+                            wasBusy = isBusy;
                             isBusy = true;
                             followingPathChain = true;
                             chainIndex++;
@@ -610,6 +616,7 @@ public class Follower {
     public void breakFollowing() {
         teleopDrive = false;
         holdingPosition = false;
+        wasBusy = isBusy;
         isBusy = false;
         reachedParametricPathEnd = false;
         secondaryDrivePIDF.reset();
@@ -662,6 +669,10 @@ public class Follower {
      */
     public boolean isBusy() {
         return isBusy;
+    }
+
+    public boolean justNotBusy() {
+        return !isBusy && wasBusy;
     }
 
     /**

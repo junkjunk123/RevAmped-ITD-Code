@@ -79,6 +79,7 @@ public class Deposition {
     }
 
     public void specimenTransfer() {
+        robot.vslides.runToPosition(robot.vslides.getAveragedPosition() + 25);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
@@ -115,12 +116,12 @@ public class Deposition {
     private void collapseFromRungDeposit() {
         specimen = false;
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-        robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-        delays.add(new Delay(() -> robot.depoArmVoltageSensor.getVoltage() <= ITDConstants.ARM_VOLTAGE_THRESHOLD_SPECIMEN_DEPO_COLLAPSE, () -> {
-            VHSlidesInit();
-            retractVSlides();
+        VHSlidesInit();
+        delays.add(new Delay(300,() -> {
+            robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
+            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
+            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
+            delays.add(new Delay(() -> robot.depoArmVoltageSensor.getVoltage() <= ITDConstants.ARM_VOLTAGE_THRESHOLD_SPECIMEN_DEPO_COLLAPSE, this::retractVSlides));
         }));
     }
 
