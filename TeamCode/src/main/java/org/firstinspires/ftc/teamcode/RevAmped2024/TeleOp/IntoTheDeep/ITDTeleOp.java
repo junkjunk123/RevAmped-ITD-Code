@@ -55,7 +55,6 @@ public class ITDTeleOp extends OpMode {
         depo.update();
         telemetry.update();
 
-
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -89,7 +88,8 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.a.isPress()) {depo.clawToggle();}
 
         //Specimen Deposit
-        if (gamepad_2.dpad_down.isPress()) {depo.specimenDepo(true);}
+        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenDepo(true);}
+        else if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.giveToHumanPlayer();}
         if (gamepad_2.dpad_left.isPress()) {depo.specimenDepo(false);}
 
         //Specimen Intake
