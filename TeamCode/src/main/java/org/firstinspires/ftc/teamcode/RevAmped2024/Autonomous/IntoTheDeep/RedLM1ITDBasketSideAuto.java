@@ -5,13 +5,16 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 
+import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
@@ -21,8 +24,6 @@ import revAmped.linear.util.SelectLinear;
 public class RedLM1ITDBasketSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
-
-    private SelectLinear autoSelector;
     private boolean cycling = false;
 
     ElapsedTime overallTimer = new ElapsedTime();
@@ -33,32 +34,30 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
     PathChain initialSpecimenDeposit, nearYellowSampleIntake, nearYellowSampleDepo, farYellowSampleIntake,
             farYellowSampleDepo, middleYellowSampleIntake, middleYellowSampleDepo, farRedSample, middleRedSample,
-            nearRedSample, specimenCycleIntake, specimenCycleDepo;
+            nearRedSample, specimenCycleIntake, specimenCycleDepo, park_from_submersible;
 
     public enum AutoState {
-        SPECIMEN_SCORE,
-        FIRST_SAMPLE_INTAKE,
-        FIRST_SAMPLE_DEPO,
-        SECOND_SAMPLE_INTAKE,
-        SECOND_SAMPLE_DEPO,
-        THIRD_SAMPLE_INTAKE,
-        THIRD_SAMPLE_DEPO,
-        FOURTH_SAMPLE_INTAKE,
-        FOURTH_SAMPLE_TO_SPECIMEN,
-        FIFTH_SAMPLE_INTAKE,
-        FIFTH_SAMPLE_TO_SPECIMEN,
-        SIXTH_SAMPLE_INTAKE,
-        SIXTH_SAMPLE_TO_SPECIMEN,
-        SUBMERSIBLE_CYCLE_INTAKE_WITHOUT_WEBCAM,
-        SUBMERSIBLE_CYCLE_INTAKE_WITH_WEBCAM,
-        SUBMERSIBLE_CYCLE_DEPO,
+        NONE,
+        START,
+        INITIAL_SPECIMEN_SCORE,
+        NEAR_YELLOW_SAMPLE_INTAKE,
+        NEAR_YELLOW_SAMPLE_DEPO,
+        MIDDLE_YELLOW_SAMPLE_INTAKE,
+        MIDDLE_YELLOW_SAMPLE_DEPO,
+        FAR_YELLOW_SAMPLE_INTAKE,
+        FAR_YELLOW_SAMPLE_DEPO,
+        NEAR_RED_SAMPLE,
+        MIDDLE_RED_SAMPLE,
+        FAR_RED_SAMPLE,
+        INTAKE_SPECIMEN,
+        DEPOSIT_SPECIMEN,
         PARK;
     }
 
-    private AutoState state = AutoState.SPECIMEN_SCORE;
+    private AutoState state = AutoState.INITIAL_SPECIMEN_SCORE;
 
     public void buildPaths() {
-        Pose startPose = new Pose(8,85,0);
+        Pose startPose = new Pose(144-8,144-85,180);
         Pose depositSpecimenBasketSide = new Pose(144-20.5,144-85,Math.toRadians(180));
         Pose depositSpecimenFarSide = new Pose(144-20.5,144-57,Math.toRadians(180));
         Pose intakeNearYellowSample = new Pose(144-20.5, 144-121, Math.toRadians(180));
@@ -72,6 +71,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
         Pose intakeMiddleRedSample = new Pose(144-21,144-12.75,Math.toRadians(180));
         Pose intakeNearRedSample = new Pose(144-21,144-24,Math.toRadians(180));
         Pose getFromHumanPlayer = new Pose(144-21,144-24,Math.toRadians(180));
+        Pose park = new Pose(97, 121, Math.toRadians(180));
 
         initialSpecimenDeposit = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(startPose), new Point(depositSpecimenBasketSide))))
@@ -136,6 +136,11 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 .setConstantHeadingInterpolation(Math.toRadians(180))
                 .setPathEndTimeoutConstraint(0)
                 .build();
+        park_from_submersible = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(intakeNearRedSample), new Point(park))))
+                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setPathEndTimeoutConstraint(0)
+                .build();
     }
 
     @Override
@@ -150,6 +155,8 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
         robot.setBulkReadManual();
 
+        buildPaths();
+
         telemetry.addData("Cycling",cycling);
         telemetry.update();
 
@@ -159,31 +166,203 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             robot.clearBulkCache();
+            methods.update();
             follower.update();
 
             switch (state) {
-                case SPECIMEN_SCORE:
-                    state = AutoState.SUBMERSIBLE_CYCLE_DEPO;
+                case START:
+                    follower.followPath(initialSpecimenDeposit);
+                    state = AutoState.INITIAL_SPECIMEN_SCORE;
+                case INITIAL_SPECIMEN_SCORE:
+                    methods.specimenDepo();
+
+                    if (!follower.isBusy()) {
+                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        waitTimer1.reset();
+                        follower.followPath(nearYellowSampleIntake);
+                        state = AutoState.NEAR_YELLOW_SAMPLE_INTAKE;
+                    }
+
                     break;
-                case SUBMERSIBLE_CYCLE_DEPO:
+                case NEAR_YELLOW_SAMPLE_INTAKE:
+                    if (follower.justNotBusy()) {
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.basketDepo();
+                                    follower.followPath(nearYellowSampleDepo);
+                                    state = AutoState.NEAR_YELLOW_SAMPLE_DEPO;
+                                }))));
+                    }
+
                     break;
-                case FIRST_SAMPLE_INTAKE:
+                case NEAR_YELLOW_SAMPLE_DEPO:
+                    if (follower.justNotBusy()) {
+                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        waitTimer1.reset();
+                    }
+
+                    if (!follower.isBusy()) {
+                        if (waitTimer1.milliseconds() >= 200) {
+                            methods.collapseFromBasketDeposit();
+                            follower.followPath(middleYellowSampleIntake);
+                            state = AutoState.MIDDLE_YELLOW_SAMPLE_INTAKE;
+                        }
+                    }
+
                     break;
-                case FIRST_SAMPLE_DEPO:
+                case MIDDLE_YELLOW_SAMPLE_INTAKE:
+                    if (follower.justNotBusy()) {
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.basketDepo();
+                                    follower.followPath(middleYellowSampleDepo);
+                                    state = AutoState.MIDDLE_YELLOW_SAMPLE_DEPO;
+                                }))));
+                    }
+
                     break;
-                case SECOND_SAMPLE_INTAKE:
+                case MIDDLE_YELLOW_SAMPLE_DEPO:
+                    if (follower.justNotBusy()) {
+                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        waitTimer1.reset();
+                    }
+
+                    if (!follower.isBusy()) {
+                        if (waitTimer1.milliseconds() >= 200) {
+                            follower.followPath(farYellowSampleIntake);
+                            methods.collapseFromBasketDeposit();
+                            state = AutoState.FAR_YELLOW_SAMPLE_INTAKE;
+                        }
+                    }
+
                     break;
-                case SECOND_SAMPLE_DEPO:
+                case FAR_YELLOW_SAMPLE_INTAKE:
+                    if (follower.justNotBusy()) {
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.basketDepo();
+                                    follower.followPath(farYellowSampleDepo);
+                                    state = AutoState.FAR_YELLOW_SAMPLE_DEPO;
+                                }))));
+                    }
+
                     break;
-                case THIRD_SAMPLE_INTAKE:
+                case FAR_YELLOW_SAMPLE_DEPO:
+                    if (follower.justNotBusy()) {
+                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        waitTimer1.reset();
+                    }
+
+                    if (!follower.isBusy()) {
+                        if (waitTimer1.milliseconds() >= 200) {
+                            follower.followPath(farRedSample);
+                            methods.collapseFromBasketDeposit();
+                            state = AutoState.FAR_RED_SAMPLE;
+                        }
+                    }
+
                     break;
-                case THIRD_SAMPLE_DEPO:
+
+                case FAR_RED_SAMPLE:
+                    if (follower.justNotBusy()) {
+                        waitTimer1.reset();
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.giveToHumanPlayer();
+                                    delays.add(new Delay(200, () -> {
+                                        methods.collapseFromBasketDeposit();
+                                        follower.followPath(middleRedSample);
+                                        state = AutoState.MIDDLE_RED_SAMPLE;
+                                    }));
+                                }))));
+                    }
+
+                    break;
+                case MIDDLE_RED_SAMPLE:
+                    if (follower.justNotBusy()) {
+                        waitTimer1.reset();
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.giveToHumanPlayer();
+                                    delays.add(new Delay(200, () -> {
+                                        methods.collapseFromBasketDeposit();
+                                        state = AutoState.PARK;
+                                    }));
+                                }))));
+                    }
+
+                    break;
+                case NEAR_RED_SAMPLE:
+                    if (follower.justNotBusy()) {
+                        waitTimer1.reset();
+                        methods.intakePresetSample();
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                                delays.add(new Delay(200,() -> {
+                                    methods.giveToHumanPlayer();
+                                    delays.add(new Delay(200, () -> {
+                                        methods.collapseFromBasketDeposit();
+
+                                        if (nextSpecimenCycle(overallTimer.milliseconds())) {
+                                            follower.followPath(specimenCycleIntake);
+                                            state = AutoState.INTAKE_SPECIMEN;
+                                        } else {
+                                            state = AutoState.PARK;
+                                        }
+                                    }));
+                                }))));
+                    }
+
+                    break;
+
+                case INTAKE_SPECIMEN:
+                    methods.specimenIntake();
+
+                    if (follower.justNotBusy()) {
+                        waitTimer1.reset();
+                    }
+
+                    if (!follower.isBusy()) {
+                        if (waitTimer1.milliseconds() >= 400) {
+                            methods.specimenTransfer();
+                            follower.followPath(specimenCycleDepo);
+                            state = AutoState.DEPOSIT_SPECIMEN;
+                        } else if (waitTimer1.milliseconds() >= 100) {
+                            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
+                        }
+                    }
+
+                    break;
+                case DEPOSIT_SPECIMEN:
+                    methods.specimenDepo();
+
+                    if (!follower.isBusy()) {
+                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        if (nextSpecimenCycle(overallTimer.milliseconds())) {
+                            follower.followPath(specimenCycleIntake);
+                            state = AutoState.INTAKE_SPECIMEN;
+                        } else {
+                            follower.followPath(park_from_submersible);
+                            state = AutoState.PARK;
+                        }
+                    }
+
                     break;
                 case PARK:
-                    if (follower.atParametricEnd()) {
-                        robot.prepareForTeleOp(follower.getPose());
-                    }
+                    robot.prepareForTeleOp();
             }
         }
+    }
+
+    public boolean nextSpecimenCycle(double milliseconds) {
+        if (milliseconds <= 2600) {
+            return true;
+        }
+
+        return false;
     }
 }
