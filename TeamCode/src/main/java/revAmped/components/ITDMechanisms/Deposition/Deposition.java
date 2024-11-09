@@ -94,10 +94,13 @@ public class Deposition {
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_RUNG);
     }
 
-    public void specimenDepo() {
+    public void specimenDepo(boolean useVHSlides) {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
-        robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_SPECIMEN_DEPO);
-        robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO);
+
+        if (useVHSlides) {
+            robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_SPECIMEN_DEPO);
+            robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO);
+        }
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() >= ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, this::specimenDepositArmExtension));
     }
 
@@ -136,13 +139,14 @@ public class Deposition {
         }));
     }
 
-    public void ClawToggle() {
+    public void clawToggle() {
         if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_OPEN) {
             robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_CLOSED);
-        } else {
+        } else if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_CLOSED){
             robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
         }
     }
+
     public void collapse() {
         if (specimen) {
             collapseFromRungDeposit();
@@ -176,5 +180,10 @@ public class Deposition {
             setWristPosition(Deposition.WristPosition.LEFT);
         }
     }
+
+    public boolean isSpecimen() {
+        return specimen;
+    }
+
     public void update(){}
 }

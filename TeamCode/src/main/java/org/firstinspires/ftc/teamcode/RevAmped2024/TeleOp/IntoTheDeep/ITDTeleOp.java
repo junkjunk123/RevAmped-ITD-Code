@@ -85,14 +85,19 @@ public class ITDTeleOp extends OpMode {
         //Low Basket Drop Depo
         if (gamepad_2.dpad_right.isPress()) {depo.lowBasketDepo();}
 
-        //Claw
-        if (gamepad_2.a.isPress()) {depo.ClawToggle();}
+        //Toggle Claw
+        if (gamepad_2.a.isPress()) {depo.clawToggle();}
 
-        //High Rung Extend
-        if (gamepad_2.dpad_down.isPress()) {depo.specimenDepo();}
+        //Specimen Deposit
+        if (gamepad_2.dpad_down.isPress()) {depo.specimenDepo(true);}
+        if (gamepad_2.dpad_left.isPress()) {depo.specimenDepo(false);}
+
+        //Specimen Intake
+        if (gamepad_2.x.isPress()) {depo.specimenIntake();}
 
         //Transfer/Collapse
         if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.transfer();}
+        else if (gamepad_2.y.isPress() && depo.isSpecimen() && robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_SPECIMEN_INTAKE) {depo.specimenTransfer();}
         else if (gamepad_2.y.isPress()) {depo.collapse();}
 
         //Hslides Finetune Upwards
