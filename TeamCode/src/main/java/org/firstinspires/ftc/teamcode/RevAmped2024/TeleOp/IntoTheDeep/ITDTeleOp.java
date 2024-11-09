@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
 import revAmped.components.Delays.DelayManager;
+import revAmped.components.ITDMechanisms.Deposition.Deposition;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 public class ITDTeleOp extends OpMode {
     private RobotRevampedITD robot;
     private Intake intake;
+    private Deposition depo;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private DelayManager delays;
@@ -34,6 +36,7 @@ public class ITDTeleOp extends OpMode {
         robot.setBulkReadManual();
         robot.teleopInit();
         intake = new Intake(robot,delays,gamepad_1,gamepad_2);
+        depo = new Deposition(robot,delays,gamepad_1,gamepad_2);
 
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         robot.hslides.resetPosition();

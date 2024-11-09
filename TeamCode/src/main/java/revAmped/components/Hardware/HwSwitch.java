@@ -47,6 +47,7 @@ public class HwSwitch
             analog = hardwareMap.get(AnalogInput.class, switchName);
         }
 
+        on = startOn;
         isTouching = isTouch();
     }
 
@@ -66,7 +67,7 @@ public class HwSwitch
             if (flipped) {
                 return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
             } else {
-                return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
+                return (analog.getVoltage() / analog.getMaxVoltage() < 0.99);
             }
         }
     }

@@ -352,8 +352,6 @@ public class ITDTester extends LinearOpMode {
                 break;
             }
 
-            robot.hSwitch.setRunning(true);
-
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
             telemetry.addData("hswitch",robot.hSwitch.isTouch());
 

@@ -18,6 +18,7 @@ import java.util.List;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwSwitch2;
 import revAmped.components.Hardware.HwUltrasonicSensor;
 import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.Hardware.HwVoltageSensor2;
@@ -40,8 +41,8 @@ public class RobotRevampedITD {
     public final HwMotor hslides;
     public final vSlideMotor vslides;
 
-    public final HwSwitch hSwitch;
-    public final HwSwitch vSwitch;
+    public final HwSwitch2 hSwitch;
+    public final HwSwitch2 vSwitch;
 
     public final HwServo VHStage1; //Right
     public final HwServo VHStage2; //Left
@@ -86,6 +87,7 @@ public class RobotRevampedITD {
         drive = new SampleMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
+
         /*
         try {
             webcam = hardwareMap.get(ITDWebcam.class,"webcam");
@@ -198,7 +200,7 @@ public class RobotRevampedITD {
 
         HwMotor intake = null;
         try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         } catch (Exception e) {
             RobotLog.e("missing: intake" + e.getMessage());
             telemetry.addLine("missing: intake");
@@ -234,9 +236,9 @@ public class RobotRevampedITD {
         }
         this.vslides = vslides;
 
-        HwSwitch vSwitch = null;
+        HwSwitch2 vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false,false);
+            vSwitch = new HwSwitch2(hardwareMap, "vswitch",true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -244,10 +246,10 @@ public class RobotRevampedITD {
         }
         this.vSwitch = vSwitch;
 
-        HwSwitch hSwitch = null;
+        HwSwitch2 hSwitch = null;
         try {
-            hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true, false);
+            hSwitch = new HwSwitch2(hardwareMap,
+                    "hSwitch", true, true);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             telemetry.addLine("missing: hswitch");
