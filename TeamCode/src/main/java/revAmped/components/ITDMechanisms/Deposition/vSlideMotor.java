@@ -11,6 +11,7 @@ import revAmped.components.Hardware.HwMotor;
 public class vSlideMotor {
     public final HwMotor bottomMotor;
     public final HwMotor topMotor;
+    public volatile int targetPosition = 0;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwMotor bottomMotor = null;
@@ -35,6 +36,11 @@ public class vSlideMotor {
     public void runToPosition(int position) {
         bottomMotor.runToPosition(position);
         topMotor.runToPosition(position);
+        targetPosition = position;
+    }
+
+    public void finetune(int change) {
+        runToPosition(targetPosition + change);
     }
 
     public void retract() {
@@ -42,6 +48,7 @@ public class vSlideMotor {
         topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         bottomMotor.setPowerFaster(-1f);
         topMotor.setPowerFaster(-1f);
+        targetPosition = 0;
     }
 
     public int getAveragedPosition() {
@@ -49,12 +56,12 @@ public class vSlideMotor {
     }
 
     public int getTargetPosition() {
-        return (bottomMotor.getTargetPosition() + topMotor.getTargetPosition())/2;
+        return targetPosition;
     }
 
-    public void setPower(float power) {
-        bottomMotor.setPowerFaster(power);
-        topMotor.setPowerFaster(power);
+    public void stop() {
+        bottomMotor.setPowerFaster(0f);
+        topMotor.setPowerFaster(0f);
     }
 
     public void update() {

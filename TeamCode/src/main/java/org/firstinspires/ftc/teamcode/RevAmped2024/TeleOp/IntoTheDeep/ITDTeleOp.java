@@ -25,7 +25,7 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void init() {
-        gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
+        gamepad_1 = new ITDRevAmpedGamepad(gamepad1, 0.3f);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
         delays = new DelayManager();
     }
@@ -84,13 +84,16 @@ public class ITDTeleOp extends OpMode {
         //Low Basket Drop Depo
         if (gamepad_2.dpad_right.isPress()) {depo.lowBasketDepo();}
 
+        //Vslide Finetune
+        if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));}
+
         //Toggle Claw
-        if (gamepad_2.a.isPress()) {depo.clawToggle();}
+        if (gamepad_1.left_trigger_button.isPress()) {depo.clawToggle();}
 
         //Specimen Deposit
-        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenDepo(true);}
-        else if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.giveToHumanPlayer();}
-        if (gamepad_2.dpad_left.isPress()) {depo.specimenDepo(false);}
+        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenDepo(false);}
+        else if (gamepad_2.dpad_down.isPress()) {depo.giveToHumanPlayer();}
+        if (gamepad_2.dpad_left.isPress()) {depo.specimenDepo(true);}
 
         //Specimen Intake
         if (gamepad_2.x.isPress()) {depo.specimenIntake();}
@@ -102,8 +105,6 @@ public class ITDTeleOp extends OpMode {
 
         //Hslides Finetune Upwards
         if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
-
-        //Hslides Finetune Downwards
         if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
 
         //Outtake
