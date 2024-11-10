@@ -56,8 +56,6 @@ public class RobotRevampedITD {
     public final HwUltrasonicSensor leftDistanceSensor;
     public final HwUltrasonicSensor rightDistanceSensor;
 
-    public final HwVoltageSensor2 depoArmVoltageSensor;
-
     public SampleMecanumDrive drive;
 
     public enum AllianceColor {
@@ -256,16 +254,6 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.hSwitch = hSwitch;
-
-        HwVoltageSensor2 depoArmVoltageSensor = null;
-        try {
-            depoArmVoltageSensor = new HwVoltageSensor2(hardwareMap, "depoArmVoltageSensor");
-        } catch (Exception e) {
-            RobotLog.e("missing: depoArmVoltageSensor" + e.getMessage());
-            telemetry.addLine("missing: depoArmVoltageSensor");
-            numberMissing++;
-        }
-        this.depoArmVoltageSensor = depoArmVoltageSensor;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
