@@ -177,6 +177,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                     if (!follower.isBusy()) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
                         waitTimer1.reset();
+                        delays.add(new Delay(200, () -> methods.collapseFromRungDeposit()));
                         follower.followPath(nearYellowSampleIntake);
                         state = AutoState.NEAR_YELLOW_SAMPLE_INTAKE;
                     }
@@ -341,9 +342,11 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                     if (!follower.isBusy()) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
                         if (nextSpecimenCycle(overallTimer.milliseconds())) {
+                            delays.add(new Delay(200, () -> methods.collapseFromRungDeposit()));
                             follower.followPath(specimenCycleIntake);
                             state = AutoState.INTAKE_SPECIMEN;
                         } else {
+                            delays.add(new Delay(200, () -> methods.collapseFromRungDeposit()));
                             follower.followPath(park_from_submersible);
                             state = AutoState.PARK;
                         }
