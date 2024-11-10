@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
@@ -28,6 +29,8 @@ public class ITDTeleOp extends OpMode {
     public void init() {
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1, 0.3f);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
+        gamepad_1.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
+        gamepad_2.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         delays = new DelayManager();
     }
 

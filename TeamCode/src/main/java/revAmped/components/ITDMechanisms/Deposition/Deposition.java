@@ -1,5 +1,7 @@
 package revAmped.components.ITDMechanisms.Deposition;
 
+import com.qualcomm.robotcore.hardware.Gamepad;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Delays.Delay;
@@ -155,6 +157,11 @@ public class Deposition {
             collapseFromRungDeposit();
         } else {
             collapseFromBasketDeposit();
+        }
+
+        if (gamepad1 != null && gamepad2 != null) {
+            gamepad1.setLED(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
+            gamepad2.setLED(0,0,0,Gamepad.LED_DURATION_CONTINUOUS);
         }
 
         robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
