@@ -56,7 +56,7 @@ public class AutonomousRobotMethods {
         robot.hslides.setPowerFaster(0f);
         robot.hslides.resetPosition();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
-        delays.add(new Delay(500,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
+        delays.add(new Delay(500,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT)));
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
     }
 

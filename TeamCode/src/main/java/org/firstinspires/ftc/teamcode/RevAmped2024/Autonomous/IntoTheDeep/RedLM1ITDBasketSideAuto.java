@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.Alli
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
@@ -18,7 +17,6 @@ import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.linear.util.SelectLinear;
 
 @Autonomous(name = "RedLM1ITDBasketSideAuto",group = "Game")
 public class RedLM1ITDBasketSideAuto extends LinearOpMode {
@@ -187,7 +185,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 case NEAR_YELLOW_SAMPLE_INTAKE:
                     if (follower.justNotBusy()) {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(nearYellowSampleDepo);
@@ -214,7 +212,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 case MIDDLE_YELLOW_SAMPLE_INTAKE:
                     if (follower.justNotBusy()) {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(middleYellowSampleDepo);
@@ -241,7 +239,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                 case FAR_YELLOW_SAMPLE_INTAKE:
                     if (follower.justNotBusy()) {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(farYellowSampleDepo);
@@ -270,7 +268,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
@@ -286,7 +284,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
@@ -301,7 +299,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_INIT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
