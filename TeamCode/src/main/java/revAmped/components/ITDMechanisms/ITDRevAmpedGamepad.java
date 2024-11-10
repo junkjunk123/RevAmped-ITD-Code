@@ -33,20 +33,20 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
 
     public void sendLEDS(ITDColorSensor.DetectionColor color) {
         if (color == ITDColorSensor.DetectionColor.Yellow) {
-            setLED(1,1,0,2500);
+            setLED(1,1,0,Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.Red) {
-            setLED(1,0,0,2500);
+            setLED(1,0,0,Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.Blue) {
-            setLED(0,0,1,2500);
+            setLED(0,0,1,Gamepad.LED_DURATION_CONTINUOUS);
         }
     }
 
     public void sendGamepadSignalsSampleDetection(boolean isAllianceSpecific) {
         rumble(0.5, 0.5, 500);
         if (isAllianceSpecific) {
-            setLED(0, 1, 0, 2500);
+            setLED(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
         } else {
-            setLED(1,1,0,2500);
+            setLED(1,1,0,Gamepad.LED_DURATION_CONTINUOUS);
         }
     }
 

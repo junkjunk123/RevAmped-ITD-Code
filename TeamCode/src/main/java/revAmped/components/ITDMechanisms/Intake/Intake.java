@@ -115,8 +115,8 @@ public class Intake {
             robot.colorSensor.setRunning(false);
 
             if (gamepad_1 != null && gamepad_2 != null) {
-                gamepad_1.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
-                gamepad_2.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+                gamepad_1.sendGamepadSignals(sampleColor);
+                gamepad_2.sendGamepadSignals(sampleColor);
             }
 
             delays.add(new Delay(500, this::transfer));
