@@ -68,4 +68,9 @@ public class vSlideMotor {
         bottomMotor.update();
         topMotor.update();
     }
+
+    public void resetPosition() {
+        bottomMotor.resetPosition();
+        topMotor.resetPosition();
+    }
 }

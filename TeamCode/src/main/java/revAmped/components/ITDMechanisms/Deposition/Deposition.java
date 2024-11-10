@@ -55,7 +55,7 @@ public class Deposition {
 
     public void retractVSlides() {
         robot.vslides.retract();
-        delays.add(new Delay(robot.vSwitch::isTouch, robot.vslides::stop));
+        delays.add(new Delay(robot.vSwitch::isTouch, () -> {robot.vslides.stop(); robot.vslides.resetPosition();}));
     }
 
     private void highBasketDepositionArmExtension() {
@@ -165,15 +165,18 @@ public class Deposition {
         }
     }
 
-    public void JoystickToWristPosition(float x, float y){
-        if (y >= 0.85f) {
-            setWristPosition(Deposition.WristPosition.PERPENDICULAR);
-        } else if (y <= -0.85f) {
-            setWristPosition(Deposition.WristPosition.REST);
-        } else if (x <= -0.85f) {
-            setWristPosition(Deposition.WristPosition.RIGHT);
-        } if (x >= 0.75f){
-            setWristPosition(Deposition.WristPosition.LEFT);
+    public void JoystickToWristPosition(float x, float y) {
+        if (robot.depoArm.getPosition() == ITDConstants.DEPO_ARM_REST) {
+            if (y >= 0.85f) {
+                setWristPosition(Deposition.WristPosition.PERPENDICULAR);
+            } else if (y <= -0.85f) {
+                setWristPosition(Deposition.WristPosition.REST);
+            } else if (x <= -0.85f) {
+                setWristPosition(Deposition.WristPosition.RIGHT);
+            }
+            if (x >= 0.75f) {
+                setWristPosition(Deposition.WristPosition.LEFT);
+            }
         }
     }
 
