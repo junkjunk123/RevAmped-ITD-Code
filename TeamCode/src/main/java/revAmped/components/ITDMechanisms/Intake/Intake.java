@@ -25,6 +25,11 @@ public class Intake {
         this.gamepad_2 = gamepad_2;
     }
 
+    public Intake(RobotRevampedITD robot, DelayManager delays) {
+        this.robot = robot;
+        this.delays = delays;
+    }
+
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPowerFaster()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
@@ -124,14 +129,18 @@ public class Intake {
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)) {
             outtake(0.5f);
             robot.colorSensor.setRunning(false);
-            gamepad_1.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
-            gamepad_2.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+
+            if (gamepad_1 != null && gamepad_2 != null) {
+                gamepad_1.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+                gamepad_2.sendGamepadSignalsSampleDetection(sampleColor != ITDColorSensor.DetectionColor.Yellow);
+            }
+
             delays.add(new Delay(500, this::transfer));
         }
     }
 
     public void update() {
-        if (robot.intake.isRunning() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
+        if (robot.intake.isRunning() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             robot.colorSensor.setRunning(true);
             checkSampleColor();
         }

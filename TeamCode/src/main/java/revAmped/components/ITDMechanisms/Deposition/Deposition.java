@@ -5,12 +5,20 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class Deposition {
     private final DelayManager delays;
     private final RobotRevampedITD robot;
     private boolean specimen = false;
+    ITDRevAmpedGamepad gamepad1;
+    ITDRevAmpedGamepad gamepad2;
+
+    public Deposition(RobotRevampedITD robot, DelayManager delays) {
+        this.robot = robot;
+        this.delays = delays;
+    }
 
     public enum WristPosition {
         LEFT,
@@ -19,9 +27,11 @@ public class Deposition {
         REST
     }
 
-    public Deposition(RobotRevampedITD robot, DelayManager delays, RevAmpedGamepad gamepad1, RevAmpedGamepad gamepad2) {
+    public Deposition(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         this.delays = delays;
         this.robot = robot;
+        this.gamepad1 = gamepad1;
+        this.gamepad2 = gamepad2;
     }
 
     public void highBasketDepo() {
@@ -116,7 +126,7 @@ public class Deposition {
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() >= ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, this::specimenIntakeArmExtension));
     }
 
-    private void collapseFromRungDeposit() {
+    public void collapseFromRungDeposit() {
         specimen = false;
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         VHSlidesInit();
@@ -128,7 +138,7 @@ public class Deposition {
         }));
     }
 
-    private void collapseFromBasketDeposit() {
+    public void collapseFromBasketDeposit() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_TILT_REST);
