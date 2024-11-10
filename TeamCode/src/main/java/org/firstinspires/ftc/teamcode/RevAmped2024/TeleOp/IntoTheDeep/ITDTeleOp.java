@@ -94,7 +94,7 @@ public class ITDTeleOp extends OpMode {
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));}
 
         //Toggle Claw
-        if (gamepad_1.left_trigger_button.isPress()) {depo.clawToggle();}
+        if (gamepad_2.a.isPress()) {depo.clawToggle();}
 
         //Specimen Deposit
         if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenDepo(false);}
@@ -122,8 +122,8 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.right_bumper.isReleased()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);}
 
         //Intake
-        if (gamepad_2.a.isTrue()) {robot.intake.setPowerFaster(1f);}
-        if (gamepad_2.a.isReleased()) {robot.intake.setPowerFaster(0f);}
+        if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
+        if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
     }
 
     public void stop() {
