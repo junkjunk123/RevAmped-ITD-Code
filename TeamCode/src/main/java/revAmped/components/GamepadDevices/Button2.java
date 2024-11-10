@@ -1,5 +1,7 @@
 package revAmped.components.GamepadDevices;
 
+import java.util.function.BooleanSupplier;
+
 public class Button2 {
     private volatile boolean button;
     private volatile boolean lastButton = false;

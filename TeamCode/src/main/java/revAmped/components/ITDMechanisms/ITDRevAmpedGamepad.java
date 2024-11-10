@@ -7,8 +7,19 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 
 public class ITDRevAmpedGamepad extends RevAmpedGamepad {
+    public Button2 left_trigger_button;
+    public Button2 right_trigger_button;
+    public float trigger0 = 0.3f;
+
     public ITDRevAmpedGamepad(Gamepad gamepad) {
         super(gamepad);
+    }
+
+    public ITDRevAmpedGamepad(Gamepad gamepad, float trigger0) {
+        super(gamepad);
+        left_trigger_button = new Button2(false);
+        right_trigger_button = new Button2(false);
+        this.trigger0 = trigger0;
     }
 
     public void sendGamepadSignals(ITDColorSensor.DetectionColor color){
@@ -32,6 +43,25 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
             setLED(0, 1, 0, 2500);
         } else {
             setLED(1,1,0,2500);
+        }
+    }
+
+    public int fineTune(float magnitude, float maxValue) {
+        magnitude = smoothControls(magnitude);
+
+        return Math.round(magnitude*1/30*maxValue);
+    }
+
+    @Override
+    public void update() {
+        super.update();
+
+        if (left_trigger_button != null) {
+            left_trigger_button.update(left_trigger > trigger0);
+        }
+
+        if (left_trigger_button != null) {
+            right_trigger_button.update(right_trigger > trigger0);
         }
     }
 }

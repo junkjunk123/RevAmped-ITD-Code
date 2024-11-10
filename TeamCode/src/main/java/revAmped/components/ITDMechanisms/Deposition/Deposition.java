@@ -55,9 +55,7 @@ public class Deposition {
 
     public void retractVSlides() {
         robot.vslides.retract();
-        delays.add(new Delay(robot.vSwitch::isTouch, () -> {
-            robot.vslides.setPower(0f);
-        }));
+        delays.add(new Delay(robot.vSwitch::isTouch, robot.vslides::stop));
     }
 
     private void highBasketDepositionArmExtension() {
