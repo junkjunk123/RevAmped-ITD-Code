@@ -37,13 +37,13 @@ public class Deposition {
     public void highBasketDepo() {
         retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_HIGH_BASKET - ITDConstants.VSLIDE_THRESHOLD_DISTANCE_FROM_BASKET, this::highBasketDepositionArmExtension));
+        highBasketDepositionArmExtension();
     }
 
     public void lowBasketDepo() {
         retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_HIGH_BASKET - ITDConstants.VSLIDE_THRESHOLD_DISTANCE_FROM_BASKET, this::lowBasketDepositionArmExtension));
+        lowBasketDepositionArmExtension();
     }
 
     //NOT THE REST POSITION
@@ -78,7 +78,7 @@ public class Deposition {
         if (robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_REST) {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         } else {
-            robot.depoArm.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
         }
     }
 
@@ -88,13 +88,9 @@ public class Deposition {
 
     public void specimenTransfer() {
         robot.vslides.runToPosition(robot.vslides.getAveragedPosition() + 25);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-        delays.add(new Delay(() -> robot.depoArmVoltageSensor.getVoltage() >= ITDConstants.ARM_VOLTAGE_THRESHOLD_SPECIMEN_TRANSFER, () -> {
-            VHSlidesInit();
-            retractVSlides();
-        }));
+        resetDepoArm();
+        VHSlidesInit();
+        retractVSlides();
     }
 
     private void specimenDepositArmExtension() {
@@ -110,7 +106,7 @@ public class Deposition {
             robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO);
         }
 
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() >= ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, this::specimenDepositArmExtension));
+        specimenDepositArmExtension();
     }
 
     private void specimenIntakeArmExtension() {
@@ -123,30 +119,27 @@ public class Deposition {
         specimen = true;
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_INTAKE);
         retractVHSlides();
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() >= ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, this::specimenIntakeArmExtension));
+        specimenIntakeArmExtension();
     }
 
     public void collapseFromRungDeposit() {
         specimen = false;
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         VHSlidesInit();
-        delays.add(new Delay(300,() -> {
-            robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-            delays.add(new Delay(() -> robot.depoArmVoltageSensor.getVoltage() <= ITDConstants.ARM_VOLTAGE_THRESHOLD_SPECIMEN_DEPO_COLLAPSE, this::retractVSlides));
-        }));
+        resetDepoArm();
+    }
+
+    public void resetDepoArm() {
+        robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
+        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
     }
 
     public void collapseFromBasketDeposit() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-        delays.add(new Delay(() -> robot.depoArmVoltageSensor.getVoltage() >= ITDConstants.ARM_VOLTAGE_THRESHOLD_SPECIMEN_TRANSFER, () -> {
-            VHSlidesInit();
-            retractVSlides();
-        }));
+        resetDepoArm();
+        VHSlidesInit();
+        retractVSlides();
     }
 
     public void clawToggle() {
@@ -201,8 +194,7 @@ public class Deposition {
 
     public void giveToHumanPlayer() {
         retractVHSlides();
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN_EXTENSION_FOR_ARM, () -> robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF)));
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
     }
 
     public void update() {}

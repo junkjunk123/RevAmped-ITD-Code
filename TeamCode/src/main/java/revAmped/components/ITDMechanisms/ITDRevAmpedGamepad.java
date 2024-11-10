@@ -27,6 +27,10 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
         sendLEDS(color);
     }
 
+    public void rumble() {
+        rumble(0.5, 0.5, 500);
+    }
+
     public void sendLEDS(ITDColorSensor.DetectionColor color) {
         if (color == ITDColorSensor.DetectionColor.Yellow) {
             setLED(1,1,0,2500);

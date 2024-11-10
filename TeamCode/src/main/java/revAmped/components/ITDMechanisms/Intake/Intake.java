@@ -12,9 +12,8 @@ import revAmped.purepursuit.util.Range;
 
 public class Intake {
     private final RobotRevampedITD robot;
-    //private DelayManagerOld delays;
     private DelayManager delays;
-    public volatile int hslidePosition; //ERM ACTUALLY DONT CHANGE IN TELEOP FILE
+    public volatile int hslidePosition;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
 
@@ -35,7 +34,6 @@ public class Intake {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            //delays.addDelay(new TimeDelay(100, () -> extension(finalPosition)));
             delays.add(new Delay(100, () -> extension(finalPosition)));
         }
     }
@@ -53,14 +51,12 @@ public class Intake {
         if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
             robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             robot.hslides.setPower(-1f);
-            //delays.addDelay(new LimitSwitchDelay(robot.hSwitch, true, this::resetHslides, false));
             delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
         }
     }
 
     public void transfer() {
         goUp();
-        //delays.addDelay(new TimeDelay(200,this::retract));
         delays.add(new Delay(200,this::retract));
     }
 
@@ -68,10 +64,12 @@ public class Intake {
         robot.hslides.setPowerFaster(0f);
         robot.hslides.resetPosition();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
-        //delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
-        //delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
-        delays.add(new Delay(1500,() -> robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED)));
+        delays.add(new Delay(1500,() -> {
+            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            gamepad_1.rumble();
+            gamepad_2.rumble();
+        }));
         hslidePosition = 0;
     }
 
@@ -97,21 +95,8 @@ public class Intake {
     }
 
     public void goUp() {
-        robot.colorSensor.setRunning(false);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
         robot.intake.setPowerFaster(1f);
-    }
-
-    public void outtake() {
-        robot.intake.setPowerFaster(-1f);
-    }
-
-    public void outtake(float power) {
-        if (Math.signum(power) != -1f) {
-            power = - power;
-        }
-
-        robot.intake.setPowerFaster(power);
     }
 
     public void checkSampleColor() {
@@ -124,10 +109,9 @@ public class Intake {
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            //delays.addDelay(new TimeDelay(500, () -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
             delays.add(new Delay(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)) {
-            outtake(0.5f);
+            robot.intake.setPowerFaster(-0.5f);
             robot.colorSensor.setRunning(false);
 
             if (gamepad_1 != null && gamepad_2 != null) {
@@ -140,17 +124,9 @@ public class Intake {
     }
 
     public void update() {
-        if (robot.intake.isRunning() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
+        if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             robot.colorSensor.setRunning(true);
             checkSampleColor();
-        }
-    }
-
-    public void outtakeToggle() {
-        if (robot.intake.getPowerFaster() == 0f) {
-            outtake(0.5f);
-        } else {
-            robot.intake.setPower(0f);
         }
     }
 
@@ -159,22 +135,6 @@ public class Intake {
             goDown();
         } else {
             slightExtension();
-        }
-    }
-
-    public void intakeToggle() {
-        if (robot.intake.getPowerFaster() == 0f) {
-            robot.intake.setPowerFaster(1f);
-        } else {
-            robot.intake.setPower(0f);
-        }
-    }
-
-    public void trapdoorToggle() {
-        if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        } else if (robot.intakeTrapdoor.getPositionFaster() == ITDConstants.INTAKE_TRAPDOOR_CLOSED){
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
         }
     }
 }

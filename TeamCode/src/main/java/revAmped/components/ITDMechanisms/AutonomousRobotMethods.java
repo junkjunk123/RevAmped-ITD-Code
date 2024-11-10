@@ -31,6 +31,7 @@ public class AutonomousRobotMethods {
     }
 
     private void transfer() {
+        robot.colorSensor.setRunning(false);
         intake.transfer();
     }
 
