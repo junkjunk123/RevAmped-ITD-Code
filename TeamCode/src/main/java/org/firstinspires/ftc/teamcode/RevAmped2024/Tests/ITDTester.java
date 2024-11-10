@@ -77,7 +77,28 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
                 new ServoTestInfo(robot.hslideLock, ITDConstants.HSLIDE_LOCK_UP,
-                        ITDConstants.HSLIDE_LOCK_DOWN)
+                        ITDConstants.HSLIDE_LOCK_DOWN),
+                new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
+                        ITDConstants.DEPO_CLAW_OPEN),
+                new ServoTestInfo(robot.depoArm, ITDConstants.DEPO_ARM_HIGH_BASKET,
+                        ITDConstants.DEPO_ARM_REST,
+                        ITDConstants.DEPO_ARM_HIGH_RUNG,
+                        ITDConstants.DEPO_ARM_REST),
+                new ServoTestInfo(robot.depoTilt, ITDConstants.DEPO_TILT_HIGH_BASKET,
+                        ITDConstants.DEPO_TILT_LOW_BASKET,
+                        ITDConstants.DEPO_TILT_REST),
+                new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_LEFT,
+                        ITDConstants.DEPO_WRIST_PERPENDICULAR,
+                        ITDConstants.DEPO_WRIST_RIGHT,
+                        ITDConstants.DEPO_WRIST_REST),
+                new ServoTestInfo(robot.VHStage1, ITDConstants.VHSLIDE_STAGE1_SPECIMEN_DEPO,
+                        ITDConstants.VHSLIDE_STAGE1_REST,
+                        ITDConstants.VHSLIDE_STAGE1_RETRACTED,
+                        ITDConstants.VHSLIDE_STAGE1_REST),
+                new ServoTestInfo(robot.VHStage2, ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO,
+                        ITDConstants.VHSLIDE_STAGE2_REST,
+                        ITDConstants.VHSLIDE_STAGE2_RETRACTED,
+                        ITDConstants.VHSLIDE_STAGE2_REST)
         };
 
         int testCounter = 0;
@@ -290,7 +311,12 @@ public class ITDTester extends LinearOpMode {
             throws InterruptedException {
 
         for (int i = 0; i <= servoTestInfo.positions.length; i++) {
+            if (servoTestInfo.servo == robot.depoArm || servoTestInfo.servo == robot.depoWrist || servoTestInfo.servo == robot.depoTilt) {
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
+            }
+
             float currentPosition = servoTestInfo.servo.getPosition();
+
             float position;
             if (i < servoTestInfo.positions.length) {
                 position = servoTestInfo.positions[i];
@@ -352,11 +378,37 @@ public class ITDTester extends LinearOpMode {
                 break;
             }
 
+            if (gamepad_1.dpad_up.isPress()) {
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+            }
+
+            if (gamepad_1.dpad_right.isPress()) {
+                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+            }
+
+            if (gamepad_1.dpad_down.isPress()) {
+                robot.vslides.retract();
+            }
+
+            if (gamepad_1.dpad_left.isPress()) {
+                robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                robot.hslides.setPower(-1f);
+            }
+
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
             telemetry.addData("hswitch",robot.hSwitch.isTouch());
+            telemetry.addData("vslides bottom encoder",integerFormatter.format(robot.vslides.bottomMotor.getCurrentPosition()));
+            telemetry.addData("vslides top encoder",integerFormatter.format(robot.vslides.topMotor.getCurrentPosition()));
+            telemetry.addData("vswitch",robot.vSwitch.isTouch());
 
             if (robot.hSwitch.isTouch()) {
                 robot.hslides.resetPosition();
+                robot.hslides.setPower(0f);
+            }
+
+            if (robot.vSwitch.isTouch()) {
+                robot.vslides.stop();
+                robot.vslides.resetPosition();
             }
 
             telemetry.addData("Back", "LeftStick");

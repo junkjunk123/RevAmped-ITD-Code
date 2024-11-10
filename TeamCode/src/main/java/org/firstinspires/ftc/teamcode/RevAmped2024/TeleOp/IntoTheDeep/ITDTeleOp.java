@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
+import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Deposition.Deposition;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
@@ -39,7 +40,12 @@ public class ITDTeleOp extends OpMode {
         depo = new Deposition(robot,delays,gamepad_1,gamepad_2);
 
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        robot.hslides.resetPosition();
+
+        robot.vslides.retract();
+        delays.add(new Delay(robot.vSwitch::isTouch, () -> {robot.vslides.stop(); robot.vslides.resetPosition();}));
+
+        robot.hslides.retract();
+        delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.setPower(0f); robot.hslides.resetPosition();}));
     }
 
     @Override

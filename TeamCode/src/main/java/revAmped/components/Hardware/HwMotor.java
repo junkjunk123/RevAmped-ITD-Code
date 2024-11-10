@@ -1,6 +1,7 @@
 package revAmped.components.Hardware;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
+import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import com.kuriosityrobotics.shuttle.Duration;
@@ -261,5 +262,10 @@ public class HwMotor
 
     public void setPositionPCoefficient(double p) {
         motor.setPositionPIDFCoefficients(p);
+    }
+
+    public void retract() {
+        motor.setMode(RUN_WITHOUT_ENCODER);
+        motor.setPower(-1f);
     }
 }

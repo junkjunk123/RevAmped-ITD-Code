@@ -82,7 +82,8 @@ public class AutonomousRobotMethods {
     private void retractVSlides() {
         robot.vslides.retract();
         delays.add(new Delay(robot.vSwitch::isTouch, () -> {
-            robot.vslides.stop(0f);
+            robot.vslides.stop();
+            robot.vslides.resetPosition();
         }));
     }
 
