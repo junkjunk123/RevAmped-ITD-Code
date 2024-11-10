@@ -82,7 +82,8 @@ public class ITDTeleOp extends OpMode {
         depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);
 
         //Intake Goes Down
-        if (gamepad_2.b.isPress()) {intake.intakeDown();}
+        if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.intakeDown();}
+        else if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.intakeEdgeSamples();}
 
         //High Basket Drop Depo
         if (gamepad_2.dpad_up.isPress()) {depo.highBasketDepo();}

@@ -65,18 +65,25 @@ public class Intake {
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         //delays.addDelay(new TimeDelay(1000,() -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
         //delays.addDelay(new TimeDelay(2000, () -> robot.intake.setPowerFaster(0f)));
-        delays.add(new Delay(1000,() -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_INIT)));
-        delays.add(new Delay(2000, () -> robot.intake.setPowerFaster(0f)));
+        delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
+        delays.add(new Delay(1500,() -> robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED)));
         hslidePosition = 0;
     }
 
     public void fullExtend() {
         extend(ITDConstants.HSLIDES_MAX);
+        robot.intake.setPower(1f);
     }
 
     public void goDown() {
-        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
+        robot.intake.setPowerFaster(1f);
+    }
+
+    public void intakeEdgeSamples() {
+        robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         robot.intake.setPowerFaster(1f);
     }
 
@@ -124,7 +131,7 @@ public class Intake {
     }
 
     public void update() {
-        if (robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
+        if (robot.intake.isRunning() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
             robot.colorSensor.setRunning(true);
             checkSampleColor();
         }

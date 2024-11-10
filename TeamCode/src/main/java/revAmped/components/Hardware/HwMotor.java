@@ -228,44 +228,12 @@ public class HwMotor
         return motor.getVelocity();
     }
 
-    public double getAngularVelocityRadians() {
-        return motor.getVelocity(AngleUnit.RADIANS);
-    }
-
-    public double getAngularVelocityDegrees() {
-        return motor.getVelocity(AngleUnit.DEGREES);
-    }
-
-    public double getCurrentAmps() {
-        return motor.getCurrent(CurrentUnit.AMPS);
-    }
-
-    public PIDFCoefficients getPIDFCoefficients(DcMotorEx.RunMode runMode) {
-        return motor.getPIDFCoefficients(runMode);
-    }
-
-    public void setPIDFCoefficients(DcMotorEx.RunMode runMode, PIDFCoefficients coefficients) {
-        motor.setPIDFCoefficients(runMode, coefficients);
-    }
-
-    public void setVelocityPIDFCoefficients(double P, double I, double D, double F) {
-        motor.setVelocityPIDFCoefficients(P, I, D, F);
-    }
-
-    public void setTargetPositionTolerance(int tolerance) {
-        motor.setTargetPositionTolerance(tolerance);
-    }
-
-    public double getTargetPositionTolerance() {
-        return motor.getTargetPositionTolerance();
-    }
-
-    public void setPositionPCoefficient(double p) {
-        motor.setPositionPIDFCoefficients(p);
-    }
-
     public void retract() {
         motor.setMode(RUN_WITHOUT_ENCODER);
         motor.setPower(-1f);
+    }
+
+    public boolean isRunning() {
+        return getPowerFaster() != 0;
     }
 }

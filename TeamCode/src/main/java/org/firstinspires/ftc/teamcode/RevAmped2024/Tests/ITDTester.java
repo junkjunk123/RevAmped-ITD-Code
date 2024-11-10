@@ -72,7 +72,7 @@ public class ITDTester extends LinearOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
 
         servoTestInfos = new ServoTestInfo[]{
-                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_INIT,
+                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_COLLECT,
                         ITDConstants.INTAKE_FLIPPER_UP),
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
