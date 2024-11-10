@@ -17,11 +17,9 @@ import java.util.List;
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Hardware.HwSwitch2;
 import revAmped.components.Hardware.HwUltrasonicSensor;
-import revAmped.components.Hardware.HwVoltageSensor;
-import revAmped.components.Hardware.HwVoltageSensor2;
+import revAmped.components.ITDMechanisms.Deposition.ClawDistanceSensor;
 import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
@@ -50,6 +48,8 @@ public class RobotRevampedITD {
     public final HwServo depoTilt; //Up and down motion
     public final HwServo depoWrist; //Side to side motion
     public final HwServo depoClaw;
+
+    public final ClawDistanceSensor clawDistanceSensor;
 
     public final ITDColorSensor colorSensor;
 
@@ -254,6 +254,16 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.hSwitch = hSwitch;
+
+        ClawDistanceSensor clawDistanceSensor = null;
+        try {
+            clawDistanceSensor = new ClawDistanceSensor(hardwareMap,"clawDistance");
+        } catch (Exception e) {
+            RobotLog.e("missing: clawDistance" + e.getMessage());
+            telemetry.addLine("missing: clawDistance");
+            numberMissing++;
+        }
+        this.clawDistanceSensor = clawDistanceSensor;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;

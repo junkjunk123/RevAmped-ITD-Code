@@ -112,7 +112,7 @@ public class Deposition {
     }
 
     private void specimenIntakeArmExtension() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_SPECIMEN_INTAKE);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE);
     }
@@ -204,5 +204,11 @@ public class Deposition {
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
     }
 
-    public void update() {}
+    public void update() {
+        if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_OPEN && robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_SPECIMEN_INTAKE
+            && robot.depoTilt.getPositionFaster() == ITDConstants.DEPO_TILT_SPECIMEN_INTAKE && robot.clawDistanceSensor.canGrabSample()) {
+            gamepad1.rumble();
+            gamepad2.rumble();
+        }
+    }
 }

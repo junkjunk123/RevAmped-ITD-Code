@@ -42,8 +42,6 @@ public class ITDTeleOp extends OpMode {
         intake = new Intake(robot,delays,gamepad_1,gamepad_2);
         depo = new Deposition(robot,delays,gamepad_1,gamepad_2);
 
-        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
         robot.vslides.retract();
         delays.add(new Delay(robot.vSwitch::isTouch, () -> {robot.vslides.stop(); robot.vslides.resetPosition();}));
 
