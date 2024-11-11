@@ -211,11 +211,19 @@ public class Deposition {
             gamepad2.rumble();
         }
 
-        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
-            robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(false));
-        } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
-                robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
-            robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(true));
+        if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+            if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(false));
+            } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
+                    robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
+                robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(true));
+            }
+        } else {
+            if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
+            } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
+            }
         }
     }
 }
