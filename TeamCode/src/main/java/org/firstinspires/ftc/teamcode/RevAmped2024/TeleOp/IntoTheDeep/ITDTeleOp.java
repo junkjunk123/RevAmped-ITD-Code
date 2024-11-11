@@ -54,7 +54,7 @@ public class ITDTeleOp extends OpMode {
         //TODO: Try-Catch Everything Before Competition
 
         //Update Functions - Called Once at Start of Every Loop
-        robot.update();
+        robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
