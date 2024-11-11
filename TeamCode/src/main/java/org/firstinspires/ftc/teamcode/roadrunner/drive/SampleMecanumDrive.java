@@ -461,6 +461,8 @@ public class SampleMecanumDrive extends MecanumDrive {
             leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
             rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
             rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
+        } else {
+            setPower(0f,0f);
         }
     }
 
