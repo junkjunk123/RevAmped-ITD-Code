@@ -223,6 +223,7 @@ public class ITDTester extends LinearOpMode {
         int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
 
         while (opModeIsActive()) {
+            robot.update();
             gamepad_1.update();
             gamepad_2.update();
 
@@ -352,6 +353,7 @@ public class ITDTester extends LinearOpMode {
 
     private void sensorTest() throws InterruptedException {
         while (opModeIsActive()) {
+            robot.update();
             gamepad_1.update();
 
             if (gamepad_1.left_stick_button.isPress()) {
@@ -359,6 +361,7 @@ public class ITDTester extends LinearOpMode {
             }
 
             robot.colorSensor.update(true);
+
 
             telemetry.addData("Back", "LeftStick");
             telemetry.addData("colorSensor",robot.colorSensor.getHSVValues().toString());
@@ -371,6 +374,7 @@ public class ITDTester extends LinearOpMode {
 
     private void slideTest() throws InterruptedException {
         while (opModeIsActive()) {
+            robot.update();
             gamepad_1.update();
 
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
