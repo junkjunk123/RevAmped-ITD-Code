@@ -36,7 +36,7 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void start() {
-        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor());
+        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         robot.setBulkReadManual();
         robot.teleopInit();
         intake = new Intake(robot,delays,gamepad_1,gamepad_2);

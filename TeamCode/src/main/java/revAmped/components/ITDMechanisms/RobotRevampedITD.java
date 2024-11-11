@@ -20,6 +20,7 @@ import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch2;
 import revAmped.components.Hardware.HwUltrasonicSensor;
 import revAmped.components.ITDMechanisms.Deposition.ClawDistanceSensor;
+import revAmped.components.ITDMechanisms.Deposition.PinpointGyro;
 import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
@@ -51,6 +52,8 @@ public class RobotRevampedITD {
 
     public final ClawDistanceSensor clawDistanceSensor;
 
+    public final PinpointGyro pinpoint;
+
     public final ITDColorSensor colorSensor;
 
     public final HwUltrasonicSensor leftDistanceSensor;
@@ -69,10 +72,14 @@ public class RobotRevampedITD {
     public List<HwServo> servos = new ArrayList<>();
 
     public RobotRevampedITD(OpMode op) {
-        this(op, AllianceColor.None);
+        this(op, AllianceColor.None, new Pose());
     }
 
     public RobotRevampedITD(OpMode op, AllianceColor allianceColor) {
+        this(op, allianceColor, new Pose());
+    }
+
+    public RobotRevampedITD(OpMode op, AllianceColor allianceColor, Pose startPose) {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
@@ -265,6 +272,16 @@ public class RobotRevampedITD {
         }
         this.clawDistanceSensor = clawDistanceSensor;
 
+        PinpointGyro pinpoint = null;
+        try {
+            pinpoint = new PinpointGyro(hardwareMap, "pinpoint", startPose, allianceColor);
+        } catch (Exception e) {
+            RobotLog.e("missing: pinpoint" + e.getMessage());
+            telemetry.addLine("missing: pinpoint");
+            numberMissing++;
+        }
+        this.pinpoint = pinpoint;
+
         leftDistanceSensor = null;
         rightDistanceSensor = null;
 
@@ -343,6 +360,7 @@ public class RobotRevampedITD {
 
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
+        pinpoint.setAlliance(allianceColor);
     }
 
     public void teleopInit() {}
@@ -361,5 +379,13 @@ public class RobotRevampedITD {
         hslides.update();
 
         clearBulkCache();
+    }
+
+    public void update(boolean usePinpoint) {
+        update();
+
+        if (usePinpoint) {
+            pinpoint.update();
+        }
     }
 }

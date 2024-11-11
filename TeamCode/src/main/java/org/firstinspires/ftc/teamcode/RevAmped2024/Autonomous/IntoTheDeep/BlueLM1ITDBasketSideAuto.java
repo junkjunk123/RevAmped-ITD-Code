@@ -163,7 +163,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         overallTimer.reset();
 
         while (opModeIsActive() && !isStopRequested()) {
-            robot.clearBulkCache();
+            robot.update();
             methods.update();
             follower.update();
 
@@ -354,7 +354,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
 
                     break;
                 case PARK:
-                    robot.prepareForTeleOp();
+                    robot.prepareForTeleOp(follower.getPose());
             }
         }
     }
