@@ -210,5 +210,12 @@ public class Deposition {
             gamepad1.rumble();
             gamepad2.rumble();
         }
+
+        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+            robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(false));
+        } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
+                robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
+            robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(true));
+        }
     }
 }

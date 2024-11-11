@@ -5,6 +5,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
+import java.util.Objects;
+
 /**
  * This is the Pose class. It defines poses in 2D space, like the Pose2D class in Road Runner except
  * in the Pedro Pathing code so I don't have to import the Road Runner library. A Pose consists of
@@ -209,5 +211,18 @@ public class Pose {
      */
     public Pose copy() {
         return new Pose(getX(), getY(), getHeading());
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Pose)) return false;
+        Pose pose = (Pose) o;
+        return Double.compare(getX(), pose.getX()) == 0 && Double.compare(getY(), pose.getY()) == 0 && Double.compare(getHeading(), pose.getHeading()) == 0;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getX(), getY(), getHeading());
     }
 }
