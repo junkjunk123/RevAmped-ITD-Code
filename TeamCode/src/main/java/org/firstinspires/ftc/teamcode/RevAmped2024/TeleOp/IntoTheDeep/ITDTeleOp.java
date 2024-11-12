@@ -92,6 +92,9 @@ public class ITDTeleOp extends OpMode {
         //Low Basket Drop Depo
         if (gamepad_2.dpad_right.isPress()) {depo.lowBasketDepo();}
 
+        //Toggle Wrist Override
+        if (gamepad_1.dpad_right.isPress()) {depo.swapWristOverride();}
+
         //Vslide Finetune
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));}
 
@@ -99,9 +102,9 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.a.isPress()) {depo.clawToggle();}
 
         //Specimen Deposit
-        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenDepo(false);}
+        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenRungDepo(false);}
         else if (gamepad_2.dpad_down.isPress()) {depo.giveToHumanPlayer();}
-        if (gamepad_2.dpad_left.isPress()) {depo.specimenDepo(true);}
+        if (gamepad_2.dpad_left.isPress()) {depo.specimenRungDepo(true);}
 
         //Specimen Intake
         if (gamepad_2.x.isPress()) {depo.specimenIntake();}

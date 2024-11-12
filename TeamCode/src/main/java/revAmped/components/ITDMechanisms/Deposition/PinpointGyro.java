@@ -2,7 +2,6 @@ package revAmped.components.ITDMechanisms.Deposition;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
@@ -41,13 +40,13 @@ public class PinpointGyro extends HwDevice {
     }
 
     private double findWristPositionBasket(double targetPosition) {
-        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL + 2*(targetPosition - currentHeading + Math.PI/4)*(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL)/Math.PI;
+        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2*(targetPosition - currentHeading + Math.PI/4)*(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET)/Math.PI;
 
-        if (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL >= ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL) {
-            target = Range.clip(target, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL);
+        if (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET >= ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) {
+            target = Range.clip(target, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET);
             return target;
         } else {
-            target = Range.clip(target, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL);
+            target = Range.clip(target, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET);
             return target;
         }
     }

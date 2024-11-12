@@ -65,6 +65,7 @@ public class Intake {
         robot.hslides.resetPosition();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
+        delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
         delays.add(new Delay(1500,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
             gamepad_1.rumble();
@@ -79,12 +80,14 @@ public class Intake {
     }
 
     public void goDown() {
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPowerFaster(1f);
     }
 
     public void intakeEdgeSamples() {
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         robot.intake.setPowerFaster(1f);
@@ -95,6 +98,7 @@ public class Intake {
     }
 
     public void goUp() {
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
         robot.intake.setPowerFaster(1f);
     }
