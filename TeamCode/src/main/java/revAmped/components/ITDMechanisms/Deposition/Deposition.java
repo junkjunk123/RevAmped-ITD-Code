@@ -6,7 +6,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
@@ -16,6 +15,7 @@ public class Deposition {
     private boolean specimen = false;
     ITDRevAmpedGamepad gamepad1;
     ITDRevAmpedGamepad gamepad2;
+    private boolean wristOverride = false;
 
     public Deposition(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
@@ -50,7 +50,7 @@ public class Deposition {
 
     //NOT THE REST POSITION
     public void retractVHSlides() {
-        robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_RETRACTED);
+        robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_REST);
         robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_RETRACTED);
     }
 
@@ -68,12 +68,14 @@ public class Deposition {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_BASKET);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_BASKET);
+       // robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
     }
 
     private void lowBasketDepositionArmExtension() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_LOW_BASKET);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_LOW_BASKET);
+        // robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
     }
 
     public void closeClaw() {
@@ -90,6 +92,7 @@ public class Deposition {
 
     public void specimenTransfer() {
         robot.vslides.runToPosition(robot.vslides.getAveragedPosition() + 25);
+        wristOverride = false;
         resetDepoArm();
         VHSlidesInit();
         retractVSlides();
@@ -98,9 +101,10 @@ public class Deposition {
     private void specimenDepositArmExtension() {
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_RUNG);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_RUNG);
+        //robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
     }
 
-    public void specimenDepo(boolean useVHSlides) {
+    public void specimenRungDepo(boolean useVHSlides) {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
 
         if (useVHSlides) {
@@ -115,6 +119,7 @@ public class Deposition {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_SPECIMEN_INTAKE);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE);
+        robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
     }
 
     public void specimenIntake() {
@@ -127,7 +132,6 @@ public class Deposition {
 
     public void collapseFromRungDeposit() {
         specimen = false;
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         VHSlidesInit();
         resetDepoArm();
     }
@@ -136,10 +140,10 @@ public class Deposition {
         robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
+        wristOverride = false;
     }
 
     public void collapseFromBasketDeposit() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         resetDepoArm();
         VHSlidesInit();
         retractVSlides();
@@ -154,6 +158,8 @@ public class Deposition {
     }
 
     public void collapse() {
+        wristOverride = false;
+
         if (specimen) {
             collapseFromRungDeposit();
         } else {
@@ -170,19 +176,33 @@ public class Deposition {
     }
 
     public void setWristPosition(WristPosition position) {
+        wristOverride = true;
         if (position == WristPosition.REST) {
             robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
         } else if (position == WristPosition.RIGHT) {
-            robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_RIGHT);
+            if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_RUNG);
+            } else {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET);
+            }
         } else if (position == WristPosition.LEFT) {
-            robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_LEFT);
+            if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_RUNG);
+            } else {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET);
+            }
         } else if (position == WristPosition.PERPENDICULAR) {
-            robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
+            if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);;
+            } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
+                    robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
+            }
         }
     }
 
     public void JoystickToWristPosition(float x, float y) {
-        if (robot.depoArm.getPosition() == ITDConstants.DEPO_ARM_REST) {
+        if (robot.depoArm.getPosition() != ITDConstants.DEPO_ARM_REST) {
             if (y >= 0.85f) {
                 setWristPosition(Deposition.WristPosition.PERPENDICULAR);
             } else if (y <= -0.85f) {
@@ -212,19 +232,24 @@ public class Deposition {
             gamepad2.rumble();
         }
 
-        if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+        if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && !wristOverride) {
             if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
                 robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(false));
             } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
                     robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
                 robot.depoWrist.setPositionFaster(robot.pinpoint.findWristPosition(true));
             }
-        } else {
+        } else if (!wristOverride) {
             if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
-                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-            } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {
                 robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
+            } else if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_BASKET ||
+                        robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_LOW_BASKET) {
+                robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
             }
         }
+    }
+
+    public void swapWristOverride() {
+        wristOverride = !wristOverride;
     }
 }

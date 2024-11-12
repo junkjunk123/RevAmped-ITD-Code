@@ -52,7 +52,7 @@ public class AutonomousRobotMethods {
     }
 
     public void specimenDepo() {
-        depo.specimenDepo(true);
+        depo.specimenRungDepo(true);
     }
 
     public void collapseFromRungDeposit() {
