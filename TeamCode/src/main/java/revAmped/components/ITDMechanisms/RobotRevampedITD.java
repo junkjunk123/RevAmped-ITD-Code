@@ -172,7 +172,7 @@ public class RobotRevampedITD {
 
         HwServo depoWrist = null;
         try{
-            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.VHSLIDE_STAGE1_REST);
+            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_REST);
         } catch(Exception e){
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
@@ -183,7 +183,7 @@ public class RobotRevampedITD {
 
         HwServo VHStage1 = null;
         try {
-            VHStage1 = new HwServo(hardwareMap, "VHStage1", ITDConstants.VHSLIDE_STAGE2_REST);
+            VHStage1 = new HwServo(hardwareMap, "VHStage1", ITDConstants.VHSLIDE_STAGE1_REST);
         } catch (Exception e) {
             RobotLog.e("missing: VHStage1" + e.getMessage());
             telemetry.addLine("missing : VHStage1");
@@ -194,7 +194,7 @@ public class RobotRevampedITD {
 
         HwServo VHStage2 = null;
         try {
-            VHStage2 = new HwServo(hardwareMap, "VHStage2", ITDConstants.DEPO_TILT_REST);
+            VHStage2 = new HwServo(hardwareMap, "VHStage2", ITDConstants.VHSLIDE_STAGE2_REST);
         } catch (Exception e) {
             RobotLog.e("missing: VHStage2" + e.getMessage());
             telemetry.addLine("missing : VHStage2");

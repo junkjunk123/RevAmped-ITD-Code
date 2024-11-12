@@ -39,13 +39,13 @@ public class Deposition {
     public void highBasketDepo() {
         retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        highBasketDepositionArmExtension();
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::highBasketDepositionArmExtension));
     }
 
     public void lowBasketDepo() {
         retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        lowBasketDepositionArmExtension();
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::lowBasketDepositionArmExtension));
     }
 
     //NOT THE REST POSITION
@@ -108,7 +108,7 @@ public class Deposition {
             robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO);
         }
 
-        specimenDepositArmExtension();
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenDepositArmExtension));
     }
 
     private void specimenIntakeArmExtension() {
@@ -121,7 +121,8 @@ public class Deposition {
         specimen = true;
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_INTAKE);
         retractVHSlides();
-        specimenIntakeArmExtension();
+
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
     }
 
     public void collapseFromRungDeposit() {
@@ -201,7 +202,7 @@ public class Deposition {
 
     public void giveToHumanPlayer() {
         retractVHSlides();
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF)));
     }
 
     public void update() {

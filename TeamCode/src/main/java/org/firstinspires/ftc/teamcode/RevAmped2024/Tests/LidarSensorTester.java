@@ -8,11 +8,9 @@ import com.qualcomm.robotcore.hardware.DistanceSensor;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @TeleOp(name = "LidarSensorTester", group = "Test")
-@Disabled
 public class LidarSensorTester extends LinearOpMode {
 
     private DistanceSensor distanceSensorLeft;
-    private DistanceSensor distanceSensorRight;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -24,15 +22,14 @@ public class LidarSensorTester extends LinearOpMode {
 
         long timestamp1 = System.currentTimeMillis();
 
-        distanceSensorLeft = hardwareMap.get(DistanceSensor.class, "LeftLidarSensor");
-        distanceSensorRight = hardwareMap.get(DistanceSensor.class, "RightLidarSensor");
+        distanceSensorLeft = hardwareMap.get(DistanceSensor.class, "clawDistanceSensor");
 
         waitForStart();
 
         while(opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
-            distanceBacknew = (distanceSensorLeft.getDistance(DistanceUnit.INCH) + distanceSensorRight.getDistance(DistanceUnit.INCH))/2;
+            distanceBacknew = distanceSensorLeft.getDistance(DistanceUnit.INCH);
 
             if (timeStamp - timestamp1 < 2500 && distanceBacknew > 0 && distanceBacknew < 100) {
                 if (distanceBackmax < distanceBacknew) {

@@ -26,6 +26,7 @@ public interface ITDConstants {
 
     //Vslides
     int VSLIDE_MAX = 0, VSLIDE_HIGH_BASKET = 0, VSLIDE_SPECIMEN_HIGH_RUNG = 0, VSLIDE_LOW_BASKET = 0, VSLIDE_SPECIMEN_INTAKE = 0;
+    int VSLIDE_MIN = 0;
 
     //Claw Distance Sensor
 }
