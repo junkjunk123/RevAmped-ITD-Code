@@ -23,6 +23,7 @@ import revAmped.components.ITDMechanisms.Deposition.ClawDistanceSensor;
 import revAmped.components.ITDMechanisms.Deposition.PinpointGyro;
 import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
+import revAmped.components.ITDMechanisms.Intake.hSlideMotor;
 import revAmped.components.ITDMechanisms.Webcam.ITDWebcam;
 
 public class RobotRevampedITD {
@@ -37,7 +38,7 @@ public class RobotRevampedITD {
     public final HwServo hslideLock;
 
     public final HwMotor intake;
-    public final HwMotor hslides;
+    public final hSlideMotor hslides;
     public final vSlideMotor vslides;
 
     public final HwSwitch2 hSwitch;
@@ -223,9 +224,9 @@ public class RobotRevampedITD {
         }
         this.colorSensor = colorSensor;
 
-        HwMotor hslides = null;
+        hSlideMotor hslides = null;
         try {
-            hslides = new HwMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
