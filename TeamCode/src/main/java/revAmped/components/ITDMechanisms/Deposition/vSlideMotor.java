@@ -6,7 +6,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
+
 import revAmped.components.Hardware.HwMotor;
+import revAmped.purepursuit.util.Range;
 
 public class vSlideMotor {
     public final HwMotor bottomMotor;
@@ -40,6 +43,8 @@ public class vSlideMotor {
     }
 
     public void finetune(int change) {
+        int newPos = targetPosition+change;
+        newPos = Range.clip(newPos, 0, ITDConstants.VSLIDE_MAX);
         runToPosition(targetPosition + change);
     }
 

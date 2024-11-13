@@ -372,6 +372,7 @@ public class ITDTester extends LinearOpMode {
     private void slideTest() throws InterruptedException {
         while (opModeIsActive()) {
             robot.update();
+            robot.vslides.resetPosition();
             gamepad_1.update();
 
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
