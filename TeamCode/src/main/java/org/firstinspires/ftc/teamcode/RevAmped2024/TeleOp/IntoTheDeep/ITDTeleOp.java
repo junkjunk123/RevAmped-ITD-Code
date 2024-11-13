@@ -111,7 +111,6 @@ public class ITDTeleOp extends OpMode {
 
         //Transfer/Collapse
         if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.transfer();}
-        else if (gamepad_2.y.isPress() && depo.isSpecimen() && robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_SPECIMEN_INTAKE) {depo.specimenTransfer();}
         else if (gamepad_2.y.isPress()) {depo.collapse();}
 
         //Hslides Finetune Upwards

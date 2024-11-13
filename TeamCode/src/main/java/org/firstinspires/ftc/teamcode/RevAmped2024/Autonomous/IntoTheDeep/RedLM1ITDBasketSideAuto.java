@@ -327,7 +327,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
                     if (!follower.isBusy()) {
                         if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_CLOSED) {
-                            methods.specimenTransfer();
+                            methods.specimenDepo();
                             follower.followPath(specimenCycleDepo);
                             state = AutoState.DEPOSIT_SPECIMEN;
                         } else if (robot.clawDistanceSensor.canGrabSample()) {

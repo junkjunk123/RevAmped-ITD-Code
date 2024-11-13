@@ -327,7 +327,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
 
                     if (!follower.isBusy()) {
                         if (waitTimer1.milliseconds() >= 400) {
-                            methods.specimenTransfer();
+                            methods.specimenDepo();
                             follower.followPath(specimenCycleDepo);
                             state = AutoState.DEPOSIT_SPECIMEN;
                         } else if (waitTimer1.milliseconds() >= 100) {
