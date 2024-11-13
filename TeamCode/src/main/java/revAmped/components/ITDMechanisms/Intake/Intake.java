@@ -30,7 +30,7 @@ public class Intake {
     }
 
     public void extend(int position) {
-        if (!(Math.signum(robot.hslides.getPowerFaster()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
+        if (!(Math.signum(robot.hslides.getPower()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
@@ -49,8 +49,7 @@ public class Intake {
 
     public void retract() {
         if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
-            robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            robot.hslides.setPower(-1f);
+            retract();
             delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
         }
     }
@@ -61,7 +60,7 @@ public class Intake {
     }
 
     private void resetHslides() {
-        robot.hslides.setPowerFaster(0f);
+        robot.hslides.stop();
         robot.hslides.resetPosition();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));

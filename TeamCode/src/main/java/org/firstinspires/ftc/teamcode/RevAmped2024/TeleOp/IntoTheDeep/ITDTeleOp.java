@@ -46,7 +46,7 @@ public class ITDTeleOp extends OpMode {
         delays.add(new Delay(robot.vSwitch::isTouch, () -> {robot.vslides.stop(); robot.vslides.resetPosition();}));
 
         robot.hslides.retract();
-        delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.setPower(0f); robot.hslides.resetPosition();}));
+        delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition();}));
     }
 
     @Override

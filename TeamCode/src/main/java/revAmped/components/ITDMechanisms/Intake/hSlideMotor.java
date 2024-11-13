@@ -14,7 +14,7 @@ public class hSlideMotor extends HwDevice {
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
         super(id);
         motor = new HwMotor(hardwareMap, id, direction);
-        motor.resetPosition();
+        resetPosition();
     }
 
     public void runToPosition(int position) {
@@ -38,5 +38,21 @@ public class hSlideMotor extends HwDevice {
 
     public float getPower() {
         return motor.getPowerFaster();
+    }
+
+    public float getTargetPosition() {
+        return targetPosition;
+    }
+
+    public float getCurrentPosition() {
+        return motor.getCurrentPosition();
+    }
+
+    public void stop() {
+        motor.setPower(0f);
+    }
+
+    public void resetPosition() {
+        motor.resetPosition();
     }
 }

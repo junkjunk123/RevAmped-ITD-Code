@@ -394,8 +394,7 @@ public class ITDTester extends LinearOpMode {
             }
 
             if (gamepad_1.dpad_left.isPress()) {
-                robot.hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                robot.hslides.setPower(-1f);
+                robot.hslides.retract();
             }
 
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
@@ -406,7 +405,7 @@ public class ITDTester extends LinearOpMode {
 
             if (robot.hSwitch.isTouch()) {
                 robot.hslides.resetPosition();
-                robot.hslides.setPower(0f);
+                robot.hslides.stop();
             }
 
             if (robot.vSwitch.isTouch()) {
