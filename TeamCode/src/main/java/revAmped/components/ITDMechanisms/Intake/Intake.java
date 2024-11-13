@@ -1,5 +1,6 @@
 package revAmped.components.ITDMechanisms.Intake;
 
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
@@ -49,7 +50,7 @@ public class Intake {
 
     public void retract() {
         if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
-            retract();
+            robot.hslides.retract();
             delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
         }
     }
@@ -92,10 +93,6 @@ public class Intake {
         robot.intake.setPowerFaster(1f);
     }
 
-    public void slightExtension() {
-        extend(ITDConstants.HSLIDES_MIN_EXTENSION);
-    }
-
     public void goUp() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
@@ -103,11 +100,10 @@ public class Intake {
     }
 
     public void checkSampleColor() {
-        ITDColorSensor.DetectionColor sampleColor;
-        RobotRevampedITD.AllianceColor allianceColor;
+        robot.colorSensor.setRunning(true);
 
-        sampleColor = robot.colorSensor.getColor();
-        allianceColor = robot.getAllianceColor();
+        ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
+        RobotRevampedITD.AllianceColor allianceColor = robot.getAllianceColor();
 
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
@@ -128,16 +124,12 @@ public class Intake {
 
     public void update() {
         if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
-            robot.colorSensor.setRunning(true);
             checkSampleColor();
+            robot.colorSensor.setRunning(true);
         }
     }
 
     public void intakeDown() {
-        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)){
-            goDown();
-        } else {
-            slightExtension();
-        }
+        goDown();
     }
 }

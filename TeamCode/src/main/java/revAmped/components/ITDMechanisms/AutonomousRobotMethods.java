@@ -27,7 +27,8 @@ public class AutonomousRobotMethods {
 
     public void intakePresetSample(int position) {
         intake.extend(ITDConstants.HSLIDES_MAX);
-        delays.add(new Delay(() -> robot.hslides.getCurrentPosition() >= ITDConstants.HSLIDES_MIN_EXTENSION, () -> {intake.goDown(); robot.colorSensor.setRunning(true);}));
+        intake.goDown();
+        robot.colorSensor.setRunning(true);
     }
 
     private void transfer() {

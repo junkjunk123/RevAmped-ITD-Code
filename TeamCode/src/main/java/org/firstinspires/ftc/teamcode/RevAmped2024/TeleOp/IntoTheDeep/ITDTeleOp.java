@@ -23,12 +23,12 @@ public class ITDTeleOp extends OpMode {
     private Deposition depo;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
-    private DelayManager delays;
+    private DelayManager delays;;
 
     @Override
     public void init() {
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1, 0.3f);
-        gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
+        gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
         gamepad_1.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         gamepad_2.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         delays = new DelayManager();
@@ -42,11 +42,8 @@ public class ITDTeleOp extends OpMode {
         intake = new Intake(robot,delays,gamepad_1,gamepad_2);
         depo = new Deposition(robot,delays,gamepad_1,gamepad_2);
 
-        robot.vslides.retract();
-        delays.add(new Delay(robot.vSwitch::isTouch, () -> {robot.vslides.stop(); robot.vslides.resetPosition();}));
-
-        robot.hslides.retract();
-        delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition();}));
+        robot.vslides.resetPosition();
+        robot.hslides.resetPosition();
     }
 
     @Override
@@ -83,8 +80,11 @@ public class ITDTeleOp extends OpMode {
         depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);
 
         //Intake Goes Down
-        if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.intakeDown();}
-        else if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.intakeEdgeSamples();}
+        if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_COLLECT) {
+            intake.intakeDown();
+        } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
+            intake.intakeEdgeSamples();
+        }
 
         //High Basket Drop Depo
         if (gamepad_2.dpad_up.isPress()) {depo.highBasketDepo();}
@@ -126,6 +126,7 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.right_bumper.isReleased()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);}
 
         //Intake
+
         if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
         if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
     }
@@ -133,6 +134,9 @@ public class ITDTeleOp extends OpMode {
     public void stop() {
         AllianceColorInstance.reset();
         delays.clear();
-        robot.close();
+
+        if (robot != null) {
+            robot.close();
+        }
     }
 }

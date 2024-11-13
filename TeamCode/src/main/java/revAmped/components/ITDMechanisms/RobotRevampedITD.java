@@ -206,7 +206,7 @@ public class RobotRevampedITD {
 
         HwMotor intake = null;
         try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
         } catch (Exception e) {
             RobotLog.e("missing: intake" + e.getMessage());
             telemetry.addLine("missing: intake");
@@ -236,7 +236,7 @@ public class RobotRevampedITD {
 
         vSlideMotor vslides = null;
         try {
-            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
+            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
         } catch (Exception e) {
             numberMissing++;
         }
