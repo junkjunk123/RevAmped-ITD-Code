@@ -90,14 +90,6 @@ public class Deposition {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
     }
 
-    public void specimenTransfer() {
-        robot.vslides.runToPosition(robot.vslides.getAveragedPosition() + 25);
-        wristOverride = false;
-        resetDepoArm();
-        VHSlidesInit();
-        retractVSlides();
-    }
-
     private void specimenDepositArmExtension() {
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_RUNG);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_RUNG);
@@ -105,6 +97,7 @@ public class Deposition {
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
+        wristOverride = false;
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
 
         if (useVHSlides) {
@@ -116,18 +109,23 @@ public class Deposition {
     }
 
     private void specimenIntakeArmExtension() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_SPECIMEN_INTAKE);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE);
         robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
+        delays.add(new Delay(500,this::retractVSlides));
+        delays.add(new Delay(robot.vSwitch::isTouch, this::openClaw));
     }
 
     public void specimenIntake() {
         specimen = true;
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_INTAKE);
         retractVHSlides();
 
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
+        if (!(robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_WING_DROPOFF)) {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
+            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
+        } else {
+            retractVSlides();
+        }
     }
 
     public void collapseFromRungDeposit() {
@@ -222,6 +220,7 @@ public class Deposition {
 
     public void giveToHumanPlayer() {
         retractVHSlides();
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF)));
     }
 

@@ -47,10 +47,6 @@ public class AutonomousRobotMethods {
         depo.specimenIntake();
     }
 
-    public void specimenTransfer() {
-        depo.specimenTransfer();
-    }
-
     public void specimenDepo() {
         depo.specimenRungDepo(true);
     }
