@@ -11,8 +11,10 @@ import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Deposition.Deposition;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
+import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.components.MathUtil.MovingAverage;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
@@ -23,7 +25,10 @@ public class ITDTeleOp extends OpMode {
     private Deposition depo;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
-    private DelayManager delays;;
+    private DelayManager delays;
+    private int test;
+
+    private MovingAverage average;
 
     @Override
     public void init() {
@@ -44,6 +49,8 @@ public class ITDTeleOp extends OpMode {
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
+
+        average = new MovingAverage(50);
     }
 
     @Override
@@ -57,6 +64,7 @@ public class ITDTeleOp extends OpMode {
         delays.update();
         intake.update();
         depo.update();
+        //TODO: DELETE
         telemetry.update();
 
         // Arcade Drive
@@ -129,6 +137,13 @@ public class ITDTeleOp extends OpMode {
 
         if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
         if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
+
+        if (gamepad_2.left_stick_button.isPress()) {
+            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
+            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
+        }
+
+        robot.intake.setPower(0f);
     }
 
     public void stop() {

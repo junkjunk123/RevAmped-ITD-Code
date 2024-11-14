@@ -49,10 +49,10 @@ public class Intake {
     }
 
     public void retract() {
-        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
+        //if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
             robot.hslides.retract();
             delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
-        }
+        //}
     }
 
     public void transfer() {
@@ -109,7 +109,7 @@ public class Intake {
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
             delays.add(new Delay(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
-        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None)) {
+        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
             robot.intake.setPowerFaster(-0.5f);
             robot.colorSensor.setRunning(false);
 
