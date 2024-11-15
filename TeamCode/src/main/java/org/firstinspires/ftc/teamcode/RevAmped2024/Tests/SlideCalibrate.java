@@ -25,8 +25,6 @@ public class SlideCalibrate extends OpMode {
 
     @Override
     public void loop() {
-        vslides.runToPosition(ITDConstants.HSLIDES_MAX);
-
         telemetry.addData("pos_bottom",vslides.bottomMotor.getCurrentPosition());
         telemetry.addData("pos_top",vslides.topMotor.getCurrentPosition());
         telemetry.addData("pos_averaged",vslides.getAveragedPosition());

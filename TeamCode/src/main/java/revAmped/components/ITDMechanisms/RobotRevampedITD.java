@@ -376,7 +376,7 @@ public class RobotRevampedITD {
         hslides.update();
         hSwitch.update();
         vSwitch.update();
-        vslides.update();
+        vslides.update(vSwitch);
         hslides.update();
 
         clearBulkCache();

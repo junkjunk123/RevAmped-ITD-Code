@@ -31,6 +31,12 @@ public class ITDTester extends LinearOpMode {
     private int servoCalibrateCounter = 0;
     private int servoTestCounter = 0;
 
+    private Button x = new Button();
+    private Button y = new Button();
+    private Button a = new Button();
+    private Button b = new Button();
+    private Button right_stick = new Button();
+
     public enum ETest {
         NONE,
         SERVO,
@@ -219,12 +225,13 @@ public class ITDTester extends LinearOpMode {
 
         int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
 
+        long timestamp = System.currentTimeMillis();
+
         while (opModeIsActive()) {
             robot.update();
             gamepad_1.update();
-            gamepad_2.update();
 
-            long timeStamp = System.currentTimeMillis();
+            timestamp = System.currentTimeMillis();
 
             if (gamepad1.right_trigger > 0.9) {
                 servoCalibrateCounter++;
@@ -241,13 +248,13 @@ public class ITDTester extends LinearOpMode {
             }
 
             //calibration
-            if (gamepad_1.x.isPress()) {
+            if (gamepad1.x && x.canPress(timestamp)) {
                 posJoy1 -= MIN_SERVO_TICK;
-            } else if (gamepad_1.b.isPress()) {
+            } else if (gamepad1.b && b.canPress(timestamp)) {
                 posJoy1 += MIN_SERVO_TICK;
-            } else if (gamepad_1.y.isPress()) {
+            } else if (gamepad1.y && y.canPress(timestamp)) {
                 posJoy1 = 255;
-            } else if (gamepad_1.a.isPress()) {
+            } else if (gamepad1.a && a.canPress(timestamp)) {
                 posJoy1 = 0;
             }
 
