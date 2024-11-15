@@ -134,16 +134,8 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.right_bumper.isReleased()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);}
 
         //Intake
-
         if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
         if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
-
-        if (gamepad_2.left_stick_button.isPress()) {
-            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
-            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
-        }
-
-        robot.intake.setPower(0f);
     }
 
     public void stop() {

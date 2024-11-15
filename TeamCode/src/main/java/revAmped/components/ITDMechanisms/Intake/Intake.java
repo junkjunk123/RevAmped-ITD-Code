@@ -18,7 +18,7 @@ public class Intake {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
 
-    public Intake(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) { //DelayManagerOld delays
+    public Intake(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad_1 = gamepad_1;
@@ -49,10 +49,10 @@ public class Intake {
     }
 
     public void retract() {
-        //if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
+        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
             robot.hslides.retract();
             delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
-        //}
+        }
     }
 
     public void transfer() {
@@ -64,10 +64,14 @@ public class Intake {
         robot.hslides.stop();
         robot.hslides.resetPosition();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
+        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
         delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
         delays.add(new Delay(1500,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
+            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
             gamepad_1.rumble();
             gamepad_2.rumble();
         }));
@@ -126,6 +130,10 @@ public class Intake {
         if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
             robot.colorSensor.setRunning(true);
+        }
+
+        if (robot.hSwitch.isTouch()) {
+            robot.hslides.resetPosition();
         }
     }
 
