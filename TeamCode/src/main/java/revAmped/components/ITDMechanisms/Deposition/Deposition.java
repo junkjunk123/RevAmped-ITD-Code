@@ -16,7 +16,7 @@ public class Deposition {
     private ITDRevAmpedGamepad gamepad1;
     private ITDRevAmpedGamepad gamepad2;
     private boolean wristOverride = false;
-    private boolean canUseWrist = false;
+    private boolean canUseWrist = true;
 
     public Deposition(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
@@ -38,26 +38,21 @@ public class Deposition {
     }
 
     public void highBasketDepo() {
-        retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
+        canUseWrist = false;
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::highBasketDepositionArmExtension));
+        delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> canUseWrist = true));
     }
 
     public void lowBasketDepo() {
-        retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
+        canUseWrist = false;
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::lowBasketDepositionArmExtension));
-    }
-
-    //NOT THE REST POSITION
-    public void retractVHSlides() {
-        robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_REST);
-        robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_RETRACTED);
+        delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_LOW_BASKET) < 25, () -> canUseWrist = true));
     }
 
     public void VHSlidesInit() {
-        robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_REST);
-        robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_REST);
+        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
     }
 
     public void retractVSlides() {
@@ -66,20 +61,18 @@ public class Deposition {
     }
 
     private void highBasketDepositionArmExtension() {
-        canUseWrist = false;
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_BASKET);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_BASKET);
-        delays.add(new Delay(500,() -> canUseWrist = true));
+        delays.add(new Delay(500,() -> {robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_HIGH_BASKET);}));
        // robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
     }
 
     private void lowBasketDepositionArmExtension() {
-        canUseWrist = false;
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_LOW_BASKET);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_LOW_BASKET);
-        delays.add(new Delay(500,() -> canUseWrist = true));
+        delays.add(new Delay(500,() -> {robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_HIGH_BASKET);}));
         // robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_BASKET);
     }
 
@@ -111,8 +104,8 @@ public class Deposition {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
 
         if (useVHSlides) {
-            robot.VHStage1.setPositionFaster(ITDConstants.VHSLIDE_STAGE1_SPECIMEN_DEPO);
-            robot.VHStage2.setPositionFaster(ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO);
+            robot.VHSlide.setPositionFaster(ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO);
+            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_DEPO);
         }
 
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenDepositArmExtension));
@@ -123,6 +116,7 @@ public class Deposition {
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_SPECIMEN_INTAKE);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE);
         robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
+        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
         delays.add(new Delay(500,this::retractVSlides));
         delays.add(new Delay(robot.vSwitch::isTouch, this::openClaw));
         delays.add(new Delay(500,() -> canUseWrist = true));
@@ -130,7 +124,6 @@ public class Deposition {
 
     public void specimenIntake() {
         specimen = true;
-        retractVHSlides();
 
         if (!(robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_WING_DROPOFF)) {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
@@ -148,9 +141,12 @@ public class Deposition {
     }
 
     public void resetDepoArm() {
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
         robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
+        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_NEUTRAL);
+        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_NEUTRAL);
         wristOverride = false;
     }
 
@@ -236,9 +232,8 @@ public class Deposition {
 
     public void giveToHumanPlayer() {
         canUseWrist = false;
-        retractVHSlides();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF)));
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF); robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_INTAKE);}));
     }
 
     public void update() {

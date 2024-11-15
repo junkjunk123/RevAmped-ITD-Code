@@ -46,10 +46,10 @@ public class VslideRetract {
             return -0.4f;
         }
 
-        return -0.8f;
+        return -0.75f;
     }
 
-    public void update(int currentPos, HwSwitch2 vswitch) {
+    public void update(int currentPos) {
         if (running) {
             float power = retractSlowEnd(currentPos);
             bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);

@@ -13,14 +13,12 @@ import revAmped.components.GamepadDevices.Button;
 @TeleOp(name = "ServoCalibrater", group = "Test")
 public class PurplePixelDropperTest extends LinearOpMode {
     private Servo purplePixelDropper;
-    private Servo purplePixelDropper1;
     private final static float MIN_SERVO_TICK = 1;
     Button a, b, x, y;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        purplePixelDropper = hardwareMap.get(Servo.class, "depoArm");
-        purplePixelDropper1 = hardwareMap.get(Servo.class, "depoTilt");
+        purplePixelDropper = hardwareMap.get(Servo.class, "depoClaw");
 
         long timestamp = 0;
         int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);
@@ -46,10 +44,9 @@ public class PurplePixelDropperTest extends LinearOpMode {
             posJoy1 = Range.clip(posJoy1, 0, 255);
             purplePixelDropper.setPosition(posJoy1 / 255f);
 
-            telemetry.addData("Servo", "depoArm");
+            telemetry.addData("Servo", "depoWrist");
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
-            telemetry.addData("ArmPosition", Integer.toString(posJoy1));
-            telemetry.addData("TiltPosition", purplePixelDropper1.getPosition() * 255);
+            telemetry.addData("Position", purplePixelDropper.getPosition() * 255);
             telemetry.update();
             idle();
         }

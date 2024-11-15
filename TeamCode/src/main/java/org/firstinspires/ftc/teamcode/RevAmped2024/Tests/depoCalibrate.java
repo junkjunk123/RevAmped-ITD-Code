@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
+import org.opencv.core.Point;
+
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
@@ -11,8 +13,11 @@ import revAmped.components.ITDMechanisms.RobotRevampedITD;
 public class depoCalibrate extends OpMode {
     private RobotRevampedITD robot;
     private final static float MIN_SERVO_TICK = 1;
-    Button a, b, x, y;
-    int posJoy1 = 198, posJoy2 = 95;
+    Button a = new Button();
+    Button b = new Button();
+    Button x = new Button();
+    Button y = new Button();
+    int posJoy1 = 105, posJoy2 = (int) (robot.VH_MGN.getPosition() * 255f), posJoy3 = 192, posJoy4 = (int) (robot.depoWrist.getPosition() * 255f);
 
     @Override
     public void init() {
@@ -34,16 +39,31 @@ public class depoCalibrate extends OpMode {
             posJoy2 -= MIN_SERVO_TICK;
         } else if (gamepad1.right_stick_button && Button.BTN_MID.canPress(timeStamp)) {
             posJoy1 = 128;
+        } else if (gamepad1.dpad_down && a.canPress(timeStamp)) {
+            posJoy3 -= MIN_SERVO_TICK;
+        } else if (gamepad1.dpad_up && b.canPress(timeStamp)) {
+            posJoy3 += MIN_SERVO_TICK;
+        } else if (gamepad1.dpad_left && x.canPress(timeStamp)) {
+            posJoy4 -= MIN_SERVO_TICK;
+        } else if (gamepad1.dpad_right && y.canPress(timeStamp)) {
+            posJoy4 += MIN_SERVO_TICK;
         }
+
         posJoy1 = Range.clip(posJoy1, 0, 255);
         posJoy2 = Range.clip(posJoy2, 0, 255);
-        robot.depoArm.setPosition(posJoy1 / 255f);
-        robot.depoTilt.setPosition(posJoy2 / 255f);
+        posJoy3 = Range.clip(posJoy3, 0, 255);
+        posJoy4 = Range.clip(posJoy4, 0, 255);
+        robot.VHSlide.setPosition(posJoy1 / 255f);
+        robot.VH_MGN.setPosition(posJoy2 / 255f);
+        robot.depoArm.setPosition(posJoy3 / 255f);
+        robot.depoWrist.setPosition(posJoy4 / 255f);
 
         telemetry.addData("Servo", "servo0");
         telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
-        telemetry.addData("Position", Integer.toString(posJoy1));
-        telemetry.addData("Position_tilt", Integer.toString(posJoy2));
+        telemetry.addData("Position_MGN", Integer.toString(posJoy2));
+        telemetry.addData("Position_Slide", Integer.toString(posJoy1));
+        telemetry.addData("Position_Arm", Integer.toString(posJoy3));
+        telemetry.addData("Position_Wrist", Integer.toString(posJoy4));
         telemetry.update();
     }
 }

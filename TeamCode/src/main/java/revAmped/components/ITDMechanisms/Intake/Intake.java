@@ -14,7 +14,6 @@ import revAmped.purepursuit.util.Range;
 public class Intake {
     private final RobotRevampedITD robot;
     private DelayManager delays;
-    public volatile int hslidePosition;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
 
@@ -35,24 +34,18 @@ public class Intake {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            delays.add(new Delay(100, () -> extension(finalPosition)));
+            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+            delays.add(new Delay(100, () -> extendHslides(finalPosition)));
         }
-    }
-
-    private void extension(int position) {
-        extendHslides(position);
     }
 
     private void extendHslides(int position) {
         robot.hslides.runToPosition(position);
-        hslidePosition = position;
     }
 
     public void retract() {
-        if (!(robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN)) {
-            robot.hslides.retract();
-            delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
-        }
+        robot.hslides.retract();
+        delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
     }
 
     public void transfer() {
@@ -61,26 +54,23 @@ public class Intake {
     }
 
     private void resetHslides() {
-        robot.hslides.stop();
         robot.hslides.resetPosition();
+        robot.hslides.stop();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
-        delays.add(new Delay(1000, () -> robot.intake.setPowerFaster(0f)));
-        delays.add(new Delay(1500,() -> {
+        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
+        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+        robot.intake.setPowerFaster(0f);
+        delays.add(new Delay(500,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
-            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
-            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
             gamepad_1.rumble();
             gamepad_2.rumble();
         }));
-        hslidePosition = 0;
     }
 
     public void fullExtend() {
         extend(ITDConstants.HSLIDES_MAX);
-        robot.intake.setPower(1f);
     }
 
     public void goDown() {
@@ -130,10 +120,6 @@ public class Intake {
         if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
             robot.colorSensor.setRunning(true);
-        }
-
-        if (robot.hSwitch.isTouch()) {
-            robot.hslides.resetPosition();
         }
     }
 

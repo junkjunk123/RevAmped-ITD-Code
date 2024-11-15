@@ -96,12 +96,11 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_PERPENDICULAR,
                         ITDConstants.DEPO_WRIST_REST),
-                new ServoTestInfo(robot.VHStage1, ITDConstants.VHSLIDE_STAGE1_SPECIMEN_DEPO,
-                        ITDConstants.VHSLIDE_STAGE1_REST),
-                new ServoTestInfo(robot.VHStage2, ITDConstants.VHSLIDE_STAGE2_SPECIMEN_DEPO,
-                        ITDConstants.VHSLIDE_STAGE2_REST,
-                        ITDConstants.VHSLIDE_STAGE2_RETRACTED,
-                        ITDConstants.VHSLIDE_STAGE2_REST)
+                new ServoTestInfo(robot.VHSlide, ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO,
+                        ITDConstants.VH_SLIDE_REST),
+                new ServoTestInfo(robot.VH_MGN, ITDConstants.VH_MGN_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_REST,
+                        ITDConstants.VH_MGN_REST)
         };
 
         int testCounter = 0;

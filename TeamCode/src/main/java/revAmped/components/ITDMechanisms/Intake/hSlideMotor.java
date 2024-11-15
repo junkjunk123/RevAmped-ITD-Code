@@ -9,12 +9,15 @@ import revAmped.components.Hardware.HwMotor;
 
 public class hSlideMotor extends HwDevice {
     public final HwMotor motor;
+    private int currentPos = -1;
+    private hSlideRetract retraction;
     //private volatile int targetPosition = 0;
 
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
         super(id);
         motor = new HwMotor(hardwareMap, id, direction);
-        resetPosition();
+        retraction = new hSlideRetract(motor);
+        motor.resetPosition();
     }
 
     public void runToPosition(int position) {
@@ -23,8 +26,9 @@ public class hSlideMotor extends HwDevice {
     }
 
     public void retract() {
-        motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        motor.setPowerFaster(-1f);
+        retraction.setRunning(true);
+        //motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        //motor.setPowerFaster(-0.5f);
         //targetPosition = 0;
     }
 
@@ -44,15 +48,30 @@ public class hSlideMotor extends HwDevice {
         //return targetPosition;
     //}
 
-    public float getCurrentPosition() {
-        return motor.getCurrentPosition();
+    public int getCurrentPosition() {
+        if (currentPos == -1) {
+            currentPos = motor.getCurrentPosition();
+        }
+
+        return currentPos;
     }
 
     public void stop() {
         motor.setPower(0f);
+        retraction.setRunning(false);
     }
 
     public void resetPosition() {
         motor.resetPosition();
+        retraction.setRunning(false);
+    }
+
+    @Override
+    public void update() {
+        currentPos = -1;
+
+        if (retraction.isRunning()) {
+            retraction.update(currentPos);
+        }
     }
 }
