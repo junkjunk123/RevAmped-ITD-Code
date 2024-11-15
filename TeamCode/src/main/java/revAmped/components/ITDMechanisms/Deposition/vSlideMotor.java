@@ -96,7 +96,7 @@ public class vSlideMotor {
         topMotor.update();
 
         if (retraction.isRunning()) {
-            retraction.update(currentPos, vSwitch);
+            retraction.update(currentPos);
         }
 
         if (useLimitSwitch) {

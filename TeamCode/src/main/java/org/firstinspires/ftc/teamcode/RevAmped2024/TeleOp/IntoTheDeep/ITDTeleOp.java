@@ -26,9 +26,8 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private DelayManager delays;
-    private int test;
-
-    private MovingAverage average;
+    private boolean firstCycle = true;
+    private int state = 0;
 
     @Override
     public void init() {
@@ -49,8 +48,6 @@ public class ITDTeleOp extends OpMode {
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
-
-        average = new MovingAverage(50);
     }
 
     @Override
@@ -66,6 +63,15 @@ public class ITDTeleOp extends OpMode {
         depo.update();
         //TODO: DELETE
         telemetry.update();
+
+        if (firstCycle) {
+            if (!robot.hSwitch.isTouch()) {
+                robot.hslides.retract();
+                delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition(); robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);}));
+            }
+
+            firstCycle = false;
+        }
 
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.
@@ -122,8 +128,8 @@ public class ITDTeleOp extends OpMode {
         else if (gamepad_2.y.isPress()) {depo.collapse();}
 
         //Hslides Finetune Upwards
-        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition + Math.round(gamepad_2.left_trigger * 20));}
-        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(intake.hslidePosition - Math.round(gamepad_2.right_trigger * 20));}
+        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_trigger * 20));}
+        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));}
 
         //Outtake
         if (gamepad_2.left_bumper.isPress()) {robot.intake.setPowerFaster(-0.5f);}

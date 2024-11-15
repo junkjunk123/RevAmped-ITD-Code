@@ -44,8 +44,8 @@ public class RobotRevampedITD {
     public final HwSwitch2 hSwitch;
     public final HwSwitch2 vSwitch;
 
-    public final HwServo VHStage1; //Right
-    public final HwServo VHStage2; //Left
+    public final HwServo VHSlide; //Right
+    public final HwServo VH_MGN; //Left
     public final HwServo depoArm; //Primary arm motion - changes between basket and specimen position
     public final HwServo depoTilt; //Up and down motion
     public final HwServo depoWrist; //Side to side motion
@@ -129,7 +129,7 @@ public class RobotRevampedITD {
 
         HwServo hslideLock = null;
         try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
+            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_UP);
         } catch (Exception e) {
             RobotLog.e("missing: intakeLock" + e.getMessage());
             telemetry.addLine("missing: intakeLock");
@@ -151,7 +151,7 @@ public class RobotRevampedITD {
 
         HwServo depoArm = null;
         try {
-            depoArm = new HwServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_REST);
+            depoArm = new HwServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -162,7 +162,7 @@ public class RobotRevampedITD {
 
         HwServo depoTilt = null;
         try {
-            depoTilt = new HwServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_REST);
+            depoTilt = new HwServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");
@@ -182,27 +182,27 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VHStage1 = null;
+        HwServo VHSlide = null;
         try {
-            VHStage1 = new HwServo(hardwareMap, "VHStage1", ITDConstants.VHSLIDE_STAGE1_REST);
+            VHSlide = new HwServo(hardwareMap, "VHSlide", ITDConstants.VH_SLIDE_NEUTRAL);
         } catch (Exception e) {
-            RobotLog.e("missing: VHStage1" + e.getMessage());
-            telemetry.addLine("missing : VHStage1");
+            RobotLog.e("missing: VHSlide" + e.getMessage());
+            telemetry.addLine("missing : VHSlide");
             numberMissing++;
         }
-        this.VHStage1 = VHStage1;
-        servos.add(this.VHStage1);
+        this.VHSlide = VHSlide;
+        servos.add(this.VHSlide);
 
-        HwServo VHStage2 = null;
+        HwServo VH_MGN = null;
         try {
-            VHStage2 = new HwServo(hardwareMap, "VHStage2", ITDConstants.VHSLIDE_STAGE2_REST);
+            VH_MGN = new HwServo(hardwareMap, "VH_MGN", ITDConstants.VH_MGN_NEUTRAL);
         } catch (Exception e) {
-            RobotLog.e("missing: VHStage2" + e.getMessage());
-            telemetry.addLine("missing : VHStage2");
+            RobotLog.e("missing: VH_MGN" + e.getMessage());
+            telemetry.addLine("missing : VH_MGN");
             numberMissing++;
         }
-        this.VHStage2 = VHStage2;
-        servos.add(this.VHStage2);
+        this.VH_MGN = VH_MGN;
+        servos.add(this.VH_MGN);
 
         HwMotor intake = null;
         try {
