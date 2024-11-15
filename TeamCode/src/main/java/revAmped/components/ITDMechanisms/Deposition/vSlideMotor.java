@@ -17,10 +17,10 @@ public class vSlideMotor {
     public final HwMotor bottomMotor;
     public final HwMotor topMotor;
     //public volatile int targetPosition = 0;
-    private VslideRetract retraction;
+    //private VslideRetract retraction;
     public int currentPos = -1;
-    private boolean useLimitSwitch = false;
     private Runnable action;
+    private boolean retract;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwMotor bottomMotor = null;
@@ -41,7 +41,7 @@ public class vSlideMotor {
         }
         this.topMotor = topMotor;
 
-        retraction = new VslideRetract(topMotor, bottomMotor);
+        //retraction = new VslideRetract(topMotor, bottomMotor);
         action = null;
     }
 
@@ -49,21 +49,20 @@ public class vSlideMotor {
         bottomMotor.runToPosition(position);
         topMotor.runToPosition(position);
         //targetPosition = position;
-        retraction.setRunning(false);
+        //retraction.setRunning(false);
     }
 
     public void finetune(int change) {
-        retraction.setRunning(false);
         int newPos = (topMotor.getTargetPosition() + bottomMotor.getTargetPosition())/2+change;
         newPos = Range.clip(newPos, 0, ITDConstants.VSLIDE_MAX);
         runToPosition(newPos);
     }
 
     public void retract() {
-        retraction.setHighPosition(getAveragedPosition());
+        //retraction.setHighPosition(getAveragedPosition());
         //targetPosition = 0;
-        retraction.setRunning(true);
-        useLimitSwitch = true;
+        //retraction.setRunning(true);
+        retract = true;
     }
 
     public void retract(Runnable action) {
@@ -87,7 +86,8 @@ public class vSlideMotor {
     public void stop() {
         bottomMotor.setPowerFaster(0f);
         topMotor.setPowerFaster(0f);
-        retraction.setRunning(false);
+        //retraction.setRunning(false);
+        retract = false;
     }
 
     public void update(HwSwitch2 vSwitch) {
@@ -95,30 +95,39 @@ public class vSlideMotor {
         bottomMotor.update();
         topMotor.update();
 
-        if (retraction.isRunning()) {
-            retraction.update(currentPos);
-        }
+        if (retract) {
+            float power = 0;
 
-        if (useLimitSwitch) {
             if (vSwitch.isTouch()) {
                 resetPosition();
                 stop();
-                useLimitSwitch = false;
 
                 if (action != null) {
                     action.run();
                     action = null;
                 }
+            } else {
+                if (getAveragedPosition() < 100) {
+                    power = -0.4f;
+                } else {
+                    power = -0.75f;
+                }
+
+                topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+                topMotor.setPower(power);
+                bottomMotor.setPower(power);
             }
         }
     }
 
     private boolean isRetracting() {
-        return retraction.isRunning();
+        return retract;
     }
 
     public void resetPosition() {
         bottomMotor.resetPosition();
         topMotor.resetPosition();
+        retract = false;
     }
 }
