@@ -13,8 +13,8 @@ public class Deposition {
     private final DelayManager delays;
     private final RobotRevampedITD robot;
     private boolean specimen = false;
-    ITDRevAmpedGamepad gamepad1;
-    ITDRevAmpedGamepad gamepad2;
+    private ITDRevAmpedGamepad gamepad1;
+    private ITDRevAmpedGamepad gamepad2;
     private boolean wristOverride = false;
     private boolean canUseWrist = false;
 
@@ -61,7 +61,8 @@ public class Deposition {
     }
 
     public void retractVSlides() {
-        robot.vslides.retract();
+        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+        robot.vslides.retract(() -> delays.add(new Delay(500, () -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT))));
     }
 
     private void highBasketDepositionArmExtension() {
@@ -83,10 +84,12 @@ public class Deposition {
     }
 
     public void closeClaw() {
-        if (robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_REST) {
-            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
-        } else {
-            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+        if (!(robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_NEUTRAL)) {
+            if (robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_REST) {
+                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
+            } else {
+                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            }
         }
     }
 
@@ -140,6 +143,7 @@ public class Deposition {
     public void collapseFromRungDeposit() {
         specimen = false;
         VHSlidesInit();
+        retractVSlides();
         resetDepoArm();
     }
 
@@ -180,7 +184,6 @@ public class Deposition {
         }
 
         robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
     }
 
     public void setWristPosition(WristPosition position) {
@@ -213,7 +216,7 @@ public class Deposition {
     }
 
     public void JoystickToWristPosition(float x, float y) {
-        if (robot.depoArm.getPosition() != ITDConstants.DEPO_ARM_REST) {
+        if (robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_REST || robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_NEUTRAL) {
             if (y >= 0.85f) {
                 setWristPosition(Deposition.WristPosition.PERPENDICULAR);
             } else if (y <= -0.85f) {
@@ -265,7 +268,7 @@ public class Deposition {
             robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
         }
 
-        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST) {
+        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST || robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_NEUTRAL) {
             canUseWrist = false;
             wristOverride = false;
         }

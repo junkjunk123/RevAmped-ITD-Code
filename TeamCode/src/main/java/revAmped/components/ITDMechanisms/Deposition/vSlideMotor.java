@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwSwitch2;
+import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.purepursuit.util.Range;
 
 public class vSlideMotor {
@@ -17,7 +18,9 @@ public class vSlideMotor {
     public final HwMotor topMotor;
     //public volatile int targetPosition = 0;
     private VslideRetract retraction;
-    public boolean useLimitSwitch;
+    public int currentPos = -1;
+    private boolean useLimitSwitch = false;
+    private Runnable action;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwMotor bottomMotor = null;
@@ -38,7 +41,8 @@ public class vSlideMotor {
         }
         this.topMotor = topMotor;
 
-        retraction = new VslideRetract();
+        retraction = new VslideRetract(topMotor, bottomMotor);
+        action = null;
     }
 
     public void runToPosition(int position) {
@@ -62,8 +66,17 @@ public class vSlideMotor {
         useLimitSwitch = true;
     }
 
+    public void retract(Runnable action) {
+        retract();
+        this.action = action;
+    }
+
     public int getAveragedPosition() {
-        return (bottomMotor.getCurrentPosition() + topMotor.getCurrentPosition())/2;
+        if (currentPos == -1) {
+            currentPos = (bottomMotor.getCurrentPosition() + topMotor.getCurrentPosition())/2;
+        }
+
+        return currentPos;
     }
 
     public int getTargetPosition() {
@@ -77,25 +90,31 @@ public class vSlideMotor {
         retraction.setRunning(false);
     }
 
-    public void update(HwSwitch2 hwSwitch) {
+    public void update(HwSwitch2 vSwitch) {
+        currentPos = -1;
         bottomMotor.update();
         topMotor.update();
 
+        if (retraction.isRunning()) {
+            retraction.update(currentPos, vSwitch);
+        }
+
         if (useLimitSwitch) {
-            if (hwSwitch.isTouch()) {
+            if (vSwitch.isTouch()) {
                 resetPosition();
                 stop();
                 useLimitSwitch = false;
-            }
 
-            if (retraction.isRunning()) {
-                float power = retraction.calcPower(getAveragedPosition(), 0.75f);
-                bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                bottomMotor.setPower(power);
-                topMotor.setPower(power);
+                if (action != null) {
+                    action.run();
+                    action = null;
+                }
             }
         }
+    }
+
+    private boolean isRetracting() {
+        return retraction.isRunning();
     }
 
     public void resetPosition() {

@@ -12,7 +12,6 @@ import java.text.DecimalFormat;
 import revAmped.components.GamepadDevices.Button;
 
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
-@Disabled
 public class ServoCalibrateTest extends LinearOpMode {
 
     private Servo servo;
@@ -22,8 +21,8 @@ public class ServoCalibrateTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        servo = hardwareMap.get(Servo.class, "servo0");
-        analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
+        servo = hardwareMap.get(Servo.class, "depoWrist");
+        //analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
 
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
@@ -53,7 +52,7 @@ public class ServoCalibrateTest extends LinearOpMode {
             telemetry.addData("Position", Integer.toString(posJoy1));
             telemetry.addData("PWM",
                     Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
-            telemetry.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
+            //telemetry.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
 
             telemetry.update();
             idle();
