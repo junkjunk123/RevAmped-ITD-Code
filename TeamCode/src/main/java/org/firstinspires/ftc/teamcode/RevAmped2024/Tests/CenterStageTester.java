@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -24,6 +25,7 @@ import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
 @TeleOp(name = "CenterStageTester", group = "Test")
+@Disabled
 public class CenterStageTester extends LinearOpMode {
     private final static float MIN_SERVO_TICK = 1;
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");

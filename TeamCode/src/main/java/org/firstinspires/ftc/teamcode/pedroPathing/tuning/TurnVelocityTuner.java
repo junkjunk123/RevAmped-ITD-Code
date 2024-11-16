@@ -9,6 +9,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -22,6 +23,7 @@ import java.util.List;
 
 @Config
 @Autonomous(name = "Turn Velocity Tuner", group = "Autonomous Pathing Tuning")
+@Disabled
 //This is not part of tuning, this is just to give a rough sense of turn speed
 public class TurnVelocityTuner extends OpMode {
     private DcMotorEx leftFront;
