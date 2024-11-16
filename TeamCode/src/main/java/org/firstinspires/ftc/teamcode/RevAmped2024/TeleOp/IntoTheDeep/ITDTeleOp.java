@@ -94,7 +94,7 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
 
         //Transfer
-        if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
+        if (gamepad_1.right_bumper.isPress() && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {intake.transfer();}
 
         //Wrist
         depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);
@@ -130,7 +130,7 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.x.isPress()) {depo.specimenIntake();}
 
         //Transfer/Collapse
-        if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {intake.transfer();}
+        if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {intake.transfer();}
         else if (gamepad_2.y.isPress()) {depo.collapse();}
 
         //Hslides Finetune Upwards

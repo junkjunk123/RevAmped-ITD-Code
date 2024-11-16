@@ -47,10 +47,14 @@ public class vSlideMotor {
     }
 
     public void runToPosition(int position) {
-        bottomMotor.runToPosition(position);
-        topMotor.runToPosition(position);
-        //targetPosition = position;
-        //retraction.setRunning(false);
+        topMotor.setTargetPosition(position);
+        bottomMotor.setTargetPosition(position);
+        topMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        bottomMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        topMotor.setPower(1f);
+        bottomMotor.setPower(1f);
+        //bottomMotor.runToPosition(position);
+        //topMotor.runToPosition(position);
     }
 
     public void finetune(int change) {
@@ -119,6 +123,12 @@ public class vSlideMotor {
                 bottomMotor.setPower(power);
             }
         }
+    }
+
+    public void update() {
+        currentPos = -1;
+        bottomMotor.update();
+        topMotor.update();
     }
 
     private boolean isRetracting() {
