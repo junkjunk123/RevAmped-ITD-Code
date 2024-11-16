@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -26,6 +27,8 @@ public class BlueDummyAuto extends LinearOpMode {
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
 
+    private boolean firstCycle = true;
+
     PathChain park;
 
     @Override
@@ -42,7 +45,7 @@ public class BlueDummyAuto extends LinearOpMode {
 
         Pose startingPose = new Pose(8, 45, 0);
         Pose poseOne = new Pose(53.5, 30.6);
-        Pose poseTwo = new Pose(54.6, 12.8);
+        Pose poseTwo = new Pose(53.5, 12.8);
 
         follower.setStartingPose(startingPose);
 
@@ -56,11 +59,22 @@ public class BlueDummyAuto extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            follower.followPath(park);
-            follower.update();
+            if (firstCycle) {
+                robot.hslides.retract();
+                firstCycle = false;
+            } else {
+                follower.followPath(park);
+                follower.update();
 
-            if (!follower.isBusy()) {
-                robot.prepareForTeleOp(follower.getPose());
+                if (!follower.isBusy()) {
+                    robot.prepareForTeleOp(follower.getPose());
+                }
+
+                if (robot.hSwitch.isTouch()) {
+                    robot.hslides.stop();
+                    robot.hslides.resetPosition();
+                    robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
+                }
             }
         }
     }

@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
@@ -28,6 +29,8 @@ public class RedDummyAuto extends LinearOpMode {
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
 
+    private boolean firstCycle = true;
+
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
@@ -42,7 +45,7 @@ public class RedDummyAuto extends LinearOpMode {
 
         Pose startingPose = new Pose(136, 99, Math.PI);
         Pose poseOne = new Pose(90.5, 113.4);
-        Pose poseTwo = new Pose(89.4, 131.2);
+        Pose poseTwo = new Pose(90.5, 131.2);
 
         park = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(startingPose), new Point(poseOne)))
@@ -56,11 +59,22 @@ public class RedDummyAuto extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
-            follower.followPath(park);
-            follower.update();
+            if (firstCycle) {
+                robot.hslides.retract();
+                firstCycle = false;
+            } else {
+                follower.followPath(park);
+                follower.update();
 
-            if (!follower.isBusy()) {
-                robot.prepareForTeleOp(follower.getPose());
+                if (!follower.isBusy()) {
+                    robot.prepareForTeleOp(follower.getPose());
+                }
+
+                if (robot.hSwitch.isTouch()) {
+                    robot.hslides.stop();
+                    robot.hslides.resetPosition();
+                    robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
+                }
             }
         }
     }
