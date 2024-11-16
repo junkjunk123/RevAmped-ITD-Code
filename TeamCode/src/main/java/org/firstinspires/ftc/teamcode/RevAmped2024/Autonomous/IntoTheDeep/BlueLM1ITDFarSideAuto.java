@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Autonomous.IntoTheDeep;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -24,6 +25,7 @@ import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
 import revAmped.purepursuit.util.Range;
 
 @Autonomous(name = "BlueLM1ITDFarSideAuto",group = "Game")
+@Disabled
 public class BlueLM1ITDFarSideAuto extends LinearOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
