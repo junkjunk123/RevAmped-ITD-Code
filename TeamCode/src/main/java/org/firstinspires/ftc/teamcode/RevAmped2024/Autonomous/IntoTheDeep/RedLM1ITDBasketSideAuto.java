@@ -17,10 +17,11 @@ import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
 
 @Autonomous(name = "RedLM1ITDBasketSideAuto",group = "Game")
 public class RedLM1ITDBasketSideAuto extends LinearOpMode {
-    private RobotRevampedITD robot;
+    private RobotRevampedITDAuto robot;
     private Follower follower;
     private boolean cycling = false;
 
@@ -143,7 +144,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
+        robot = new RobotRevampedITDAuto(this, RobotRevampedITDAuto.AllianceColor.Red);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
@@ -164,6 +165,7 @@ public class RedLM1ITDBasketSideAuto extends LinearOpMode {
 
         while (opModeIsActive() && !isStopRequested()) {
             robot.update();
+            delays.update();
             methods.update();
             follower.update();
 

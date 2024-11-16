@@ -17,10 +17,11 @@ import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
 
 @Autonomous(name = "BlueLM1ITDBasketSideAuto",group = "Game")
 public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
-    private RobotRevampedITD robot;
+    private RobotRevampedITDAuto robot;
     private Follower follower;
     private boolean cycling = false;
 
@@ -33,6 +34,8 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
     PathChain initialSpecimenDeposit, nearYellowSampleIntake, nearYellowSampleDepo, farYellowSampleIntake,
             farYellowSampleDepo, middleYellowSampleIntake, middleYellowSampleDepo, farBlueSample, middleBlueSample,
             nearBlueSample, specimenCycleIntake, specimenCycleDepo, park_from_submersible;
+
+    Pose startPose;
     
     public enum AutoState {
         NONE,
@@ -55,9 +58,9 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
     private AutoState state = AutoState.INITIAL_SPECIMEN_SCORE;
 
     public void buildPaths() {
-        Pose startPose = new Pose(8,85,0);
-        Pose depositSpecimenBasketSide = new Pose(20.5,85,0);
-        Pose depositSpecimenFarSide = new Pose(20.5,57,0);
+        startPose = new Pose(8,80,0);
+        Pose depositSpecimenBasketSide = new Pose(40.5,80,0);
+        Pose depositSpecimenFarSide = new Pose(20.5,54,0);
         Pose intakeNearYellowSample = new Pose(20.5, 121, 0);
         Pose depositNearYellowSample = new Pose(17,130,0);
         Pose intakeMiddleYellowSample = new Pose(20.5,131.5,0);
@@ -73,37 +76,37 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
 
         initialSpecimenDeposit = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(startPose), new Point(depositSpecimenBasketSide))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         nearYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositSpecimenBasketSide), new Point(intakeNearYellowSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         nearYellowSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositNearYellowSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         middleYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositNearYellowSample), new Point(intakeMiddleYellowSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         middleYellowSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositMiddleYellowSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         farYellowSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(depositMiddleYellowSample), new Point(intakeFarYellowSample))))
-                .setLinearHeadingInterpolation(Math.toRadians(180), intakeFarYellowSample.getHeading())
+                .setLinearHeadingInterpolation(Math.toRadians(0), intakeFarYellowSample.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
         farYellowSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeFarYellowSample), new Point(depositFarYellowSample))))
-                .setLinearHeadingInterpolation(Math.toRadians(180), intakeFarYellowSample.getHeading())
+                .setLinearHeadingInterpolation(Math.toRadians(0), intakeFarYellowSample.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
         farBlueSample = follower.pathBuilder()
@@ -116,34 +119,34 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                 .build();
         middleBlueSample = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeFarBlueSample), new Point(intakeMiddleBlueSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         nearBlueSample = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeMiddleBlueSample), new Point(intakeNearBlueSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         specimenCycleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearBlueSample), new Point(getFromHumanPlayer))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         specimenCycleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(getFromHumanPlayer), new Point(depositSpecimenFarSide))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         park_from_submersible = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearBlueSample), new Point(park))))
-                .setConstantHeadingInterpolation(Math.toRadians(180))
+                .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
     }
 
     @Override
     public void runOpMode() throws InterruptedException {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue);
+        robot = new RobotRevampedITDAuto(this, RobotRevampedITDAuto.AllianceColor.Blue);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
@@ -158,21 +161,30 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         telemetry.addData("Cycling",cycling);
         telemetry.update();
 
+        follower.setStartingPose(startPose);
+
+        sleep(2000);
+
+        follower.setMaxPower(1);
+        follower.followPath(initialSpecimenDeposit);
         waitForStart();
 
         overallTimer.reset();
 
         while (opModeIsActive() && !isStopRequested()) {
             robot.update();
+            delays.update();
             methods.update();
             follower.update();
 
             switch (state) {
                 case START:
-                    follower.followPath(initialSpecimenDeposit);
                     state = AutoState.INITIAL_SPECIMEN_SCORE;
                 case INITIAL_SPECIMEN_SCORE:
+                    robot.hslides.retract();
+                    delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition(); robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);}));
                     methods.specimenDepo();
+                    robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
 
                     if (!follower.isBusy()) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
@@ -184,15 +196,15 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
 
                     break;
                 case NEAR_YELLOW_SAMPLE_INTAKE:
-                    if (follower.justNotBusy()) {
+                    delays.add(new Delay(() -> !follower.isBusy(), () -> {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_UP,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(nearYellowSampleDepo);
                                     state = AutoState.NEAR_YELLOW_SAMPLE_DEPO;
                                 }))));
-                    }
+                    }));
 
                     break;
                 case NEAR_YELLOW_SAMPLE_DEPO:
