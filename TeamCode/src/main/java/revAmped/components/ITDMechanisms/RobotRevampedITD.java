@@ -389,4 +389,18 @@ public class RobotRevampedITD {
             pinpoint.update();
         }
     }
+
+    public static String allianceColorToString(AllianceColor allianceColor) {
+        if (allianceColor == AllianceColor.Red) {
+            return "red";
+        } else if (allianceColor == AllianceColor.Blue) {
+            return "blue";
+        }
+
+        return "none";
+    }
+
+    public String allianceColorToString() {
+        return allianceColorToString(allianceColor);
+    }
 }

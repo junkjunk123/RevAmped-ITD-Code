@@ -13,7 +13,7 @@
             <Servo name="depoClaw" port="4"/>
             <Servo name="VHSlide" port="5"/>
             <REV_VL53L0X_RANGE_SENSOR name="clawDistance" port="0" bus="3" />
-            <DigitalDevice name="vswitch" port="1"/>
+            <DigitalDevice name="vswitch" port="0"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="motor_lf" port="0" />

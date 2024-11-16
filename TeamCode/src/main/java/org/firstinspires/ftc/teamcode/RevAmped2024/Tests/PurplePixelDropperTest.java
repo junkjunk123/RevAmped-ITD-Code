@@ -44,7 +44,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
             posJoy1 = Range.clip(posJoy1, 0, 255);
             purplePixelDropper.setPosition(posJoy1 / 255f);
 
-            telemetry.addData("Servo", "depoWrist");
+            telemetry.addData("Servo", "depoArm");
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
             telemetry.addData("Position", purplePixelDropper.getPosition() * 255);
             telemetry.update();
