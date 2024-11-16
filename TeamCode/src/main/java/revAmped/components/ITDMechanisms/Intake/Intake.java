@@ -45,7 +45,7 @@ public class Intake {
 
     public void retract() {
         robot.hslides.retract();
-        delays.add(new Delay(robot.hSwitch::isTouch, this::resetHslides));
+        delays.add(new Delay(robot.hSwitch::isTouch, () -> delays.add(new Delay(500, this::resetHslides))));
     }
 
     public void transfer() {
