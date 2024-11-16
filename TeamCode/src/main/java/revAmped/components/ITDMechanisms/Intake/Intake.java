@@ -57,6 +57,7 @@ public class Intake {
 
     private void resetHslides() {
         robot.hslides.resetPosition();
+        robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         robot.hslides.stop();
         robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
@@ -127,18 +128,41 @@ public class Intake {
             robot.colorSensor.setRunning(true);
         }
 
+        /*
         if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {
             transferRetrial();
         }
+
+         */
     }
 
+    /*
     public void transferRetrial() {
         if (robot.clawDistanceSensor.getDistance() > ITDConstants.HAS_SAMPLE_THRESHOLD) {
+            robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
             transfer();
         }
     }
 
+     */
+
     public void intakeDown() {
         goDown();
+    }
+
+    public void manualTransfer() {
+        robot.hslides.stop();
+        robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robot.hslides.stop();
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
+        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
+        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
+        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+        robot.intake.setPowerFaster(0f);
+        delays.add(new Delay(250,() -> {
+            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            gamepad_1.rumble();
+            gamepad_2.rumble();
+        }));
     }
 }

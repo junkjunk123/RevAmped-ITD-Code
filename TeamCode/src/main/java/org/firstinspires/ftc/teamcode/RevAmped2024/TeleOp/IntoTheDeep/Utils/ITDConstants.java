@@ -8,7 +8,7 @@ public interface ITDConstants {
     float INTAKE_TRAPDOOR_CLOSED = 130/255f, INTAKE_TRAPDOOR_OPEN = 250/255f;
 
     //Hslides
-    float HSLIDE_LOCK_UP = 140/255f, HSLIDE_LOCK_DOWN = 128/255f;
+    float HSLIDE_LOCK_UP = 128/255f, HSLIDE_LOCK_DOWN = 115/255f;
     int HSLIDES_MAX = 500;
 
     //Depo Claw

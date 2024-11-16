@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.AutonomousRobotMethods;
+import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
 
@@ -55,14 +56,14 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         PARK;
     }
 
-    private AutoState state = AutoState.INITIAL_SPECIMEN_SCORE;
+    private AutoState state = AutoState.START;
 
     public void buildPaths() {
-        startPose = new Pose(8,80,0);
-        Pose depositSpecimenBasketSide = new Pose(40.5,80,0);
+        startPose = new Pose(8,103,0);
+        Pose depositSpecimenBasketSide = new Pose(39.5,80,0);
         Pose depositSpecimenFarSide = new Pose(20.5,54,0);
-        Pose intakeNearYellowSample = new Pose(20.5, 121, 0);
-        Pose depositNearYellowSample = new Pose(17,130,0);
+        Pose intakeNearYellowSample = new Pose(12, 116.5, 0);
+        Pose depositNearYellowSample = new Pose(12,116.5,135);
         Pose intakeMiddleYellowSample = new Pose(20.5,131.5,0);
         Pose depositMiddleYellowSample = new Pose(19.5,137.5,0);
         Pose intakeFarYellowSample = new Pose(21,136,Math.toRadians(10));
@@ -80,13 +81,13 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         nearYellowSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(depositSpecimenBasketSide), new Point(intakeNearYellowSample))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(intakeNearYellowSample))))
                 .setConstantHeadingInterpolation(Math.toRadians(0))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         nearYellowSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(intakeNearYellowSample), new Point(depositNearYellowSample))))
-                .setConstantHeadingInterpolation(Math.toRadians(0))
+                .setConstantHeadingInterpolation(Math.toRadians(135))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         middleYellowSampleIntake = follower.pathBuilder()
@@ -166,7 +167,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
         sleep(2000);
 
         follower.setMaxPower(1);
-        follower.followPath(initialSpecimenDeposit);
+        follower.followPath(nearYellowSampleIntake);
         waitForStart();
 
         overallTimer.reset();
@@ -179,38 +180,47 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
 
             switch (state) {
                 case START:
-                    state = AutoState.INITIAL_SPECIMEN_SCORE;
+                    //robot.hslides.retract();
+                    state = AutoState.NEAR_YELLOW_SAMPLE_INTAKE;
+                    //delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition(); robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);}));
+                    break;
+                    /*
                 case INITIAL_SPECIMEN_SCORE:
                     robot.hslides.retract();
                     delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition(); robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);}));
                     methods.specimenDepo();
-                    robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
+                    //robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
 
                     if (!follower.isBusy()) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        delays.add(new Delay(500, () -> robot.vslides.runToPosition(robot.vslides.getAveragedPosition())));
+                        delays.add(new Delay(500, () -> robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN)));
                         waitTimer1.reset();
                         delays.add(new Delay(200, () -> methods.collapseFromRungDeposit()));
                         follower.followPath(nearYellowSampleIntake);
                         state = AutoState.NEAR_YELLOW_SAMPLE_INTAKE;
                     }
 
+
+
                     break;
+
+                     */
                 case NEAR_YELLOW_SAMPLE_INTAKE:
-                    delays.add(new Delay(() -> !follower.isBusy(), () -> {
-                        methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_UP,() ->
-                                delays.add(new Delay(200,() -> {
-                                    methods.basketDepo();
-                                    follower.followPath(nearYellowSampleDepo);
-                                    state = AutoState.NEAR_YELLOW_SAMPLE_DEPO;
-                                }))));
-                    }));
+                    telemetry.addData("state",1);
+                    telemetry.update();
+                    methods.intakePresetSample();
+                    delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_UP && robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow,() -> {
+                            delays.add(new Delay(200,() -> {
+                                methods.basketDepo();
+                                follower.followPath(nearYellowSampleDepo);
+                                state = AutoState.NEAR_YELLOW_SAMPLE_DEPO;
+                                waitTimer1.reset();
+                            }));}));
 
                     break;
                 case NEAR_YELLOW_SAMPLE_DEPO:
-                    if (follower.justNotBusy()) {
+                    if (!follower.isBusy()) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-                        waitTimer1.reset();
                     }
 
                     if (!follower.isBusy()) {
