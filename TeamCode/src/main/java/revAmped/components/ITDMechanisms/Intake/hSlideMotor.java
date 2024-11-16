@@ -21,7 +21,9 @@ public class hSlideMotor extends HwDevice {
     }
 
     public void runToPosition(int position) {
-        motor.runToPosition(position);
+        motor.setTargetPosition(position);
+        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPower(1f);
         //targetPosition = position;
     }
 

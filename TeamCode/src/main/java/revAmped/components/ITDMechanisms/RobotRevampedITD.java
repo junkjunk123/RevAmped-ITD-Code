@@ -378,6 +378,7 @@ public class RobotRevampedITD {
         vSwitch.update();
         vslides.update(vSwitch);
         hslides.update();
+        clawDistanceSensor.update();
 
         clearBulkCache();
     }

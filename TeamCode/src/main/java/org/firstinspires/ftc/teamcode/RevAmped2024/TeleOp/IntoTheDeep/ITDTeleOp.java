@@ -94,7 +94,7 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
 
         //Transfer
-        if (gamepad_1.right_bumper.isPress() && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {intake.transfer();}
+        if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
 
         //Wrist
         depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);

@@ -22,28 +22,12 @@ public class LidarSensorTester extends LinearOpMode {
 
         long timestamp1 = System.currentTimeMillis();
 
-        distanceSensorLeft = hardwareMap.get(DistanceSensor.class, "clawDistanceSensor");
+        distanceSensorLeft = hardwareMap.get(DistanceSensor.class, "clawDistance");
 
         waitForStart();
 
         while(opModeIsActive()) {
-            long timeStamp = System.currentTimeMillis();
-
-            distanceBacknew = distanceSensorLeft.getDistance(DistanceUnit.INCH);
-
-            if (timeStamp - timestamp1 < 2500 && distanceBacknew > 0 && distanceBacknew < 100) {
-                if (distanceBackmax < distanceBacknew) {
-                    distanceBackmax = distanceBacknew;
-                } else if (distanceBackmin > distanceBacknew) {
-                    distanceBackmin = distanceBacknew;
-                }
-            }
-
-            telemetry.addData("Distance Right", (distanceBackmax+distanceBackmin)/2);
-            telemetry.addData("Variance Right", distanceBackmax - distanceBackmin);
-            telemetry.addData("Max Right",distanceBackmax);
-            telemetry.addData("Min Right",distanceBackmin);
-            telemetry.addData("currentdistance",distanceBacknew);
+            telemetry.addData("distance",distanceSensorLeft.getDistance(DistanceUnit.INCH));
 
             telemetry.update();
             idle();
