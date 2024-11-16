@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
 import revAmped.components.Delays.Delay;
@@ -27,7 +30,6 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_2;
     private DelayManager delays;
     private boolean firstCycle = true;
-    private int state = 0;
 
     @Override
     public void init() {
@@ -72,6 +74,10 @@ public class ITDTeleOp extends OpMode {
 
             firstCycle = false;
         }
+
+        telemetry.addData("hswitch",robot.hSwitch.isTouch());
+        telemetry.addData("alliance",robot.allianceColorToString());
+        telemetry.addData("vslides",robot.vslides.getAveragedPosition());
 
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.

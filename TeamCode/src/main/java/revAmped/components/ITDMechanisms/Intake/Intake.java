@@ -62,7 +62,7 @@ public class Intake {
         robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
         robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
         robot.intake.setPowerFaster(0f);
-        delays.add(new Delay(500,() -> {
+        delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
             gamepad_1.rumble();
             gamepad_2.rumble();

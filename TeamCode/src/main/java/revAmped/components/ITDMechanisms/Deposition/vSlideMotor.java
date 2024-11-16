@@ -20,7 +20,8 @@ public class vSlideMotor {
     //private VslideRetract retraction;
     public int currentPos = -1;
     private Runnable action;
-    private boolean retract;
+    private boolean retract = false;
+    private int startPos = -1;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwMotor bottomMotor = null;
@@ -62,6 +63,7 @@ public class vSlideMotor {
         //retraction.setHighPosition(getAveragedPosition());
         //targetPosition = 0;
         //retraction.setRunning(true);
+        startPos = getAveragedPosition();
         retract = true;
     }
 
@@ -107,11 +109,9 @@ public class vSlideMotor {
                     action = null;
                 }
             } else {
-                if (getAveragedPosition() < 100) {
-                    power = -0.4f;
-                } else {
-                    power = -0.75f;
-                }
+                power = - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos;
+
+                power = Range.clip(power, -0.65f, -0.4f);
 
                 topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
                 bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -129,5 +129,6 @@ public class vSlideMotor {
         bottomMotor.resetPosition();
         topMotor.resetPosition();
         retract = false;
+        startPos = -1;
     }
 }

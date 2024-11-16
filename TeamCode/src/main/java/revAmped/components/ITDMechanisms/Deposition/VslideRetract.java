@@ -34,7 +34,7 @@ public class VslideRetract {
             maxPower = -maxPower;
         }
 
-        float power = Math.abs(highPosition-currentPos)*maxPower/ (float) highPosition - maxPower;
+        float power = Math.abs(highPosition-currentPos)*2*maxPower/ (float) highPosition - maxPower;
 
         power = Range.clip(power, maxPower, -0.4f);
 
