@@ -26,7 +26,7 @@ public class hSlideRetract {
 
     public float retractSlowEnd(int currentPos) {
         if (currentPos < 25) {
-            return -0.6f;
+            return -0.8f;
         }
 
         return -1f;

@@ -16,6 +16,7 @@ public class Intake {
     private DelayManager delays;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
+    private boolean hasSample = false;
 
     public Intake(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
         this.robot = robot;
@@ -44,6 +45,7 @@ public class Intake {
     }
 
     public void retract() {
+        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
         robot.hslides.retract();
         delays.add(new Delay(robot.hSwitch::isTouch, () -> delays.add(new Delay(500, this::resetHslides))));
     }
@@ -74,6 +76,8 @@ public class Intake {
     }
 
     public void goDown() {
+        hasSample = false;
+        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
@@ -102,8 +106,9 @@ public class Intake {
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
             robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            delays.add(new Delay(500,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
+            delays.add(new Delay(1250,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
+            hasSample = true;
             robot.intake.setPowerFaster(-0.5f);
             robot.colorSensor.setRunning(false);
 
@@ -120,6 +125,16 @@ public class Intake {
         if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
             robot.colorSensor.setRunning(true);
+        }
+
+        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {
+            transferRetrial();
+        }
+    }
+
+    public void transferRetrial() {
+        if (robot.clawDistanceSensor.getDistance() > ITDConstants.HAS_SAMPLE_THRESHOLD) {
+            transfer();
         }
     }
 
