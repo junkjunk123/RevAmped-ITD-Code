@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.Centerstage;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -12,6 +13,7 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.purepursuit.util.Range;
 
 @TeleOp(name = "CS BabyOp", group = "Game")
+@Disabled
 public class CSOutreachTeleOp extends OpMode {
     RobotRevAmpedCS robot;
     SampleMecanumDrive drive;

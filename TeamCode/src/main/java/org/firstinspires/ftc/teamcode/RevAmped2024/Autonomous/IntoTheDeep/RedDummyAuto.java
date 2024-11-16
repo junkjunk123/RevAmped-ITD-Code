@@ -6,6 +6,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
@@ -19,6 +23,8 @@ public class RedDummyAuto extends LinearOpMode {
     private boolean isRed = false;
     private String basketDeposit;
 
+    PathChain park;
+
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
 
@@ -30,11 +36,32 @@ public class RedDummyAuto extends LinearOpMode {
 
         isRed = true;
 
+        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+
         telemetry.update();
+
+        Pose startingPose = new Pose(136, 99, Math.PI);
+        Pose poseOne = new Pose(90.5, 113.4);
+        Pose poseTwo = new Pose(89.4, 131.2);
+
+        park = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(startingPose), new Point(poseOne)))
+                .setTangentHeadingInterpolation()
+                .addPath(new BezierLine(new Point(poseOne), new Point(poseTwo)))
+                .setConstantHeadingInterpolation(0)
+                .build();
+
+        follower.setStartingPose(startingPose);
 
         waitForStart();
 
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-        robot.prepareForTeleOp(follower.getPose());
+        while (opModeIsActive()) {
+            follower.followPath(park);
+            follower.update();
+
+            if (!follower.isBusy()) {
+                robot.prepareForTeleOp(follower.getPose());
+            }
+        }
     }
 }

@@ -6,6 +6,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.linear.util.SelectLinear;
@@ -22,6 +26,8 @@ public class BlueDummyAuto extends LinearOpMode {
     ElapsedTime overallTimer = new ElapsedTime();
     ElapsedTime waitTimer1 = new ElapsedTime();
 
+    PathChain park;
+
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue);
@@ -30,11 +36,32 @@ public class BlueDummyAuto extends LinearOpMode {
 
         isRed = false;
 
+        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+
         telemetry.update();
+
+        Pose startingPose = new Pose(8, 45, 0);
+        Pose poseOne = new Pose(53.5, 30.6);
+        Pose poseTwo = new Pose(54.6, 12.8);
+
+        follower.setStartingPose(startingPose);
+
+        park = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(startingPose), new Point(poseOne)))
+                .setTangentHeadingInterpolation()
+                .addPath(new BezierLine(new Point(poseOne), new Point(poseTwo)))
+                .setConstantHeadingInterpolation(0)
+                .build();
 
         waitForStart();
 
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
-        robot.prepareForTeleOp(follower.getPose());
+        while (opModeIsActive()) {
+            follower.followPath(park);
+            follower.update();
+
+            if (!follower.isBusy()) {
+                robot.prepareForTeleOp(follower.getPose());
+            }
+        }
     }
 }
