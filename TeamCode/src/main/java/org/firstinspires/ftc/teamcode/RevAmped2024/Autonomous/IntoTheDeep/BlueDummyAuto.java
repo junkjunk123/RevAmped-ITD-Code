@@ -48,6 +48,7 @@ public class BlueDummyAuto extends LinearOpMode {
         Pose poseTwo = new Pose(53.5, 12.8);
 
         follower.setStartingPose(startingPose);
+        follower.setMaxPower(0.5f);
 
         park = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(startingPose), new Point(poseOne)))

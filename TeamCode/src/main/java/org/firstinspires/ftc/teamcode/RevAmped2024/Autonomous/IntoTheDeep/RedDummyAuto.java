@@ -55,6 +55,7 @@ public class RedDummyAuto extends LinearOpMode {
                 .build();
 
         follower.setStartingPose(startingPose);
+        follower.setMaxPower(0.5f);
 
         waitForStart();
 
