@@ -42,10 +42,10 @@ public class Intake {
 
     private void extendHslides(int position) {
         robot.hslides.runToPosition(position);
+        delays.add(new Delay(500, () -> robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN)));
     }
 
     public void retract() {
-        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
         robot.hslides.retract();
         delays.add(new Delay(robot.hSwitch::isTouch, () -> delays.add(new Delay(500, this::resetHslides))));
     }
@@ -59,7 +59,6 @@ public class Intake {
         robot.hslides.resetPosition();
         robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         robot.hslides.stop();
-        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
@@ -78,7 +77,6 @@ public class Intake {
 
     public void goDown() {
         hasSample = false;
-        robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);

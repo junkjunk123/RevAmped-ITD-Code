@@ -129,7 +129,7 @@ public class RobotRevampedITD {
 
         HwServo hslideLock = null;
         try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_UP);
+            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
         } catch (Exception e) {
             RobotLog.e("missing: intakeLock" + e.getMessage());
             telemetry.addLine("missing: intakeLock");

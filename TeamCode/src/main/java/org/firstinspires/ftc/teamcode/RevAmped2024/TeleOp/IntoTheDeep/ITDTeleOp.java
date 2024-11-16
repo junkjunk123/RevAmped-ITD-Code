@@ -56,108 +56,156 @@ public class ITDTeleOp extends OpMode {
     public void loop() {
         //TODO: Try-Catch Everything Before Competition
 
-        //Update Functions - Called Once at Start of Every Loop
-        robot.update(true);
-        gamepad_1.update();
-        gamepad_2.update();
-        delays.update();
-        intake.update();
-        depo.update();
-        //TODO: DELETE
-        telemetry.update();
+        try {
+            //Update Functions - Called Once at Start of Every Loop
+            robot.update(true);
+            gamepad_1.update();
+            gamepad_2.update();
+            delays.update();
+            intake.update();
+            depo.update();
+            //TODO: DELETE
+            telemetry.update();
 
-        if (firstCycle) {
-            if (!robot.hSwitch.isTouch()) {
-                robot.hslides.retract();
-                delays.add(new Delay(robot.hSwitch::isTouch, () -> {robot.hslides.stop(); robot.hslides.resetPosition(); robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);}));
+            if (firstCycle) {
+                if (!robot.hSwitch.isTouch()) {
+                    robot.hslides.retract();
+                    delays.add(new Delay(robot.hSwitch::isTouch, () -> {
+                        robot.hslides.stop();
+                        robot.hslides.resetPosition();
+                    }));
+                }
+
+                firstCycle = false;
             }
 
-            firstCycle = false;
-        }
+            // Arcade Drive
+            // The last 3rd and 4th parameters can be tuned to driver's preference.
+            // The 3rd parameter changes the minimum the joystick should move in order to count.
+            // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
+            // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
+            robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
 
-        telemetry.addData("hswitch",robot.hSwitch.isTouch());
-        telemetry.addData("alliance",robot.allianceColorToString());
-        telemetry.addData("vslides",robot.vslides.getAveragedPosition());
+            //Change alliance colors (for intake)
+            if (gamepad_1.dpad_up.isToggled()) {
+                robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
+            } else if (gamepad_1.dpad_down.isPress()) {
+                AllianceColorInstance.handleAllianceColor(robot);
+            }
 
-        // Arcade Drive
-        // The last 3rd and 4th parameters can be tuned to driver's preference.
-        // The 3rd parameter changes the minimum the joystick should move in order to count.
-        // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
-        // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
+            //Extend Hslide
+            if (gamepad_1.left_bumper.isPress()) {
+                intake.fullExtend();
+            }
 
-        //Change alliance colors (for intake)
-        if (gamepad_1.dpad_up.isToggled()) {robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);}
-        else if (gamepad_1.dpad_down.isPress()) {AllianceColorInstance.handleAllianceColor(robot);}
+            //Transfer
+            if (gamepad_1.right_bumper.isPress()) {
+                intake.transfer();
+            }
 
-        //Extend Hslide
-        if (gamepad_1.left_bumper.isPress()) {intake.fullExtend();}
+            //Wrist
+            depo.JoystickToWristPosition(gamepad_2.left_stick_x, -gamepad_2.left_stick_y);
 
-        //Transfer
-        if (gamepad_1.right_bumper.isPress()) {intake.transfer();}
+            //Intake Goes Down
+            if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_COLLECT) {
+                intake.intakeDown();
+            } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
+                intake.intakeEdgeSamples();
+            }
 
-        //Wrist
-        depo.JoystickToWristPosition(gamepad_2.left_stick_x,-gamepad_2.left_stick_y);
+            //High Basket Drop Depo
+            if (gamepad_2.dpad_up.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                depo.highBasketDepo();
+            }
 
-        //Intake Goes Down
-        if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_COLLECT) {
-            intake.intakeDown();
-        } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
-            intake.intakeEdgeSamples();
-        }
+            //Low Basket Drop Depo
+            if (gamepad_2.dpad_right.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {
+                depo.lowBasketDepo();
+            }
 
-        //High Basket Drop Depo
-        if (gamepad_2.dpad_up.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {depo.highBasketDepo();}
+            //Toggle Wrist Override
+            if (gamepad_1.dpad_right.isPress()) {
+                depo.swapWristOverride();
+            }
 
-        //Low Basket Drop Depo
-        if (gamepad_2.dpad_right.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {depo.lowBasketDepo();}
+            //Vslide Finetune
+            if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
+                robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));
+            }
 
-        //Toggle Wrist Override
-        if (gamepad_1.dpad_right.isPress()) {depo.swapWristOverride();}
+            //Toggle Claw
+            if (gamepad_2.a.isPress()) {
+                depo.clawToggle();
+            }
 
-        //Vslide Finetune
-        if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));}
+            //Specimen Deposit
+            if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {
+                depo.specimenRungDepo(false);
+            } else if (gamepad_2.dpad_down.isPress()) {
+                depo.giveToHumanPlayer();
+            }
+            if (gamepad_2.dpad_left.isPress()) {
+                depo.specimenRungDepo(true);
+            }
 
-        //Toggle Claw
-        if (gamepad_2.a.isPress()) {depo.clawToggle();}
+            //Specimen Intake
+            if (gamepad_2.x.isPress()) {
+                depo.specimenIntake();
+            }
 
-        //Specimen Deposit
-        if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {depo.specimenRungDepo(false);}
-        else if (gamepad_2.dpad_down.isPress()) {depo.giveToHumanPlayer();}
-        if (gamepad_2.dpad_left.isPress()) {depo.specimenRungDepo(true);}
+            //Transfer/Collapse
+            if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {
+                intake.transfer();
+            } else if (gamepad_2.y.isPress()) {
+                depo.collapse();
+            }
 
-        //Specimen Intake
-        if (gamepad_2.x.isPress()) {depo.specimenIntake();}
+            //Hslides Finetune Upwards
+            if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
+                intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_trigger * 20));
+            }
+            if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
+                intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));
+            }
 
-        //Transfer/Collapse
-        if (gamepad_2.y.isPress() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {intake.transfer();}
-        else if (gamepad_2.y.isPress()) {depo.collapse();}
+            //Outtake
+            if (gamepad_2.left_bumper.isPress()) {
+                robot.intake.setPowerFaster(-0.5f);
+            }
+            if (gamepad_2.left_bumper.isReleased()) {
+                robot.intake.setPowerFaster(0f);
+            }
 
-        //Hslides Finetune Upwards
-        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_trigger * 20));}
-        if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));}
+            //Trapdoor
+            if (gamepad_2.right_bumper.isTrue() && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_UP) {
+                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+            }
+            if (gamepad_2.right_bumper.isReleased()) {
+                robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            }
 
-        //Outtake
-        if (gamepad_2.left_bumper.isPress()) {robot.intake.setPowerFaster(-0.5f);}
-        if (gamepad_2.left_bumper.isReleased()) {robot.intake.setPowerFaster(0f);}
+            //Intake
+            if (gamepad_2.left_trigger_button.isTrue()) {
+                robot.intake.setPowerFaster(1f);
+            }
+            if (gamepad_2.left_trigger_button.isReleased()) {
+                robot.intake.setPowerFaster(0f);
+            }
 
-        //Trapdoor
-        if (gamepad_2.right_bumper.isTrue() && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_UP) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);}
-        if (gamepad_2.right_bumper.isReleased()) {robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);}
-
-        //Intake
-        if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
-        if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
-
-        if (gamepad_1.right_trigger_button.isPress()) {intake.manualTransfer();}
+            if (gamepad_1.right_trigger_button.isPress()) {
+                intake.manualTransfer();
+            }
+        } catch (Exception e) {}
     }
 
     public void stop() {
-        AllianceColorInstance.reset();
-        delays.clear();
+        try {
+            AllianceColorInstance.reset();
+            delays.clear();
 
-        if (robot != null) {
-            robot.close();
-        }
+            if (robot != null) {
+                robot.close();
+            }
+        } catch (Exception e) {}
     }
 }
