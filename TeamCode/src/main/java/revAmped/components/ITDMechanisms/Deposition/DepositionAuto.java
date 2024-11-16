@@ -93,20 +93,17 @@ public class DepositionAuto {
 
     private void specimenDepositArmExtension() {
         canUseWrist = true;
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_RUNG);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_HIGH_RUNG);
-        delays.add(new Delay(500,() -> canUseWrist = true));
+        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_HIGH_RUNG - 10/255f);
+        robot.depoTilt.setPositionFaster(171/255f);
         //robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_PERPENDICULAR);
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
-        wristOverride = false;
-        canUseWrist = false;
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG-10);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG-65);
 
         if (useVHSlides) {
             robot.VHSlide.setPositionFaster(ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO);
-            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_DEPO);
+            robot.VH_MGN.setPositionFaster(230/255f);
         }
 
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenDepositArmExtension));

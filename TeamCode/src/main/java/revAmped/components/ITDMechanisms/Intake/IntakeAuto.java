@@ -15,16 +15,7 @@ import revAmped.purepursuit.util.Range;
 public class IntakeAuto {
     private final RobotRevampedITDAuto robot;
     private DelayManager delays;
-    private ITDRevAmpedGamepad gamepad_1;
-    private ITDRevAmpedGamepad gamepad_2;
     private boolean hasSample = false;
-
-    public IntakeAuto(RobotRevampedITDAuto robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
-        this.robot = robot;
-        this.delays = delays;
-        this.gamepad_1 = gamepad_1;
-        this.gamepad_2 = gamepad_2;
-    }
 
     public IntakeAuto(RobotRevampedITDAuto robot, DelayManager delays) {
         this.robot = robot;
@@ -67,8 +58,6 @@ public class IntakeAuto {
         robot.intake.setPowerFaster(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
-            gamepad_1.rumble();
-            gamepad_2.rumble();
         }));
     }
 
@@ -102,23 +91,10 @@ public class IntakeAuto {
         robot.colorSensor.setRunning(true);
 
         ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
-        RobotRevampedITDAuto.AllianceColor allianceColor = robot.getAllianceColor();
 
-        if (((allianceColor == RobotRevampedITDAuto.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
-                ((allianceColor == RobotRevampedITDAuto.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            delays.add(new Delay(1250,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
-        } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITDAuto.AllianceColor.None)) {
-            hasSample = true;
-            robot.intake.setPowerFaster(-0.5f);
-            robot.colorSensor.setRunning(false);
-
-            if (gamepad_1 != null && gamepad_2 != null) {
-                gamepad_1.sendGamepadSignals(sampleColor);
-                gamepad_2.sendGamepadSignals(sampleColor);
-            }
-
-            delays.add(new Delay(500, this::transfer));
+        if (sampleColor != ITDColorSensor.DetectionColor.None) {
+            transfer();
+            robot.intake.setPower(0f);
         }
     }
 

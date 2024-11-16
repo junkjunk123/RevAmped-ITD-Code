@@ -148,6 +148,8 @@ public class ITDTeleOp extends OpMode {
         //Intake
         if (gamepad_2.left_trigger_button.isTrue()) {robot.intake.setPowerFaster(1f);}
         if (gamepad_2.left_trigger_button.isReleased()) {robot.intake.setPowerFaster(0f);}
+
+        if (gamepad_1.right_trigger_button.isPress()) {intake.manualTransfer();}
     }
 
     public void stop() {
