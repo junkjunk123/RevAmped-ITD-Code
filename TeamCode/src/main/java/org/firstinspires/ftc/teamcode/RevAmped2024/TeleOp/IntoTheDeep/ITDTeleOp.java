@@ -107,10 +107,10 @@ public class ITDTeleOp extends OpMode {
         }
 
         //High Basket Drop Depo
-        if (gamepad_2.dpad_up.isPress()) {depo.highBasketDepo();}
+        if (gamepad_2.dpad_up.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {depo.highBasketDepo();}
 
         //Low Basket Drop Depo
-        if (gamepad_2.dpad_right.isPress()) {depo.lowBasketDepo();}
+        if (gamepad_2.dpad_right.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {depo.lowBasketDepo();}
 
         //Toggle Wrist Override
         if (gamepad_1.dpad_right.isPress()) {depo.swapWristOverride();}

@@ -84,7 +84,7 @@ public class FollowerConstants {
 
 
     // Mass of robot in kilograms
-    public static double mass = 5.95;
+    public static double mass = 15.75;
 
     // Centripetal force to power scaling
     public static double centripetalScaling = 0.0004925;
@@ -202,8 +202,8 @@ public class FollowerConstants {
     // Secondary drive PIDF coefficients
     public static CustomFilteredPIDFCoefficients secondaryDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
             0.036,
-            0,
-            0.00000375,
+            .00001,
+            0.000003735,
             0.6,
             0);
 

@@ -5,28 +5,26 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Deposition.Deposition;
+import revAmped.components.ITDMechanisms.Deposition.DepositionAuto;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Intake.Intake;
+import revAmped.components.ITDMechanisms.Intake.IntakeAuto;
 
 public class AutonomousRobotMethods {
-    private RobotRevampedITD robot;
+    private RobotRevampedITDAuto robot;
     private DelayManager delays;
-    private Intake intake;
-    private Deposition depo;
+    private IntakeAuto intake;
+    private DepositionAuto depo;
 
-    public AutonomousRobotMethods(RobotRevampedITD robot, DelayManager delays) {
+    public AutonomousRobotMethods(RobotRevampedITDAuto robot, DelayManager delays) {
         this.robot = robot;
         this.delays = delays;
-        intake = new Intake(robot, delays);
-        depo = new Deposition(robot, delays);
+        intake = new IntakeAuto(robot, delays);
+        depo = new DepositionAuto(robot, delays);
     }
 
     public void intakePresetSample() {
-        intakePresetSample(ITDConstants.HSLIDES_MAX);
-    }
-
-    public void intakePresetSample(int position) {
-        intake.extend(ITDConstants.HSLIDES_MAX);
+        intake.fullExtend();
         intake.goDown();
         robot.colorSensor.setRunning(true);
     }
