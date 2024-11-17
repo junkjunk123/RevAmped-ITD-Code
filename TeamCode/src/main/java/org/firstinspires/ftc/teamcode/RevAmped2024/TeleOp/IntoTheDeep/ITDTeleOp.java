@@ -177,7 +177,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Trapdoor
-            if (gamepad_2.right_bumper.isTrue() && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_UP) {
+            if (gamepad_2.right_bumper.isTrue() && robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT) {
                 robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
             }
             if (gamepad_2.right_bumper.isReleased()) {
