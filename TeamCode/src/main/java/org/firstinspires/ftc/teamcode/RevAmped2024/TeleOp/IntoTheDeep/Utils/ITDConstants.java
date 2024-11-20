@@ -29,5 +29,5 @@ public interface ITDConstants {
     int VSLIDE_MIN = 152;
 
     //Claw Distance Sensor
-    float HAS_SAMPLE_THRESHOLD = 2.25f;
+    float HAS_SAMPLE_THRESHOLD = 2.1f;
 }

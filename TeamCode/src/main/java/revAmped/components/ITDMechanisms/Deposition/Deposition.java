@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDC
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
+import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
 
 public class Deposition {
@@ -57,7 +58,14 @@ public class Deposition {
 
     public void retractVSlides() {
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-        robot.vslides.retract(() -> delays.add(new Delay(500, () -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT))));
+
+        if (robot.colorSensor.getColor(true) == ITDColorSensor.DetectionColor.None) {
+            robot.vslides.retract(() -> delays.add(new Delay(500, () -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT))));
+        } else {
+            robot.vslides.retract();
+        }
+
+        delays.add(new Delay(100, () -> robot.colorSensor.setRunning(false)));
     }
 
     private void highBasketDepositionArmExtension() {
@@ -237,12 +245,6 @@ public class Deposition {
     }
 
     public void update() {
-        if (robot.depoClaw.getPositionFaster() == ITDConstants.DEPO_CLAW_OPEN && robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_SPECIMEN_INTAKE
-            && robot.depoTilt.getPositionFaster() == ITDConstants.DEPO_TILT_SPECIMEN_INTAKE && robot.clawDistanceSensor.canGrabSample()) {
-            gamepad1.rumble();
-            gamepad2.rumble();
-        }
-
         if (canUseWrist) {
             if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && !wristOverride) {
                 if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_HIGH_RUNG) {

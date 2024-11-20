@@ -31,6 +31,8 @@ public class ITDColorSensor extends HwColorSensor {
      * @return
      */
 
+
+
     public DetectionColor getColor(boolean update) {
         if (update) {
             setRunning(true);

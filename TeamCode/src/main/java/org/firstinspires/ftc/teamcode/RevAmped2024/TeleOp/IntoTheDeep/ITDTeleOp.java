@@ -119,8 +119,18 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Low Basket Drop Depo
-            if (gamepad_2.dpad_right.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {
+            else if (gamepad_2.dpad_right.isPress() && robot.depoArm.getPositionFaster() != ITDConstants.DEPO_ARM_HIGH_RUNG) {
                 depo.lowBasketDepo();
+            }
+
+            //Specimen Deposit
+            else if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {
+                depo.specimenRungDepo(false);
+            } else if (gamepad_2.dpad_down.isPress()) {
+                depo.giveToHumanPlayer();
+            }
+            else if (gamepad_2.dpad_left.isPress()) {
+                depo.specimenRungDepo(true);
             }
 
             //Toggle Wrist Override
@@ -136,16 +146,6 @@ public class ITDTeleOp extends OpMode {
             //Toggle Claw
             if (gamepad_2.a.isPress()) {
                 depo.clawToggle();
-            }
-
-            //Specimen Deposit
-            if (gamepad_2.dpad_down.isPress() && depo.isSpecimen()) {
-                depo.specimenRungDepo(false);
-            } else if (gamepad_2.dpad_down.isPress()) {
-                depo.giveToHumanPlayer();
-            }
-            if (gamepad_2.dpad_left.isPress()) {
-                depo.specimenRungDepo(true);
             }
 
             //Specimen Intake
@@ -193,8 +193,13 @@ public class ITDTeleOp extends OpMode {
             }
 
             if (gamepad_1.right_trigger_button.isPress()) {
-                intake.manualTransfer();
+                intake.manualTransfer(7/255f);
             }
+
+            if (gamepad_1.left_trigger_button.isPress()) {
+                intake.manualTransfer(-7/255f);
+            }
+
         } catch (Exception e) {}
     }
 

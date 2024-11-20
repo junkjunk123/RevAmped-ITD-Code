@@ -66,8 +66,10 @@ public class Intake {
         robot.intake.setPowerFaster(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
-            gamepad_1.rumble();
-            gamepad_2.rumble();
+
+            if (robot.clawDistanceSensor.hasSample()) {
+
+            }
         }));
     }
 
@@ -148,16 +150,17 @@ public class Intake {
         goDown();
     }
 
-    public void manualTransfer() {
+    public void manualTransfer(float VHFinetune) {
+        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.hslides.stop();
         robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         robot.hslides.stop();
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
+        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST + VHFinetune);
         robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
         robot.intake.setPowerFaster(0f);
-        delays.add(new Delay(250,() -> {
+        delays.add(new Delay(500,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
             gamepad_1.rumble();
             gamepad_2.rumble();
