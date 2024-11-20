@@ -66,10 +66,6 @@ public class Intake {
         robot.intake.setPowerFaster(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
-
-            if (robot.clawDistanceSensor.hasSample()) {
-
-            }
         }));
     }
 
