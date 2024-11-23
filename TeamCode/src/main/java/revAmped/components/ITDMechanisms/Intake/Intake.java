@@ -1,6 +1,5 @@
 package revAmped.components.ITDMechanisms.Intake;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
@@ -57,13 +56,13 @@ public class Intake {
 
     private void resetHslides() {
         robot.hslides.resetPosition();
-        robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         robot.hslides.stop();
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
         robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-        robot.intake.setPowerFaster(0f);
+        robot.intake.setPower(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
         }));
@@ -78,25 +77,23 @@ public class Intake {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void goUp() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void checkSampleColor() {
-        robot.colorSensor.setRunning(true);
-
         ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
         RobotRevampedITD.AllianceColor allianceColor = robot.getAllianceColor();
 
@@ -106,8 +103,7 @@ public class Intake {
             delays.add(new Delay(1250,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
             hasSample = true;
-            robot.intake.setPowerFaster(-0.5f);
-            robot.colorSensor.setRunning(false);
+            robot.intake.setPower(-0.5f);
 
             if (gamepad_1 != null && gamepad_2 != null) {
                 gamepad_1.sendGamepadSignals(sampleColor);
@@ -119,9 +115,8 @@ public class Intake {
     }
 
     public void update() {
-        if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
+        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
-            robot.colorSensor.setRunning(true);
         }
 
         /*
@@ -149,13 +144,13 @@ public class Intake {
     public void manualTransfer(float VHFinetune) {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.hslides.stop();
-        robot.hslides.motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         robot.hslides.stop();
         robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST + VHFinetune);
         robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-        robot.intake.setPowerFaster(0f);
+        robot.intake.setPower(0f);
         delays.add(new Delay(500,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
             gamepad_1.rumble();

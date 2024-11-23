@@ -10,24 +10,12 @@ public class HwColorSensor extends HwDevice {
     private ColorSensor colorSensor;
     private volatile RGBValue rgbValues;
     private volatile HSVValue hsvValues;
-    private volatile boolean running;
-    private boolean useHSV = true;
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
-        this(hardwareMap, id, false);
-    }
-
-    public HwColorSensor(HardwareMap hardwareMap, String id, boolean starton) {
-        this(hardwareMap, id, starton, false);
-    }
-
-    public HwColorSensor(HardwareMap hardwareMap, String id, boolean starton, boolean useHSV) {
         super(id);
         colorSensor = hardwareMap.get(ColorSensor.class, id);
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
-        running = starton;
-        this.useHSV = useHSV;
     }
 
     public int getAlpha() {
@@ -35,52 +23,35 @@ public class HwColorSensor extends HwDevice {
     }
 
     protected void updateRGBValues() {
-        rgbValues.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.blue());
+        rgbValues = new RGBValue(colorSensor.red(), colorSensor.green(), colorSensor.blue());
     }
 
     protected void updateHSVValues() {
-        hsvValues.setHSV(rgbValues.toHSV().getH(), rgbValues.toHSV().getS(), rgbValues.toHSV().getV());
-    }
+        if (rgbValues == null) {
+            updateRGBValues();
+        }
 
-    public boolean isRunning() {
-        return running;
-    }
-
-    public void run (boolean useHSV) {
-        running = true;
-        this.useHSV = useHSV;
+        hsvValues = new HSVValue(rgbValues.toHSV().getH(), rgbValues.toHSV().getS(), rgbValues.toHSV().getV());
     }
 
     public void update() {
-        updateRGBValues();
-
-        if (useHSV) {
-            updateHSVValues();
-        }
+        rgbValues = null;
+        hsvValues = null;
     }
 
     public HSVValue getHSVValues() {
+        if (hsvValues == null) {
+            updateHSVValues();
+        }
+
         return hsvValues;
     }
 
     public RGBValue getRGBValues() {
+        if (rgbValues == null) {
+            updateRGBValues();
+        }
+
         return rgbValues;
-    }
-
-    public void setRunning(boolean running) {
-        this.running = running;
-    }
-
-    public boolean usingHSV () {
-        return useHSV;
-    }
-
-    public void setUseHSV(boolean useHSV) {
-        this.useHSV = useHSV;
-    }
-
-    public void setRunning(boolean running, boolean useHSV) {
-        this.running = running;
-        this.useHSV = useHSV;
     }
 }

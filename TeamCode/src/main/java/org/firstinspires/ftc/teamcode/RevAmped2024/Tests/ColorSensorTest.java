@@ -60,15 +60,8 @@ public class ColorSensorTest extends OpMode {
         rawRGB.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.blue());
         rawHSV = rawRGB.toHSV();
 
-        if (revampedColorSensor.isRunning()) {
-            filteredRGB = revampedColorSensor.getRGBValues();
-            filteredHSV = revampedColorSensor.getHSVValues();
-        }
-
-        if (gamepad_1.a.isPress()) {
-            revampedColorSensor.setRunning(!revampedColorSensor.isRunning());
-            telemetry.addData("running",revampedColorSensor.isRunning());
-        }
+        filteredRGB = revampedColorSensor.getRGBValues();
+        filteredHSV = revampedColorSensor.getHSVValues();
 
         ITDColorSensor.DetectionColor color = revampedColorSensor.getColor();
 

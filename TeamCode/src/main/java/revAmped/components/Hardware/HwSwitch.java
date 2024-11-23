@@ -4,35 +4,14 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-/**
- * Created by zwang on 2/14/2016.
- */
-public class HwSwitch
-    extends HwDevice
-{
+public class HwSwitch extends HwDevice {
     private AnalogInput analog;
     private DigitalChannel digital;
-    private boolean isDigital;
-    private boolean flipped;
-    private volatile boolean on = false;
-    private volatile boolean isTouching = false;
-
-    /**
-     * initialize the switches
-     * @param hardwareMap HardwareMap to get motor from
-     * @param switchName name of switches
-     * @param isDigital digital port or not
-     */
-
-    public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital) {
-        this(hardwareMap, switchName, isDigital, false, false);
-    }
+    private final boolean isDigital;
+    private final boolean flipped;
+    private volatile Boolean isTouch;
 
     public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped) {
-        this(hardwareMap, switchName, isDigital, flipped, false);
-    }
-
-    public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped, boolean startOn) {
         super(switchName);
         this.flipped = flipped;
         this.isDigital = isDigital;
@@ -46,47 +25,21 @@ public class HwSwitch
         else {
             analog = hardwareMap.get(AnalogInput.class, switchName);
         }
-
-        on = startOn;
-        isTouching = isTouch();
     }
 
-    /**
-     * determines if the switch is pressed
-     * @return status of the switch
-     */
+    public void update(){
+        isTouch = null;
+    }
+
     public boolean isTouch () {
-        if (isDigital) {
-            if (flipped) {
-                return digital.getState();
+        if (isTouch == null) {
+            if (isDigital) {
+                isTouch = (flipped == digital.getState());
             } else {
-                return !digital.getState();
+                isTouch = (flipped == (analog.getVoltage() / analog.getMaxVoltage() <= 0.99));
             }
         }
-        else {
-            if (flipped) {
-                return (analog.getVoltage() / analog.getMaxVoltage() > 0.99);
-            } else {
-                return (analog.getVoltage() / analog.getMaxVoltage() < 0.99);
-            }
-        }
-    }
 
-    public boolean isRunning() {
-        return on;
-    }
-
-    public void setRunning(boolean running) {
-        on = running;
-    }
-
-    public void update() {
-        if (on) {
-            isTouching = isTouch();
-        }
-    }
-
-    public boolean isTouching() {
-        return isTouching;
+        return isTouch;
     }
 }

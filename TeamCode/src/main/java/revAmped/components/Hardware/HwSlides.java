@@ -1,0 +1,185 @@
+package revAmped.components.Hardware;
+
+import com.qualcomm.hardware.bosch.BNO055IMU;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+import revAmped.components.MathUtil.FloatSupplier;
+
+public class HwSlides extends HwDevice {
+    protected final DcMotorEx slides;
+    protected final HwSwitch limitSwitch;
+    private float power = 0;
+    private int currentPos = -1;
+    protected final HwSlideRetract retraction;
+    private int encoderBase = 0;
+
+    public HwSlides(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
+        super(id);
+        slides = hardwareMap.get(DcMotorEx.class, id);
+        slides.setDirection(direction);
+        slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        this.limitSwitch = limitSwitch;
+        retraction = new HwSlideRetract(slides, limitSwitch);
+    }
+
+    public HwSlides(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
+        super(id);
+        slides = hardwareMap.get(DcMotorEx.class, id);
+        slides.setDirection(direction);
+        slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        limitSwitch = null;
+        retraction = null;
+    }
+
+    public void setPower(float power) {
+        slides.setPower(power);
+        this.power = power;
+    }
+
+    public void stop() {
+        setPower(0f);
+        retraction.stop();
+    }
+
+    public void runToPosition(int position) {
+        if (retraction != null) {
+            if (retraction.isRetract()) {
+                retraction.stop();
+            }
+        }
+
+        setTargetPosition(position);
+        setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        setPower(1f);
+    }
+
+    public float getPower() {
+        return power;
+    }
+
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
+        slides.setZeroPowerBehavior(behavior);
+    }
+
+    /**
+     * @return motor encoder value
+     */
+    public int getCurrentPosition() {
+        if (currentPos == -1) {
+            currentPos = slides.getCurrentPosition() - encoderBase;
+        }
+
+        return currentPos;
+    }
+
+    /**
+     * reset the motor encoder value
+     */
+    public void resetPosition() {
+        encoderBase = slides.getCurrentPosition();
+
+        if (retraction != null) {
+            retraction.stop();
+        }
+    }
+
+    /**
+     * set the motor runMode
+     * @param runMode motor mode
+     */
+    public void setMode(DcMotor.RunMode runMode) {
+        slides.setMode(runMode);
+    }
+
+    /**
+     * get the motor run mode
+     * @return run mode of motor
+     */
+    public DcMotor.RunMode getMode() {
+        return slides.getMode();
+    }
+
+    /**
+     * set the motor target position
+     * @param position target position
+     */
+    public void setTargetPosition(int position) {
+        slides.setTargetPosition(encoderBase + position);
+    }
+
+    /**
+     * get the current encoder target position
+     * @return current encoder target position
+     */
+    public int getTargetPosition() {
+        return slides.getTargetPosition() - encoderBase;
+    }
+
+    public void retract(FloatSupplier power, Runnable action) {
+        if (retraction != null) {
+            retraction.setRetract(power, () -> {
+                action.run();
+                resetPosition();
+                setPower(0f);
+            });
+        }
+    }
+
+    public void retract(FloatSupplier power) {
+        if (retraction != null) {
+            retraction.setRetract(power, () -> {
+                resetPosition();
+                setPower(0f);
+            });
+        }
+    }
+
+    public void retract(float power) {
+        if (retraction != null) {
+            retraction.setRetract(() -> power, () -> {
+                resetPosition();
+                setPower(0f);
+            });
+        }
+    }
+
+    public void retract(float power, Runnable action) {
+        if (retraction != null) {
+            retraction.setRetract(() -> power, () -> {
+                action.run();
+                resetPosition();
+                setPower(0f);
+            });
+        }
+    }
+
+    public double getVelocity() {
+        return slides.getVelocity();
+    }
+
+    public double getAngularVelocity(AngleUnit unit) {
+        return slides.getVelocity(unit);
+    }
+
+    public boolean isRetracting() {
+        return retraction.isRetract();
+    }
+
+    public boolean isBusy() {
+        return slides.isBusy();
+    }
+
+    @Override
+    public void update() {
+        currentPos = -1;
+
+        if (retraction != null) {
+            retraction.update();
+        }
+    }
+}

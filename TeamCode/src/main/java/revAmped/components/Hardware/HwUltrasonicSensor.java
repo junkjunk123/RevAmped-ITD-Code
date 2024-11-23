@@ -1,101 +1,51 @@
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import revAmped.components.MathUtil.LinearEquation;
-import revAmped.components.MathUtil.MovingAverage;
 
 public class HwUltrasonicSensor extends HwDevice {
-    private final AnalogInput ultrasonicSensor;
-    private volatile double distance;
-    private volatile double averageDistance;
-    private volatile boolean running;
-    private MovingAverage movingAverage;
-    private boolean takeMovingAverage;
-    public LinearEquation sensorCoefficients;
+    protected final AnalogInput distanceSensor;
+    protected volatile Double distance = (double) 0;
+    private LinearEquation sensorConversion;
 
-    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period) {
-        this(hardwareMap, id, startRunning, period, 0, 0);
-    }
-
-    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning) {
-        this(hardwareMap, id, startRunning, 0, 0,0);
-    }
-
-    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, double slope, double y_intercept) {
-        this(hardwareMap, id, startRunning, 0, slope, y_intercept);
-    }
-
-    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, boolean startRunning, int period, double slope, double y_intercept) {
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id) {
         super(id);
-        this.ultrasonicSensor = hardwareMap.get(AnalogInput.class, id);
-        running = startRunning;
-        movingAverage = new MovingAverage(period);
-        sensorCoefficients = new LinearEquation(slope,y_intercept);
+        distanceSensor = hardwareMap.get(AnalogInput.class, id);
     }
 
-    private double getDistance() {
-        return voltageToDistance(ultrasonicSensor.getVoltage());
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, LinearEquation sensorConversion) {
+        super(id);
+        distanceSensor = hardwareMap.get(AnalogInput.class, id);
+        this.sensorConversion = sensorConversion;
     }
 
     /**
-     * @param voltage
-     * @return distance in inches
+     * @return distance (inches)
      */
-    private double voltageToDistance (double voltage) {
-        return sensorCoefficients.evaluateAtInput(distance);
-    }
 
-    public void update(){
-        if (running) {
-            distance = getDistance();
-            if (takeMovingAverage) {
-                movingAverage.addData(distance);
-                averageDistance = movingAverage.getMovingAverageForNum();
+    public double getDistance() {
+        if (distance == null) {
+            distance = distanceSensor.getVoltage();
+
+            if (sensorConversion != null) {
+                sensorConversion.evaluateAtInput(distance);
             }
         }
+
+        return distance;
     }
 
-    public double getDistance(DistanceUnit distanceUnit) {
-        return distanceUnit.fromInches(distance);
+    public void setSensorConversion(LinearEquation sensorConversion) {
+        this.sensorConversion = sensorConversion;
     }
 
-    public void resumeMovingAverage() {
-        takeMovingAverage = true;
-        setRunning(true);
-    }
-
-    public void pauseMovingAverage() {
-        takeMovingAverage = false;
-    }
-
-    public void beginMovingAverage(int period) {
-        movingAverage.setPeriod(period);
-        resumeMovingAverage();
-    }
-
-    public void resetMovingAverage() {
-        movingAverage.reset();
-        resumeMovingAverage();
-    }
-
-    public double getAverageDistance() {
-        return averageDistance;
-    }
-
-    public void setSensorCoefficients(double slope, double y_intercept) {
-        sensorCoefficients.setSlope(slope);
-        sensorCoefficients.setY_intercept(y_intercept);
-    }
-
-    public boolean isRunning() {
-        return running;
-    }
-
-    public void setRunning(boolean running) {
-        this.running = running;
+    @Override
+    public void update() {
+        distance = null;
     }
 }

@@ -59,13 +59,11 @@ public class Deposition {
     public void retractVSlides() {
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
 
-        if (robot.colorSensor.getColor(true) == ITDColorSensor.DetectionColor.None) {
+        if (robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.None) {
             robot.vslides.retract(() -> delays.add(new Delay(500, () -> robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT))));
         } else {
             robot.vslides.retract();
         }
-
-        delays.add(new Delay(100, () -> robot.colorSensor.setRunning(false)));
     }
 
     private void highBasketDepositionArmExtension() {

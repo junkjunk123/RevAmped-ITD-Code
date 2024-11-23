@@ -1,21 +1,13 @@
 package revAmped.components.Hardware;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
-import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
-import com.kuriosityrobotics.shuttle.Duration;
-import com.kuriosityrobotics.shuttle.Instant;
-import com.kuriosityrobotics.shuttle.PreemptibleLock;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
-
-import java.util.concurrent.TimeoutException;
 
 /**
  * Created by zwang on 2/7/2016.
@@ -24,11 +16,9 @@ public class HwMotor
     extends HwDevice {
 
     private final DcMotorEx motor;
+    private float power;
+    private int currentPos = -1;
     private int encoderBase = 0;
-
-    private volatile float power;
-
-    final PreemptibleLock lock = new PreemptibleLock();
 
     /**
      * initialize the motor
@@ -67,85 +57,47 @@ public class HwMotor
         this.motor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
-    public DcMotorEx getMotor () {
-       return motor;
-   }
-
-    /**
-     * set motor power
-     * @param power power to set the motor to
-     */
-
     public void setPower(float power) {
-        motor.setPower(power);
-        this.power = power;
+        if (this.power != power) {
+            motor.setPower(power);
+            this.power = power;
+        }
     }
-
-    public void setPower(double power) {
-        setPower((float) power);
-    }
-
     /**
      * @return motor power
      */
     public float getPower() {
-        return (float) motor.getPower();
-    }
-
-    public void setPowerFaster(float power) {
-        if (this.power != power) {
-            setPower(power);
-        }
-    }
-
-    public void setPowerFaster(double power) {
-        setPowerFaster((float) power);
-    }
-
-    public float getPowerFaster() {
         return power;
     }
 
-    /**
-     * set motor power to float
-     */
-    public void setZeroPowerBehavior(ZeroPowerBehavior behavior) {
+    public void stop() {
+        setPower(0f);
+    }
+
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
         motor.setZeroPowerBehavior(behavior);
     }
 
-    /**
-     * @return if power float
-     */
     public ZeroPowerBehavior getZeroPowerBehavior() {
         return motor.getZeroPowerBehavior();
-    }
-
-    /**
-     * @return if motor is busy
-     */
-    public boolean isBusy() {
-        return motor.isBusy();
     }
 
     /**
      * @return motor encoder value
      */
     public int getCurrentPosition() {
-        return motor.getCurrentPosition() - encoderBase;
+        if (currentPos == -1) {
+            currentPos = motor.getCurrentPosition() - encoderBase;
+        }
+
+        return currentPos;
     }
 
     /**
      * reset the motor encoder value
      */
     public void resetPosition() {
-        resetPosition(0);
-    }
-
-    /**
-     * update the motor encoder base to reset the encoder
-     */
-    public void resetPosition(int position) {
-        encoderBase = motor.getCurrentPosition() - position;
+        encoderBase = motor.getCurrentPosition();
     }
 
     /**
@@ -164,76 +116,28 @@ public class HwMotor
         return motor.getMode();
     }
 
-    /**
-     * set the motor target position
-     * @param position target position
-     */
-    public void setTargetPosition(int position) {
-        motor.setTargetPosition(encoderBase + position);
-    }
-
-    /**
-     * get the current encoder target position
-     * @return current encoder target position
-     */
-    public int getTargetPosition() {
-        return motor.getTargetPosition() - encoderBase;
-    }
-
-
-    public void runToPositionSynchronous (int targetPosition, int distanceFromTarget, Duration timeout) throws InterruptedException, TimeoutException {
-        lock.lockInterruptibly();
-        try {
-            motor.setTargetPosition(targetPosition);
-            motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            motor.setPower(1f);
-
-            Instant startTime = Instant.now();
-            while (!isMotorReached(distanceFromTarget)) {
-                if (Instant.now().since(startTime).isGreaterThan(timeout))
-                    throw new TimeoutException("Timed out: did not finish within " + timeout.toSeconds() + " seconds.");
-
-                Thread.sleep(30);
-            }
-
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    public void runToPositionSynchronous (int targetPosition, Duration timeout) throws InterruptedException, TimeoutException {
-        runToPositionSynchronous(targetPosition, 0, timeout);
-    }
-
-    public void runToPositionWithMinTargetBlocking (int targetPosition, Duration timeout, int continuePosition) throws InterruptedException, TimeoutException {
-       if (motor.getCurrentPosition() < continuePosition) {runToPositionSynchronous(continuePosition, 0, timeout);}
-        runToPosition(targetPosition);
-    }
-
-    public boolean isMotorReached (int distanceFromTarget) {
-        if (Math.abs(motor.getCurrentPosition() - motor.getTargetPosition()) <= distanceFromTarget) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    public void runToPosition (int targetPosition) {
-        motor.setTargetPosition(targetPosition);
-        motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        setPowerFaster(1f);
-    }
-
     public double getVelocity() {
         return motor.getVelocity();
     }
 
-    public void retract() {
-        motor.setMode(RUN_WITHOUT_ENCODER);
-        motor.setPower(-1f);
+    public double getAngularVelocity(AngleUnit unit) {
+        return motor.getVelocity(unit);
     }
 
-    public boolean isRunning() {
-        return getPowerFaster() != 0;
+    public boolean isBusy() {
+        return motor.isBusy();
+    }
+
+    public int getTargetPosition() {
+        return motor.getTargetPosition();
+    }
+
+    public void setTargetPosition(int pos) {
+        motor.setTargetPosition(pos);
+    }
+
+    @Override
+    public void update() {
+        currentPos = -1;
     }
 }

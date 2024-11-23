@@ -9,52 +9,60 @@ import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwSwitch2;
-import revAmped.components.ITDMechanisms.Intake.Intake;
+import revAmped.components.Hardware.HwSlides;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.purepursuit.util.Range;
 
 public class vSlideMotor {
-    public final HwMotor bottomMotor;
-    public final HwMotor topMotor;
-    //public volatile int targetPosition = 0;
-    //private VslideRetract retraction;
-    public int currentPos = -1;
-    private Runnable action;
-    private boolean retract = false;
+    public final HwSlides bottomMotor;
+    public final HwSlides topMotor;
     private int startPos = -1;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
-        HwMotor bottomMotor = null;
+        HwSlides bottomMotor = null;
         try {
-            bottomMotor = new HwMotor(hardwareMap, idBottom, directionBottom);
+            bottomMotor = new HwSlides(hardwareMap, idBottom, directionBottom);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorBottom");
         }
         this.bottomMotor = bottomMotor;
 
-        HwMotor topMotor = null;
+        HwSlides topMotor = null;
         try {
-            topMotor = new HwMotor(hardwareMap, idTop, directionTop);
+            topMotor = new HwSlides(hardwareMap, idTop, directionTop);
+        } catch (Exception e) {
+            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
+            op.telemetry.addLine("missing: vslideMotorTop");
+        }
+        this.topMotor = topMotor;
+    }
+
+    public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop, HwSwitch limitSwitch) {
+        HwSlides bottomMotor = null;
+        try {
+            bottomMotor = new HwSlides(hardwareMap, idBottom, directionBottom, limitSwitch);
+        } catch (Exception e) {
+            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
+            op.telemetry.addLine("missing: vslideMotorBottom");
+        }
+        this.bottomMotor = bottomMotor;
+
+        HwSlides topMotor = null;
+        try {
+            topMotor = new HwSlides(hardwareMap, idTop, directionTop, limitSwitch);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorTop" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorTop");
         }
         this.topMotor = topMotor;
 
-        //retraction = new VslideRetract(topMotor, bottomMotor);
-        action = null;
+
     }
 
     public void runToPosition(int position) {
-        topMotor.setTargetPosition(position);
-        bottomMotor.setTargetPosition(position);
-        topMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        bottomMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        topMotor.setPower(1f);
-        bottomMotor.setPower(1f);
-        //bottomMotor.runToPosition(position);
-        //topMotor.runToPosition(position);
+        bottomMotor.runToPosition(position);
+        topMotor.runToPosition(position);
     }
 
     public void finetune(int change) {
@@ -64,81 +72,38 @@ public class vSlideMotor {
     }
 
     public void retract() {
-        //retraction.setHighPosition(getAveragedPosition());
-        //targetPosition = 0;
-        //retraction.setRunning(true);
         startPos = getAveragedPosition();
-        retract = true;
+        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
+        bottomMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
-        retract();
-        this.action = action;
+        startPos = getAveragedPosition();
+        topMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
+        bottomMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
     }
 
     public int getAveragedPosition() {
-        if (currentPos == -1) {
-            currentPos = (bottomMotor.getCurrentPosition() + topMotor.getCurrentPosition())/2;
-        }
-
-        return currentPos;
+        return (topMotor.getCurrentPosition() + bottomMotor.getCurrentPosition())/2;
     }
 
     public int getTargetPosition() {
         return (topMotor.getTargetPosition() + bottomMotor.getTargetPosition())/2;
-        //return targetPosition;
     }
 
     public void stop() {
-        bottomMotor.setPowerFaster(0f);
-        topMotor.setPowerFaster(0f);
-        //retraction.setRunning(false);
-        retract = false;
-    }
-
-    public void update(HwSwitch2 vSwitch) {
-        currentPos = -1;
-        bottomMotor.update();
-        topMotor.update();
-
-        if (retract) {
-            float power = 0;
-
-            if (vSwitch.isTouch()) {
-                resetPosition();
-                stop();
-
-                if (action != null) {
-                    action.run();
-                    action = null;
-                }
-            } else {
-                power = - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos;
-
-                power = Range.clip(power, -0.65f, -0.4f);
-
-                topMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                bottomMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-                topMotor.setPower(power);
-                bottomMotor.setPower(power);
-            }
-        }
+        bottomMotor.stop();
+        topMotor.stop();
     }
 
     public void update() {
-        currentPos = -1;
         bottomMotor.update();
         topMotor.update();
-    }
-
-    private boolean isRetracting() {
-        return retract;
     }
 
     public void resetPosition() {
         bottomMotor.resetPosition();
         topMotor.resetPosition();
-        retract = false;
         startPos = -1;
     }
 }

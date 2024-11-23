@@ -19,6 +19,7 @@ import java.util.List;
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwSlides;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
 import revAmped.components.Hardware.HwLed;
@@ -30,8 +31,8 @@ public class AutoRedRobotRevAmpedCS {
     public final DcMotorEx driveLeftBack;
     public final DcMotorEx driveRightFront;
     public final DcMotorEx driveRightBack;
-    public final HwMotor slides;
-    public final HwMotor hslides;
+    public final HwSlides slides;
+    public final HwSlides hslides;
     public final AnalogInput intakeTwoBarAnalog;
     public final AnalogInput intakeSensor;
 //    public final Encoder encoderLeft;
@@ -120,32 +121,6 @@ public class AutoRedRobotRevAmpedCS {
             numberMissing++;
         }
         this.driveRightBack = driveRightBack;
-
-        HwMotor slides = null;
-        try {
-            slides = new HwMotor(hardwareMap,
-                    "slides",
-                    DcMotor.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: slides " + e.getMessage());
-            telemetry.addLine("missing: slides");
-            numberMissing++;
-        }
-        this.slides = slides;
-
-        HwMotor hslides = null;
-        try {
-            hslides = new HwMotor(hardwareMap,
-                    "hslides",
-                    DcMotor.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides " + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-
 
 //        Encoder leftFront = null;
 //        try {
@@ -336,6 +311,30 @@ public class AutoRedRobotRevAmpedCS {
             numberMissing++;
         }
         this.hSwitch = hSwitch;
+
+        HwSlides slides = null;
+        try {
+            slides = new HwSlides(hardwareMap,
+                    "slides",
+                    DcMotor.Direction.FORWARD, this.slideSwitch);
+        } catch (Exception e) {
+            RobotLog.e("missing: slides " + e.getMessage());
+            telemetry.addLine("missing: slides");
+            numberMissing++;
+        }
+        this.slides = slides;
+
+        HwSlides hslides = null;
+        try {
+            hslides = new HwSlides(hardwareMap,
+                    "hslides",
+                    DcMotor.Direction.FORWARD, this.hSwitch);
+        } catch (Exception e) {
+            RobotLog.e("missing: hslides " + e.getMessage());
+            telemetry.addLine("missing: hslides");
+            numberMissing++;
+        }
+        this.hslides = hslides;
 
         try{
             imu = hardwareMap.get(BHI260IMU.class, "imu");

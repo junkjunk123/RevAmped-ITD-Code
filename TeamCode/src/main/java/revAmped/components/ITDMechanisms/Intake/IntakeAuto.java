@@ -1,14 +1,11 @@
 package revAmped.components.ITDMechanisms.Intake;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
 import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
 import revAmped.purepursuit.util.Range;
 
@@ -53,7 +50,7 @@ public class IntakeAuto {
         robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
         robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
         robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-        robot.intake.setPowerFaster(0f);
+        robot.intake.setPower(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
         }));
@@ -68,25 +65,23 @@ public class IntakeAuto {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void goUp() {
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-        robot.intake.setPowerFaster(1f);
+        robot.intake.setPower(1f);
     }
 
     public void checkSampleColor() {
-        robot.colorSensor.setRunning(true);
-
         ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
 
         if (sampleColor != ITDColorSensor.DetectionColor.None) {
@@ -96,9 +91,8 @@ public class IntakeAuto {
     }
 
     public void update() {
-        if (robot.intake.getPowerFaster() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
+        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
-            robot.colorSensor.setRunning(true);
         }
 
         if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {

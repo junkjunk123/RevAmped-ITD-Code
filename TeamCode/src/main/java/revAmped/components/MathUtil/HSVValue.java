@@ -48,4 +48,12 @@ public class HSVValue {
     public String toString() {
         return "H: " + H + " S: " + S + " V: " + V;
     }
+
+    public static float calculateDistance(float h1, float s1, float v1, float h2, float s2, float v2) {
+        return (h1 - h2) * (h1 - h2) / 1296 + (s1 - s2) * (s1 - s2) + (v1 - v2) * (v1 - v2);
+    }
+
+    public static float findDistanceHue(float h1, float h2) {
+        return Math.abs(h1-h2);
+    }
 }

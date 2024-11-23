@@ -23,11 +23,9 @@ public class VoltageDelay extends DelayOld {
     }
 
     public void update() throws ConcurrentModificationException {
-        voltageSensor.setRunning(true);
         if (voltageSensor.getVoltage() > thresholdValue == greater && !completed) {
             action.run();
             completed = true;
-            voltageSensor.setRunning(continueRunning);
         }
     }
 }

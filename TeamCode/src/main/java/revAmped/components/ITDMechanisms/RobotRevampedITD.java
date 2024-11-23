@@ -17,7 +17,7 @@ import java.util.List;
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwSwitch2;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Hardware.HwUltrasonicSensor;
 import revAmped.components.ITDMechanisms.Deposition.ClawDistanceSensor;
 import revAmped.components.ITDMechanisms.Deposition.PinpointGyro;
@@ -41,8 +41,8 @@ public class RobotRevampedITD {
     public final hSlideMotor hslides;
     public final vSlideMotor vslides;
 
-    public final HwSwitch2 hSwitch;
-    public final HwSwitch2 vSwitch;
+    public final HwSwitch hSwitch;
+    public final HwSwitch vSwitch;
 
     public final HwServo VHSlide; //Right
     public final HwServo VH_MGN; //Left
@@ -224,27 +224,9 @@ public class RobotRevampedITD {
         }
         this.colorSensor = colorSensor;
 
-        hSlideMotor hslides = null;
+        HwSwitch vSwitch = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-        vSlideMotor vslides = null;
-        try {
-            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            numberMissing++;
-        }
-        this.vslides = vslides;
-
-        HwSwitch2 vSwitch = null;
-        try {
-            vSwitch = new HwSwitch2(hardwareMap, "vswitch",true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -252,9 +234,9 @@ public class RobotRevampedITD {
         }
         this.vSwitch = vSwitch;
 
-        HwSwitch2 hSwitch = null;
+        HwSwitch hSwitch = null;
         try {
-            hSwitch = new HwSwitch2(hardwareMap,
+            hSwitch = new HwSwitch(hardwareMap,
                     "hSwitch", true, true);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
@@ -282,6 +264,24 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.pinpoint = pinpoint;
+
+        hSlideMotor hslides = null;
+        try {
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch);
+        } catch (Exception e) {
+            RobotLog.e("missing: hslides" + e.getMessage());
+            telemetry.addLine("missing: hslides");
+            numberMissing++;
+        }
+        this.hslides = hslides;
+
+        vSlideMotor vslides = null;
+        try {
+            vslides = new vSlideMotor(op, hardwareMap, "vslideMotorBottom", "vslideMotorTop", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD, this.vSwitch);
+        } catch (Exception e) {
+            numberMissing++;
+        }
+        this.vslides = vslides;
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
@@ -376,7 +376,7 @@ public class RobotRevampedITD {
         hslides.update();
         hSwitch.update();
         vSwitch.update();
-        vslides.update(vSwitch);
+        vslides.update();
         hslides.update();
         clawDistanceSensor.update();
 

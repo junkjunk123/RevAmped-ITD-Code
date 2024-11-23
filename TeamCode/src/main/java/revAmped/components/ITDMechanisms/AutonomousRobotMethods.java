@@ -26,11 +26,9 @@ public class AutonomousRobotMethods {
     public void intakePresetSample() {
         intake.fullExtend();
         intake.goDown();
-        robot.colorSensor.setRunning(true);
     }
 
     private void transfer() {
-        robot.colorSensor.setRunning(false);
         intake.transfer();
     }
 

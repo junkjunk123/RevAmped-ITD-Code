@@ -3,26 +3,20 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Autonomous.IntoTheDeep;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
-import org.opencv.core.Mat;
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.ITDMechanisms.RobotRevampedITDAuto;
-import revAmped.purepursuit.util.Range;
 
 @Autonomous(name = "BlueLM1ITDFarSideAuto",group = "Game")
 @Disabled
@@ -116,7 +110,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
                         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-                        robot.intake.setPowerFaster(1f);
+                        robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
@@ -125,7 +119,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                             robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
                             robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
                             robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-                            robot.intake.setPowerFaster(0f);
+                            robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
                                 robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
@@ -164,7 +158,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
                         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-                        robot.intake.setPowerFaster(1f);
+                        robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
@@ -173,7 +167,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                             robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
                             robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
                             robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-                            robot.intake.setPowerFaster(0f);
+                            robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
                                 robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
@@ -212,7 +206,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
                         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
                         robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
-                        robot.intake.setPowerFaster(1f);
+                        robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
@@ -221,7 +215,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                             robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
                             robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
                             robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-                            robot.intake.setPowerFaster(0f);
+                            robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
                                 robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
@@ -262,7 +256,6 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
         robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
         robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
         delays.add(new Delay(200, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX)));
-        robot.colorSensor.setRunning(true);
         delays.add(new Delay(500, () -> robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN)));
         robot.intake.setPower(1f);
     }

@@ -363,7 +363,7 @@ public class ITDTester extends LinearOpMode {
                 break;
             }
 
-            robot.colorSensor.update(true);
+            robot.colorSensor.update();
 
 
             telemetry.addData("Back", "LeftStick");

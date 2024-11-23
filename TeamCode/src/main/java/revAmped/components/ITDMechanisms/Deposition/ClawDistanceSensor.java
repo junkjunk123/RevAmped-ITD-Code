@@ -4,9 +4,9 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwLidarSensor2;
+import revAmped.components.Hardware.HwLidarSensor;
 
-public class ClawDistanceSensor extends HwLidarSensor2 {
+public class ClawDistanceSensor extends HwLidarSensor {
     public ClawDistanceSensor(HardwareMap hardwareMap, String id) {
         super(hardwareMap, id);
     }

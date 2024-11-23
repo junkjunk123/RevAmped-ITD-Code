@@ -1,23 +1,18 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.AllianceColorInstance;
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.ITDMechanisms.Deposition.Deposition;
 import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
-import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
 import revAmped.components.ITDMechanisms.Intake.Intake;
 import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.MathUtil.MovingAverage;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
 
@@ -170,10 +165,10 @@ public class ITDTeleOp extends OpMode {
 
             //Outtake
             if (gamepad_2.left_bumper.isPress()) {
-                robot.intake.setPowerFaster(-0.5f);
+                robot.intake.setPower(-0.5f);
             }
             if (gamepad_2.left_bumper.isReleased()) {
-                robot.intake.setPowerFaster(0f);
+                robot.intake.setPower(0f);
             }
 
             //Trapdoor
@@ -186,10 +181,10 @@ public class ITDTeleOp extends OpMode {
 
             //Intake
             if (gamepad_2.left_trigger_button.isTrue()) {
-                robot.intake.setPowerFaster(1f);
+                robot.intake.setPower(1f);
             }
             if (gamepad_2.left_trigger_button.isReleased()) {
-                robot.intake.setPowerFaster(0f);
+                robot.intake.setPower(0f);
             }
 
             if (gamepad_1.right_trigger_button.isPress()) {

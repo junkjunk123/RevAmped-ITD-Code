@@ -3,28 +3,22 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.roadrunner.util.Encoder;
-
 import revAmped.components.GamepadDevices.Button;
-import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwSwitch2;
 import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
 
 @TeleOp(name = "SlideCalibrater", group = "Test")
 public class SlideCalibrate extends OpMode {
     vSlideMotor vslides;
-    HwSwitch2 vswitch;
+    HwSwitch vswitch;
     long timestamp = 0;
 
     @Override
     public void init() {
         vslides = new vSlideMotor(this, hardwareMap, "vslideMotorBottom","vslideMotorTop", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
-        vswitch = new HwSwitch2(hardwareMap, "vswitch",true, false);
+        vswitch = new HwSwitch(hardwareMap, "vswitch",true, false);
         vslides.resetPosition();
     }
 
@@ -44,7 +38,7 @@ public class SlideCalibrate extends OpMode {
         telemetry.addData("pos_bottom",vslides.bottomMotor.getCurrentPosition());
         telemetry.addData("pos_top",vslides.topMotor.getCurrentPosition());
         telemetry.addData("pos_averaged",vslides.getAveragedPosition());
-        vslides.update(vswitch);
+        vslides.update();
         telemetry.update();
     }
 }

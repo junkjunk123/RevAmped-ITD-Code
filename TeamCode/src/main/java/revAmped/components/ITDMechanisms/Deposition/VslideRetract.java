@@ -1,10 +1,9 @@
 package revAmped.components.ITDMechanisms.Deposition;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwSwitch2;
+import revAmped.components.Hardware.HwSwitch;
 import revAmped.purepursuit.util.Range;
 
 public class VslideRetract {
