@@ -15,7 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class HwMotor
     extends HwDevice {
 
-    private final DcMotorEx motor;
+    public final DcMotorEx motor;
     private float power;
     private int currentPos = -1;
     private int encoderBase = 0;

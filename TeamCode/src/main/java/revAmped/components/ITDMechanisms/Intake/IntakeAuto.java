@@ -22,9 +22,9 @@ public class IntakeAuto {
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPower()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-            robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+            robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+            robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
             delays.add(new Delay(100, () -> extendHslides(finalPosition)));
         }
     }
@@ -46,13 +46,13 @@ public class IntakeAuto {
     private void resetHslides() {
         robot.hslides.resetPosition();
         robot.hslides.stop();
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
-        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
+        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
+        robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST);
+        robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
         robot.intake.setPower(0f);
         delays.add(new Delay(250,() -> {
-            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+            robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
         }));
     }
 
@@ -62,22 +62,22 @@ public class IntakeAuto {
 
     public void goDown() {
         hasSample = false;
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-        robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-        robot.intakeTrapdoor.setPositionFaster(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
 
     public void goUp() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
         robot.intake.setPower(1f);
     }
 
@@ -91,11 +91,11 @@ public class IntakeAuto {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getPositionFaster() != ITDConstants.INTAKE_FLIPPER_UP) {
+        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getPosition() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
         }
 
-        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {
+        if (robot.depoArm.getPosition() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPosition() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {
             transferRetrial();
         }
     }

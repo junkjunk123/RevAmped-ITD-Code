@@ -74,7 +74,7 @@ public class BlueDummyAuto extends LinearOpMode {
                 if (robot.hSwitch.isTouch()) {
                     robot.hslides.stop();
                     robot.hslides.resetPosition();
-                    robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN);
+                    robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
                 }
             }
         }

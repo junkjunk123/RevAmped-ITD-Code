@@ -11,7 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import revAmped.components.MathUtil.FloatSupplier;
 
 public class HwSlides extends HwDevice {
-    protected final DcMotorEx slides;
+    public final DcMotorEx slides;
     protected final HwSwitch limitSwitch;
     private float power = 0;
     private int currentPos = -1;

@@ -96,7 +96,7 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                             robot.hslides.stop();
                             robot.hslides.resetPosition();
                         }));
-                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
+                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
                     }
 
                     currentState = AutoState.SAMPLE_1_INTAKE;
@@ -108,20 +108,20 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     }
 
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
                         robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
                             robot.hslides.stop();
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-                            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
-                            robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
+                            robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST);
+                            robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
                             robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
                             delays.add(new Delay(100, () -> {currentState = AutoState.SAMPLE_1_DEPO;}));
                         }));
@@ -132,14 +132,14 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (!follower.isBusy()) {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
                         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_WING_DROPOFF);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
                             delays.add(new Delay(200, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                                 delays.add(new Delay(200, () -> {
                                     collapse();
                                     delays.add(new Delay(200, () -> robot.vslides.retract(() -> delays.add(new Delay(250, () -> {
-                                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
+                                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
                                         follower.followPath(SAMPLE_2_INTAKE);
                                         currentState = AutoState.SAMPLE_2_INTAKE;
                                     })))));
@@ -156,20 +156,20 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     }
 
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
                         robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
                             robot.hslides.stop();
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-                            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
-                            robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
+                            robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST);
+                            robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
                             robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
                             delays.add(new Delay(100, () -> currentState = AutoState.SAMPLE_2_DEPO));
                         }));
@@ -180,14 +180,14 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (!follower.isBusy()) {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
                         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_WING_DROPOFF);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
                             delays.add(new Delay(200, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                                 delays.add(new Delay(200, () -> {
                                     collapse();
                                     delays.add(new Delay(200, () -> robot.vslides.retract(() -> delays.add(new Delay(250, () -> {
-                                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_COLLECT);
+                                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
                                         follower.followPath(SAMPLE_3_INTAKE);
                                         currentState = AutoState.SAMPLE_3_INTAKE;
                                     })))));
@@ -204,20 +204,20 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     }
 
                     if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
-                        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
                         robot.intake.setPower(1f);
                         robot.hslides.retract();
                         delays.add(new Delay(robot.hSwitch::isTouch, () -> {
                             robot.hslides.resetPosition();
                             robot.hslides.stop();
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_REST);
-                            robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_REST);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_REST);
-                            robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
+                            robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST);
+                            robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
                             robot.intake.setPower(0f);
                             delays.add(new Delay(250, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
                             }));
                             delays.add(new Delay(100, () -> currentState = AutoState.SAMPLE_3_DEPO));
                         }));
@@ -228,10 +228,10 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
                     if (!follower.isBusy()) {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
                         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-                            robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_WING_DROPOFF);
-                            robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
+                            robot.depoArm.setPosition(ITDConstants.DEPO_ARM_WING_DROPOFF);
+                            robot.VH_MGN.setPosition(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
                             delays.add(new Delay(200, () -> {
-                                robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                                robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                                 delays.add(new Delay(200, () -> {
                                     collapse();
                                     delays.add(new Delay(200, () -> robot.vslides.retract(() -> delays.add(new Delay(250, () -> {
@@ -252,22 +252,22 @@ public class BlueLM1ITDFarSideAuto extends LinearOpMode {
     }
 
     private void intake() {
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
         robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
         delays.add(new Delay(200, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX)));
-        delays.add(new Delay(500, () -> robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_DOWN)));
+        delays.add(new Delay(500, () -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
         robot.intake.setPower(1f);
     }
 
     private void collapse() {
-        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
-        robot.depoWrist.setPositionFaster(ITDConstants.DEPO_WRIST_REST);
-        robot.depoTilt.setPositionFaster(ITDConstants.DEPO_TILT_NEUTRAL);
-        robot.depoArm.setPositionFaster(ITDConstants.DEPO_ARM_NEUTRAL);
-        robot.VH_MGN.setPositionFaster(ITDConstants.VH_MGN_NEUTRAL);
-        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_NEUTRAL);
-        robot.VHSlide.setPositionFaster(ITDConstants.VH_SLIDE_REST);
-        robot.intakeFlipper.setPositionFaster(ITDConstants.INTAKE_FLIPPER_UP);
+        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_CLOSED);
+        robot.depoWrist.setPosition(ITDConstants.DEPO_WRIST_REST);
+        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_NEUTRAL);
+        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_NEUTRAL);
+        robot.VH_MGN.setPosition(ITDConstants.VH_MGN_NEUTRAL);
+        robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_NEUTRAL);
+        robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
+        robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
     }
 }

@@ -211,7 +211,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     telemetry.addData("state",1);
                     telemetry.update();
                     methods.intakePresetSample();
-                    delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_UP && robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow,() -> {
+                    delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_UP && robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow,() -> {
                             delays.add(new Delay(200,() -> {
                                 methods.basketDepo();
                                 follower.followPath(nearYellowSampleDepo);
@@ -222,7 +222,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     break;
                 case NEAR_YELLOW_SAMPLE_DEPO:
                     if (!follower.isBusy()) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                     }
 
                     if (!follower.isBusy()) {
@@ -237,7 +237,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                 case MIDDLE_YELLOW_SAMPLE_INTAKE:
                     if (follower.justNotBusy()) {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(middleYellowSampleDepo);
@@ -248,7 +248,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     break;
                 case MIDDLE_YELLOW_SAMPLE_DEPO:
                     if (follower.justNotBusy()) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                         waitTimer1.reset();
                     }
 
@@ -264,7 +264,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                 case FAR_YELLOW_SAMPLE_INTAKE:
                     if (follower.justNotBusy()) {
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.basketDepo();
                                     follower.followPath(farYellowSampleDepo);
@@ -275,7 +275,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     break;
                 case FAR_YELLOW_SAMPLE_DEPO:
                     if (follower.justNotBusy()) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                         waitTimer1.reset();
                     }
 
@@ -293,7 +293,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
@@ -309,7 +309,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
@@ -324,7 +324,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     if (follower.justNotBusy()) {
                         waitTimer1.reset();
                         methods.intakePresetSample();
-                        delays.add(new Delay(() -> robot.intakeFlipper.getPositionFaster() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
+                        delays.add(new Delay(() -> robot.intakeFlipper.getPosition() == ITDConstants.INTAKE_FLIPPER_COLLECT,() ->
                                 delays.add(new Delay(200,() -> {
                                     methods.giveToHumanPlayer();
                                     delays.add(new Delay(200, () -> {
@@ -355,7 +355,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                             follower.followPath(specimenCycleDepo);
                             state = AutoState.DEPOSIT_SPECIMEN;
                         } else if (waitTimer1.milliseconds() >= 100) {
-                            robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_CLOSED);
+                            robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_CLOSED);
                         }
                     }
 
@@ -364,7 +364,7 @@ public class BlueLM1ITDBasketSideAuto extends LinearOpMode {
                     methods.specimenDepo();
 
                     if (!follower.isBusy()) {
-                        robot.depoClaw.setPositionFaster(ITDConstants.DEPO_CLAW_OPEN);
+                        robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
                         if (nextSpecimenCycle(overallTimer.milliseconds())) {
                             delays.add(new Delay(200, () -> methods.collapseFromRungDeposit()));
                             follower.followPath(specimenCycleIntake);
