@@ -478,7 +478,7 @@ public class CenterStageTester extends LinearOpMode {
             telemetry.addData("Servo", servoCalibrateList.get(servoCalibrateCounter));
             telemetry.addData("Select", "Next: RightTrigger Prev: LeftTrigger");
             telemetry.addData("Back", "LeftStick");
-            telemetry.addData("IntakeMethods TwoBar Voltage:", robot.intakeTwoBarAnalog.getVoltage());
+            telemetry.addData("Intake TwoBar Voltage:", robot.intakeTwoBarAnalog.getVoltage());
             telemetry.addData("IntakeSensorVoltage:", robot.intakeSensor.getVoltage());
             telemetry.update();
             idle();
@@ -630,10 +630,10 @@ public class CenterStageTester extends LinearOpMode {
 
 //            telemetry.addData("Hue cupColor", integerFormatter.format(cupColorHsvValues[0]));
  //           telemetry.addData("Hue intakeColor", integerFormatter.format(intakeColorHsvValues[0]));
-            telemetry.addData("IntakeMethods Sensor", robot.intakeSensor.getVoltage());
+            telemetry.addData("Intake Sensor", robot.intakeSensor.getVoltage());
             telemetry.addData("Slides encoder", integerFormatter.format(robot.slides.getCurrentPosition()));
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
-            telemetry.addData("IntakeMethods TwoBar Voltage:", robot.intakeTwoBarAnalog.getVoltage());
+            telemetry.addData("Intake TwoBar Voltage:", robot.intakeTwoBarAnalog.getVoltage());
 //            telemetry.addData("BackUltrasonicSensor",robot.BackUltrasonicSensor.getVoltage());
             telemetry.addData("RightUltrasonicSensor",robot.RightUltrasonicSensor.getVoltage());
 
@@ -783,7 +783,7 @@ public class CenterStageTester extends LinearOpMode {
                 robot.intakeTwoBar.setPosition(CenterStageConstants.INTAKE_TWOBAR_COLLECT);
                 robot.intakeTilt.setPosition(CenterStageConstants.INTAKE_TILT_DOWN);
 //              robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
-                telemetry.addData("IntakeMethods Speed", System.currentTimeMillis() - timeStamp1);
+                telemetry.addData("Intake Speed", System.currentTimeMillis() - timeStamp1);
             }
 
             if (System.currentTimeMillis() - timeStamp >= 3000 && System.currentTimeMillis() - timeStamp < 6000 && intake == true && transfer == false) {

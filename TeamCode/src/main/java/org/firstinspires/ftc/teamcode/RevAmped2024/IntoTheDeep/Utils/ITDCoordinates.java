@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
 public interface ITDCoordinates {
-    //IntakeMethods Positions
+    //Intake Positions
     //Blocks 1,2,3,4,5,6 are the samples preset on the field ordered by distance to basket wall. 1,2,3 are alliance-specific and 4,5,6 are yellow
     Pose INTAKE_RED_BLOCK_1 = new Pose(0,0,0);
     Pose INTAKE_RED_BLOCK_2 = new Pose(0,0,0);
@@ -37,7 +37,7 @@ public interface ITDCoordinates {
     Pose BLUE_BASKET_SIDE_SPECIMEN_DEPOSIT = new Pose();
     Pose BLUE_FAR_SIDE_SPECIMEN_DEPOSIT = new Pose();
 
-    //Specimen IntakeMethods Positions
+    //Specimen Intake Positions
     Pose RED_SPECIMEN_INTAKE = new Pose();
     Pose BLUE_SPECIMEN_INTAKE = new Pose();
 }
