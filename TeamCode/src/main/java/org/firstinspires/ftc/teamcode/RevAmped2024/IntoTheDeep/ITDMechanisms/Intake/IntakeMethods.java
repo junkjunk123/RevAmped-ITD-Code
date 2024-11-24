@@ -47,8 +47,10 @@ public class IntakeMethods {
         }
 
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        goUp();
-        delays.add(new Delay(200,() -> robot.hslides.retract(() -> delays.add(new Delay(500, this::resetHslides)))));
+        robot.depoClaw.open();
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        delays.add(new Delay(500, () -> robot.intake.setPower(0.8f)));
+        delays.add(new Delay(200,() -> robot.hslides.retract(this::resetHslides)));
     }
 
     private void resetHslides() {
@@ -77,12 +79,6 @@ public class IntakeMethods {
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
-        robot.intake.setPower(1f);
-    }
-
-    public void goUp() {
-        robot.depoClaw.open();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.intake.setPower(1f);
     }
 

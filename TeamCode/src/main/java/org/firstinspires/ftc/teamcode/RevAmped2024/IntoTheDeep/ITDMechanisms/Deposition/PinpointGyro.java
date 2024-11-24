@@ -8,6 +8,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
 import revAmped.components.Hardware.HwDevice;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
+
 import revAmped.purepursuit.util.Range;
 
 public class PinpointGyro extends HwDevice {
@@ -40,7 +42,8 @@ public class PinpointGyro extends HwDevice {
     }
 
     private double findWristPositionBasket(double targetPosition) {
-        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2*(targetPosition - currentHeading + Math.PI/4)*(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET)/Math.PI;
+        double currentHeadingNormalized = MathFunctions.normalizeAngle(currentHeading);
+        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2*(targetPosition - currentHeadingNormalized + Math.PI/4)*(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET)/Math.PI;
 
         if (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET >= ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) {
             target = Range.clip(target, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET);
@@ -56,13 +59,13 @@ public class PinpointGyro extends HwDevice {
     }
 
     private double findTargetPosition(boolean basket) {
-        if (alliance == RobotRevampedITD.AllianceColor.Red) {
+        if (alliance == RobotRevampedITD.AllianceColor.Blue) {
             if (basket) {
                 return 7*Math.PI/4;
             } else {
                 return Math.PI;
             }
-        } else if (alliance == RobotRevampedITD.AllianceColor.Blue) {
+        } else if (alliance == RobotRevampedITD.AllianceColor.Red) {
             if (basket) {
                 return 3*Math.PI/4;
             } else {

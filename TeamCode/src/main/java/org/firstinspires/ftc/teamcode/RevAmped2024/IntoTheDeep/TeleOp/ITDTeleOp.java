@@ -64,6 +64,8 @@ public class ITDTeleOp extends OpMode {
         //TODO: DELETE
         telemetry.update();
         telemetry.addData("wrist",robot.depoWrist.wristStateToString());
+        telemetry.addData("alllianceColor",robot.getAllianceColor());
+        telemetry.addData("heading",Math.toDegrees(robot.pinpoint.getHeading()));
 
         if (firstCycle) {
             robot.hslides.hslideInit();
@@ -92,6 +94,7 @@ public class ITDTeleOp extends OpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+            robot.intake.setPower(-0.3f);
             intake.transfer();
         }
 
@@ -147,6 +150,7 @@ public class ITDTeleOp extends OpMode {
 
         //Transfer/Collapse
         if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+            robot.intake.setPower(-0.3f);
             intake.transfer();
         } else if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             sampleDepoMethods.collapse();
@@ -162,7 +166,7 @@ public class ITDTeleOp extends OpMode {
 
         //Outtake
         if (gamepad_2.left_bumper.isPress()) {
-            robot.intake.setPower(-0.5f);
+            robot.intake.setPower(-0.3f);
         }
         if (gamepad_2.left_bumper.isReleased()) {
             robot.intake.setPower(0f);
