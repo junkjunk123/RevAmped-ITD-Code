@@ -23,7 +23,7 @@ public class SpecimenMethods {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
 
         if (useVHSlides) {
-            robot.VHSlide.setCurrentMGNState(VHSlides.MGNState.RUNG_DEPO);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         }
 
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::specimenDeposit));
@@ -49,14 +49,14 @@ public class SpecimenMethods {
 
     public void retractVSlides() {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract();
     }
 
     public void giveToHumanPlayer() {
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.specimenIntake();}));
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.giveToHumanPlayer();}));
     }
 
     public void update() {

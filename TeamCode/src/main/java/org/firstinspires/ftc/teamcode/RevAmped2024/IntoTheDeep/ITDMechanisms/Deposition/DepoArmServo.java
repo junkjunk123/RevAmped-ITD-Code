@@ -49,4 +49,12 @@ public class DepoArmServo extends HwServo {
     public ArmState getCurrentState() {
         return currentState;
     }
+
+    public static String armStateToString(ArmState armState) {
+        return armState.name();
+    }
+
+    public String armStateToString() {
+        return armStateToString(currentState);
+    }
 }

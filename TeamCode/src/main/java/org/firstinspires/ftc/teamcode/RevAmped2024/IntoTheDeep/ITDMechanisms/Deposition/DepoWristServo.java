@@ -80,4 +80,12 @@ public class DepoWristServo extends HwServo {
             }
         }
     }
+
+    public static String wristStateToString(WristState state) {
+        return state.name();
+    }
+
+    public String wristStateToString() {
+        return wristStateToString(currentState);
+    }
 }

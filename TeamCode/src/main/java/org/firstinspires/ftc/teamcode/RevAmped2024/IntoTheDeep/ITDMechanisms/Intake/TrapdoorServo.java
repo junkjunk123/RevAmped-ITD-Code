@@ -44,4 +44,12 @@ public class TrapdoorServo extends HwServo {
         open();
         delays.add(new Delay(1250, this::close));
     }
+
+    public String trapdoorStateToString(TrapdoorState state) {
+        return state.name();
+    }
+
+    public String trapdoorStateToString() {
+        return trapdoorStateToString(currentState);
+    }
 }

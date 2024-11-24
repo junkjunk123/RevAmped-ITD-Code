@@ -7,13 +7,13 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.Hardware.HwServo;
 
 public class IntakeFlipperServo extends HwServo {
-    public enum IntakeState {
+    public enum IntakeFlipperState {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES
     }
 
-    private IntakeState currentState = IntakeState.TRANSFER;
+    private IntakeFlipperState currentState = IntakeFlipperState.TRANSFER;
 
     /**
      * initialize servos
@@ -27,19 +27,27 @@ public class IntakeFlipperServo extends HwServo {
         super(hardwareMap, id, initialPosition);
     }
 
-    public void setCurrentState(IntakeState state) {
+    public void setCurrentState(IntakeFlipperState state) {
         this.currentState = state;
 
-        if (state == IntakeState.TRANSFER) {
+        if (state == IntakeFlipperState.TRANSFER) {
             setPosition(ITDConstants.INTAKE_FLIPPER_UP);
-        } else if (state == IntakeState.INTAKE) {
+        } else if (state == IntakeFlipperState.INTAKE) {
             setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
-        } else if (state == IntakeState.EDGE_SAMPLES) {
+        } else if (state == IntakeFlipperState.EDGE_SAMPLES) {
             setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         }
     }
 
-    public IntakeState getCurrentState() {
+    public IntakeFlipperState getCurrentState() {
         return currentState;
+    }
+
+    public static String intakeFlipperStateToString(IntakeFlipperState state) {
+        return state.name();
+    }
+
+    public String intakeFlipperStateToString() {
+        return intakeFlipperStateToString(currentState);
     }
 }

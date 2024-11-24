@@ -45,4 +45,16 @@ public class DepoTiltServo extends HwServo {
             setPosition(ITDConstants.DEPO_TILT_HIGH_RUNG);
         }
     }
+
+    public static String tiltStateToString(TiltState state) {
+        return state.name();
+    }
+
+    public String tiltStateToString() {
+        return tiltStateToString(currentState);
+    }
+
+    public TiltState getCurrentState() {
+        return currentState;
+    }
 }

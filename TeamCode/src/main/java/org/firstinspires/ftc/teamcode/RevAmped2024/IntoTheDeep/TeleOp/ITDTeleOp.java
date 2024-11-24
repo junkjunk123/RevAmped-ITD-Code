@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -100,9 +99,9 @@ public class ITDTeleOp extends OpMode {
             sampleDepoMethods.JoystickToWristPosition(gamepad_2.left_stick_x, -gamepad_2.left_stick_y);
 
             //Intake Goes Down
-            if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeState.INTAKE) {
+            if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.INTAKE) {
                 intake.intakeDown();
-            } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeState.INTAKE) {
+            } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeFlipperState.INTAKE) {
                 intake.intakeEdgeSamples();
             }
 

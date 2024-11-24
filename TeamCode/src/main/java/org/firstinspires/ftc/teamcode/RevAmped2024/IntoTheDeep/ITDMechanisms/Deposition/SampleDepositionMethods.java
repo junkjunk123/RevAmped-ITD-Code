@@ -8,7 +8,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 public class SampleDepositionMethods {
@@ -61,7 +60,7 @@ public class SampleDepositionMethods {
     }
 
     public void retractVSlides() {
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract();
     }
 

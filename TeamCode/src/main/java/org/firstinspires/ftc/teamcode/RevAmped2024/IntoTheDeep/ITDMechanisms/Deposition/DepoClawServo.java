@@ -45,4 +45,12 @@ public class DepoClawServo extends HwServo {
     public ClawState getCurrentState() {
         return currentState;
     }
+
+    public static String clawStateToString(ClawState state) {
+        return state.name();
+    }
+
+    public String clawStateToString() {
+        return clawStateToString(currentState);
+    }
 }

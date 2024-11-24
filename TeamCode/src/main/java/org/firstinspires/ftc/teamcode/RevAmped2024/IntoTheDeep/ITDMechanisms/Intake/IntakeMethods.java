@@ -35,7 +35,7 @@ public class IntakeMethods {
     public void extend(int position) {
         if (!(Math.signum(robot.hslides.getPower()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.TRANSFER);
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
             robot.depoClaw.open();
             delays.add(new Delay(100, () -> robot.hslides.runToPosition(finalPosition, delays)));
         }
@@ -69,20 +69,20 @@ public class IntakeMethods {
         hasSample = false;
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.INTAKE);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.EDGE_SAMPLES);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
 
     public void goUp() {
         robot.depoClaw.open();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.intake.setPower(1f);
     }
 
@@ -107,7 +107,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeState.TRANSFER) {
+        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.TRANSFER) {
             checkSampleColor();
         }
     }

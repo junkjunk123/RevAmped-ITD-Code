@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+import java.util.concurrent.locks.Lock;
+
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import revAmped.components.Hardware.HwServo;
@@ -73,5 +75,13 @@ public class hSlideMotor extends HwSlide {
 
     public LockState getCurrentState() {
         return currentState;
+    }
+
+    public static String lockStateToString(LockState state) {
+        return state.name();
+    }
+
+    public String lockStateToString() {
+        return lockStateToString(currentState);
     }
 }

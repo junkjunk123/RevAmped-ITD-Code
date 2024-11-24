@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-
 import java.util.function.BooleanSupplier;
 
 import revAmped.components.Delays.Delay;
@@ -29,7 +27,7 @@ public class DepositionArm {
         clawServo.close();
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
-        VHServos.setCurrentMGNState(VHSlides.MGNState.BASKET_DEPO);
+        VHServos.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
         delays.add(new Delay(useWrist, () -> wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET)));
     }
 
@@ -44,7 +42,14 @@ public class DepositionArm {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
-        VHServos.setCurrentMGNState(VHSlides.MGNState.SPECIMEN_INTAKE);
+        VHServos.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+    }
+
+    public void giveToHumanPlayer() {
+        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        armServo.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER);
+        VHServos.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
     public void resetDepoArm() {
@@ -52,13 +57,13 @@ public class DepositionArm {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-        VHServos.setCurrentMGNState(VHSlides.MGNState.NEUTRAL);
+        VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL);
     }
 
     public void transfer() {
         armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        VHServos.setCurrentMGNState(VHSlides.MGNState.TRANSFER);
+        VHServos.setCurrentState(VHSlides.MGNState.TRANSFER);
     }
 
     public void transfer(float MGNFinetune) {
