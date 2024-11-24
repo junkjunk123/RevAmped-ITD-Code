@@ -19,7 +19,7 @@ public class hSlideMotor extends HwSlide {
         UP,
         DOWN_SLIDES_OUT
     }
-    private LockState state;
+    private LockState currentState = LockState.DOWN;
 
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, HwServo hslideLock) {
         super(hardwareMap, id, direction, limitSwitch);
@@ -33,23 +33,44 @@ public class hSlideMotor extends HwSlide {
             } else {
                 return -1f;
             }
-        }, () -> state = LockState.DOWN);
+        }, () -> currentState = LockState.DOWN);
+    }
+
+    public void retract(Runnable action) {
+        retract(() -> {
+            if (getCurrentPosition() < 25) {
+                return -0.8f;
+            } else {
+                return -1f;
+            }
+        }, () -> {
+            currentState = LockState.DOWN; action.run();});
     }
 
     public void runToPosition(int position, DelayManager delays) {
-        state = LockState.UP;
+        currentState = LockState.UP;
         hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
 
         delays.add(new Delay(200, () -> {
             runToPosition(position);
             delays.add(new Delay(500, () -> {
-                state = LockState.DOWN_SLIDES_OUT;
+                currentState = LockState.DOWN_SLIDES_OUT;
                 hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
             }));
         }));
     }
 
-    public LockState getState() {
-        return state;
+    public void hslideInit(DelayManager delays) {
+        if (!limitSwitch.isTouch()) {
+            retract();
+            delays.add(new Delay(limitSwitch::isTouch, () -> {
+                stop();
+                resetPosition();
+            }));
+        }
+    }
+
+    public LockState getCurrentState() {
+        return currentState;
     }
 }

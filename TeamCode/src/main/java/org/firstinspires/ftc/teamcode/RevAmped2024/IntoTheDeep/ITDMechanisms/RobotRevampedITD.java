@@ -8,9 +8,14 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.ClawDistanceSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -37,7 +42,7 @@ public class RobotRevampedITD {
 
     //public final ITDWebcam webcam;
 
-    public final HwServo intakeFlipper;
+    public final IntakeFlipperServo intakeFlipper;
     public final TrapdoorServo intakeTrapdoor;
     public final HwServo hslideLock;
 
@@ -50,10 +55,10 @@ public class RobotRevampedITD {
 
     public final VHSlides VHSlide;
 
-    public final HwServo depoArm; //Primary arm motion - changes between basket and specimen position
-    public final HwServo depoTilt; //Up and down motion
-    public final HwServo depoWrist; //Side to side motion
-    public final HwServo depoClaw;
+    public final DepoArmServo depoArm; //Primary arm motion - changes between basket and specimen position
+    public final DepoTiltServo depoTilt; //Up and down motion
+    public final DepoWristServo depoWrist; //Side to side motion
+    public final DepoClawServo depoClaw;
 
     public final ClawDistanceSensor clawDistanceSensor;
 
@@ -74,7 +79,20 @@ public class RobotRevampedITD {
 
     private AllianceColor allianceColor;
 
+    private boolean specimen = false;
+
     public List<HwServo> servos = new ArrayList<>();
+
+    public enum CycleState {
+        SAMPLE_INTAKE,
+        TRANSFER,
+        LOW_BASKET_DEPO,
+        HIGH_BASKET_DEPO,
+        GIVE_TO_HUMAN_PLAYER,
+        SPECIMEN_INTAKE,
+        SPECIMEN_DEPO,
+    }
+    private CycleState cycleState;
 
     public RobotRevampedITD(OpMode op) {
         this(op, AllianceColor.None, new Pose());
@@ -109,9 +127,19 @@ public class RobotRevampedITD {
         this.webcam = webcam;
          */
 
-        HwServo intakeFlipper = null;
+        PinpointGyro pinpoint = null;
         try {
-            intakeFlipper = new HwServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
+            pinpoint = new PinpointGyro(hardwareMap, "pinpoint", startPose, allianceColor);
+        } catch (Exception e) {
+            RobotLog.e("missing: pinpoint" + e.getMessage());
+            telemetry.addLine("missing: pinpoint");
+            numberMissing++;
+        }
+        this.pinpoint = pinpoint;
+
+        IntakeFlipperServo intakeFlipper = null;
+        try {
+            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -142,9 +170,9 @@ public class RobotRevampedITD {
         this.hslideLock = hslideLock;
         servos.add(this.hslideLock);
 
-        HwServo depoClaw = null;
+        DepoClawServo depoClaw = null;
         try {
-            depoClaw = new HwServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -153,9 +181,9 @@ public class RobotRevampedITD {
         this.depoClaw = depoClaw;
         servos.add(this.depoClaw);
 
-        HwServo depoArm = null;
+        DepoArmServo depoArm = null;
         try {
-            depoArm = new HwServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -164,9 +192,9 @@ public class RobotRevampedITD {
         this.depoArm = depoArm;
         servos.add(this.depoArm);
 
-        HwServo depoTilt = null;
+        DepoTiltServo depoTilt = null;
         try {
-            depoTilt = new HwServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
+            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");
@@ -175,9 +203,9 @@ public class RobotRevampedITD {
         this.depoTilt = depoTilt;
         servos.add(this.depoTilt);
 
-        HwServo depoWrist = null;
+        DepoWristServo depoWrist = null;
         try{
-            depoWrist = new HwServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER);
+            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
         } catch(Exception e){
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
@@ -186,28 +214,28 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_Slide = null;
+        HwServo VH_MGN_Left = null;
         try {
-            VH_Slide = new HwServo(hardwareMap, "VHSlide", ITDConstants.VH_SLIDE_NEUTRAL);
+            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: VHSlide" + e.getMessage());
             telemetry.addLine("missing : VHSlide");
             numberMissing++;
         }
 
-        HwServo VH_MGN = null;
+        HwServo VH_MGN_Right = null;
         try {
-            VH_MGN = new HwServo(hardwareMap, "VH_MGN", ITDConstants.VH_MGN_NEUTRAL);
+            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_RIGHT", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
         } catch (Exception e) {
-            RobotLog.e("missing: VH_MGN" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN");
+            RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
+            telemetry.addLine("missing : VH_MGN_RIGHT");
             numberMissing++;
         }
 
-        VHSlide = new VHSlides(VH_MGN, VH_Slide);
+        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
 
-        servos.add(VH_Slide);
-        servos.add(VH_MGN);
+        servos.add(VH_MGN_Left);
+        servos.add(VH_MGN_Right);
 
         HwMotor intake = null;
         try {
@@ -259,16 +287,6 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.clawDistanceSensor = clawDistanceSensor;
-
-        PinpointGyro pinpoint = null;
-        try {
-            pinpoint = new PinpointGyro(hardwareMap, "pinpoint", startPose, allianceColor);
-        } catch (Exception e) {
-            RobotLog.e("missing: pinpoint" + e.getMessage());
-            telemetry.addLine("missing: pinpoint");
-            numberMissing++;
-        }
-        this.pinpoint = pinpoint;
 
         hSlideMotor hslides = null;
         try {
@@ -384,28 +402,27 @@ public class RobotRevampedITD {
     public void teleopInit() {}
 
     public void update() {
+        hSwitch.update();
+        vSwitch.update();
+        colorSensor.update();
+        clawDistanceSensor.update();
+        intake.update();
+        hslides.update();
+        vslides.update();
+
         for (HwServo servo : servos) {
             servo.update();
         }
-
-        colorSensor.update();
-        intake.update();
-        hslides.update();
-        hSwitch.update();
-        vSwitch.update();
-        vslides.update();
-        hslides.update();
-        clawDistanceSensor.update();
 
         clearBulkCache();
     }
 
     public void update(boolean usePinpoint) {
-        update();
-
         if (usePinpoint) {
             pinpoint.update();
         }
+
+        update();
     }
 
     public static String allianceColorToString(AllianceColor allianceColor) {
@@ -416,6 +433,22 @@ public class RobotRevampedITD {
         }
 
         return "none";
+    }
+
+    public boolean isSpecimen() {
+        return specimen;
+    }
+
+    public void setSpecimen(boolean specimen) {
+        this.specimen = specimen;
+    }
+
+    public CycleState getCycleState() {
+        return cycleState;
+    }
+
+    public void setCycleState(CycleState cycleState) {
+        this.cycleState = cycleState;
     }
 
     public String allianceColorToString() {

@@ -6,12 +6,12 @@
             <goBILDA5202SeriesMotor name="vslideMotorTop" port="2"/>
             <goBILDA5202SeriesMotor name="vslideMotorBottom" port="3"/>
             <goBILDA5202SeriesMotor name="hslides" port="1"/>
-            <Servo name="depoTilt" port="3"/>
-            <Servo name="depoArm" port="2"/>
-            <Servo name="depoWrist" port="1"/>
-            <Servo name="VH_MGN" port="0"/>
+            <Servo name="depoTilt" port="1"/>
+            <Servo name="depoArm" port="3"/>
+            <Servo name="depoWrist" port="2"/>
+            <Servo name="VH_MGN_Right" port="0"/>
             <Servo name="depoClaw" port="4"/>
-            <Servo name="VHSlide" port="5"/>
+            <Servo name="VH_MGN_Left" port="5"/>
             <REV_VL53L0X_RANGE_SENSOR name="clawDistance" port="0" bus="3" />
             <DigitalDevice name="vswitch" port="0"/>
         </LynxModule>

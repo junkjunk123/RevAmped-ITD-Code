@@ -13,7 +13,7 @@ public class IntakeFlipperServo extends HwServo {
         EDGE_SAMPLES
     }
 
-    public IntakeState state;
+    private IntakeState currentState = IntakeState.TRANSFER;
 
     /**
      * initialize servos
@@ -27,8 +27,8 @@ public class IntakeFlipperServo extends HwServo {
         super(hardwareMap, id, initialPosition);
     }
 
-    public void setState(IntakeState state) {
-        this.state = state;
+    public void setCurrentState(IntakeState state) {
+        this.currentState = state;
 
         if (state == IntakeState.TRANSFER) {
             setPosition(ITDConstants.INTAKE_FLIPPER_UP);
@@ -37,5 +37,9 @@ public class IntakeFlipperServo extends HwServo {
         } else if (state == IntakeState.EDGE_SAMPLES) {
             setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         }
+    }
+
+    public IntakeState getCurrentState() {
+        return currentState;
     }
 }

@@ -15,7 +15,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        purplePixelDropper = hardwareMap.get(Servo.class, "VH_MGN");
+        purplePixelDropper = hardwareMap.get(Servo.class, "VH_MGN_RIGHT");
 
         long timestamp = 0;
         int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);

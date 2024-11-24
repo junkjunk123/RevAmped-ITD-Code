@@ -5,8 +5,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.Hardware.HwServo;
 
 public class VHSlides {
-    public final HwServo VH_MGN; //RIGHT
-    public final HwServo VH_SLides; //LEFT
+    public final HwServo VH_MGN_RIGHT;
+    public final HwServo VH_MGN_LEFT;
 
     public enum MGNState {
         NEUTRAL,
@@ -16,23 +16,11 @@ public class VHSlides {
         BASKET_DEPO
     }
 
-    private MGNState currentMGNState;
-
-    public enum SlideState {
-        NEUTRAL,
-        TRANSFER,
-        RUNG_DEPO
-    }
-
-    private SlideState currentSlideState;
+    private MGNState currentMGNState = MGNState.NEUTRAL;
 
     public VHSlides(HwServo vhMgn, HwServo vhSLides) {
-        VH_MGN = vhMgn;
-        VH_SLides = vhSLides;
-    }
-
-    public SlideState getCurrentSlideState() {
-        return currentSlideState;
+        VH_MGN_RIGHT = vhMgn;
+        VH_MGN_LEFT = vhSLides;
     }
 
     public MGNState getCurrentMGNState() {
@@ -43,27 +31,20 @@ public class VHSlides {
         this.currentMGNState = currentMGNState;
 
         if (currentMGNState == MGNState.NEUTRAL) {
-            VH_MGN.setPosition(ITDConstants.VH_MGN_NEUTRAL);
+            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_NEUTRAL);
+            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_NEUTRAL);
         } else if (currentMGNState == MGNState.TRANSFER) {
-            VH_MGN.setPosition(ITDConstants.VH_MGN_TRANSFER);
+            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER);
+            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_TRANSFER);
         } else if (currentMGNState == MGNState.RUNG_DEPO) {
-            VH_MGN.setPosition(ITDConstants.VH_MGN_SPECIMEN_DEPO);
+            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO);
+            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_SPECIMEN_DEPO);
         } else if (currentMGNState == MGNState.SPECIMEN_INTAKE) {
-            VH_MGN.setPosition(ITDConstants.VH_MGN_SPECIMEN_INTAKE);
+            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_SPECIMEN_INTAKE);
+            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_SPECIMEN_INTAKE);
         } else if (currentMGNState == MGNState.BASKET_DEPO) {
-            VH_MGN.setPosition(ITDConstants.VH_MGN_HIGH_BASKET);
-        }
-    }
-
-    public void setCurrentSlideState(SlideState currentSlideState) {
-        this.currentSlideState = currentSlideState;
-
-        if (currentSlideState == SlideState.TRANSFER) {
-            VH_SLides.setPosition(ITDConstants.VH_SLIDE_TRANSFER);
-        } else if (currentSlideState == SlideState.NEUTRAL) {
-            VH_SLides.setPosition(ITDConstants.VH_SLIDE_NEUTRAL);
-        } else if (currentSlideState == SlideState.RUNG_DEPO) {
-            VH_SLides.setPosition(ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO);
+            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_HIGH_BASKET);
+            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_HIGH_BASKET);
         }
     }
 
@@ -72,6 +53,6 @@ public class VHSlides {
      */
     public void MGNTransferFinetune(float change) {
         currentMGNState = MGNState.TRANSFER;
-        VH_MGN.setPosition(ITDConstants.VH_MGN_TRANSFER + change);
+        VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER + change);
     }
 }

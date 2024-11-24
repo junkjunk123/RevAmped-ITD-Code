@@ -1,0 +1,65 @@
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
+
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
+import revAmped.components.Delays.Delay;
+import revAmped.components.Delays.DelayManager;
+
+public class SpecimenMethods {
+    private RobotRevampedITD robot;
+    private DelayManager delays;
+    private DepositionArm depositionArm;
+
+    public SpecimenMethods(RobotRevampedITD robot, DelayManager delays) {
+        this.robot = robot;
+        this.delays = delays;
+        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+    }
+
+    public void specimenRungDepo(boolean useVHSlides) {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+
+        if (useVHSlides) {
+            robot.VHSlide.setCurrentMGNState(VHSlides.MGNState.RUNG_DEPO);
+        }
+
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::specimenDeposit));
+    }
+
+    private void specimenIntakeArmExtension() {
+        depositionArm.specimenIntake();
+        delays.add(new Delay(500,this::retractVSlides));
+        delays.add(new Delay(robot.vSwitch::isTouch, robot.depoClaw::open));
+    }
+
+    public void specimenIntake() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
+        robot.setSpecimen(true);
+
+        if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
+            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
+        } else {
+            retractVSlides();
+        }
+    }
+
+    public void retractVSlides() {
+        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeState.TRANSFER);
+        robot.vslides.retract();
+    }
+
+    public void giveToHumanPlayer() {
+        robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.specimenIntake();}));
+    }
+
+    public void update() {
+
+    }
+}

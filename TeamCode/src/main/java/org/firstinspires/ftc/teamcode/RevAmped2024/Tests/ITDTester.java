@@ -94,13 +94,13 @@ public class ITDTester extends LinearOpMode {
                         ITDConstants.DEPO_TILT_LOW_BASKET,
                         ITDConstants.DEPO_TILT_TRANSFER),
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
-                        ITDConstants.DEPO_WRIST_PERPENDICULAR,
+                        ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
-                new ServoTestInfo(robot.VHSlide.VH_SLides, ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO,
-                        ITDConstants.VH_SLIDE_TRANSFER),
-                new ServoTestInfo(robot.VHSlide.VH_MGN, ITDConstants.VH_MGN_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_TRANSFER,
-                        ITDConstants.VH_MGN_TRANSFER)
+                new ServoTestInfo(robot.VHSlide.VH_MGN_LEFT, ITDConstants.VH_MGN_LEFT_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_LEFT_TRANSFER),
+                new ServoTestInfo(robot.VHSlide.VH_MGN_RIGHT, ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_RIGHT_TRANSFER,
+                        ITDConstants.VH_MGN_RIGHT_TRANSFER)
         };
 
         int testCounter = 0;
