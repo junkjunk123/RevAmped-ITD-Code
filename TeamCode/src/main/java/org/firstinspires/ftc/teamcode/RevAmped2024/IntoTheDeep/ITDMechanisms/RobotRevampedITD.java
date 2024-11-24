@@ -84,6 +84,7 @@ public class RobotRevampedITD {
     public List<HwServo> servos = new ArrayList<>();
 
     public enum CycleState {
+        NEUTRAL,
         SAMPLE_INTAKE,
         TRANSFER,
         LOW_BASKET_DEPO,
@@ -453,5 +454,29 @@ public class RobotRevampedITD {
 
     public String allianceColorToString() {
         return allianceColorToString(allianceColor);
+    }
+
+    public static String cycleStateToString(CycleState state) {
+        if (state == CycleState.GIVE_TO_HUMAN_PLAYER) {
+            return "GIVE_TO_HUMAN_PLAYER";
+        } else if (state == CycleState.TRANSFER) {
+            return "TRANSFER";
+        } else if (state == CycleState.SAMPLE_INTAKE) {
+            return "SAMPLE_INTAKE";
+        } else if (state == CycleState.NEUTRAL) {
+            return "NEUTRAL";
+        } else if (state == CycleState.LOW_BASKET_DEPO) {
+            return "LOW_BASKET_DEPO";
+        } else if (state == CycleState.SPECIMEN_INTAKE) {
+            return "SPECIMEN_INTAKE";
+        } else if (state == CycleState.SPECIMEN_DEPO) {
+            return "SPECIMEN_DEPO";
+        } else {
+            return "HIGH_BASKET_DEPO";
+        }
+    }
+
+    public String cycleStateToString() {
+        return cycleStateToString(cycleState);
     }
 }

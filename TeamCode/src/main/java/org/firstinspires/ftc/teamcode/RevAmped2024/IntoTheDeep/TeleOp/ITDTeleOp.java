@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -91,7 +92,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Transfer
-            if (gamepad_1.right_bumper.isPress()) {
+            if (gamepad_1.right_bumper.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
                 intake.transfer();
             }
 
@@ -146,9 +147,9 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Transfer/Collapse
-            if (gamepad_2.y.isPress() && robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeState.INTAKE && robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None) {
+            if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
                 intake.transfer();
-            } else if (gamepad_2.y.isPress()) {
+            } else if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO) {
                 sampleDepoMethods.collapse();
             }
 
@@ -169,7 +170,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Trapdoor
-            if (gamepad_2.right_bumper.isTrue() && robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeState.INTAKE) {
+            if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT) {
                 robot.intakeTrapdoor.open();
             }
 

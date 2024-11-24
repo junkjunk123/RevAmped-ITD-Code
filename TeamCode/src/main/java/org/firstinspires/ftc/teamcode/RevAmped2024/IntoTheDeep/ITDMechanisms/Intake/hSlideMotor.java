@@ -66,6 +66,7 @@ public class hSlideMotor extends HwSlide {
             delays.add(new Delay(limitSwitch::isTouch, () -> {
                 stop();
                 resetPosition();
+                currentState = LockState.DOWN;
             }));
         }
     }
