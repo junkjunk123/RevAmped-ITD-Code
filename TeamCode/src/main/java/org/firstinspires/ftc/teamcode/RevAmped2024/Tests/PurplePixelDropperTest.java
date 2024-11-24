@@ -16,8 +16,8 @@ public class PurplePixelDropperTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        purplePixelDropper = hardwareMap.get(Servo.class, "VH_MGN_RIGHT");
-        purplePixelDropper2 = hardwareMap.get(Servo.class, "VH_MGN_LEFT");
+        purplePixelDropper = hardwareMap.get(Servo.class, "VH_MGN_Right");
+        purplePixelDropper2 = hardwareMap.get(Servo.class, "VH_MGN_Left");
 
         long timestamp = 0;
         int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);
@@ -35,7 +35,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
             } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {
                 posJoy1 += MIN_SERVO_TICK;
             } else if (gamepad1.y && Button.BTN_MAX.canPress(timeStamp)) {
-                posJoy1 += MIN_SERVO_TICK;
+                posJoy2 += MIN_SERVO_TICK;
             } else if (gamepad1.a && Button.BTN_MIN.canPress(timeStamp)) {
                 posJoy2 -= MIN_SERVO_TICK;
             } else if (gamepad1.right_stick_button && Button.BTN_MID.canPress(timeStamp)) {
@@ -43,10 +43,10 @@ public class PurplePixelDropperTest extends LinearOpMode {
             }
 
             posJoy1 = Range.clip(posJoy1, 0, 255);
-            purplePixelDropper.setPosition(posJoy1 / 255f);
+            purplePixelDropper.setPosition((float) posJoy1 / 255f);
 
-            posJoy2 = Range.clip(posJoy1, 0, 255);
-            purplePixelDropper2.setPosition(posJoy2 / 255f);
+            posJoy2 = Range.clip(posJoy2, 0, 255);
+            purplePixelDropper2.setPosition((float) posJoy2 / 255f);
 
             telemetry.addData("Servo", "depoMGN");
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
