@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
 import java.util.function.BooleanSupplier;
 
 import revAmped.components.Delays.Delay;
@@ -70,5 +72,9 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         VHServos.MGNTransferFinetune(MGNFinetune);
+    }
+
+    public DepoArmServo getArmServo() {
+        return armServo;
     }
 }

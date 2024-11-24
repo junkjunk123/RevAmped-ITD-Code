@@ -15,7 +15,7 @@ public class SampleDepositionMethods {
     private final RobotRevampedITD robot;
     private ITDRevAmpedGamepad gamepad1;
     private ITDRevAmpedGamepad gamepad2;
-    private DepositionArm depositionArm;
+    private final DepositionArm depositionArm;
 
     public SampleDepositionMethods(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
@@ -35,6 +35,7 @@ public class SampleDepositionMethods {
         this.robot = robot;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
+        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
     }
 
     public void highBasketDepo() {
@@ -66,13 +67,25 @@ public class SampleDepositionMethods {
 
 
     public void collapseFromRungDeposit() {
-        retractVSlides();
-        depositionArm.resetDepoArm();
+        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoClaw.close();
+            delays.add(new Delay(300, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
+        } else {
+            retractVSlides();
+            depositionArm.resetDepoArm();
+        }
     }
 
     public void collapseFromBasketDeposit() {
-        depositionArm.resetDepoArm();
-        retractVSlides();
+        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoClaw.close();
+            delays.add(new Delay(300, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
+        } else {
+            retractVSlides();
+            depositionArm.resetDepoArm();
+        }
     }
 
     public void clawToggle() {

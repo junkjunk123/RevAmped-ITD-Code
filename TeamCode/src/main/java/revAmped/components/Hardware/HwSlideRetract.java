@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import revAmped.components.MathUtil.FloatSupplier;
 
 public class HwSlideRetract {
-    private boolean retract;
+    private boolean retract = false;
     private FloatSupplier power;
     private HwSwitch limitSwitch;
     private DcMotorEx motor;

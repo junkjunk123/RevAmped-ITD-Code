@@ -22,6 +22,7 @@ public class HwSlide extends HwDevice {
         slides = hardwareMap.get(DcMotorEx.class, id);
         slides.setDirection(direction);
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        setTargetPosition(0);
         this.limitSwitch = limitSwitch;
         retraction = new HwSlideRetract(slides, limitSwitch);
     }
@@ -29,6 +30,7 @@ public class HwSlide extends HwDevice {
     public HwSlide(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
         super(id);
         slides = hardwareMap.get(DcMotorEx.class, id);
+        setTargetPosition(0);
         slides.setDirection(direction);
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         limitSwitch = null;
@@ -42,14 +44,15 @@ public class HwSlide extends HwDevice {
 
     public void stop() {
         setPower(0f);
-        retraction.stop();
+
+        if (retraction != null) {
+            retraction.stop();
+        }
     }
 
     public void runToPosition(int position) {
         if (retraction != null) {
-            if (retraction.isRetract()) {
-                retraction.stop();
-            }
+            retraction.stop();
         }
 
         setTargetPosition(position);
@@ -81,6 +84,7 @@ public class HwSlide extends HwDevice {
      */
     public void resetPosition() {
         encoderBase = slides.getCurrentPosition();
+        setTargetPosition(encoderBase);
 
         if (retraction != null) {
             retraction.stop();

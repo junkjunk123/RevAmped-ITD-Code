@@ -12,6 +12,7 @@ import revAmped.components.Delays.DelayManager;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.purepursuit.util.Range;
 
 public class hSlideMotor extends HwSlide {
     private final HwServo hslideLock;
@@ -50,11 +51,13 @@ public class hSlideMotor extends HwSlide {
     }
 
     public void runToPosition(int position, DelayManager delays) {
+        int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+
         currentState = LockState.UP;
         hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
 
         delays.add(new Delay(200, () -> {
-            runToPosition(position);
+            runToPosition(position1);
             delays.add(new Delay(500, () -> {
                 currentState = LockState.DOWN_SLIDES_OUT;
                 hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
@@ -62,14 +65,9 @@ public class hSlideMotor extends HwSlide {
         }));
     }
 
-    public void hslideInit(DelayManager delays) {
+    public void hslideInit() {
         if (!limitSwitch.isTouch()) {
-            retract();
-            delays.add(new Delay(limitSwitch::isTouch, () -> {
-                stop();
-                resetPosition();
-                currentState = LockState.DOWN;
-            }));
+            retract(() -> currentState = LockState.DOWN);
         }
     }
 

@@ -226,10 +226,10 @@ public class RobotRevampedITD {
 
         HwServo VH_MGN_Right = null;
         try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_RIGHT", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
+            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN_RIGHT");
+            telemetry.addLine("missing : VH_MGN_Right");
             numberMissing++;
         }
 
@@ -317,7 +317,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        vslides = new vSlideMotor(bottomMotor, topMotor);
+        vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
