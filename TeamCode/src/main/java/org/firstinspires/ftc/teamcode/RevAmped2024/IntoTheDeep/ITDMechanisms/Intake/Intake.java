@@ -1,13 +1,14 @@
-package revAmped.components.ITDMechanisms.Intake;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
-import revAmped.components.ITDMechanisms.ITDRevAmpedGamepad;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import revAmped.purepursuit.util.Range;
 
 public class Intake {
@@ -33,15 +34,13 @@ public class Intake {
         if (!(Math.signum(robot.hslides.getPower()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_UP);
-            robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
             robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
             delays.add(new Delay(100, () -> extendHslides(finalPosition)));
         }
     }
 
     private void extendHslides(int position) {
-        robot.hslides.runToPosition(position);
-        delays.add(new Delay(500, () -> robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN)));
+        robot.hslides.runToPosition(position, delays);
     }
 
     public void retract() {
@@ -58,10 +57,10 @@ public class Intake {
         robot.hslides.resetPosition();
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
         robot.hslides.stop();
-        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
-        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
-        robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST);
-        robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
+        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_TRANSFER);
+        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_TRANSFER);
+        robot.VHSlide.setCurrentMGNState(VHSlides.MGNState.TRANSFER);
+        robot.VHSlide.setCurrentSlideState(VHSlides.SlideState.TRANSFER);
         robot.intake.setPower(0f);
         delays.add(new Delay(250,() -> {
             robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
@@ -75,14 +74,14 @@ public class Intake {
     public void goDown() {
         hasSample = false;
         robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
-        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeTrapdoor.close();
         robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
         robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_OPEN);
-        robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        robot.intakeTrapdoor.close();
         robot.intakeFlipper.setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
@@ -99,8 +98,7 @@ public class Intake {
 
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-            delays.add(new Delay(1250,() -> robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED)));
+            robot.intakeTrapdoor.dropSample(delays);
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
             hasSample = true;
             robot.intake.setPower(-0.5f);
@@ -118,24 +116,7 @@ public class Intake {
         if (robot.intake.getPower() > 0f && robot.intakeFlipper.getPosition() != ITDConstants.INTAKE_FLIPPER_UP) {
             checkSampleColor();
         }
-
-        /*
-        if (robot.depoArm.getPositionFaster() == ITDConstants.DEPO_ARM_REST && robot.hslideLock.getPositionFaster() == ITDConstants.HSLIDE_LOCK_DOWN && hasSample) {
-            transferRetrial();
-        }
-
-         */
     }
-
-    /*
-    public void transferRetrial() {
-        if (robot.clawDistanceSensor.getDistance() > ITDConstants.HAS_SAMPLE_THRESHOLD) {
-            robot.hslideLock.setPositionFaster(ITDConstants.HSLIDE_LOCK_UP);
-            transfer();
-        }
-    }
-
-     */
 
     public void intakeDown() {
         goDown();
@@ -146,10 +127,10 @@ public class Intake {
         robot.hslides.stop();
         robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         robot.hslides.stop();
-        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_REST);
-        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_REST);
-        robot.VH_MGN.setPosition(ITDConstants.VH_MGN_REST + VHFinetune);
-        robot.VHSlide.setPosition(ITDConstants.VH_SLIDE_REST);
+        robot.depoArm.setPosition(ITDConstants.DEPO_ARM_TRANSFER);
+        robot.depoTilt.setPosition(ITDConstants.DEPO_TILT_TRANSFER);
+        robot.VHSlide.setCurrentSlideState(VHSlides.SlideState.TRANSFER);
+        robot.VHSlide.MGNTransferFinetune(VHFinetune);
         robot.intake.setPower(0f);
         delays.add(new Delay(500,() -> {
             robot.depoClaw.setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);

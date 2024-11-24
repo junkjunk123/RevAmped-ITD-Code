@@ -1,10 +1,8 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
-import java.util.Objects;
-
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 public class AllianceColorInstance {
     private static RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;

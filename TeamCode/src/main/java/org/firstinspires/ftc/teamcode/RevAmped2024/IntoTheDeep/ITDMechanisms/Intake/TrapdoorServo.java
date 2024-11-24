@@ -1,0 +1,47 @@
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
+
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
+import revAmped.components.Delays.Delay;
+import revAmped.components.Delays.DelayManager;
+import revAmped.components.Hardware.HwServo;
+
+public class TrapdoorServo extends HwServo {
+    public enum TrapdoorState {
+        OPEN,
+        CLOSE
+    }
+
+    private TrapdoorState currentState = TrapdoorState.CLOSE;
+
+    public TrapdoorServo(HardwareMap hardwareMap, String id, float initialPosition) {
+        super(hardwareMap, id, initialPosition);
+
+        if (initialPosition == ITDConstants.INTAKE_TRAPDOOR_CLOSED) {
+            currentState = TrapdoorState.CLOSE;
+        } else if (initialPosition == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
+            currentState = TrapdoorState.OPEN;
+        }
+    }
+
+    public void close() {
+        setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+        currentState = TrapdoorState.CLOSE;
+    }
+
+    public void open() {
+        setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+        currentState = TrapdoorState.OPEN;
+    }
+
+    public TrapdoorState getCurrentState() {
+        return currentState;
+    }
+
+    public void dropSample(DelayManager delays) {
+        open();
+        delays.add(new Delay(1250, this::close));
+    }
+}

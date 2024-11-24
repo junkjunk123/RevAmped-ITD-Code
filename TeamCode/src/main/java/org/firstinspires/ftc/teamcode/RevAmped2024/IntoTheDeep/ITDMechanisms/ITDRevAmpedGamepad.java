@@ -1,10 +1,10 @@
-package revAmped.components.ITDMechanisms;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import revAmped.components.GamepadDevices.Button2;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
-import revAmped.components.ITDMechanisms.Intake.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 
 public class ITDRevAmpedGamepad extends RevAmpedGamepad {
     public Button2 left_trigger_button;

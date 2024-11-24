@@ -1,6 +1,5 @@
 package revAmped.components.Hardware;
 
-import com.qualcomm.hardware.bosch.BNO055IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -10,7 +9,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 import revAmped.components.MathUtil.FloatSupplier;
 
-public class HwSlides extends HwDevice {
+public class HwSlide extends HwDevice {
     public final DcMotorEx slides;
     protected final HwSwitch limitSwitch;
     private float power = 0;
@@ -18,7 +17,7 @@ public class HwSlides extends HwDevice {
     protected final HwSlideRetract retraction;
     private int encoderBase = 0;
 
-    public HwSlides(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
+    public HwSlide(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
         super(id);
         slides = hardwareMap.get(DcMotorEx.class, id);
         slides.setDirection(direction);
@@ -27,7 +26,7 @@ public class HwSlides extends HwDevice {
         retraction = new HwSlideRetract(slides, limitSwitch);
     }
 
-    public HwSlides(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
+    public HwSlide(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {
         super(id);
         slides = hardwareMap.get(DcMotorEx.class, id);
         slides.setDirection(direction);

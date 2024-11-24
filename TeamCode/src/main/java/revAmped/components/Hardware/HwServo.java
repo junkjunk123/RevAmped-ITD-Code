@@ -26,7 +26,7 @@ public class HwServo
      */
     public HwServo(HardwareMap hardwareMap,
                    String id,
-                   float initialPosition, double speed)
+                   float initialPosition)
         throws IllegalArgumentException
     {
         super(id);
@@ -34,12 +34,6 @@ public class HwServo
         position = initialPosition;
         this.servo = hardwareMap.get(ServoImplEx.class, id);
         this.servo.setPosition(initialPosition);
-    }
-
-    public HwServo (HardwareMap hardwareMap,
-                    String id,
-                    float initialPosition) {
-        this(hardwareMap, id, initialPosition, 2.9f);
     }
 
     public float getPosition() {

@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
 
 import java.text.DecimalFormat;
@@ -14,7 +14,7 @@ import java.util.List;
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import revAmped.config.CenterStageConstants;
 
 @TeleOp(name = "IntoTheDeepTester", group = "Test")
@@ -87,20 +87,20 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
                         ITDConstants.DEPO_CLAW_OPEN),
                 new ServoTestInfo(robot.depoArm, ITDConstants.DEPO_ARM_HIGH_BASKET,
-                        ITDConstants.DEPO_ARM_REST,
+                        ITDConstants.DEPO_ARM_TRANSFER,
                         ITDConstants.DEPO_ARM_HIGH_RUNG,
-                        ITDConstants.DEPO_ARM_REST),
+                        ITDConstants.DEPO_ARM_TRANSFER),
                 new ServoTestInfo(robot.depoTilt, ITDConstants.DEPO_TILT_HIGH_BASKET,
                         ITDConstants.DEPO_TILT_LOW_BASKET,
-                        ITDConstants.DEPO_TILT_REST),
+                        ITDConstants.DEPO_TILT_TRANSFER),
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_PERPENDICULAR,
-                        ITDConstants.DEPO_WRIST_REST),
-                new ServoTestInfo(robot.VHSlide, ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO,
-                        ITDConstants.VH_SLIDE_REST),
-                new ServoTestInfo(robot.VH_MGN, ITDConstants.VH_MGN_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_REST,
-                        ITDConstants.VH_MGN_REST)
+                        ITDConstants.DEPO_WRIST_TRANSFER),
+                new ServoTestInfo(robot.VHSlide.VH_SLides, ITDConstants.VHSLIDE_SLIDE_SPECIMEN_DEPO,
+                        ITDConstants.VH_SLIDE_TRANSFER),
+                new ServoTestInfo(robot.VHSlide.VH_MGN, ITDConstants.VH_MGN_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_TRANSFER,
+                        ITDConstants.VH_MGN_TRANSFER)
         };
 
         int testCounter = 0;
@@ -382,7 +382,7 @@ public class ITDTester extends LinearOpMode {
             gamepad_1.update();
 
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-            robot.intakeTrapdoor.setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
+            robot.intakeTrapdoor.open();
 
             if (gamepad_1.left_stick_button.isPress()) {
                 break;

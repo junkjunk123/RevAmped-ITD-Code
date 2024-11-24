@@ -4,10 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
 
-import org.opencv.core.Point;
-
 import revAmped.components.GamepadDevices.Button;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "depoCalibrater", group = "Test")
 public class depoCalibrate extends OpMode {
@@ -17,7 +15,7 @@ public class depoCalibrate extends OpMode {
     Button b = new Button();
     Button x = new Button();
     Button y = new Button();
-    int posJoy1 = 105, posJoy2 = (int) (robot.VH_MGN.getPosition() * 255f), posJoy3 = 192, posJoy4 = (int) (robot.depoWrist.getPosition() * 255f);
+    int posJoy1 = 105, posJoy2 = (int) (robot.VHSlide.VH_MGN.getPosition() * 255f), posJoy3 = 192, posJoy4 = (int) (robot.depoWrist.getPosition() * 255f);
 
     @Override
     public void init() {
@@ -53,8 +51,8 @@ public class depoCalibrate extends OpMode {
         posJoy2 = Range.clip(posJoy2, 0, 255);
         posJoy3 = Range.clip(posJoy3, 0, 255);
         posJoy4 = Range.clip(posJoy4, 0, 255);
-        robot.VHSlide.setPosition(posJoy1 / 255f);
-        robot.VH_MGN.setPosition(posJoy2 / 255f);
+        robot.VHSlide.VH_SLides.setPosition(posJoy1 / 255f);
+        robot.VHSlide.VH_MGN.setPosition(posJoy2 / 255f);
         robot.depoArm.setPosition(posJoy3 / 255f);
         robot.depoWrist.setPosition(posJoy4 / 255f);
 

@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 
 @TeleOp(name = "SlideCalibrater", group = "Test")
 public class SlideCalibrate extends OpMode {

@@ -1,4 +1,4 @@
-package revAmped.components.ITDMechanisms.Deposition;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 

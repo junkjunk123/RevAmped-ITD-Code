@@ -1,36 +1,33 @@
-package revAmped.components.ITDMechanisms.Deposition;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwSlides;
-import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwSlide;
 import revAmped.purepursuit.util.Range;
 
 public class vSlideMotor {
-    public final HwSlides bottomMotor;
-    public final HwSlides topMotor;
+    public final HwSlide bottomMotor;
+    public final HwSlide topMotor;
     private int startPos = -1;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
-        HwSlides bottomMotor = null;
+        HwSlide bottomMotor = null;
         try {
-            bottomMotor = new HwSlides(hardwareMap, idBottom, directionBottom);
+            bottomMotor = new HwSlide(hardwareMap, idBottom, directionBottom);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorBottom");
         }
         this.bottomMotor = bottomMotor;
 
-        HwSlides topMotor = null;
+        HwSlide topMotor = null;
         try {
-            topMotor = new HwSlides(hardwareMap, idTop, directionTop);
+            topMotor = new HwSlide(hardwareMap, idTop, directionTop);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorTop" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorTop");
@@ -38,26 +35,9 @@ public class vSlideMotor {
         this.topMotor = topMotor;
     }
 
-    public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop, HwSwitch limitSwitch) {
-        HwSlides bottomMotor = null;
-        try {
-            bottomMotor = new HwSlides(hardwareMap, idBottom, directionBottom, limitSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            op.telemetry.addLine("missing: vslideMotorBottom");
-        }
+    public vSlideMotor(HwSlide bottomMotor, HwSlide topMotor) {
         this.bottomMotor = bottomMotor;
-
-        HwSlides topMotor = null;
-        try {
-            topMotor = new HwSlides(hardwareMap, idTop, directionTop, limitSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            op.telemetry.addLine("missing: vslideMotorTop");
-        }
         this.topMotor = topMotor;
-
-
     }
 
     public void runToPosition(int position) {

@@ -1,13 +1,10 @@
-package revAmped.components.ITDMechanisms.Webcam;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam;
 
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.util.SerialNumber;
 
 
 import java.net.InetAddress;
-import java.util.List;
 
 public class ITDWebcam extends Limelight3A {
     SampleDetection sampleDetection;

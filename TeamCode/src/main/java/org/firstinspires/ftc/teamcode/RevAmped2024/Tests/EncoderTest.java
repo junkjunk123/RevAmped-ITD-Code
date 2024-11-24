@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import java.text.DecimalFormat;
 
 import revAmped.components.GamepadDevices.Button;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "EncoderTester", group = "Test")
 @Disabled

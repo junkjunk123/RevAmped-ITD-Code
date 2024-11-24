@@ -19,7 +19,7 @@ import java.util.List;
 
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwSlides;
+import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.config.CenterStageConstants;
 import revAmped.components.Hardware.HwLed;
@@ -31,8 +31,8 @@ public class AutoRedRobotRevAmpedCS {
     public final DcMotorEx driveLeftBack;
     public final DcMotorEx driveRightFront;
     public final DcMotorEx driveRightBack;
-    public final HwSlides slides;
-    public final HwSlides hslides;
+    public final HwSlide slides;
+    public final HwSlide hslides;
     public final AnalogInput intakeTwoBarAnalog;
     public final AnalogInput intakeSensor;
 //    public final Encoder encoderLeft;
@@ -312,9 +312,9 @@ public class AutoRedRobotRevAmpedCS {
         }
         this.hSwitch = hSwitch;
 
-        HwSlides slides = null;
+        HwSlide slides = null;
         try {
-            slides = new HwSlides(hardwareMap,
+            slides = new HwSlide(hardwareMap,
                     "slides",
                     DcMotor.Direction.FORWARD, this.slideSwitch);
         } catch (Exception e) {
@@ -324,9 +324,9 @@ public class AutoRedRobotRevAmpedCS {
         }
         this.slides = slides;
 
-        HwSlides hslides = null;
+        HwSlide hslides = null;
         try {
-            hslides = new HwSlides(hardwareMap,
+            hslides = new HwSlide(hardwareMap,
                     "hslides",
                     DcMotor.Direction.FORWARD, this.hSwitch);
         } catch (Exception e) {

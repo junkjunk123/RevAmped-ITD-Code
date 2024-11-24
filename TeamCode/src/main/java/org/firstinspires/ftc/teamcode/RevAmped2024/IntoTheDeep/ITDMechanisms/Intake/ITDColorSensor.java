@@ -1,14 +1,10 @@
-package revAmped.components.ITDMechanisms.Intake;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
 import static revAmped.components.MathUtil.HSVValue.findDistanceHue;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.Hardware.HwColorSensor;
-import revAmped.components.Hardware.HwDevice;
-import revAmped.components.ITDMechanisms.RobotRevampedITD;
-import revAmped.components.MathUtil.HSVValue;
-import revAmped.components.MathUtil.RGBValue;
 
 public class ITDColorSensor extends HwColorSensor {
     public enum DetectionColor {
