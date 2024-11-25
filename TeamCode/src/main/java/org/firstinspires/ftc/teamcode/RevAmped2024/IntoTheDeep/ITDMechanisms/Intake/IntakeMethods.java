@@ -54,12 +54,9 @@ public class IntakeMethods {
     }
 
     private void resetHslides() {
-        robot.hslides.resetPosition();
-        robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-        robot.hslides.stop();
         depositionArm.transfer();
-        robot.intake.setPower(0f);
-        delays.add(new Delay(250, robot.depoClaw::looseClose));
+        delays.add(new Delay(250, () -> robot.intake.setPower(0f)));
+        delays.add(new Delay(400, robot.depoClaw::looseClose));
     }
 
     public void fullExtend() {
@@ -91,14 +88,14 @@ public class IntakeMethods {
             robot.intakeTrapdoor.dropSample(delays);
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
             hasSample = true;
-            robot.intake.setPower(-0.5f);
+            delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
 
             if (gamepad_1 != null && gamepad_2 != null) {
                 gamepad_1.sendGamepadSignals(sampleColor);
                 gamepad_2.sendGamepadSignals(sampleColor);
             }
 
-            delays.add(new Delay(500, this::transfer));
+            delays.add(new Delay(600, this::transfer));
         }
     }
 

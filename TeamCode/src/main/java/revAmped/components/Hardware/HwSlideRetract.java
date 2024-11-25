@@ -36,18 +36,18 @@ public class HwSlideRetract {
         if (retract) {
             if (limitSwitch.isTouch()) {
                 retract = false;
-
+                motor.setPower(0f);
                 action.run();
                 action = null;
+            } else {
+                float currentPower = power.evaluateFloat();
+
+                if (Math.signum(currentPower) > 0) {
+                    currentPower = -currentPower;
+                }
+
+                motor.setPower(currentPower);
             }
-
-            float currentPower = power.evaluateFloat();
-
-            if (Math.signum(currentPower) > 0) {
-                currentPower = -currentPower;
-            }
-
-            motor.setPower(currentPower);
         }
     }
 }

@@ -45,6 +45,20 @@ public class AllianceColorInstance {
         }
     }
 
+    public static RobotRevampedITD.AllianceColor handleAllianceColor(RobotRevampedITD.AllianceColor alliance) {
+        if (alliance == RobotRevampedITD.AllianceColor.Blue) {
+            alliance = RobotRevampedITD.AllianceColor.Red;
+        } else if (alliance == RobotRevampedITD.AllianceColor.Red) {
+            alliance = RobotRevampedITD.AllianceColor.Blue;
+        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
+            alliance = AllianceColorInstance.getAllianceColor();
+        } else {
+            alliance = RobotRevampedITD.AllianceColor.Red;
+        }
+
+        return alliance;
+    }
+
     public static boolean isCycling() {
         return cycling;
     }
