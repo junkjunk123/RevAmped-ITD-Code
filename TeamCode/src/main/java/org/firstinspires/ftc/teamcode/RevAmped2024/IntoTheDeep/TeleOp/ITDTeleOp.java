@@ -63,9 +63,8 @@ public class ITDTeleOp extends OpMode {
         specimenMethods.update();
         //TODO: DELETE
         telemetry.update();
-        telemetry.addData("wrist",robot.depoWrist.wristStateToString());
         telemetry.addData("alllianceColor",robot.getAllianceColor());
-        telemetry.addData("heading",Math.toDegrees(robot.pinpoint.getHeading()));
+        telemetry.addData("detectioncolor", robot.colorSensor.detectionColorToString());
 
         if (firstCycle) {
             robot.hslides.hslideInit();

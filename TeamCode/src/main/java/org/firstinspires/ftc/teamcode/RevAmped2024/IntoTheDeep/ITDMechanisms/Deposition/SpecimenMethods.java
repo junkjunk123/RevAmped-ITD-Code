@@ -31,8 +31,7 @@ public class SpecimenMethods {
 
     private void specimenIntakeArmExtension() {
         depositionArm.specimenIntake();
-        delays.add(new Delay(500,this::retractVSlides));
-        delays.add(new Delay(robot.vSwitch::isTouch, robot.depoClaw::open));
+        delays.add(new Delay(500,() -> retractVSlides(robot.depoClaw::open)));
     }
 
     public void specimenIntake() {
@@ -40,6 +39,7 @@ public class SpecimenMethods {
         robot.setSpecimen(true);
 
         if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
+            robot.depoClaw.close();
             robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
             delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
         } else {
@@ -51,6 +51,12 @@ public class SpecimenMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract();
+    }
+
+    public void retractVSlides(Runnable action) {
+        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.vslides.retract(action);
     }
 
     public void giveToHumanPlayer() {

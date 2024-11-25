@@ -7,6 +7,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
+import revAmped.components.Hardware.HwServo;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
@@ -70,6 +72,7 @@ public class SampleDepositionMethods {
         if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.depoClaw.close();
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
             delays.add(new Delay(300, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
         } else {
             retractVSlides();
@@ -80,8 +83,7 @@ public class SampleDepositionMethods {
     public void collapseFromBasketDeposit() {
         if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.depoClaw.close();
-            delays.add(new Delay(300, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
+            delays.add(new Delay(180, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
         } else {
             retractVSlides();
             depositionArm.resetDepoArm();
