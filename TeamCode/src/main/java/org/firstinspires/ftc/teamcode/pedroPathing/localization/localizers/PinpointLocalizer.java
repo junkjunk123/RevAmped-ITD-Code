@@ -69,7 +69,7 @@ public class PinpointLocalizer extends Localizer {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 
         //This uses mm, to use inches divide these numbers by 25.4
-        odo.setOffsets(-78, 2.5); //these are tuned for 3110-0002-0001 Product Insight #1
+        odo.setOffsets(-95.3, -20); //these are tuned for 3110-0002-0001 Product Insight #1
         //TODO: Tune urself if needed
 //        odo.setYawScalar(1.0);
 
