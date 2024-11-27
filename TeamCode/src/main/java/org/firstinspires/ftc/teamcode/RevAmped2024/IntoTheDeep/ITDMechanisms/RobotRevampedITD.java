@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
@@ -101,6 +102,11 @@ public class RobotRevampedITD {
 
     public RobotRevampedITD(OpMode op, AllianceColor allianceColor) {
         this(op, allianceColor, new Pose());
+    }
+
+    //AUTO
+    public RobotRevampedITD(OpMode op, AllianceColor allianceColor, Follower follower) {
+        this(op, allianceColor);
     }
 
     public RobotRevampedITD(OpMode op, AllianceColor allianceColor, Pose startPose) {
