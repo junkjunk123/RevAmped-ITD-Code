@@ -32,8 +32,8 @@ public class FollowerConstants {
 
     // This section is for setting the actual drive vector for the front left wheel, if the robot
     // is facing a heading of 0 radians with the wheel centered at (0,0)
-    private static double xMovement = 68.639657592508486666666666666667;
-    private static double yMovement = 56.483343759676134666666666666667;
+    private static double xMovement = 71.484709762972073333333333333333;
+    private static double yMovement = 56.260143095897930333333333333333;
     private static double[] convertToPolar = Point.cartesianToPolar(xMovement, -yMovement);
     public static Vector frontLeftVector = MathFunctions.normalizeVector(new Vector(convertToPolar[0],convertToPolar[1]));
 
@@ -92,11 +92,11 @@ public class FollowerConstants {
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double forwardZeroPowerAcceleration = -28.0424338710760195;
+    public static double forwardZeroPowerAcceleration = -24.6132651470064954;
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double lateralZeroPowerAcceleration = -69.191101654754136;
+    public static double lateralZeroPowerAcceleration = -63.643460502740706666666666666667;
 
     // A multiplier for the zero power acceleration to change the speed the robot decelerates at
     // the end of paths.

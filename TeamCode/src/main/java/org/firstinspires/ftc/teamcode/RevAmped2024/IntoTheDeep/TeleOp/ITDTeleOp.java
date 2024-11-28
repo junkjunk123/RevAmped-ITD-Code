@@ -27,7 +27,6 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_2;
     private DelayManager delays;
     private boolean firstCycle = true;
-    private RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;
 
     @Override
     public void init() {
@@ -38,26 +37,11 @@ public class ITDTeleOp extends OpMode {
         gamepad_1.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         gamepad_2.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         delays = new DelayManager();
-        allianceColor = AllianceColorInstance.getAllianceColor();
-    }
-
-    @Override
-    public void init_loop() {
-        gamepad_1.update();
-        gamepad_2.update();
-
-        if (gamepad_1.b.isPress()) {
-            AllianceColorInstance.handleAllianceColor(allianceColor);
-        }
-
-        telemetry.addData("allianceColor",allianceColor);
-        telemetry.addData("Next","Gamepad1.b");
-        telemetry.update();
     }
 
     @Override
     public void start() {
-        robot = new RobotRevampedITD(this, allianceColor, AllianceColorInstance.getStartPose());
+        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         robot.setBulkReadManual();
         robot.teleopInit();
         intake = new IntakeMethods(robot,delays,gamepad_1,gamepad_2);

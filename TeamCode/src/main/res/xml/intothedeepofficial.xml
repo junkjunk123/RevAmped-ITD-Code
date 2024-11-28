@@ -26,6 +26,7 @@
             <Servo name="intakeTrapdoor" port="0"/>
             <Servo name="intakeFlipper" port="1"/>
             <Servo name="intakeLock" port="3"/>
+            <ControlHubImuBHI260AP name="imu" port="0" bus="0"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>
