@@ -39,7 +39,7 @@ public class FollowerConstants {
 
     // Translational PIDF coefficients (don't use integral)
     public static CustomPIDFCoefficients translationalPIDFCoefficients = new CustomPIDFCoefficients(
-            0.0695,
+            0.039,
             0,
             0,
             0);
@@ -57,7 +57,7 @@ public class FollowerConstants {
 
     // Heading error PIDF coefficients
     public static CustomPIDFCoefficients headingPIDFCoefficients = new CustomPIDFCoefficients(
-            2,
+            0.8,
             0,
             0,
             0);
@@ -68,14 +68,14 @@ public class FollowerConstants {
 
     // Drive PIDF coefficients
     public static CustomFilteredPIDFCoefficients drivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
-            0.007,
-            0,
-            0.000009966565,
+            0.0056,
+            0.000003,
+            0.0000079,
             0.6,
             0);
 
     // Feed forward constant added on to the drive PIDF
-    public static double drivePIDFFeedForward = 0.01;
+    public static double drivePIDFFeedForward = 0.0175;
 
     // Kalman filter parameters for the drive error Kalman filter
     public static KalmanFilterParameters driveKalmanFilterParameters = new KalmanFilterParameters(
@@ -179,7 +179,7 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the small translational PIDF
-    public static double secondaryTranslationalPIDFFeedForward = 0.015;
+    public static double secondaryTranslationalPIDFFeedForward = 0.02;
 
 
     // the limit at which the heading PIDF switches between the main and secondary heading PIDFs
@@ -189,11 +189,11 @@ public class FollowerConstants {
     public static CustomPIDFCoefficients secondaryHeadingPIDFCoefficients = new CustomPIDFCoefficients(
             6,
             0,
-            0.08,
+            0.1,
             0);
 
     // Feed forward constant added on to the secondary heading PIDF
-    public static double secondaryHeadingPIDFFeedForward = 0.01;
+    public static double secondaryHeadingPIDFFeedForward = 0.02;
 
 
     // the limit at which the heading PIDF switches between the main and secondary drive PIDFs
@@ -201,9 +201,9 @@ public class FollowerConstants {
 
     // Secondary drive PIDF coefficients
     public static CustomFilteredPIDFCoefficients secondaryDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
-            0.036,
-            .00001,
-            0.000003735,
+            0.0301,
+            0.0000088,
+            0.000002977,
             0.6,
             0);
 

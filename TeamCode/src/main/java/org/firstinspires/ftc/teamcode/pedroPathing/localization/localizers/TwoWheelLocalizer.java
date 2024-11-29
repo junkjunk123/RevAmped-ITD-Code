@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Encoder;
+import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Localizer;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Matrix;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
@@ -44,8 +45,9 @@ import org.firstinspires.ftc.teamcode.pedroPathing.util.NanoTimer;
  */
 @Config
 public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo work
+    private GoBildaPinpointDriver pinpoint;
     private HardwareMap hardwareMap;
-    private IMU imu;
+    //private IMU imu;
     private Pose startPose;
     private Pose displacementPose;
     private Pose currentVelocity;
@@ -57,6 +59,7 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
     private Pose forwardEncoderPose;
     private Pose strafeEncoderPose;
     private double previousIMUOrientation;
+    private double previousHeading;
     private double deltaRadians;
     private double totalHeading;
     public static double FORWARD_TICKS_TO_INCHES = 0.00197085710997341153333333333333;
@@ -86,9 +89,12 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
 
         hardwareMap = map;
 
-        imu = hardwareMap.get(IMU.class, "imu");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
+        pinpoint.resetPosAndIMU();
+
+        //imu = hardwareMap.get(IMU.class, "imu");
         // TODO: replace this with your IMU's orientation
-        imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.LEFT, RevHubOrientationOnRobot.UsbFacingDirection.UP)));
+        //imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(RevHubOrientationOnRobot.LogoFacingDirection.LEFT, RevHubOrientationOnRobot.UsbFacingDirection.UP)));
 
         // TODO: replace these with your encoder ports
         forwardEncoder = new Encoder(hardwareMap.get(DcMotorEx.class, "motor_rb"));
@@ -104,7 +110,8 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
         displacementPose = new Pose();
         currentVelocity = new Pose();
 
-        previousIMUOrientation = MathFunctions.normalizeAngle(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+        previousHeading = startPose.getHeading();
+        //previousIMUOrientation = MathFunctions.normalizeAngle(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
         deltaRadians = 0;
     }
 
@@ -220,9 +227,14 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
         forwardEncoder.update();
         strafeEncoder.update();
 
-        double currentIMUOrientation = MathFunctions.normalizeAngle(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
-        deltaRadians = MathFunctions.getTurnDirection(previousIMUOrientation, currentIMUOrientation) * MathFunctions.getSmallestAngleDifference(currentIMUOrientation, previousIMUOrientation);
-        previousIMUOrientation = currentIMUOrientation;
+        pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
+        double currentHeading = startPose.getHeading() + MathFunctions.normalizeAngle(pinpoint.getHeading());
+        deltaRadians = MathFunctions.getTurnDirection(previousHeading, currentHeading) * MathFunctions.getSmallestAngleDifference(currentHeading, previousHeading);
+        previousHeading = currentHeading;
+
+        //double currentIMUOrientation = MathFunctions.normalizeAngle(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+        //deltaRadians = MathFunctions.getTurnDirection(previousIMUOrientation, currentIMUOrientation) * MathFunctions.getSmallestAngleDifference(currentIMUOrientation, previousIMUOrientation);
+        //previousIMUOrientation = currentIMUOrientation;
     }
 
     /**
@@ -293,7 +305,10 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
     /**
      * This resets the IMU.
      */
+
     public void resetIMU() {
-        imu.resetYaw();
+        //imu.resetYaw();
     }
+
+
 }
