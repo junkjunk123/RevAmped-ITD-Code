@@ -84,10 +84,10 @@ public class FollowerConstants {
 
 
     // Mass of robot in kilograms
-    public static double mass = 15.75;
+    public static double mass = 16;
 
     // Centripetal force to power scaling
-    public static double centripetalScaling = 0.0004925;
+    public static double centripetalScaling = 0.000275;
 
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
@@ -179,7 +179,7 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the small translational PIDF
-    public static double secondaryTranslationalPIDFFeedForward = 0.02;
+    public static double secondaryTranslationalPIDFFeedForward = 0.015;
 
 
     // the limit at which the heading PIDF switches between the main and secondary heading PIDFs
@@ -193,7 +193,7 @@ public class FollowerConstants {
             0);
 
     // Feed forward constant added on to the secondary heading PIDF
-    public static double secondaryHeadingPIDFFeedForward = 0.02;
+    public static double secondaryHeadingPIDFFeedForward = 0.01;
 
 
     // the limit at which the heading PIDF switches between the main and secondary drive PIDFs
@@ -201,12 +201,12 @@ public class FollowerConstants {
 
     // Secondary drive PIDF coefficients
     public static CustomFilteredPIDFCoefficients secondaryDrivePIDFCoefficients = new CustomFilteredPIDFCoefficients(
-            0.0301,
-            0.0000088,
-            0.000002977,
+            0.05,
+            0.000006,
+            0.000002,
             0.6,
             0);
 
     // Feed forward constant added on to the secondary drive PIDF
-    public static double secondaryDrivePIDFFeedForward = 0.01;
+    public static double secondaryDrivePIDFFeedForward = 0.0175;
 }

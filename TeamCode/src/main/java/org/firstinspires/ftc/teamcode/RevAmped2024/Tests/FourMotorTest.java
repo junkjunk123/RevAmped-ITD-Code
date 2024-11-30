@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.Range;
 
 import java.text.DecimalFormat;
@@ -14,14 +15,11 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "FourMotorTest", group = "Test")
-@Disabled
 public class FourMotorTest extends LinearOpMode {
     private DcMotorEx motor_rf;
     private DcMotorEx motor_rb;
     private DcMotorEx motor_lf;
     private DcMotorEx motor_lb;
-
-    MovingAverage average;
 
     private final static DecimalFormat powerFormatter = new DecimalFormat("#.##");
     private final static DecimalFormat tickFormatter = new DecimalFormat("######.#");
@@ -34,8 +32,6 @@ public class FourMotorTest extends LinearOpMode {
         motor_lf = hardwareMap.get(DcMotorEx.class, "motor_lf");
         motor_lb = hardwareMap.get(DcMotorEx.class, "motor_lb");
 
-        average = new MovingAverage(1000);
-
         motor_rf.setMode(RUN_WITHOUT_ENCODER);
         motor_rb.setMode(RUN_WITHOUT_ENCODER);
         motor_lf.setMode(RUN_WITHOUT_ENCODER);
@@ -45,8 +41,8 @@ public class FourMotorTest extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
-        float power = 0.8f;
-        while (opModeIsActive() && !average.isCompleted()) {
+        float power = 0.3f;
+        while (opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
             if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
@@ -67,12 +63,14 @@ public class FourMotorTest extends LinearOpMode {
             motor_lf.setPower(power);
             motor_lb.setPower(power);
 
-            average.addData(motor_lb.getVelocity());
+            motor_lf.setDirection(DcMotorSimple.Direction.REVERSE);
+            motor_lb.setDirection(DcMotorSimple.Direction.REVERSE);
+
             telemetry.addData("Power", powerFormatter.format(power));
             telemetry.addData("Motor_rf", tickFormatter.format(motor_rf.getVelocity()));
             telemetry.addData("Motor_rb", tickFormatter.format(motor_rb.getVelocity()));
             telemetry.addData("Motor_lf", tickFormatter.format(motor_lf.getVelocity()));
-            telemetry.addData("Motor_lb", tickFormatter.format(average.getMovingAverageForNum()));
+            telemetry.addData("Motor_lb", tickFormatter.format(motor_lb.getVelocity()));
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
 
             telemetry.update();

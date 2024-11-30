@@ -20,8 +20,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 
-@Autonomous(name = "BlueSpecimenAuto",group = "Game")
-public class BlueSpecimenAuto extends OpMode {
+@Autonomous(name = "BlueSampleAuto",group = "Game")
+public class BlueSampleAuto extends OpMode {
     private Follower follower;
     private DelayManager delays;
     private int pathState = 0;
@@ -31,7 +31,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     @Override
     public void init() {
-        startPose = new Pose(6.45, 59);
+        startPose = new Pose(6.45, 78);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
@@ -61,7 +61,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     public void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(startPose), new Point(37,59,Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(37,78,Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(0)
                 .build();

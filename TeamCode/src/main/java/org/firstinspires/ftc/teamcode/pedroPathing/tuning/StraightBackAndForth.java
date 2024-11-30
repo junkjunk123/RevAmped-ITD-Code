@@ -34,7 +34,7 @@ public class StraightBackAndForth extends OpMode {
     private RobotRevampedITD robot;
     private Telemetry telemetryA;
 
-    public static double DISTANCE = 40;
+    public static double DISTANCE = 80;
 
     private boolean forward = true;
 
