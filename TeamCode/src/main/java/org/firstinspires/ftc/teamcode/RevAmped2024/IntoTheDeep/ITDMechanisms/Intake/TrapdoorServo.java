@@ -42,7 +42,12 @@ public class TrapdoorServo extends HwServo {
 
     public void dropSample(DelayManager delays) {
         open();
-        delays.add(new Delay(1250, this::close));
+        delays.add(new Delay(500, this::close));
+    }
+
+    public void setCurrentState(TrapdoorState state, float position) {
+        this.currentState = state;
+        setPosition(position);
     }
 
     public String trapdoorStateToString(TrapdoorState state) {

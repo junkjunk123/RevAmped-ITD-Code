@@ -72,6 +72,8 @@ public class ITDTeleOp extends OpMode {
             firstCycle = false;
         }
 
+        telemetry.addData("switch",robot.hSwitch.isTouch());
+
         // Arcade Drive
         // The last 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.

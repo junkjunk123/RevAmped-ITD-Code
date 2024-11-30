@@ -49,6 +49,12 @@ public class VHSlides {
         }
     }
 
+    public void setCurrentState(MGNState currentState, float position) {
+        this.currentState = currentState;
+        VH_MGN_LEFT.setPosition(position);
+        VH_MGN_RIGHT.setPosition(position);
+    }
+
     /**
      * @param change examples: -2/255f or 2/255f
      */

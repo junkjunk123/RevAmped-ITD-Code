@@ -19,14 +19,22 @@ public class SpecimenMethods {
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
+                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+                specimenRungDepo(useVHSlides);
+            }));
+        } else {
+            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
 
-        if (useVHSlides) {
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
+            if (useVHSlides) {
+                robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
+            }
+
+            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::specimenDeposit));
         }
-
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::specimenDeposit));
     }
 
     private void specimenIntakeArmExtension() {

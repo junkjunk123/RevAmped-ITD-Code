@@ -49,7 +49,11 @@ public class IntakeMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoClaw.open();
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-        delays.add(new Delay(500, () -> robot.intake.setPower(0.8f)));
+        delays.add(new Delay(500, () -> {
+            if (robot.intake.getPower() != 0f) {
+                robot.intake.setPower(0.8f);
+            }
+        }));
         delays.add(new Delay(200,() -> robot.hslides.retract(this::resetHslides)));
     }
 

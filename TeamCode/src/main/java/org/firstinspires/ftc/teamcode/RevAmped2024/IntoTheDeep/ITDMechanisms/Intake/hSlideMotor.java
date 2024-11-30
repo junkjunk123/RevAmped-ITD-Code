@@ -82,4 +82,9 @@ public class hSlideMotor extends HwSlide {
     public String lockStateToString() {
         return lockStateToString(currentState);
     }
+
+    public void setCurrentLockState(LockState state, float position) {
+        this.currentState = state;
+        hslideLock.setPosition(position);
+    }
 }

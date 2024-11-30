@@ -60,6 +60,11 @@ public class DepoWristServo extends HwServo {
         }
     }
 
+    public void setCurrentState(WristState currentState, float position) {
+        this.currentState = currentState;
+        setPosition(position);
+    }
+
     @Override
     public void update() {
         super.update();

@@ -7,6 +7,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -61,9 +62,10 @@ public class BlueSampleAuto extends OpMode {
 
     public void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(startPose), new Point(37,78,Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(36,78,Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(1)
                 .build();
     }
 
@@ -74,7 +76,7 @@ public class BlueSampleAuto extends OpMode {
 
                 if (!follower.isBusy()) {
                     robot.depoClaw.open();
-                    delays.add(new Delay(100, () -> {pathState = 1; collapseFromRungDeposit();}));
+                    delays.add(new Delay(100, () -> {pathState = 1; robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL); delays.add(new Delay(200, this::collapseFromRungDeposit));}));
                 }
 
                 break;
@@ -84,7 +86,7 @@ public class BlueSampleAuto extends OpMode {
 
     public void rungDeposition() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+        robot.vslides.runToPosition(410);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
@@ -96,7 +98,6 @@ public class BlueSampleAuto extends OpMode {
         robot.depoClaw.close();
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
-        delays.add(new Delay(200, () -> robot.depoClaw.open()));
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
     }
 }

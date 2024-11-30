@@ -14,7 +14,7 @@ public class DepoArmServo extends HwServo {
         NEUTRAL,
         TRANSFER,
         SPECIMEN_INTAKE,
-        GIVE_TO_HUMAN_PLAYER
+        GIVE_TO_HUMAN_PLAYER,
     }
     private ArmState currentState = ArmState.NEUTRAL;
 
@@ -44,6 +44,11 @@ public class DepoArmServo extends HwServo {
         } else if (currentState == ArmState.HIGH_RUNG) {
             setPosition(ITDConstants.DEPO_ARM_HIGH_RUNG);
         }
+    }
+
+    public void setCurrentState(ArmState currentState, float position) {
+        this.currentState = currentState;
+        setPosition(position);
     }
 
     public ArmState getCurrentState() {

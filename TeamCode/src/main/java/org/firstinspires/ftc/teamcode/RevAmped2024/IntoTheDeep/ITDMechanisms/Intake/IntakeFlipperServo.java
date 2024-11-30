@@ -39,6 +39,11 @@ public class IntakeFlipperServo extends HwServo {
         }
     }
 
+    public void setCurrentState(IntakeFlipperState currentState, float position) {
+        this.currentState = currentState;
+        setPosition(position);
+    }
+
     public IntakeFlipperState getCurrentState() {
         return currentState;
     }

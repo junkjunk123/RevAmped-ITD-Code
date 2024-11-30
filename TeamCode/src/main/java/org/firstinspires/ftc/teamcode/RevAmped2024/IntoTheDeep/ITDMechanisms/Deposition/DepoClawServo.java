@@ -42,6 +42,11 @@ public class DepoClawServo extends HwServo {
         setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
     }
 
+    public void setCurrentState(ClawState currentState, float position) {
+        this.currentState = currentState;
+        setPosition(position);
+    }
+
     public ClawState getCurrentState() {
         return currentState;
     }

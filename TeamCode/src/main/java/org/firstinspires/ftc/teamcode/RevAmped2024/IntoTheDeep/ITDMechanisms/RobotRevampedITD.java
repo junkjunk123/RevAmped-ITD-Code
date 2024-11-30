@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.BlueSampleAuto;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.ClawDistanceSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
@@ -105,11 +106,11 @@ public class RobotRevampedITD {
     }
 
     //AUTO
-    public RobotRevampedITD(OpMode op, AllianceColor allianceColor, Follower follower) {
+    public RobotRevampedITD(BlueSampleAuto blueSampleAuto, AllianceColor allianceColor, Follower follower) {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
-        HardwareMap hardwareMap = op.hardwareMap;
-        this.telemetry = op.telemetry;
+        HardwareMap hardwareMap = blueSampleAuto.hardwareMap;
+        this.telemetry = blueSampleAuto.telemetry;
 
         hardwareMap.logDevices();
 
@@ -167,7 +168,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -178,7 +179,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm",173/255f);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -189,7 +190,7 @@ public class RobotRevampedITD {
 
         DepoTiltServo depoTilt = null;
         try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
+            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", 122/255f);
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");

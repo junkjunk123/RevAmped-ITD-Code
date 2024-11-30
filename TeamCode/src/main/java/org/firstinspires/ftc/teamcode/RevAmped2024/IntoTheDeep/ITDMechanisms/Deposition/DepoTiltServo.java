@@ -46,6 +46,11 @@ public class DepoTiltServo extends HwServo {
         }
     }
 
+    public void setCurrentState(TiltState currentState, float position) {
+        this.currentState = currentState;
+        setPosition(position);
+    }
+
     public static String tiltStateToString(TiltState state) {
         return state.name();
     }

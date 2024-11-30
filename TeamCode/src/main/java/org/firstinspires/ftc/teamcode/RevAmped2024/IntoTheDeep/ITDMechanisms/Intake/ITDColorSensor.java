@@ -60,7 +60,7 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     public String detectionColorToString() {
-        return detectionColorToString(detectionColor);
+        return detectionColorToString(getColor());
     }
 
     public static String detectionColorToString(DetectionColor detectionColor) {
