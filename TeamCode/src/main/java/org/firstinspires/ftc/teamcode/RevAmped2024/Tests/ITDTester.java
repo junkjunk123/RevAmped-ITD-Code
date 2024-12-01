@@ -36,6 +36,8 @@ public class ITDTester extends LinearOpMode {
     private Button a = new Button();
     private Button b = new Button();
     private Button right_stick = new Button();
+    private Button right_trigger = new Button();
+    private Button left_trigger = new Button();
 
     public enum ETest {
         NONE,
@@ -232,13 +234,13 @@ public class ITDTester extends LinearOpMode {
 
             timestamp = System.currentTimeMillis();
 
-            if (gamepad1.right_trigger > 0.9) {
+            if (gamepad1.right_trigger > 0.9 && right_trigger.canPress(timestamp)) {
                 servoCalibrateCounter++;
                 if (servoCalibrateCounter >= servoCalibrateList.size()) {
                     servoCalibrateCounter = 0;
                 }
                 posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
-            } else if (gamepad1.left_trigger > 0.9) {
+            } else if (gamepad1.left_trigger > 0.9  && left_trigger.canPress(timestamp)) {
                 servoCalibrateCounter--;
                 if (servoCalibrateCounter < 0) {
                     servoCalibrateCounter = servoCalibrateList.size() - 1;
