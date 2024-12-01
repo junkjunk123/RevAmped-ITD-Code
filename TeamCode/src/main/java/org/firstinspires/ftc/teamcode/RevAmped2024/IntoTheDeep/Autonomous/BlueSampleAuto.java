@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
@@ -21,18 +22,19 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 
+@Config
 @Autonomous(name = "BlueSampleAuto",group = "Game")
 public class BlueSampleAuto extends OpMode {
     private Follower follower;
     private DelayManager delays;
     private int pathState = 0;
-    private Pose startPose;
+    public static Pose startPose = new Pose(6.45, 78, 0);
+    private static Pose initialSpecimenScore = new Pose(36, 78, 0);
     private PathChain presetScore;
     private RobotRevampedITD robot;
 
     @Override
     public void init() {
-        startPose = new Pose(6.45, 78);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
@@ -62,7 +64,7 @@ public class BlueSampleAuto extends OpMode {
 
     public void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(startPose), new Point(36,78,Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(initialSpecimenScore))))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
