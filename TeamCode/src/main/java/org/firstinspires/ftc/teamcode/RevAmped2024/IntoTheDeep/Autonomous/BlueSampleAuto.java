@@ -33,11 +33,11 @@ public class BlueSampleAuto extends OpMode {
         public static int slidePos = 300;
         public static double startPoseX = 6.45, startPoseY = 78, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
-        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-20);
-        public static double firstSampleDepoX = 13, firstSampleDepoY = 126.5, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-19.25);
+        public static double firstSampleDepoX = 12.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
-        public static double secondSampleIntakeHeading = 0;
+        public static double secondSampleIntakeHeading = Math.toRadians(-3);
     }
 
     private Follower follower;
