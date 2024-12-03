@@ -8,6 +8,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.BlueSampleAuto;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.RedSampleAuto;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.ClawDistanceSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
@@ -106,11 +107,11 @@ public class RobotRevampedITD {
     }
 
     //AUTO
-    public RobotRevampedITD(BlueSampleAuto blueSampleAuto, AllianceColor allianceColor, Follower follower) {
+    public RobotRevampedITD(OpMode opMode, AllianceColor allianceColor, Follower follower) {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
-        HardwareMap hardwareMap = blueSampleAuto.hardwareMap;
-        this.telemetry = blueSampleAuto.telemetry;
+        HardwareMap hardwareMap = opMode.hardwareMap;
+        this.telemetry = opMode.telemetry;
 
         hardwareMap.logDevices();
 

@@ -16,6 +16,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
     private Servo purplePixelDropper2;
     private Servo purplePixelDropper3;
     private Servo purplePixelDropper4;
+    private vSlideMotor vslides;
     private final static float MIN_SERVO_TICK = 1;
     Button a = new Button(), b = new Button(), x = new Button(), y = new Button();
 
