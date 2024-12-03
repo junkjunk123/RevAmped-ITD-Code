@@ -33,11 +33,11 @@ public class BlueSampleAuto extends OpMode {
         public static int slidePos = 300;
         public static double startPoseX = 6.45, startPoseY = 78, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
-        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-19.25);
+        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
         public static double firstSampleDepoX = 12.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
-        public static double secondSampleIntakeHeading = Math.toRadians(-3);
+        public static double secondSampleIntakeHeading = Math.toRadians(-2);
     }
 
     private Follower follower;
@@ -51,6 +51,7 @@ public class BlueSampleAuto extends OpMode {
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
+    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 1, BlueSampleAutoCoordinates.firstSampleDepoY + 1, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private boolean firstTime = true;
     private boolean firstTime1 = true;
 
@@ -116,12 +117,12 @@ public class BlueSampleAuto extends OpMode {
                 .setConstantHeadingInterpolation(secondSampleIntakePosition.getHeading())
                 .build();
         secondSampleDepo = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(secondSampleIntakePosition), new Point(firstSampleDepoPosition))))
+                .addPath(new Path(new BezierLine(new Point(secondSampleIntakePosition), new Point(secondSampleDepoPosition))))
                 .setConstantHeadingInterpolation(firstSampleDepoPosition.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
         thirdSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(thirdSampleIntakePosition))))
+                .addPath(new Path(new BezierLine(new Point(secondSampleDepoPosition), new Point(thirdSampleIntakePosition))))
                 .setConstantHeadingInterpolation(thirdSampleIntakePosition.getHeading())
                 .build();
         thirdSampleDepo = follower.pathBuilder()
@@ -274,10 +275,10 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void highBasketDeposition(Runnable action) {
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.depoClaw.close();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
