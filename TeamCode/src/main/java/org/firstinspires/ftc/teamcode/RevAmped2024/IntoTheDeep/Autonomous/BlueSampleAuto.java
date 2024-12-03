@@ -34,7 +34,7 @@ public class BlueSampleAuto extends OpMode {
         public static double startPoseX = 6.45, startPoseY = 78, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-20);
-        public static double firstSampleDepoX = 13.5, firstSampleDepoY = 127, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleDepoX = 13, firstSampleDepoY = 126.5, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
         public static double secondSampleIntakeHeading = 0;
@@ -52,6 +52,8 @@ public class BlueSampleAuto extends OpMode {
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
     private boolean firstTime = true;
+    private boolean firstTime1 = true;
+
     @Override
     public void init() {
         follower = new Follower(hardwareMap);
@@ -82,9 +84,6 @@ public class BlueSampleAuto extends OpMode {
         delays.update();
         autonomousPathUpdate();
         telemetry.update();
-
-        telemetry.addData("intakePower",robot.intake.getPower());
-        telemetry.addData("state",pathState);
     }
 
     @Override
@@ -160,8 +159,9 @@ public class BlueSampleAuto extends OpMode {
                     intakeSample();
                 }
 
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+                if (firstTime1 && robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(firstSampleDepo,true))));
+                    firstTime1 = false;
                 }
 
                 break;
@@ -176,41 +176,50 @@ public class BlueSampleAuto extends OpMode {
                         retract();
                         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
                         delays.add(new Delay(500, () -> nextState(secondSampleIntake,true)));
-                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     });
                 }
 
                 break;
             case 3:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
+                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(secondSampleDepo,true))));
+                    firstTime = false;
+                } else if (firstTime1) {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                    firstTime1 = false;
                 }
 
                 break;
             case 4:
-                robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
-                delays.add(new Delay(100,this::intakeSample));
-                delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
-                    retract();
-                    nextState(thirdSampleIntake, true);
-                })));
+                if (firstTime) {
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    delays.add(new Delay(100, this::intakeSampleLess));
+                    delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
+                        retract();
+                        nextState(thirdSampleIntake, true);
+                    })));
+                    firstTime = false;
+                }
                 break;
             case 5:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
+                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(thirdSampleDepo,true))));
-                } else {
-                    robot.intake.setPower(1f);
+                    firstTime = false;
+                } else if (firstTime1) {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                    firstTime1 = false;
                 }
 
                 break;
             case 6:
-                robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
-                delays.add(new Delay(100,this::intakeSample));
-                firstTime = false;
-                delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
-                    retract();
-                    nextState(true);
-                })));
+                if (firstTime) {
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
+                        retract();
+                        nextState(true);
+                    })));
+                    firstTime = false;
+                }
                 break;
         }
     }
@@ -247,7 +256,6 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void transfer(Runnable action) {
-        telemetry.addData("state","reached");
         robot.depoClaw.open();
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
@@ -299,6 +307,7 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void nextState(PathChain pathChain, boolean resetFirstTime) {
+        firstTime1 = true;
         follower.followPath(pathChain, true);
         pathState++;
 
@@ -308,6 +317,7 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void nextState(boolean resetFirstTime) {
+        firstTime1 = true;
         pathState++;
 
         if (resetFirstTime) {
