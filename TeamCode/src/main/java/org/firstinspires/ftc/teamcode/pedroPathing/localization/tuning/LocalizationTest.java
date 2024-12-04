@@ -82,6 +82,8 @@ public class LocalizationTest extends OpMode {
 
         Drawing.drawRobot(poseUpdater.getPose(), "#4CAF50");
         Drawing.sendPacket();
+
+        poseUpdater.setStartingPose(new Pose(0,0,Math.PI));
     }
 
     /**

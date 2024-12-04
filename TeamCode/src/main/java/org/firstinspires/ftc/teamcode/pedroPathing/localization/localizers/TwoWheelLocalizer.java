@@ -111,7 +111,6 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
         currentVelocity = new Pose();
 
         previousHeading = startPose.getHeading();
-        //previousIMUOrientation = MathFunctions.normalizeAngle(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
         deltaRadians = 0;
     }
 
