@@ -347,4 +347,8 @@ public class PoseUpdater {
     public void resetIMU() {
         localizer.resetIMU();
     }
+
+    public Pose getStartPose() {
+        return startingPose;
+    }
 }

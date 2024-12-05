@@ -32,7 +32,7 @@ public class RedSampleAuto extends OpMode {
         public static double startPoseX = 137.55, startPoseY = 66, startHeading = Math.PI;
         public static double initialSpecimenScoreX = 111, initialSpecimenScoreY = 66, initialSpecimenScoreHeading = Math.PI;
         public static double firstSampleX = 124, firstSampleY = 18, firstSampleHeading = Math.toRadians(163);
-        public static double firstSampleDepoX = 131.75, firstSampleDepoY = 17.75, firstSampleDepoHeading = Math.toRadians(138);
+        public static double firstSampleDepoX = 131, firstSampleDepoY = 18.5, firstSampleDepoHeading = Math.toRadians(138);
         public static double secondSampleDepoHeading = Math.toRadians(138);
         public static double thirdSampleIntakeX = 121, thirdSampleIntakeY = 14, thirdSampleIntakeHeading = Math.toRadians(207);
         public static double secondSampleIntakeHeading = Math.toRadians(178);
@@ -49,7 +49,7 @@ public class RedSampleAuto extends OpMode {
     private Pose firstSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX, RedSampleAutoCoordinates.firstSampleDepoY, RedSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose secondSampleIntakePosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX - 4, RedSampleAutoCoordinates.firstSampleDepoY - 4, RedSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(RedSampleAutoCoordinates.thirdSampleIntakeX, RedSampleAutoCoordinates.thirdSampleIntakeY, RedSampleAutoCoordinates.thirdSampleIntakeHeading);
-    private Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 1, RedSampleAutoCoordinates.firstSampleDepoY - 1, RedSampleAutoCoordinates.firstSampleDepoHeading);
+    private Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 0.75, RedSampleAutoCoordinates.firstSampleDepoY - 0.75, RedSampleAutoCoordinates.firstSampleDepoHeading);
     private boolean firstTime = true;
     private boolean firstTime1 = true;
 
@@ -94,7 +94,7 @@ public class RedSampleAuto extends OpMode {
     public void buildPaths() {
         presetScore = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(startPose), new Point(initialSpecimenIntake))))
-                .setConstantHeadingInterpolation(0)
+                .setConstantHeadingInterpolation(Math.PI)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(2)
                 .setPathEndTValueConstraint(0.8)
@@ -111,7 +111,10 @@ public class RedSampleAuto extends OpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         secondSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(secondSampleIntakePosition))))
+                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(secondSampleIntakePosition.getX() + 4, secondSampleIntakePosition.getY(), Point.CARTESIAN))))
+                .setConstantHeadingInterpolation(secondSampleIntakePosition.getHeading())
+                .setPathEndTimeoutConstraint(0)
+                .addPath(new Path(new BezierLine(new Point(secondSampleDepoPosition.getX() + 4, secondSampleIntakePosition.getY(),Point.CARTESIAN), new Point(secondSampleIntakePosition))))
                 .setConstantHeadingInterpolation(secondSampleIntakePosition.getHeading())
                 .build();
         secondSampleDepo = follower.pathBuilder()

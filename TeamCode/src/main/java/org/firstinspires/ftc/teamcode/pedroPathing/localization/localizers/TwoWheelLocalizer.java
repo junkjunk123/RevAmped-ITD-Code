@@ -121,7 +121,7 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
      */
     @Override
     public Pose getPose() {
-        return MathFunctions.addPoses(startPose, displacementPose);
+        return new Pose(startPose.getX()+displacementPose.getX(), startPose.getY()+displacementPose.getY(),displacementPose.getHeading());
     }
 
     /**
@@ -308,6 +308,4 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
     public void resetIMU() {
         //imu.resetYaw();
     }
-
-
 }
