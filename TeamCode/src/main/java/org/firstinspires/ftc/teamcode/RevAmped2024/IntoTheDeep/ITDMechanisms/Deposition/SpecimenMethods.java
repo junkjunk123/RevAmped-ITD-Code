@@ -51,12 +51,17 @@ public class SpecimenMethods {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
             delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
         } else {
-            retractVSlides();
+            retractVSlides(true);
         }
     }
 
     public void retractVSlides() {
-        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.vslides.retract();
+    }
+
+    public void retractVSlides(boolean transfer) {
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract();
     }
