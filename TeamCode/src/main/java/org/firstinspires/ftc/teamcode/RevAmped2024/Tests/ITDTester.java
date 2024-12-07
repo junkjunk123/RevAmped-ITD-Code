@@ -190,18 +190,18 @@ public class ITDTester extends LinearOpMode {
                 gamepad_1.update();
                 gamepad_2.update();
 
-                robot.drive.getLeftFront().setPower(p[i][0]);
-                robot.drive.getLeftRear().setPower(p[i][0]);
-                robot.drive.getRightFront().setPower((p[i][1]));
-                robot.drive.getRightRear().setPower((p[i][1]));
+                robot.drive.leftFront.setPower(p[i][0]);
+                robot.drive.leftRear.setPower(p[i][0]);
+                robot.drive.rightFront.setPower((p[i][1]));
+                robot.drive.rightRear.setPower((p[i][1]));
 
                 telemetry.addData("Test", "Drive");
                 telemetry.addData("Front",
-                        "Left:" + integerFormatter.format(robot.drive.getLeftFront().getCurrentPosition()) +
-                                " Right:" + integerFormatter.format(robot.drive.getRightFront().getCurrentPosition()));
+                        "Left:" + integerFormatter.format(robot.drive.leftFront.getCurrentPosition()) +
+                                " Right:" + integerFormatter.format(robot.drive.rightFront.getCurrentPosition()));
                 telemetry.addData("Back",
-                        "Left:" + integerFormatter.format(robot.drive.getLeftRear().getCurrentPosition()) +
-                                " Right:" + integerFormatter.format(robot.drive.getRightRear().getCurrentPosition()));
+                        "Left:" + integerFormatter.format(robot.drive.leftRear.getCurrentPosition()) +
+                                " Right:" + integerFormatter.format(robot.drive.rightRear.getCurrentPosition()));
                 telemetry.addData("Back", "LeftStick");
 
                 if (gamepad_1.left_stick_button.isPress()) {

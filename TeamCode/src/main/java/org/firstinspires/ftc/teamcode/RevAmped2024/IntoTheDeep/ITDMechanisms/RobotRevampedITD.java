@@ -29,6 +29,7 @@ import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.components.Hardware.HwMecanumDrive;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
@@ -72,7 +73,7 @@ public class RobotRevampedITD {
     public final HwUltrasonicSensor leftDistanceSensor;
     public final HwUltrasonicSensor rightDistanceSensor;
 
-    public SampleMecanumDrive drive;
+    public HwMecanumDrive drive;
 
     public enum AllianceColor {
         None,
@@ -117,7 +118,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        drive = new SampleMecanumDrive(hardwareMap);
+        drive = new HwMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
 
@@ -334,7 +335,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        drive = new SampleMecanumDrive(hardwareMap);
+        drive = new HwMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
 
@@ -631,6 +632,7 @@ public class RobotRevampedITD {
         intake.update();
         hslides.update();
         vslides.update();
+        drive.update();
 
         for (HwServo servo : servos) {
             servo.update();
