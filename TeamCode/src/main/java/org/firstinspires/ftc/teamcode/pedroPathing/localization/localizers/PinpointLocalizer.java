@@ -78,13 +78,11 @@ public class PinpointLocalizer extends Localizer {
 
         odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-        odo.resetPosAndIMU();
+        resetPinpoint();;
 
         setStartPose(setStartPose);
         totalHeading = 0;
         previousHeading = setStartPose.getHeading();
-
-        resetPinpoint();
     }
 
     /**
@@ -106,7 +104,7 @@ public class PinpointLocalizer extends Localizer {
     @Override
     public Pose getVelocity() {
         Pose2D pose = odo.getVelocity();
-        return new Pose(pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH), pose.getHeading(AngleUnit.RADIANS));
+        return new Pose(pose.getX(DistanceUnit.INCH), pose.getY(DistanceUnit.INCH), odo.getHeadingVelocity());
     }
 
     /**
@@ -141,7 +139,7 @@ public class PinpointLocalizer extends Localizer {
      */
     @Override
     public void setPose(Pose setPose) {
-        resetPinpoint();
+        //resetPinpoint();
         odo.setPosition(new Pose2D(DistanceUnit.INCH, setPose.getX(), setPose.getY(), AngleUnit.RADIANS, setPose.getHeading()));
     }
 
@@ -194,17 +192,29 @@ public class PinpointLocalizer extends Localizer {
     }
 
     /**
-     * This resets the IMU.
+     * This resets the IMU. Does not change heading estimation.
      */
     @Override
-    public void resetIMU() {
+    public void resetIMU() throws InterruptedException {
         odo.recalibrateIMU();
+
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /**
-     * This resets the OTOS.
+     * This resets the pinpoint.
      */
-    public void resetPinpoint(){
+    private void resetPinpoint() {
         odo.resetPosAndIMU();
+
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
