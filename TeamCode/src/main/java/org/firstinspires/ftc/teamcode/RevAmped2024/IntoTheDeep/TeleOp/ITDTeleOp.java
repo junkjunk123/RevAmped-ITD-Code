@@ -97,7 +97,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Transfer
-            if (gamepad_1.right_bumper.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+            if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT)) {
                 robot.intake.setPower(-0.3f);
                 intake.transfer();
             }
@@ -152,7 +152,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             //Transfer/Collapse
-            if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+            if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT)) {
                 robot.intake.setPower(-0.3f);
                 intake.transfer();
             } else if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
