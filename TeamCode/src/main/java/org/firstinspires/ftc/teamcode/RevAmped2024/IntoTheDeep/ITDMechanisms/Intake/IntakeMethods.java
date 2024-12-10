@@ -59,8 +59,8 @@ public class IntakeMethods {
 
     private void resetHslides() {
         depositionArm.transfer();
-        delays.add(new Delay(250, () -> robot.intake.setPower(0f)));
-        delays.add(new Delay(400, robot.depoClaw::looseClose));
+        delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
+        delays.add(new Delay(250, robot.depoClaw::looseClose));
     }
 
     public void fullExtend() {
@@ -99,7 +99,7 @@ public class IntakeMethods {
                 gamepad_2.sendGamepadSignals(sampleColor);
             }
 
-            delays.add(new Delay(600, this::transfer));
+            delays.add(new Delay(100, this::transfer));
         }
     }
 
@@ -120,7 +120,7 @@ public class IntakeMethods {
         robot.hslides.stop();
         depositionArm.transfer(VHFinetune);
         robot.intake.setPower(0f);
-        delays.add(new Delay(500,() -> {
+        delays.add(new Delay(250,() -> {
             robot.depoClaw.looseClose();
             gamepad_1.rumble();
             gamepad_2.rumble();

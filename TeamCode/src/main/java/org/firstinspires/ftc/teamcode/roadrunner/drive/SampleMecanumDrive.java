@@ -88,6 +88,7 @@ public class SampleMecanumDrive extends MecanumDrive {
     private List<Integer> lastEncVels = new ArrayList<>();
     private double baseExtHeading;
     public StandardTrackingWheelLocalizer localizer;
+    public volatile boolean prevVelZero = true;
 
     public SampleMecanumDrive(HardwareMap hardwareMap) {
         super(kV, kA, kStatic, TRACK_WIDTH, TRACK_WIDTH, LATERAL_MULTIPLIER);
@@ -509,8 +510,11 @@ public class SampleMecanumDrive extends MecanumDrive {
             leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
             rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
             rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
-        } else {
+
+            prevVelZero = false;
+        } else if (!prevVelZero){
             setPower(0,0);
+            prevVelZero = true;
         }
     }
 

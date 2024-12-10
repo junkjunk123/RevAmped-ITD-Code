@@ -73,7 +73,7 @@ public class RobotRevampedITD {
     public final HwUltrasonicSensor leftDistanceSensor;
     public final HwUltrasonicSensor rightDistanceSensor;
 
-    public HwMecanumDrive drive;
+    public SampleMecanumDrive drive;
 
     public enum AllianceColor {
         None,
@@ -118,7 +118,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        drive = new HwMecanumDrive(hardwareMap);
+        drive = new SampleMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
 
@@ -335,7 +335,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        drive = new HwMecanumDrive(hardwareMap);
+        drive = new SampleMecanumDrive(hardwareMap);
 
         ITDWebcam webcam = null;
 

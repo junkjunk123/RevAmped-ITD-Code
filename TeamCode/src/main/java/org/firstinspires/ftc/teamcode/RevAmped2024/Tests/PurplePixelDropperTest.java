@@ -28,10 +28,10 @@ public class PurplePixelDropperTest extends LinearOpMode {
         purplePixelDropper4 = hardwareMap.get(Servo.class, "VH_MGN_Left");
 
         long timestamp = 0;
-        int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);
-        int posJoy2 = (int) (purplePixelDropper2.getPosition() * 255f);
-        int posJoy3 = (int) (purplePixelDropper3.getPosition() * 255f);
-        int posJoy4 = (int) (purplePixelDropper4.getPosition() * 255f);
+        int posJoy1 = 173; //(int) (purplePixelDropper.getPosition() * 255f);
+        int posJoy2 = 43; //(int) (purplePixelDropper2.getPosition() * 255f);
+        int posJoy3 = 194;//(int) (purplePixelDropper3.getPosition() * 255f);
+        int posJoy4 = 194;//(int) (purplePixelDropper4.getPosition() * 255f);
 
         waitForStart();
 
