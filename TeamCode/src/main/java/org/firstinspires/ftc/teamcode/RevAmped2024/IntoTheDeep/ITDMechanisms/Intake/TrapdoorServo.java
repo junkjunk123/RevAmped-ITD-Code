@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
+import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 
 public class TrapdoorServo extends HwServo {
@@ -43,6 +44,17 @@ public class TrapdoorServo extends HwServo {
     public void dropSample(DelayManager delays) {
         open();
         delays.add(new Delay(500, this::close));
+    }
+
+    public void dropSample(DelayManager delays, HwMotor intake) {
+        float power = intake.getPower();
+        intake.stop();
+        open();
+
+        delays.add(new Delay(500, () -> {
+            close();
+            intake.setPower(power);
+        }));
     }
 
     public void setCurrentState(TrapdoorState state, float position) {

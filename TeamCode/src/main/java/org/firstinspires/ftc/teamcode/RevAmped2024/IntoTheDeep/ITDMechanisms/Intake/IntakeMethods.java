@@ -89,7 +89,8 @@ public class IntakeMethods {
 
         if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                 ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
-            robot.intakeTrapdoor.dropSample(delays);
+            robot.intakeTrapdoor.dropSample(delays, robot.intake);
+
         } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
             hasSample = true;
             delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
