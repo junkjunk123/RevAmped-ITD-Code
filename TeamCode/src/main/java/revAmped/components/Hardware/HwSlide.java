@@ -16,6 +16,7 @@ public class HwSlide extends HwDevice {
     private int currentPos = -1;
     protected final HwSlideRetract retraction;
     private int encoderBase = 0;
+    private int targetPosition = 0;
 
     public HwSlide(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
         super(id);
@@ -112,7 +113,8 @@ public class HwSlide extends HwDevice {
      * @param position target position
      */
     public void setTargetPosition(int position) {
-        slides.setTargetPosition(encoderBase + position);
+        targetPosition = position;
+        slides.setTargetPosition(encoderBase + targetPosition);
     }
 
     /**
@@ -120,7 +122,7 @@ public class HwSlide extends HwDevice {
      * @return current encoder target position
      */
     public int getTargetPosition() {
-        return slides.getTargetPosition() - encoderBase;
+        return targetPosition;
     }
 
     public void retract(FloatSupplier power, Runnable action) {
