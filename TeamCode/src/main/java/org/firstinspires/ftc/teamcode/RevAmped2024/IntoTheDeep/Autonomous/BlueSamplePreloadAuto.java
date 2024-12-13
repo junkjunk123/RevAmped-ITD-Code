@@ -46,17 +46,18 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Follower follower;
     private DelayManager delays;
     private int pathState = 0;
-    private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park;
+    private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark;
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
-    private Pose initialSpecimenIntake = new Pose(BlueSampleAutoCoordinates.initialSpecimenScoreX, BlueSampleAutoCoordinates.initialSpecimenScoreY, BlueSampleAutoCoordinates.initialSpecimenScoreHeading);
-    private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX, BlueSampleAutoCoordinates.firstSampleY, BlueSampleAutoCoordinates.firstSampleHeading);
+    private Pose initialSpecimenIntake = new Pose(BlueSampleAutoCoordinates.initialSpecimenScoreX, BlueSampleAutoCoordinates.initialSpecimenScoreY + 1, BlueSampleAutoCoordinates.initialSpecimenScoreHeading);
+    private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 2.5, BlueSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 0.75, BlueSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
+    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
     private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 2, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
+    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean extendHslide = false;
@@ -106,7 +107,7 @@ public class BlueSamplePreloadAuto extends OpMode {
 
     public void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(startPose), new Point(firstSampleDepoPosition.getX() - 1, firstSampleDepoPosition.getY(), Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(firstSampleDepoPosition.getX() - 1.5, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
                 .setLinearHeadingInterpolation(0, firstSampleDepoPosition.getHeading(), 0.8)
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -141,6 +142,21 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .build();
         park = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
+                .setConstantHeadingInterpolation(parkPose.getHeading())
+                .setZeroPowerAccelerationMultiplier(5)
+                .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(1)
+                .setPathEndTValueConstraint(0.95)
+                .build();
+        score = follower.pathBuilder()
+                .addPath(new Path(new BezierCurve(new Point (parkPose), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(scorePos))))
+                .setConstantHeadingInterpolation(scorePos.getHeading())
+                .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(1)
+                .setPathEndTValueConstraint(0.95)
+                .build();
+        finalpark = follower.pathBuilder()
+                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
                 .setZeroPowerAccelerationMultiplier(5)
                 .setPathEndTimeoutConstraint(0)
@@ -254,12 +270,27 @@ public class BlueSamplePreloadAuto extends OpMode {
                         delays.add(new Delay(200, () -> extendHslide = true));
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
-                            transfer(this::nextState);
+                            robot.intake.setPower(-0.5f);
+                            transfer(() -> {});
+
+                            if (overallTimer.milliseconds() < 26000) {
+                                nextState(score);
+                            };
+
                             extendHslide = false;
                         } else {
                             robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                            delays.add(new Delay(500, () -> robot.intake.setPower(1f)));
                         }
                     }
+                }
+            case 8:
+                if (pathJustComplete()) {
+                    highBasketDeposition(() -> {
+                        retract();
+                        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+                        delays.add(new Delay(500, () -> nextState(finalpark, 7)));
+                    }, 4);
                 }
         }
     }
@@ -314,7 +345,7 @@ public class BlueSamplePreloadAuto extends OpMode {
             delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> {
                 delays.add(new Delay(100, () -> robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET)));
                 if (cycle == 1) {
-                    delays.add(new Delay(200, () -> {
+                    delays.add(new Delay(400, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));
@@ -352,6 +383,13 @@ public class BlueSamplePreloadAuto extends OpMode {
         firstTime1 = true;
         follower.followPath(pathChain, true);
         pathState++;
+        firstTime = true;
+    }
+
+    private void nextState(PathChain pathChain, int state) {
+        firstTime1 = true;
+        follower.followPath(pathChain, true);
+        pathState = state;
         firstTime = true;
     }
 
