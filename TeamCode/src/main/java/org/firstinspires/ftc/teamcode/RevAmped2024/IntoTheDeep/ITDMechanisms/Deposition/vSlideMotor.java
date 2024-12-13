@@ -53,6 +53,7 @@ public class vSlideMotor {
     }
 
     public void finetune(int change) {
+        change = change/2;
         int newPos = (topMotor.getTargetPosition() + bottomMotor.getTargetPosition())/2+change;
         runToPosition(newPos);
     }
