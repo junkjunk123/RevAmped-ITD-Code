@@ -24,6 +24,12 @@ public class VHSlides {
         this.VH_MGN_LEFT = VH_MGN_LEFT;
     }
 
+    public VHSlides(HwServo VH_MGN_LEFT, HwServo VH_MGN_RIGHT, MGNState mgnState) {
+        this.VH_MGN_RIGHT = VH_MGN_RIGHT;
+        this.VH_MGN_LEFT = VH_MGN_LEFT;
+        currentState = mgnState;
+    }
+
     public MGNState getCurrentState() {
         return currentState;
     }

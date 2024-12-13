@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.config.CenterStageConstants;
 
 public class DepoClawServo extends HwServo {
     public enum ClawState {
@@ -25,6 +26,11 @@ public class DepoClawServo extends HwServo {
      */
     public DepoClawServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
+    }
+
+    public DepoClawServo(HardwareMap hardwareMap, String id, float initialPosition, ClawState clawState) throws IllegalArgumentException {
+        super(hardwareMap, id, initialPosition);
+        currentState = clawState;
     }
 
     public void open() {

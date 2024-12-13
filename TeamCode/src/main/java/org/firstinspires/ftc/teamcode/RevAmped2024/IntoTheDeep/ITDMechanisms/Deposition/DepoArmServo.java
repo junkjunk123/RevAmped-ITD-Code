@@ -30,6 +30,11 @@ public class DepoArmServo extends HwServo {
         super(hardwareMap, id, initialPosition);
     }
 
+    public DepoArmServo(HardwareMap hardwareMap, String id, float initialPosition, ArmState armState) throws IllegalArgumentException {
+        super(hardwareMap, id, initialPosition);
+        currentState = armState;
+    }
+
     public void setCurrentState(ArmState currentState) {
         this.currentState = currentState;
 
