@@ -284,6 +284,8 @@ public class RedSamplePreloadAuto extends OpMode {
                         }
                     }
                 }
+
+                break;
             case 8:
                 if (pathJustComplete()) {
                     highBasketDeposition(() -> {
@@ -292,6 +294,8 @@ public class RedSamplePreloadAuto extends OpMode {
                         delays.add(new Delay(500, () -> nextState(finalpark, 7)));
                     }, 4);
                 }
+
+                break;
         }
     }
 
