@@ -59,12 +59,13 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 0.5, BlueSampleAutoCoordinates.firstSampleDepoY + 1.5, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
-    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.25, thirdSampleDepoPose.getY() + 0.25, thirdSampleDepoPose.getHeading());
+    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.75, thirdSampleDepoPose.getY() + 0.75, thirdSampleDepoPose.getHeading());
     private Pose presetIntakePosition = new Pose(13.5, 95.75, Math.toRadians(-115));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
     private boolean extendHslide = false;
+    private boolean intake = true;
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
 
@@ -297,44 +298,55 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
+                follower.setMaxPower(0.8);
                 if (pathJustComplete()) {
-                    intakeTimer.reset();
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                    delays.add(new Delay(500, () -> {
+                    delays.add(new Delay(650, () -> {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
                         robot.intake.setPower(1f);
                     }));
                     extendHslide = true;
-                    delays.add(new Delay(200, () -> robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE)));
+                    intake = true;
+                    firstTime2 = true;
+                    intakeTimer.reset();
+                    delays.add(new Delay(200, () -> {robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE); intakeTimer.reset();}));
                 }
 
-                if (extendHslide) {
+                if (intake) {
                     ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
                     if (color == ITDColorSensor.DetectionColor.None) {
-                        extendFurther();
-                        extendHslide = false;
-                        delays.add(new Delay(200, () -> extendHslide = true));
-                        robot.intake.setPower(1f);
+                        if (extendHslide) {
+                            extendFurther();
+                            extendHslide = false;
+                            delays.add(new Delay(200, () -> extendHslide = true));
+                            robot.intake.setPower(1f);
+                        }
 
-                        if (overallTimer.milliseconds() > 1500) {
-                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
-                            delays.add(new Delay(300, () -> robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE)));
-                            overallTimer.reset();
+                        if (intakeTimer.milliseconds() > 1500 && firstTime2) {
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            firstTime2 = false;
+                            delays.add(new Delay(500, () -> {
+                                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                                intakeTimer.reset();
+                                firstTime2 = true;
+                            }));
                         }
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
                             robot.intake.setPower(-0.5f);
-                            transfer(() -> {});
+                            transfer(() -> {
+                            });
 
                             if (overallTimer.milliseconds() < 26000) {
                                 nextState(score);
                             }
 
                             extendHslide = false;
+                            intake = false;
                         } else {
                             robot.intakeTrapdoor.dropSample(delays, robot.intake);
-                            overallTimer.reset();
+                            intakeTimer.reset();
                         }
                     }
                 }
