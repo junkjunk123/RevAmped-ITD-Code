@@ -59,7 +59,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
     private Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX, RedSampleAutoCoordinates.firstSampleDepoY + 2, RedSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX() + 0.3, firstSampleDepoPosition.getY() + 0.7, firstSampleDepoPosition.getHeading());
-    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.75, thirdSampleDepoPose.getY() + 0.75, thirdSampleDepoPose.getHeading());
+    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 1, thirdSampleDepoPose.getY() + 1, thirdSampleDepoPose.getHeading());
     private Pose presetIntakePosition = new Pose(13.5, 95.75, Math.toRadians(-115));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
@@ -298,7 +298,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
-                if (pathJustComplete()) {
+                if (pathJustComplete() && overallTimer.milliseconds() < 28000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(650, () -> {
@@ -328,12 +328,16 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                         }
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Red || color == ITDColorSensor.DetectionColor.Yellow) {
-                            robot.intake.setPower(-0.5f);
-                            transfer(() -> {});
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            delays.add(new Delay(400, () -> {
+                                robot.intake.setPower(-0.5f);
+                                transfer(() -> {
+                                });
 
-                            if (overallTimer.milliseconds() < 26000) {
-                                nextState(score);
-                            }
+                                if (overallTimer.milliseconds() < 26000) {
+                                    nextState(score);
+                                }
+                            }));
 
                             extendHslide = false;
                             intake = false;
@@ -342,6 +346,17 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                             intakeTimer.reset();
                         }
                     }
+                }
+
+                if (overallTimer.milliseconds() > 28000) {
+                    intake = false;
+                    ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
+                    if (!(robot.correctColor(robot.colorSensor.getColor())) && color == ITDColorSensor.DetectionColor.None) {
+                        robot.intake.setPower(-0.5f);
+                    } else {
+                        robot.intake.setPower(0);
+                    }
+                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                 }
 
                 break;

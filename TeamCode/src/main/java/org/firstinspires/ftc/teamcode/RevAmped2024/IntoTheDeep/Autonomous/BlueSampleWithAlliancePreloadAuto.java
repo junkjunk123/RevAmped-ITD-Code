@@ -65,7 +65,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
     private boolean extendHslide = false;
-    private boolean intake = true;
+    private boolean intake = false;
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
 
@@ -299,7 +299,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 break;
             case 7:
                 follower.setMaxPower(0.8);
-                if (pathJustComplete()) {
+                if (pathJustComplete() && overallTimer.milliseconds() < 28000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(650, () -> {
@@ -334,13 +334,16 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                         }
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
-                            robot.intake.setPower(-0.5f);
-                            transfer(() -> {
-                            });
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            delays.add(new Delay(400, () -> {
+                                robot.intake.setPower(-0.5f);
+                                transfer(() -> {
+                                });
 
-                            if (overallTimer.milliseconds() < 26000) {
-                                nextState(score);
-                            }
+                                if (overallTimer.milliseconds() < 26000) {
+                                    nextState(score);
+                                }
+                            }));
 
                             extendHslide = false;
                             intake = false;
@@ -349,6 +352,17 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                             intakeTimer.reset();
                         }
                     }
+                }
+
+                if (overallTimer.milliseconds() > 28000) {
+                    intake = false;
+                    ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
+                    if (!(robot.correctColor(robot.colorSensor.getColor())) && color == ITDColorSensor.DetectionColor.None) {
+                        robot.intake.setPower(-0.5f);
+                    } else {
+                        robot.intake.setPower(0);
+                    }
+                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                 }
 
                 break;

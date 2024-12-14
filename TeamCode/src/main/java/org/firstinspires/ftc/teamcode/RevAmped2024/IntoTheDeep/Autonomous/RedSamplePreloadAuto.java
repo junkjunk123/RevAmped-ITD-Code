@@ -62,7 +62,7 @@ public class RedSamplePreloadAuto extends OpMode {
     private boolean firstTime1 = true;
     private boolean extendHslide = false;
     private boolean firstTime2 = true;
-    private boolean intake = true;
+    private boolean intake = false;
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
 
@@ -115,7 +115,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         firstSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(initialSpecimenIntake), new Point(firstSample))))
+                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() + 2, firstSampleDepoPosition.getY() - 2.25, Point.CARTESIAN), new Point(firstSample))))
                 .setConstantHeadingInterpolation(firstSample.getHeading())
                 .setPathEndTimeoutConstraint(300)
                 .setZeroPowerAccelerationMultiplier(2)
@@ -187,9 +187,10 @@ public class RedSamplePreloadAuto extends OpMode {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(robot.hslides.getTargetPosition() + 100);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    intakeTimer.reset();
                 }
 
-                if (firstTime1 && robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+                if (firstTime1 && (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || intakeTimer.milliseconds() > 5000) && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(firstSampleDepo))));
                     firstTime1 = false;
                 }
@@ -211,13 +212,14 @@ public class RedSamplePreloadAuto extends OpMode {
 
                 break;
             case 3:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
+                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || intakeTimer.milliseconds() > 5000) && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(secondSampleDepo))));
                     firstTime = false;
                 } else if (firstTime1) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    intakeTimer.reset();
                 }
 
                 break;
@@ -233,13 +235,14 @@ public class RedSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 5:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
+                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || intakeTimer.milliseconds() > 5000) && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(thirdSampleDepo))));
                     firstTime = false;
                 } else if (firstTime1) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    intakeTimer.reset();
                 }
 
                 break;
@@ -255,7 +258,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 break;
             case 7:
                 follower.setMaxPower(0.8);
-                if (pathJustComplete()) {
+                if (pathJustComplete() && overallTimer.milliseconds() < 28000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(650, () -> {
@@ -291,13 +294,16 @@ public class RedSamplePreloadAuto extends OpMode {
                         }
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Red || color == ITDColorSensor.DetectionColor.Yellow) {
-                            robot.intake.setPower(-0.5f);
-                            transfer(() -> {
-                            });
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            delays.add(new Delay(400, () -> {
+                                robot.intake.setPower(-0.5f);
+                                transfer(() -> {
+                                });
 
-                            if (overallTimer.milliseconds() < 26000) {
-                                nextState(score);
-                            }
+                                if (overallTimer.milliseconds() < 26000) {
+                                    nextState(score);
+                                }
+                            }));
 
                             extendHslide = false;
                             intake = false;
@@ -306,6 +312,17 @@ public class RedSamplePreloadAuto extends OpMode {
                             intakeTimer.reset();
                         }
                     }
+                }
+
+                if (overallTimer.milliseconds() > 28000) {
+                    intake = false;
+                    ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
+                    if (!(robot.correctColor(robot.colorSensor.getColor())) && color == ITDColorSensor.DetectionColor.None) {
+                        robot.intake.setPower(-0.5f);
+                    } else {
+                        robot.intake.setPower(0);
+                    }
+                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                 }
 
                 break;
