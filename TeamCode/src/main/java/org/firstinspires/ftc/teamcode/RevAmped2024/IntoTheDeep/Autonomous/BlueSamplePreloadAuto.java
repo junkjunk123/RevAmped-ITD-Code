@@ -62,6 +62,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     private boolean firstTime1 = true;
     private boolean extendHslide = false;
     public ElapsedTime overallTimer = new ElapsedTime();
+    public ElapsedTime intakeTimer = new ElapsedTime();
 
     @Override
     public void init() {
@@ -118,7 +119,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setZeroPowerAccelerationMultiplier(2)
                 .build();
         firstSampleDepo = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition))))
+                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 0.5, firstSampleDepoPosition.getY(), Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(BlueSampleAutoCoordinates.firstSampleDepoHeading)
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -156,7 +157,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setPathEndTValueConstraint(0.95)
                 .build();
         finalpark = follower.pathBuilder()
-                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
+                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
                 .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
@@ -253,6 +254,7 @@ public class BlueSamplePreloadAuto extends OpMode {
             case 7:
                 follower.setMaxPower(0.8);
                 if (pathJustComplete()) {
+                    intakeTimer.reset();
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(500, () -> {
@@ -268,6 +270,12 @@ public class BlueSamplePreloadAuto extends OpMode {
                         extendFurther();
                         extendHslide = false;
                         delays.add(new Delay(200, () -> extendHslide = true));
+                        robot.intake.setPower(1f);
+
+                        if (overallTimer.milliseconds() > 1500) {
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
+                            delays.add(new Delay(300, () -> robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE)));
+                        }
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
                             robot.intake.setPower(-0.5f);
@@ -275,12 +283,12 @@ public class BlueSamplePreloadAuto extends OpMode {
 
                             if (overallTimer.milliseconds() < 26000) {
                                 nextState(score);
-                            };
+                            }
 
                             extendHslide = false;
                         } else {
                             robot.intakeTrapdoor.dropSample(delays, robot.intake);
-                            delays.add(new Delay(500, () -> robot.intake.setPower(1f)));
+                            overallTimer.reset();
                         }
                     }
                 }
