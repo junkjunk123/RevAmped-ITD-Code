@@ -34,7 +34,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     @Config
     public static class BlueSampleAutoCoordinates {
         public static int slidePos = 300;
-        public static double startPoseX = 7, startPoseY = 114, startHeading = 0;
+        public static double startPoseX = 7, startPoseY = 84, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
         public static double firstSampleDepoX = 12.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
@@ -58,7 +58,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
     private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
-    private Pose presetIntakePosition = new Pose(27.5, 76, Math.toRadians(-172));
+    private Pose presetIntakePosition = new Pose(13.5, 95.75, Math.toRadians(-113));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean extendHslide = false;
@@ -114,24 +114,21 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 .setPathEndTranslationalConstraint(2)
                 .setPathEndTValueConstraint(0.8)
                 .build();
-        presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(presetIntakePosition), new Point(firstSampleDepoPosition.getX() - 1.5, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
-                .setConstantHeadingInterpolation(0)
-                .setPathEndTimeoutConstraint(0)
-                .setPathEndTranslationalConstraint(2)
-                .setPathEndTValueConstraint(0.8)
-                .build();
         presetIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(initialSpecimenDeposition), new Point(presetIntakePosition))))
                 .setConstantHeadingInterpolation(presetIntakePosition.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .addParametricCallback(0.5, () -> {intakeSample(); robot.intake.setPower(1f);})
                 .build();
+        presetScore = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(presetIntakePosition), new Point(firstSampleDepoPosition))))
+                .setConstantHeadingInterpolation(firstSampleDepoPosition.getHeading())
+                .setPathEndTimeoutConstraint(0)
+                .build();
         firstSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(presetIntakePosition), new Point(firstSample))))
+                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(firstSample))))
                 .setConstantHeadingInterpolation(firstSample.getHeading())
-                .setPathEndTimeoutConstraint(300)
-                .setZeroPowerAccelerationMultiplier(2)
+                .setPathEndTimeoutConstraint(0)
                 .build();
         firstSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition))))
@@ -196,7 +193,6 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                     delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                     delays.add(new Delay(300, () -> {
                         nextState(presetIntake);
-                        follower.setMaxPower(0.8);
                         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
                         delays.add(new Delay(200, this::collapseFromRungDeposit));
                     }));

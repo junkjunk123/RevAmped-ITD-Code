@@ -50,9 +50,9 @@ public class BlueSampleAuto extends OpMode {
     private Pose initialSpecimenIntake = new Pose(BlueSampleAutoCoordinates.initialSpecimenScoreX, BlueSampleAutoCoordinates.initialSpecimenScoreY, BlueSampleAutoCoordinates.initialSpecimenScoreHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX, BlueSampleAutoCoordinates.firstSampleY, BlueSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY, BlueSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
+    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 3, BlueSampleAutoCoordinates.firstSampleDepoY + 4, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
-    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 1, BlueSampleAutoCoordinates.firstSampleDepoY + 1, BlueSampleAutoCoordinates.firstSampleDepoHeading);
+    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 0.5, BlueSampleAutoCoordinates.firstSampleDepoY + 0.5, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose scorePos = firstSampleDepoPosition;
     private boolean firstTime = true;
@@ -190,6 +190,7 @@ public class BlueSampleAuto extends OpMode {
                 if (pathJustComplete() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
                     follower.setMaxPower(1);
                     intakeSample();
+                    robot.intake.setPower(1f);
                 }
 
                 if (firstTime1 && robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
@@ -273,7 +274,7 @@ public class BlueSampleAuto extends OpMode {
                     if (color == ITDColorSensor.DetectionColor.None) {
                         extendFurther();
                         extendHslide = false;
-                        delays.add(new Delay(200, () -> extendHslide = true));
+                        delays.add(new Delay(100, () -> extendHslide = true));
                     } else {
                         if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
                             robot.intake.setPower(-0.5f);
