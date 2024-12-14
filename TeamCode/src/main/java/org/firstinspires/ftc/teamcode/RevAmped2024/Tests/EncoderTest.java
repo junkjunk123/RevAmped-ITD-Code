@@ -13,7 +13,6 @@ import revAmped.components.GamepadDevices.Button;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 @TeleOp(name = "EncoderTester", group = "Test")
-@Disabled
 public class EncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");
 
