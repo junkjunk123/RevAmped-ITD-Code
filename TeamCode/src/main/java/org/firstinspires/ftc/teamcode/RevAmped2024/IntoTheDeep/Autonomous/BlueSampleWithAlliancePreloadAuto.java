@@ -36,7 +36,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     @Config
     public static class BlueSampleAutoCoordinates {
         public static int slidePos = 300;
-        public static double startPoseX = 7, startPoseY = 85.5, startHeading = 0;
+        public static double startPoseX = 7, startPoseY = 91.1, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
         public static double firstSampleDepoX = 12.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
@@ -127,7 +127,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 .addParametricCallback(0.5, () -> {intakeSample(); robot.intake.setPower(1f); intakeTimer.reset();})
                 .build();
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(presetIntakePosition), new Point(firstSampleDepoPosition.getX() + 0.5, firstSampleDepoPosition.getY() - 1, Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(presetIntakePosition), new Point(firstSampleDepoPosition.getX() + 0.5, firstSampleDepoPosition.getY() - 2, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(firstSampleDepoPosition.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -137,7 +137,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         firstSampleDepo = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition))))
+                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY(), Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(BlueSampleAutoCoordinates.firstSampleDepoHeading)
                 .setPathEndTimeoutConstraint(0)
                 .build();
