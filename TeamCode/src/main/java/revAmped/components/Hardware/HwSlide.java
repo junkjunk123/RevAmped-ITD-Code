@@ -85,7 +85,7 @@ public class HwSlide extends HwDevice {
      */
     public void resetPosition() {
         encoderBase = slides.getCurrentPosition();
-        setTargetPosition(encoderBase);
+        setTargetPosition(0);
 
         if (retraction != null) {
             retraction.stop();

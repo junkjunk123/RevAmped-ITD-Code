@@ -54,7 +54,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 0.75, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
-    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 2, BlueSampleAutoCoordinates.firstSampleDepoHeading);
+    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 0.5, BlueSampleAutoCoordinates.firstSampleDepoY + 2.5, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
     private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
@@ -143,7 +143,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         park = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(5)
+                .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)
@@ -158,7 +158,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         finalpark = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(5)
+                .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)

@@ -921,4 +921,16 @@ public class RobotRevampedITD {
     public String cycleStateToString() {
         return cycleStateToString(cycleState);
     }
+
+    public boolean correctColor(ITDColorSensor.DetectionColor detectionColor) {
+        if (detectionColor == ITDColorSensor.DetectionColor.Yellow) {
+            return true;
+        } else if (detectionColor == ITDColorSensor.DetectionColor.None) {
+            return false;
+        } else if ((detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue || allianceColor == AllianceColor.Blue)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
