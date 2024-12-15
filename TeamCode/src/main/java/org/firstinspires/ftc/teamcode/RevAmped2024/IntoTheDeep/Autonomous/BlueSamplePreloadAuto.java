@@ -255,7 +255,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 break;
             case 7:
                 follower.setMaxPower(0.8);
-                if (pathJustComplete() && overallTimer.milliseconds() < 28000) {
+                if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(650, () -> {
@@ -272,7 +272,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 if (intake) {
                     ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
                     if (color == ITDColorSensor.DetectionColor.None) {
-                        if (overallTimer.milliseconds() > 28000) {
+                        if (overallTimer.milliseconds() > 29000) {
                             intake = false;
                             extendHslide = false;
                             firstTime2 = false;
