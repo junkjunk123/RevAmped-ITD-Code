@@ -161,7 +161,6 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         park = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)
@@ -176,7 +175,6 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         finalpark = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(5)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)
@@ -298,7 +296,6 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
-                follower.setMaxPower(0.8);
                 if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);

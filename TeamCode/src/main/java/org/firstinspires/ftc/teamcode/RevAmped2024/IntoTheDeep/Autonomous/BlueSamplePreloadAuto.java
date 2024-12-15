@@ -118,7 +118,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() - 2.5, firstSampleDepoPosition.getY() + 2.5, Point.CARTESIAN), new Point(firstSample))))
                 .setConstantHeadingInterpolation(firstSample.getHeading())
                 .setPathEndTimeoutConstraint(300)
-                .setZeroPowerAccelerationMultiplier(2)
+                .setZeroPowerAccelerationMultiplier(3.5)
                 .build();
         firstSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 1, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
@@ -146,7 +146,6 @@ public class BlueSamplePreloadAuto extends OpMode {
         park = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 5, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)
@@ -159,9 +158,8 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setPathEndTValueConstraint(0.95)
                 .build();
         finalpark = follower.pathBuilder()
-                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose))))
+                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose.getX(), parkPose.getY() - 1, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setZeroPowerAccelerationMultiplier(3)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
                 .setPathEndTValueConstraint(0.95)
@@ -254,7 +252,6 @@ public class BlueSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
-                follower.setMaxPower(0.8);
                 if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
