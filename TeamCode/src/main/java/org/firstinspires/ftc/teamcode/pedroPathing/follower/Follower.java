@@ -51,6 +51,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.util.PIDFController;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.DoubleStream;
 
 /**
  * This is the Follower class. It handles the actual following of the paths and all the on-the-fly
@@ -216,9 +217,9 @@ public class Follower {
                 .orElse(0.0);
 
         if (biggestPower > maxPower) {
-            for (int i = 0; i < drivePowers.length; i++) {
-                drivePowers[i] = (drivePowers[i] / biggestPower) * maxPower;
-            }
+            drivePowers = Arrays.stream(drivePowers)
+                    .map(power -> power / biggestPower * maxPower)
+                    .toArray();
         }
     }
 
