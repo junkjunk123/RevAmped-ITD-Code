@@ -56,10 +56,10 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 1, BlueSampleAutoCoordinates.firstSampleDepoY + 1.75, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
-    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 0.5, BlueSampleAutoCoordinates.firstSampleDepoY + 1.5, BlueSampleAutoCoordinates.firstSampleDepoHeading);
+    private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 2, BlueSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
-    private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
-    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.75, thirdSampleDepoPose.getY() + 0.75, thirdSampleDepoPose.getHeading());
+    private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX() + 0.3, firstSampleDepoPosition.getY() + 0.7, firstSampleDepoPosition.getHeading());
+    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 1, thirdSampleDepoPose.getY() + 1, thirdSampleDepoPose.getHeading());
     private Pose presetIntakePosition = new Pose(13.5, 95.75, Math.toRadians(-115));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
@@ -296,6 +296,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
+                follower.setMaxPower(0.8);
                 if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
@@ -418,7 +419,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER, 164/255f);
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));

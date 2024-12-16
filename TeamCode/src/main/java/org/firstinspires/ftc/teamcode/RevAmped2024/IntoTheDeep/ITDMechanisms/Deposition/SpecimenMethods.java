@@ -43,16 +43,31 @@ public class SpecimenMethods {
     }
 
     public void specimenIntake() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
-        robot.setSpecimen(true);
-
-        if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
+        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO) {
+            if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
+                robot.depoClaw.open();
+                delays.add(new Delay(300, () -> {
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+                    robot.depoClaw.close();
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
+                    delays.add(new Delay(500, this::specimenIntakeArmExtension));
+                }));
+            } else {
+                robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+                robot.depoClaw.close();
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
+                delays.add(new Delay(500, this::specimenIntakeArmExtension));
+            }
+        } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             robot.depoClaw.close();
             robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
             delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
         } else {
             retractVSlides(true);
         }
+
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
+        robot.setSpecimen(true);
     }
 
     public void retractVSlides() {
@@ -67,7 +82,6 @@ public class SpecimenMethods {
     }
 
     public void retractVSlides(Runnable action) {
-        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract(action);
     }

@@ -56,8 +56,7 @@ public class ITDTeleOp extends OpMode {
 
     @Override
     public void loop() {
-        //TODO: Try-Catch Everything Before Competition
-            //Update Functions - Called Once at Start of Every Loop
+        //Update Functions - Called Once at Start of Every Loop
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
