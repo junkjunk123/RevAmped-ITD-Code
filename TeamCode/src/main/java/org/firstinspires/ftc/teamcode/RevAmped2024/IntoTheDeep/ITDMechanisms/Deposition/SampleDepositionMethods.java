@@ -113,11 +113,6 @@ public class SampleDepositionMethods {
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
-        if (gamepad1 != null && gamepad2 != null) {
-            gamepad1.setLED(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
-            gamepad2.setLED(0,0,0,Gamepad.LED_DURATION_CONTINUOUS);
-        }
-
         robot.intakeTrapdoor.close();
     }
 

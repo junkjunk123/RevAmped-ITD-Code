@@ -45,6 +45,8 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
             setLED(1,0,0,Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.Blue) {
             setLED(0,0,1,Gamepad.LED_DURATION_CONTINUOUS);
+        } else if (color == ITDColorSensor.DetectionColor.None) {
+            setLED(0,0,0,Gamepad.LED_DURATION_CONTINUOUS);
         }
     }
 

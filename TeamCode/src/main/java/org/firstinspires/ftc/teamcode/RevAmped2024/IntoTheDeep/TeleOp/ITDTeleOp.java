@@ -36,8 +36,6 @@ public class ITDTeleOp extends OpMode {
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
         gamepad1.reset();
         gamepad2.reset();
-        gamepad_1.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
-        gamepad_2.setLED(0,0,0, Gamepad.LED_DURATION_CONTINUOUS);
         delays = new DelayManager();
     }
 
@@ -49,6 +47,9 @@ public class ITDTeleOp extends OpMode {
         intake = new IntakeMethods(robot,delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, delays,gamepad_1,gamepad_2);
+
+        gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
+        gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
@@ -77,7 +78,7 @@ public class ITDTeleOp extends OpMode {
             }
 
             // Arcade Drive
-            // The last 3rd and 4th parameters can be tuned to driver's preference.
+            // The 3rd and 4th parameters can be tuned to driver's preference.
             // The 3rd parameter changes the minimum the joystick should move in order to count.
             // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
             // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
@@ -86,8 +87,9 @@ public class ITDTeleOp extends OpMode {
             //Change alliance colors (for intake)
             if (gamepad_1.dpad_up.isToggled()) {
                 robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
+                gamepad_1.setLED(1,1,1,Gamepad.LED_DURATION_CONTINUOUS);
             } else if (gamepad_1.dpad_down.isPress()) {
-                AllianceColorInstance.handleAllianceColor(robot);
+                AllianceColorInstance.handleAllianceColor(robot, gamepad_1, gamepad_2);
             }
 
             //Toggle Between Allowing Yellows

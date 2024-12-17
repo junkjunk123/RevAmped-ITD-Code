@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -33,7 +34,7 @@ public class AllianceColorInstance {
         startPose = new Pose();
     }
 
-    public static void handleAllianceColor(RobotRevampedITD robot) {
+    public static void handleAllianceColor(RobotRevampedITD robot, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Blue) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red){
@@ -43,6 +44,9 @@ public class AllianceColorInstance {
         } else {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         }
+
+        gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
+        gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
     }
 
     public static RobotRevampedITD.AllianceColor handleAllianceColor(RobotRevampedITD.AllianceColor alliance) {
