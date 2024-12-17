@@ -933,4 +933,14 @@ public class RobotRevampedITD {
             return false;
         }
     }
+
+    public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {
+        if (allianceColor == AllianceColor.Red) {
+            return ITDColorSensor.DetectionColor.Red;
+        } else if (allianceColor == AllianceColor.Blue) {
+            return ITDColorSensor.DetectionColor.Blue;
+        } else {
+            return ITDColorSensor.DetectionColor.None;
+        }
+    }
 }

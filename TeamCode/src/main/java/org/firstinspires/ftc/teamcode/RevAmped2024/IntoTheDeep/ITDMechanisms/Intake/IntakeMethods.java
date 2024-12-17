@@ -9,6 +9,8 @@ import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+
+import revAmped.components.MathUtil.RGBValue;
 import revAmped.purepursuit.util.Range;
 
 public class IntakeMethods {
@@ -60,7 +62,7 @@ public class IntakeMethods {
     private void resetHslides() {
         depositionArm.transfer();
         delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
-        delays.add(new Delay(250, robot.depoClaw::looseClose));
+        delays.add(new Delay(250, () -> {robot.depoClaw.looseClose(); gamepad_1.rumble(); gamepad_2.rumble();}));
     }
 
     public void fullExtend() {
@@ -96,8 +98,8 @@ public class IntakeMethods {
             delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
 
             if (gamepad_1 != null && gamepad_2 != null) {
-                gamepad_1.sendGamepadSignals(sampleColor);
-                gamepad_2.sendGamepadSignals(sampleColor);
+                gamepad_1.sendGamepadSignals(new RGBValue(1,1,1));
+                gamepad_2.sendGamepadSignals(new RGBValue(1,1,1));
             }
 
             delays.add(new Delay(100, this::transfer));

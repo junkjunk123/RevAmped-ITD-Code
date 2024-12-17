@@ -48,7 +48,7 @@ public class ITDTeleOp extends OpMode {
         robot.teleopInit();
         intake = new IntakeMethods(robot,delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,delays,gamepad_1,gamepad_2);
-        specimenMethods = new SpecimenMethods(robot, delays);
+        specimenMethods = new SpecimenMethods(robot, delays,gamepad_1,gamepad_2);
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();

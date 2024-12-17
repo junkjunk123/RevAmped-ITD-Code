@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 
 import revAmped.components.GamepadDevices.Button2;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.MathUtil.RGBValue;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 
 public class ITDRevAmpedGamepad extends RevAmpedGamepad {
@@ -25,6 +27,11 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
     public void sendGamepadSignals(ITDColorSensor.DetectionColor color){
         rumble(0.5, 0.5, 500);
         sendLEDS(color);
+    }
+
+    public void sendGamepadSignals(RGBValue values){
+        rumble(0.5, 0.5, 500);
+        setLED(values.getR(), values.getG(), values.getB(), Gamepad.LED_DURATION_CONTINUOUS);
     }
 
     public void rumble() {
