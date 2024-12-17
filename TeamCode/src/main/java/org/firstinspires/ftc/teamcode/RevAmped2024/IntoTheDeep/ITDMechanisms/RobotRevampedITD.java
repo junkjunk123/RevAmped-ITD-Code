@@ -100,6 +100,7 @@ public class RobotRevampedITD {
         SPECIMEN_DEPO,
     }
     private CycleState cycleState;
+    private boolean allianceSpecificIntakeOnly = false;
 
     public RobotRevampedITD(OpMode op) {
         this(op, AllianceColor.None, new Pose());
@@ -942,5 +943,17 @@ public class RobotRevampedITD {
         } else {
             return ITDColorSensor.DetectionColor.None;
         }
+    }
+
+    public boolean isAllianceSpecificIntakeOnly() {
+        return allianceSpecificIntakeOnly;
+    }
+
+    public void setAllianceSpecificIntakeOnly(boolean allianceSpecificIntakeOnly) {
+        this.allianceSpecificIntakeOnly = allianceSpecificIntakeOnly;
+    }
+
+    public void swapAllianceSpecificIntakeOnly() {
+        allianceSpecificIntakeOnly = !allianceSpecificIntakeOnly;
     }
 }

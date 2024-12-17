@@ -90,6 +90,13 @@ public class ITDTeleOp extends OpMode {
                 AllianceColorInstance.handleAllianceColor(robot);
             }
 
+            //Toggle Between Allowing Yellows
+            if (gamepad_1.dpad_left.isPress()) {
+                robot.swapAllianceSpecificIntakeOnly();
+                gamepad_1.rumble();
+                gamepad_2.rumble();
+            }
+
             //Extend Hslide
             if (gamepad_1.left_bumper.isPress()) {
                 intake.fullExtend();
