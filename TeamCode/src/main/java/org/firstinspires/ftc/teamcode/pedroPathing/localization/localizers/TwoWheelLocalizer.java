@@ -305,7 +305,27 @@ public class TwoWheelLocalizer extends Localizer { // todo: make two wheel odo w
      * This resets the IMU.
      */
 
-    public void resetIMU() {
-        //imu.resetYaw();
+    @Override
+    public void resetIMU() throws InterruptedException {
+        pinpoint.recalibrateIMU();
+
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
+     * This resets the pinpoint.
+     */
+    private void resetPinpoint() {
+        pinpoint.resetPosAndIMU();
+
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
     }
 }
