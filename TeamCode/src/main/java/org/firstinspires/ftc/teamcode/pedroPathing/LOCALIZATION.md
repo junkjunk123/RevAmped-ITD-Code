@@ -245,10 +245,10 @@ that applies to you and follow the directions there.
 ## Pinpoint Localizer
 * First you will need to plug in the pinpoint to the i2c port. Ensure that the dead wheel encoder wires are
   plugged into the proper ports on the pinpoint to ensure no error within the tuning steps.
-* Then, go to the `PinpointLocalier.java` file and go to where it tells you to replace
+* Then, go to the `PinpointLocalizer.java` file and go to where it tells you to replace
   the current statement with your pinpoint port in the constructor. Replace the `deviceName` parameter
   with the name of the port that the pinpoint is connected to.
-* Next, follow the instructions left by the TODO: comment and enter in the odometry measurements either in
+* Next, follow the instructions leFft by the TODO: comment and enter in the odometry measurements either in
   mms or inches (We have the conversion rates listed).
 * First, to ensure that your pinpoint is properly connected, please run the `SensorGoBildaPinpointExample.java`
   file left in the `tuning` folder located within `localization`.

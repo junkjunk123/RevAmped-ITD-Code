@@ -69,16 +69,16 @@ public class PinpointLocalizer extends Localizer {
         odo = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
 
         //This uses mm, to use inches divide these numbers by 25.4
-        odo.setOffsets(-78, 2.5); //these are tuned for 3110-0002-0001 Product Insight #1
+        odo.setOffsets(-2.815 * 25.4, 0.125 * 25.4); //these are tuned for 3110-0002-0001 Product Insight #1
         //TODO: Tune urself if needed
 //        odo.setYawScalar(1.0);
 
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         //odo.setEncoderResolution(13.26291192);
 
-        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
-        resetPinpoint();;
+        resetPinpoint();
 
         setStartPose(setStartPose);
         totalHeading = 0;
