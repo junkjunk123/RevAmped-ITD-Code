@@ -30,4 +30,7 @@ public interface ITDConstants {
 
     //Claw Distance Sensor
     float HAS_SAMPLE_THRESHOLD = 2.1f;
+
+    //AUTO
+    float DEPO_TILT_BASKET_AUTO = 114/255f;
 }

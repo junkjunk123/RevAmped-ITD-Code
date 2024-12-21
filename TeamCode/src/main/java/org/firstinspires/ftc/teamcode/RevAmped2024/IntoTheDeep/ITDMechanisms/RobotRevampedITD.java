@@ -955,5 +955,9 @@ public class RobotRevampedITD {
 
     public void swapAllianceSpecificIntakeOnly() {
         allianceSpecificIntakeOnly = !allianceSpecificIntakeOnly;
+
+        if (allianceSpecificIntakeOnly) {
+            specimen = true;
+        }
     }
 }
