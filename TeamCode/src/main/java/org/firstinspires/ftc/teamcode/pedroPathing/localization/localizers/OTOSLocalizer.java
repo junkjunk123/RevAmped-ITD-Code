@@ -113,7 +113,6 @@ public class OTOSLocalizer extends Localizer {
 
         Vector vec = pose.getVector();
         vec.rotateVector(startPose.getHeading());
-
         return MathFunctions.addPoses(startPose, new Pose(vec.getXComponent(), vec.getYComponent(), pose.getHeading()));
     }
 
