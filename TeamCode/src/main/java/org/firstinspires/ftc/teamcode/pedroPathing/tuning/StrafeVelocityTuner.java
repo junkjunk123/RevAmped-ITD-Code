@@ -147,5 +147,8 @@ public class StrafeVelocityTuner extends OpMode {
             telemetryA.addData("strafe velocity:", average);
             telemetryA.update();
         }
+
+        telemetryA.addData("velocity",poseUpdater.getVelocity().getYComponent());
+        telemetryA.addData("y",poseUpdater.getPose().getY());
     }
 }

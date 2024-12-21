@@ -92,11 +92,11 @@ public class FollowerConstants {
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double forwardZeroPowerAcceleration = -24.6132651470064954;
+    public static double forwardZeroPowerAcceleration = -25.098215913077163833333333333333;
 
     // Acceleration of the drivetrain when power is cut in inches/second^2 (should be negative)
     // if not negative, then the robot thinks that its going to go faster under 0 power
-    public static double lateralZeroPowerAcceleration = -63.643460502740706666666666666667;
+    public static double lateralZeroPowerAcceleration = -70.550335051256134285714285714286;
 
     // A multiplier for the zero power acceleration to change the speed the robot decelerates at
     // the end of paths.
