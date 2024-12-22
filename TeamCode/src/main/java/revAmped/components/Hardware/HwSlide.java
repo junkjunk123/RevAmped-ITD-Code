@@ -187,4 +187,8 @@ public class HwSlide extends HwDevice {
             retraction.update();
         }
     }
+
+    public double getEncoderBase() {
+        return encoderBase;
+    }
 }

@@ -65,8 +65,7 @@ public class ITDTeleOp extends OpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
-        //TODO: DELETE
-        telemetry.update();
+        //telemetry.update();
 
         if (firstCycle) {
             delays.add(new Delay(500, () -> {firstCycle = false; secondCycle = true;}));

@@ -344,7 +344,13 @@ public class ITDTester extends LinearOpMode {
             //============
             while (opModeIsActive() &&
                     timeStamp - startTimestamp < timeout) {
-                servoTestInfo.servo.setPosition(position);
+                if (servoTestInfo.servo != robot.VHSlide.VH_MGN_LEFT && servoTestInfo.servo != robot.VHSlide.VH_MGN_RIGHT) {
+                    servoTestInfo.servo.setPosition(position);
+                } else {
+                    robot.VHSlide.VH_MGN_RIGHT.setPosition(position);
+                    robot.VHSlide.VH_MGN_LEFT.setPosition(position);
+                }
+
                 gamepad_1.update();
 
                 if (gamepad_1.left_stick_button.isPress()) {
@@ -383,9 +389,10 @@ public class ITDTester extends LinearOpMode {
     }
 
     private void slideTest() throws InterruptedException {
+        robot.vslides.resetPosition();
+
         while (opModeIsActive()) {
             robot.update();
-            robot.vslides.resetPosition();
             gamepad_1.update();
 
             robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
@@ -396,7 +403,7 @@ public class ITDTester extends LinearOpMode {
             }
 
             if (gamepad_1.dpad_up.isPress()) {
-                robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
             }
 
             if (gamepad_1.dpad_right.isPress()) {
