@@ -14,14 +14,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.IntakeRetrial;
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.Centerstage.CSTeleOp;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
@@ -39,7 +35,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
         public static double startPoseX = 7, startPoseY = 91.1, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
-        public static double firstSampleDepoX = 13.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleDepoX = 15.75, firstSampleDepoY = 125.50, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
         public static double secondSampleIntakeHeading = Math.toRadians(-2);
@@ -51,16 +47,16 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
     private PathChain initialSpecimenScore, presetIntake, presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark;
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(RedSampleAutoCoordinates.startPoseX, RedSampleAutoCoordinates.startPoseY, RedSampleAutoCoordinates.startHeading);
-    private Pose initialSpecimenDeposition = new Pose(RedSampleAutoCoordinates.initialSpecimenScoreX, RedSampleAutoCoordinates.initialSpecimenScoreY + 1, RedSampleAutoCoordinates.initialSpecimenScoreHeading);
+    private Pose initialSpecimenDeposition = new Pose(RedSampleAutoCoordinates.initialSpecimenScoreX - 1, RedSampleAutoCoordinates.initialSpecimenScoreY + 1, RedSampleAutoCoordinates.initialSpecimenScoreHeading);
     private Pose firstSample = new Pose(RedSampleAutoCoordinates.firstSampleX - 2.5, RedSampleAutoCoordinates.firstSampleY + 2.5, RedSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX - 1, RedSampleAutoCoordinates.firstSampleDepoY + 1.75, RedSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose secondSampleIntakePosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 4, RedSampleAutoCoordinates.firstSampleDepoY + 4.75, RedSampleAutoCoordinates.secondSampleIntakeHeading);
+    private Pose secondSampleIntakePosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 3, RedSampleAutoCoordinates.firstSampleDepoY + 4.75, RedSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(RedSampleAutoCoordinates.thirdSampleIntakeX, RedSampleAutoCoordinates.thirdSampleIntakeY, RedSampleAutoCoordinates.thirdSampleIntakeHeading);
     private Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX, RedSampleAutoCoordinates.firstSampleDepoY + 2, RedSampleAutoCoordinates.firstSampleDepoHeading);
     private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX() + 0.3, firstSampleDepoPosition.getY() + 0.7, firstSampleDepoPosition.getHeading());
     private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 1, thirdSampleDepoPose.getY() + 1, thirdSampleDepoPose.getHeading());
-    private Pose presetIntakePosition = new Pose(13.5, 95.75, Math.toRadians(-115));
+    private Pose presetIntakePosition = new Pose(14, 93.75, Math.toRadians(-113));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
@@ -189,7 +185,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                 }
 
                 if (pathJustComplete()) {
-                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 108/255f);
+                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, 37/255f);
                     robot.vslides.runToPosition(200);
@@ -319,7 +315,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                             extendHslide = false;
                             firstTime2 = false;
                             robot.intake.setPower(0);
-                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            transfer(() -> {});
                         }
 
                         if (extendHslide) {
@@ -369,7 +365,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
                         retract();
                         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
                         delays.add(new Delay(500, () -> nextState(finalpark, 7)));
-                    }, 4);
+                    }, 5);
                 }
 
                 break;
@@ -381,7 +377,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
         robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, 156/255f);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 145/255f);
     }
 
@@ -438,22 +434,27 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
             robot.depoClaw.close();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
             delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> {
                 delays.add(new Delay(100, () -> robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET)));
                 if (cycle == 1) {
-                    delays.add(new Delay(400, () -> {
-                        robot.depoClaw.open();
-                        delays.add(new Delay(100, action));
-                    }));
-                } else if (cycle == 2) {
                     delays.add(new Delay(500, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));
-                } else if (cycle == 3 || cycle == 4) {
-                    delays.add(new Delay(400, () -> {
+                } else if (cycle == 2 || cycle == 3) {
+                    delays.add(new Delay(460, () -> {
+                        robot.depoClaw.open();
+                        delays.add(new Delay(100, action));
+                    }));
+                } else if (cycle == 4) {
+                    delays.add(new Delay(575, () -> {
+                        robot.depoClaw.open();
+                        delays.add(new Delay(100, action));
+                    }));
+                } else if (cycle == 5) {
+                    delays.add(new Delay(525, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));

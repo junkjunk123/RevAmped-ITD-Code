@@ -37,7 +37,7 @@ public class RedSamplePreloadAuto extends OpMode {
         public static double startPoseX = 7, startPoseY = 114, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
-        public static double firstSampleDepoX = 12.25, firstSampleDepoY = 126.25, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleDepoX = 15.25, firstSampleDepoY = 124.75, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
         public static double secondSampleIntakeHeading = Math.toRadians(-2);
@@ -118,7 +118,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() - 2.5, firstSampleDepoPosition.getY() + 2.5, Point.CARTESIAN), new Point(firstSample))))
                 .setConstantHeadingInterpolation(firstSample.getHeading())
                 .setPathEndTimeoutConstraint(300)
-                .setZeroPowerAccelerationMultiplier(2)
+                .setZeroPowerAccelerationMultiplier(3.5)
                 .build();
         firstSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 1, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
@@ -158,7 +158,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 .setPathEndTValueConstraint(0.95)
                 .build();
         finalpark = follower.pathBuilder()
-                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose))))
+                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose.getX(), parkPose.getY() - 1, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(1)
@@ -268,12 +268,13 @@ public class RedSamplePreloadAuto extends OpMode {
 
                 if (intake) {
                     ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-                    if (color == ITDColorSensor.DetectionColor.None) {                        if (overallTimer.milliseconds() > 29000) {
+                    if (color == ITDColorSensor.DetectionColor.None) {
+                        if (overallTimer.milliseconds() > 29000) {
                             intake = false;
                             extendHslide = false;
                             firstTime2 = false;
-                            robot.intake.setPower(0f);
-                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            robot.intake.setPower(0);
+                            transfer(() -> {});
                         }
 
                         if (extendHslide) {
@@ -375,7 +376,7 @@ public class RedSamplePreloadAuto extends OpMode {
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
             robot.depoClaw.close();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
             delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> {
                 delays.add(new Delay(100, () -> robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET)));
@@ -390,7 +391,7 @@ public class RedSamplePreloadAuto extends OpMode {
                         delays.add(new Delay(100, action));
                     }));
                 } else if (cycle == 3 || cycle == 4) {
-                    delays.add(new Delay(400, () -> {
+                    delays.add(new Delay(550, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));

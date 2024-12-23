@@ -87,4 +87,9 @@ public class hSlideMotor extends HwSlide {
         this.currentState = state;
         hslideLock.setPosition(position);
     }
+
+    public void runToInches(double inches, DelayManager delays) {
+        int ticks = (int) (inches * ITDConstants.TICKS_PER_INCH);
+        runToPosition(ticks, delays);
+    }
 }

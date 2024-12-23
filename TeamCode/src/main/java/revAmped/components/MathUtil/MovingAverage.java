@@ -1,5 +1,7 @@
 package revAmped.components.MathUtil;
 
+import android.provider.ContactsContract;
+
 import java.util.ArrayList;
 
 public class MovingAverage {
@@ -60,5 +62,15 @@ public class MovingAverage {
     public void reset() {
         Dataset.clear();
         sum = 0;
+    }
+
+    public void uniqueAddData(double data) {
+        if (Dataset.get(Dataset.size() - 1) != data) {
+            addData(data);
+        }
+    }
+
+    public boolean sameAsPrevious(double data) {
+        return data == Dataset.get(Dataset.size() - 1);
     }
 }

@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
 import android.graphics.Path;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -28,6 +29,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,8 +47,6 @@ public class RobotRevampedITD {
     protected Telemetry telemetry;
 
     public List<LynxModule> allHubs;
-
-    //public final ITDWebcam webcam;
 
     public final IntakeFlipperServo intakeFlipper;
     public final TrapdoorServo intakeTrapdoor;
@@ -74,6 +74,8 @@ public class RobotRevampedITD {
 
     public final HwUltrasonicSensor leftDistanceSensor;
     public final HwUltrasonicSensor rightDistanceSensor;
+
+    public final ITDWebcam limelight;
 
     public SampleMecanumDrive drive;
 
@@ -122,18 +124,15 @@ public class RobotRevampedITD {
 
         drive = new SampleMecanumDrive(hardwareMap);
 
-        ITDWebcam webcam = null;
-
-        /*
+        ITDWebcam limelight = null;
         try {
-            webcam = hardwareMap.get(ITDWebcam.class,"webcam");
+            limelight = new ITDWebcam(hardwareMap, "webcam",0, 0);
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
             numberMissing++;
         }
-        this.webcam = webcam;
-         */
+        this.limelight = limelight;
 
         pinpoint = null;
 
@@ -340,18 +339,15 @@ public class RobotRevampedITD {
 
         drive = new SampleMecanumDrive(hardwareMap);
 
-        ITDWebcam webcam = null;
-
-        /*
+        ITDWebcam limelight = null;
         try {
-            webcam = hardwareMap.get(ITDWebcam.class,"webcam");
+            limelight = new ITDWebcam(hardwareMap, "webcam",0, 0);
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
             numberMissing++;
         }
-        this.webcam = webcam;
-         */
+        this.limelight = limelight;
 
         pinpoint = null;
 
@@ -557,7 +553,7 @@ public class RobotRevampedITD {
 
         drive = new SampleMecanumDrive(hardwareMap);
 
-        ITDWebcam webcam = null;
+        limelight = null;
 
         /*
         try {

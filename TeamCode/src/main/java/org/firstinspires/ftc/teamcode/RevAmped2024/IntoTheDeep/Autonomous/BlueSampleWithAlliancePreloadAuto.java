@@ -12,16 +12,13 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.IntakeRetrial;
-import org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.Centerstage.CSTeleOp;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
@@ -68,6 +65,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     private boolean intake = false;
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
+    public SubmersibleIntake cameraIntake;
 
     @Override
     public void init() {
@@ -75,6 +73,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        cameraIntake = new SubmersibleIntake(delays,follower, robot);
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
@@ -189,9 +188,9 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 }
 
                 if (pathJustComplete()) {
-                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 108/255f);
+                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, 37/255f);
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
                     robot.vslides.runToPosition(200);
                     delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                     delays.add(new Delay(300, () -> {
@@ -204,7 +203,8 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 break;
             case -1:
                 if (firstTime1 && robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
-                    transfer(() -> nextState(presetScore));
+                    nextState(presetScore);
+                    transfer();
                     firstTime1 = false;
                 }
 
@@ -319,7 +319,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                             extendHslide = false;
                             firstTime2 = false;
                             robot.intake.setPower(0);
-                            transfer(() -> {});
+                            transfer();
                         }
 
                         if (extendHslide) {
@@ -362,6 +362,18 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                     }
                 }
 
+                /*
+                cameraIntake.start(true, true);
+                if (cameraIntake.update(overallTimer, intakeTimer)) {
+                    transfer();
+
+                    if (overallTimer.milliseconds() > 26000) {
+                        nextState(score);
+                    }
+                }
+
+                 */
+
                 break;
             case 8:
                 if (pathJustComplete()) {
@@ -381,8 +393,8 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         robot.vslides.runToPosition(BlueSampleAuto.BlueSampleAutoCoordinates.slidePos);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, 156/255f);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 145/255f);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
     }
 
     private void collapseFromRungDeposit() {
@@ -427,6 +439,23 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
                 robot.depoClaw.looseClose();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
+            }));
+        })));
+    }
+
+    private void transfer() {
+        robot.depoClaw.open();
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
+            delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
+            delays.add(new Delay(250, () -> {
+                robot.depoClaw.looseClose();
+                robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
             }));
         })));
     }
