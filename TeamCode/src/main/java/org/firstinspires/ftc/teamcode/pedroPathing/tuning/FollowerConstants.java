@@ -90,7 +90,7 @@ public class FollowerConstants {
 
 
     // Mass of robot in kilograms
-    public static double mass = 16;
+    public static double mass = 16.091;
 
     // Centripetal force to power scaling
     public static double centripetalScaling = 0.000275;

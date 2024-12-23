@@ -38,6 +38,8 @@ public class ITDWebcam extends HwDevice {
         webcam.setPollRateHz(100);
         averageDetectionMagnitude = new MovingAverage(5);
         averageDetectionAngle = new MovingAverage(5);
+        colorResult = null;
+        results = null;
     }
 
     //TODO: MAKE IT LEFTMOST or RIGHTMOST detection so as to not cross into other half of the field
@@ -84,28 +86,22 @@ public class ITDWebcam extends HwDevice {
     }
 
     public void update() {
-        if (targetColor != DetectionTarget.NONE && results.getStaleness() > 100) {
-            results = webcam.getLatestResult();
-            colorResult = results.getColorResults().get(0);
-            Vector detectionVector = vectorToTarget();
-
-            if ((averageDetectionMagnitude.sameAsPrevious(detectionVector.getMagnitude()) || averageDetectionAngle.sameAsPrevious(detectionVector.getTheta())) && detectionVector.getMagnitude() > 0) {
-                averageDetectionMagnitude.addData(detectionVector.getMagnitude());
-                averageDetectionMagnitude.addData(detectionVector.getMagnitude());
-            }
-        }
+        update(false, false);
     }
 
     public void update(boolean avoidOtherAllianceCrossover, boolean left) {
         if (targetColor != DetectionTarget.NONE && results.getStaleness() > 100) {
             results = webcam.getLatestResult();
-            colorResult = results.getColorResults().get(0);
-            Vector detectionVector = vectorToTarget();
 
-            if ((averageDetectionMagnitude.sameAsPrevious(detectionVector.getMagnitude()) || averageDetectionAngle.sameAsPrevious(detectionVector.getTheta())) && detectionVector.getMagnitude() > 0) {
-                //if (!avoidOtherAllianceCrossover || (left > ))
-                averageDetectionMagnitude.addData(detectionVector.getMagnitude());
-                averageDetectionMagnitude.addData(detectionVector.getMagnitude());
+            if (results.isValid()) {
+                colorResult = results.getColorResults().get(0);
+                Vector detectionVector = vectorToTarget();
+
+                if ((averageDetectionMagnitude.sameAsPrevious(detectionVector.getMagnitude()) || averageDetectionAngle.sameAsPrevious(detectionVector.getTheta())) && detectionVector.getMagnitude() > 0) {
+                    //if (!avoidOtherAllianceCrossover || (left > ))
+                    averageDetectionMagnitude.addData(detectionVector.getMagnitude());
+                    averageDetectionMagnitude.addData(detectionVector.getMagnitude());
+                }
             }
         }
     }

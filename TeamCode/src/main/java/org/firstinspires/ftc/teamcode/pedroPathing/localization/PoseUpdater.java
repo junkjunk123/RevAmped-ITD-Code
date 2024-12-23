@@ -26,7 +26,7 @@ public class PoseUpdater {
 
     private IMU imu;
 
-    private PinpointLocalizer localizer;
+    private Localizer localizer;
 
     private Pose startingPose = new Pose(0,0,0);
 
@@ -53,7 +53,7 @@ public class PoseUpdater {
      * @param hardwareMap the HardwareMap
      * @param localizer the Localizer
      */
-    public PoseUpdater(HardwareMap hardwareMap, PinpointLocalizer localizer) {
+    public PoseUpdater(HardwareMap hardwareMap, Localizer localizer) {
         this.hardwareMap = hardwareMap;
 
         for (LynxModule module : hardwareMap.getAll(LynxModule.class)) {
@@ -337,8 +337,12 @@ public class PoseUpdater {
      *
      * @return the Localizer
      */
-    public PinpointLocalizer getLocalizer() {
+    public Localizer getLocalizer() {
         return localizer;
+    }
+
+    public PinpointLocalizer getPinpointLocalizer() {
+        return (PinpointLocalizer) localizer;
     }
 
     /**
