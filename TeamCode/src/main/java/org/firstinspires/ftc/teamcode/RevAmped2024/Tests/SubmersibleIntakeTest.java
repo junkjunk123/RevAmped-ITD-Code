@@ -35,6 +35,7 @@ public class SubmersibleIntakeTest extends OpMode {
     private ElapsedTime overallTimer;
     private ElapsedTime intakeTimer;
     private PathChain goToSample;
+    private boolean firstTime = true;
 
     @Override
     public void init() {
@@ -44,7 +45,7 @@ public class SubmersibleIntakeTest extends OpMode {
         overallTimer = new ElapsedTime();
         intakeTimer = new ElapsedTime();
         intake = new SubmersibleIntake(delays, follower, robot);
-        follower.setStartingPose(new Pose(1, 0, 0));
+        follower.setStartingPose(new Pose(0, 0, 0));
     }
 
     public void start() {
@@ -60,37 +61,25 @@ public class SubmersibleIntakeTest extends OpMode {
         }
 
         assert robot.limelight != null;
-        if (robot.limelight.turnNeeded(intake.getDetectionVector()))
-        delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-            Vector detectionVector = intake.getDetectionVector();
-            PathChain goToSample = follower.pathBuilder()
-                    .addPath(new BezierLine(new Point(new Pose(0,0,0)), new Point(0, 0, Point.CARTESIAN)))
- //                   .addPath(new Path(new BezierPoint(new Point(0,0,1))))
-                    .setConstantHeadingInterpolation(-detectionVector.getNormalizedAngle())
-                    .build();
-            follower.followPath(goToSample, true);
-        }));
+        if (robot.limelight.turnNeeded(intake.getDetectionVector()) && firstTime) {
+            delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
+                Vector detectionVector = intake.getDetectionVector();
+                PathChain goToSample = follower.pathBuilder()
+                        .addPath(new BezierLine(new Point(new Pose(0, 0, 0)), new Point(0, 0, Point.CARTESIAN)))
+                        //                   .addPath(new Path(new BezierPoint(new Point(0,0,1))))
+                        .setConstantHeadingInterpolation(-detectionVector.getNormalizedAngle())
+                        .build();
+                follower.followPath(goToSample, true, 0.5);
+            }));
+
+            firstTime = false;
+        }
 
         telemetry.addData("distance",intake.getDetectionVector().getMagnitude());
         telemetry.addData("theta",intake.getDetectionVector().getNormalizedAngle());
-        assert robot.limelight != null;
         telemetry.addData("hslides",robot.hslides.getTargetPosition());
         telemetry.addData("hslidesPos",robot.hslides.getCurrentPosition());
         telemetry.addData("follower",follower.isBusy());
-
-        if (follower.getCurrentPath() != null) {
-            double[] drivePowers = follower.update(false);
-
-            double maxPower = Arrays.stream(drivePowers).max().orElse(0);
-            double mult = 0.5/maxPower;
-
-            for (int i = 0; i < drivePowers.length; i++) {
-                telemetry.addData("motor" + i, drivePowers[i]);
-                drivePowers[i] = drivePowers[i] * mult;
-            }
-
-            follower.setPowers(drivePowers);
-        }
 
         telemetry.update();
         robot.update();

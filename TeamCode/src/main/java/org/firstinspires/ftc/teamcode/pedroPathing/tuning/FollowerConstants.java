@@ -215,4 +215,6 @@ public class FollowerConstants {
 
     // Feed forward constant added on to the secondary drive PIDF
     public static double secondaryDrivePIDFFeedForward = 0.0175;
+
+    public static double minPower = 0.4f;
 }

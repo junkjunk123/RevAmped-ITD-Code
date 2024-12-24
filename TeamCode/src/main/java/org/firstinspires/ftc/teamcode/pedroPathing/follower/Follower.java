@@ -148,6 +148,9 @@ public class Follower {
 
     private boolean wasBusy = false;
 
+    private boolean scaleToMinPower = false;
+    private double minPower = 0;
+
     /**
      * This creates a new Follower given a HardwareMap.
      *
@@ -469,6 +472,25 @@ public class Follower {
      * @param pathChain the PathChain to follow.
      */
     public void followPath(PathChain pathChain, boolean holdEnd) {
+        followPath(pathChain, holdEnd, 1.0);
+    }
+
+    public void followPath(PathChain pathChain, boolean holdEnd, boolean scaleToMinPower, double minPower) {
+        followPath(pathChain, holdEnd, 1.0, scaleToMinPower, minPower);
+    }
+
+    /**
+     * This follows a PathChain. Drive vector projection is only done on the last Path.
+     * This also makes the Follower hold the last Point on the PathChain.
+     *
+     * @param pathChain the PathChain to follow.
+     */
+    public void followPath(PathChain pathChain, boolean holdEnd, double maxPower) {
+        followPath(pathChain, holdEnd, maxPower, false, 0);
+    }
+
+    public void followPath(PathChain pathChain, boolean holdEnd, double maxPower, boolean scaleToMinPower, double minPower) {
+        setMaxPower(maxPower);
         breakFollowing();
         holdPositionAtEnd = holdEnd;
         pathStartTimes = new long[pathChain.size()];
@@ -510,70 +532,6 @@ public class Follower {
         }
     }
 
-    public double[] update(boolean setMotorPowers) {
-        if (!setMotorPowers) {
-            updatePose();
-
-            if (currentPath != null) {
-                if (holdingPosition) {
-                    closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), 1);
-
-                    drivePowers = driveVectorScaler.getDrivePowers(MathFunctions.scalarMultiplyVector(getTranslationalCorrection(), holdPointTranslationalScaling), MathFunctions.scalarMultiplyVector(getHeadingVector(), holdPointHeadingScaling), new Vector(), poseUpdater.getPose().getHeading());
-
-                    for (int i = 0; i < motors.size(); i++) {
-                        motors.get(i).setPower(drivePowers[i]);
-                    }
-                } else {
-                    if (isBusy) {
-                        closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), BEZIER_CURVE_BINARY_STEP_LIMIT);
-
-                        if (followingPathChain) updateCallbacks();
-
-                        drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), getDriveVector(), poseUpdater.getPose().getHeading());
-
-                        for (int i = 0; i < motors.size(); i++) {
-                            motors.get(i).setPower(drivePowers[i]);
-                        }
-                    }
-                    if (currentPath.isAtParametricEnd()) {
-                        if (followingPathChain && chainIndex < currentPathChain.size() - 1) {
-                            // Not at last path, keep going
-                            breakFollowing();
-                            pathStartTimes[chainIndex] = System.currentTimeMillis();
-                            wasBusy = isBusy;
-                            isBusy = true;
-                            followingPathChain = true;
-                            chainIndex++;
-                            currentPath = currentPathChain.getPath(chainIndex);
-                            closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), BEZIER_CURVE_BINARY_STEP_LIMIT);
-                        } else {
-                            // At last path, run some end detection stuff
-                            // set isBusy to false if at end
-                            if (!reachedParametricPathEnd) {
-                                reachedParametricPathEnd = true;
-                                reachedParametricPathEndTime = System.currentTimeMillis();
-                            }
-
-                            if ((System.currentTimeMillis() - reachedParametricPathEndTime > currentPath.getPathEndTimeoutConstraint()) || (poseUpdater.getVelocity().getMagnitude() < currentPath.getPathEndVelocityConstraint() && MathFunctions.distance(poseUpdater.getPose(), closestPose) < currentPath.getPathEndTranslationalConstraint() && MathFunctions.getSmallestAngleDifference(poseUpdater.getPose().getHeading(), currentPath.getClosestPointHeadingGoal()) < currentPath.getPathEndHeadingConstraint())) {
-                                if (holdPositionAtEnd) {
-                                    holdPositionAtEnd = false;
-                                    holdPoint(new BezierPoint(currentPath.getLastControlPoint()), currentPath.getHeadingGoal(1));
-                                } else {
-                                    breakFollowing();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            return drivePowers;
-        }
-
-        double[] newDouble = {0,0,0,0};
-        return newDouble;
-    }
-
     /**
      * This calls an update to the PoseUpdater, which updates the robot's current position estimate.
      * This also updates all the Follower's PIDFs, which updates the motor powers.
@@ -587,10 +545,6 @@ public class Follower {
                     closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), 1);
 
                     drivePowers = driveVectorScaler.getDrivePowers(MathFunctions.scalarMultiplyVector(getTranslationalCorrection(), holdPointTranslationalScaling), MathFunctions.scalarMultiplyVector(getHeadingVector(), holdPointHeadingScaling), new Vector(), poseUpdater.getPose().getHeading());
-
-                    for (int i = 0; i < motors.size(); i++) {
-                        motors.get(i).setPower(drivePowers[i]);
-                    }
                 } else {
                     if (isBusy) {
                         closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), BEZIER_CURVE_BINARY_STEP_LIMIT);
@@ -599,8 +553,14 @@ public class Follower {
 
                         drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), getDriveVector(), poseUpdater.getPose().getHeading());
 
+                        double mult = 1;
+
+                        if (scaleToMinPower) {
+                            mult = minPower/Arrays.stream(drivePowers).max().orElse(1);
+                        }
+
                         for (int i = 0; i < motors.size(); i++) {
-                            motors.get(i).setPower(drivePowers[i]);
+                            motors.get(i).setPower(drivePowers[i] * mult);
                         }
                     }
                     if (currentPath.isAtParametricEnd()) {
@@ -1146,5 +1106,9 @@ public class Follower {
         for (int i = 0; i < motors.size(); i++) {
             motors.get(i).setPower(powers[i]);
         }
+    }
+
+    public void setScaleToMinPower(boolean scaleToMinPower) {
+        this.scaleToMinPower = scaleToMinPower;
     }
 }
