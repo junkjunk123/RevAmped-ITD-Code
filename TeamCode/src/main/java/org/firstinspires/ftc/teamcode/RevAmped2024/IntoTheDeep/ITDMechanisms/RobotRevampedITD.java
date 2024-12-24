@@ -126,7 +126,7 @@ public class RobotRevampedITD {
 
         ITDWebcam limelight = null;
         try {
-            limelight = new ITDWebcam(hardwareMap, "webcam",0, 0);
+            limelight = new ITDWebcam(hardwareMap, "webcam");
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
@@ -341,7 +341,7 @@ public class RobotRevampedITD {
 
         ITDWebcam limelight = null;
         try {
-            limelight = new ITDWebcam(hardwareMap, "webcam",0, 0);
+            limelight = new ITDWebcam(hardwareMap, "webcam");
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");

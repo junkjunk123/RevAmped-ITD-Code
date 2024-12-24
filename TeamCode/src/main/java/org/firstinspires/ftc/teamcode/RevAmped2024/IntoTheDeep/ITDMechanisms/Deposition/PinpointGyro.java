@@ -59,20 +59,10 @@ public class PinpointGyro extends HwDevice {
     }
 
     private double findTargetPosition(boolean basket) {
-        if (alliance == RobotRevampedITD.AllianceColor.Blue) {
-            if (basket) {
-                return 7*Math.PI/4;
-            } else {
-                return Math.PI;
-            }
-        } else if (alliance == RobotRevampedITD.AllianceColor.Red) {
-            if (basket) {
-                return 3*Math.PI/4;
-            } else {
-                return 0;
-            }
+        if (basket) {
+            return 7*Math.PI/4;
         } else {
-            return -1;
+            return Math.PI;
         }
     }
 

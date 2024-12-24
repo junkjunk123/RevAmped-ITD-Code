@@ -10,7 +10,8 @@ public class IntakeFlipperServo extends HwServo {
     public enum IntakeFlipperState {
         INTAKE,
         TRANSFER,
-        EDGE_SAMPLES
+        EDGE_SAMPLES,
+        WEBCAM_DETECTION
     }
 
     private IntakeFlipperState currentState = IntakeFlipperState.TRANSFER;
@@ -36,6 +37,8 @@ public class IntakeFlipperServo extends HwServo {
             setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
         } else if (state == IntakeFlipperState.EDGE_SAMPLES) {
             setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
+        } else if (state == IntakeFlipperState.WEBCAM_DETECTION) {
+            setPosition(ITDConstants.AUTO_WEBCAM_FLIPPER_POSITION);
         }
     }
 

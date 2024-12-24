@@ -138,4 +138,8 @@ public class Vector {
     public double getYComponent() {
         return yComponent;
     }
+
+    public double getNormalizedAngle() {
+        return Math.atan2(Math.sin(theta), Math.cos(theta));
+    }
 }

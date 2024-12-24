@@ -9,7 +9,7 @@ public interface ITDConstants {
 
     //Hslides
     float HSLIDE_LOCK_UP = 187/255f, HSLIDE_LOCK_DOWN = 131/255f;
-    int HSLIDES_MAX = 500, TICKS_PER_INCH = 1;
+    int HSLIDES_MAX = 500, TICKS_PER_INCH = 33;
 
     //Depo Claw
     float DEPO_CLAW_OPEN = 106/255f, DEPO_CLAW_CLOSED = 145/255f, DEPO_CLAW_LOOSE_CLOSED = 142/255f;
@@ -31,8 +31,14 @@ public interface ITDConstants {
     //Claw Distance Sensor
     float HAS_SAMPLE_THRESHOLD = 2.1f;
 
+    float INTAKE_RANGE = 4.88f;
     //AUTO
     float DEPO_TILT_BASKET_AUTO = 122/255f;
 
     float AUTO_RUNG_TILT_INITIAL = 111/255f, AUTO_RUNG_ARM_FINAL = 172/255f, AUTO_RUNG_TILT_FINAL = 148/255f, VHSLIDE_AUTO_RUNG_DEPO = 37/255f;
+
+    float AUTO_WEBCAM_FLIPPER_POSITION = 123/255f;
+
+    //LIMELIGHT
+    double MOUNT_ANGLE = 28.863f, HEIGHT_ABOVE_GROUND = 6.3f, HEIGHT_OF_SAMPLE = 1.157;
 }

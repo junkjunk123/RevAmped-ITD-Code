@@ -40,7 +40,11 @@ public class MovingAverage {
 
     // function to calculate mean
     public double getMovingAverageForNum() {
-        return sum / Dataset.size();
+        if (!Dataset.isEmpty()) {
+            return sum / Dataset.size();
+        } else {
+            return 0;
+        }
     }
 
     public double getSampleSize() {
@@ -71,6 +75,10 @@ public class MovingAverage {
     }
 
     public boolean sameAsPrevious(double data) {
+        if (Dataset.isEmpty()) {
+            return false;
+        }
+
         return data == Dataset.get(Dataset.size() - 1);
     }
 }

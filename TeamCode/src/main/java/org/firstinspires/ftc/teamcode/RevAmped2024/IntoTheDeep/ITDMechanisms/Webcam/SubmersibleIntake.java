@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
@@ -19,7 +20,6 @@ import revAmped.components.Delays.DelayManager;
 import revAmped.purepursuit.util.Range;
 
 public class SubmersibleIntake {
-    private ITDWebcam.DetectionTarget detectionTarget;
     private final DelayManager delays;
     private final Follower follower;
     private Vector detectionVector;
@@ -31,6 +31,7 @@ public class SubmersibleIntake {
     private boolean firstTime2 = false;
     private boolean transfer = false;
     private boolean stop = false;
+    private ElapsedTime intakeTimer = new ElapsedTime();
 
     public SubmersibleIntake(DelayManager delays, Follower follower, RobotRevampedITD robot) {
         this.delays = delays;
@@ -39,58 +40,79 @@ public class SubmersibleIntake {
         this.robot = robot;
     }
 
-    public void start(boolean avoidTurningIntoOpposingAlliance, boolean turnLeft) {
-        this.avoidTurningIntoOpposingAlliance = avoidTurningIntoOpposingAlliance;
-        this.turnLeft = turnLeft;
-        robot.limelight.start(detectionTarget, 5);
-        delays.add(new Delay(robot.limelight::periodCompleted, () -> {
-            intake = true;
-            detectionVector = robot.limelight.getDetectionVector();
-            robot.limelight.pause();
+    public void start(ITDWebcam.DetectionTarget detectionTarget, boolean avoidTurningIntoOpposingAlliance, boolean turnLeft) {
+        detectionVector = new Vector();
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.WEBCAM_DETECTION);
+        delays.add(new Delay(200, () -> {
+            this.avoidTurningIntoOpposingAlliance = avoidTurningIntoOpposingAlliance;
+            this.turnLeft = turnLeft;
+            assert robot.limelight != null;
+            robot.limelight.start(detectionTarget);
+            delays.add(new Delay(() -> robot.limelight.getDetectionVector().getMagnitude() >= 5, () -> {
+                detectionVector = robot.limelight.getDetectionVector();
+                robot.limelight.pause();
+                delays.add(new Delay(200, this::intakeSample));
+            }));
+            transfer = false;
+            stop = false;
         }));
-        transfer = false;
-        stop = false;
     }
 
-    public void start() {
-        start(false, false);
+    public void start(ITDWebcam.DetectionTarget detectionTarget) {
+        start(detectionTarget, false, false);
     }
 
     public void intakeSample() {
         Pose currentPoint = follower.getPose();
-        PathChain turnToSample = follower.pathBuilder()
-                .addPath(new BezierPoint(new Point(currentPoint)))
-                .setConstantHeadingInterpolation(detectionVector.getTheta() + currentPoint.getHeading())
-                .setPathEndTimeoutConstraint(0)
+        /*
+        PathChain goToSample = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(currentPoint), new Point(currentPoint.getX() - Math.signum(detectionVector.getNormalizedAngle()) * Math.cos(detectionVector.getNormalizedAngle()), currentPoint.getY(), Point.CARTESIAN)))
+                .setConstantHeadingInterpolation(currentPoint.getHeading())
+                .setPathEndTValueConstraint(0)
+                .setPathEndTranslationalConstraint(0)
                 .build();
-        follower.followPath(turnToSample, true);
+        follower.followPath(goToSample, true);
+         */
 
         if (ITDConstants.TICKS_PER_INCH > 0) {
-            robot.hslides.runToInches(detectionVector.getMagnitude() - 50.0 / ITDConstants.TICKS_PER_INCH, delays);
-            delays.add(new Delay(500, () -> {intake = true; }));
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            delays.add(new Delay(400, () -> {
+                robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) - 2, delays);
+                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                delays.add(new Delay(1000, () -> {
+                    if (robot.hslides.getTargetPosition() > 100) {
+                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                    } else {
+                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
+                    }
+                    robot.intake.setPower(1f);
+                    intakeTimer.reset();
+                    firstTime2 = true;
+                    delays.add(new Delay(600, () -> extendHslide = true));
+                }));
+            }));
         }
     }
 
-    public boolean update(ElapsedTime overallTimer, ElapsedTime intakeTimer) {
-        if (!stop) {
-            if (!intake && !robot.limelight.periodCompleted()) {
-                robot.limelight.update(avoidTurningIntoOpposingAlliance, turnLeft);
-            }
-
-            if (overallTimer.milliseconds() < 29000) {
-                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                delays.add(new Delay(650, () -> {
-                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                    robot.intake.setPower(1f);
-                }));
-                extendHslide = true;
-                intake = true;
-                firstTime2 = true;
+    public boolean update(ElapsedTime overallTimer) {
+        /*
+        if (robot.hslides.getTargetPosition() < robot.hslides.getCurrentPosition() - 50 && robot.hslides.getVelocity() == 0) {
+            intakeTimer.reset();
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            delays.add(new Delay(200, () -> {
+                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
                 intakeTimer.reset();
-                delays.add(new Delay(200, () -> {
-                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                    intakeTimer.reset();
-                }));
+            }));
+        }
+
+         */
+
+        if (!stop) {
+            if (!intake) {
+                assert robot.limelight != null;
+                if (!robot.limelight.periodCompleted()) {
+                    robot.limelight.update(avoidTurningIntoOpposingAlliance, turnLeft);
+                }
             }
 
             if (intake) {
@@ -127,10 +149,10 @@ public class SubmersibleIntake {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                         delays.add(new Delay(400, () -> {
                             robot.intake.setPower(-0.5f);
-                            transfer = true;
                         }));
                         extendHslide = false;
                         intake = false;
+                        transfer = true;
                     } else {
                         robot.intakeTrapdoor.dropSample(delays, robot.intake);
                         intakeTimer.reset();
@@ -154,5 +176,9 @@ public class SubmersibleIntake {
         int currentPos = robot.hslides.getCurrentPosition();
         currentPos = Range.clip(currentPos + 50, ITDConstants.HSLIDES_MAX - 200, ITDConstants.HSLIDES_MAX);
         robot.hslides.runToPosition(currentPos);
+    }
+
+    public Vector getDetectionVector() {
+        return detectionVector;
     }
 }

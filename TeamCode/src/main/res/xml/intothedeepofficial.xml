@@ -29,4 +29,5 @@
             <ControlHubImuBHI260AP name="imu" port="0" bus="0"/>
         </LynxModule>
     </LynxUsbDevice>
+    <EthernetDevice serialNumber="EthernetOverUsb:eth0:172.29.0.25" name="webcam" port="0" ipAddress="172.29.0.1" />
 </Robot>
