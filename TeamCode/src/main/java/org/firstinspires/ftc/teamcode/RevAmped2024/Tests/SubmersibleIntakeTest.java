@@ -21,6 +21,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
+import java.util.Arrays;
+
 import revAmped.components.Delays.Delay;
 import revAmped.components.Delays.DelayManager;
 
@@ -57,6 +59,8 @@ public class SubmersibleIntakeTest extends OpMode {
             stop();
         }
 
+        assert robot.limelight != null;
+        if (robot.limelight.turnNeeded(intake.getDetectionVector()))
         delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
             Vector detectionVector = intake.getDetectionVector();
             PathChain goToSample = follower.pathBuilder()
@@ -77,9 +81,12 @@ public class SubmersibleIntakeTest extends OpMode {
         if (follower.getCurrentPath() != null) {
             double[] drivePowers = follower.update(false);
 
+            double maxPower = Arrays.stream(drivePowers).max().orElse(0);
+            double mult = 0.5/maxPower;
+
             for (int i = 0; i < drivePowers.length; i++) {
                 telemetry.addData("motor" + i, drivePowers[i]);
-                drivePowers[i] = drivePowers[i] * 4;
+                drivePowers[i] = drivePowers[i] * mult;
             }
 
             follower.setPowers(drivePowers);

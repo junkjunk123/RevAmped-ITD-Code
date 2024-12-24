@@ -140,15 +140,10 @@ public class ITDWebcam extends HwDevice {
         return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
 
-    public boolean turnNeeded(double distance, double theta) {
-        /*
-        if (distance * Math.abs(Math.cos(theta)) < 4.88f) {
+    public boolean turnNeeded(Vector targetVector) {
+        if (targetVector.getMagnitude() * Math.abs(Math.sin(targetVector.getTheta())) < 4.88f) {
             return false;
         }
-
-        return true;
-
-         */
 
         return true;
     }
@@ -164,10 +159,6 @@ public class ITDWebcam extends HwDevice {
             double angleY = Math.toRadians(colorResult.getTargetYDegrees());
             //double horizontalAngle = Math.atan2(Math.sin(angleY), Math.cos(angleX));
             double distance = (ITDConstants.HEIGHT_OF_SAMPLE/2 - ITDConstants.HEIGHT_ABOVE_GROUND) / Math.tan((angleY - Math.toRadians(Math.abs(ITDConstants.MOUNT_ANGLE))));
-
-            if (!turnNeeded(distance, Math.toRadians(angleX))) {
-                theta = 0;
-            }
 
             return new Vector(distance, theta);
         } else {
