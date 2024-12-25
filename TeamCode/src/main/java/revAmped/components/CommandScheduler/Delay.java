@@ -1,11 +1,11 @@
-package revAmped.components.Delays;
+package revAmped.components.CommandScheduler;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
 public class Delay {
-    private Runnable action;
+    private final Runnable action;
     private boolean completed;
-    private BooleanSupplier condition;
+    private final BooleanSupplier condition;
 
     public Delay(BooleanSupplier condition, Runnable action) {
         this.action = action;
@@ -43,6 +43,17 @@ public class Delay {
             if (condition.getAsBoolean()) {
                 completed = true;
                 action.run();
+            }
+        }
+    }
+
+    protected void update(Runnable orElse) {
+        if (!completed) {
+            if (condition.getAsBoolean()) {
+                completed = true;
+                action.run();
+            } else {
+                orElse.run();
             }
         }
     }

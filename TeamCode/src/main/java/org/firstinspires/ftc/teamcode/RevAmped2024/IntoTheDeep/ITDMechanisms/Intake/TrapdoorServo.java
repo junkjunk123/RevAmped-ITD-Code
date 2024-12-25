@@ -4,8 +4,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 

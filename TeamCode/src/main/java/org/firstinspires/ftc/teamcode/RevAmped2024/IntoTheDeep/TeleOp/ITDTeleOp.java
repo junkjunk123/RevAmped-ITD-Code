@@ -15,8 +15,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayManager;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {

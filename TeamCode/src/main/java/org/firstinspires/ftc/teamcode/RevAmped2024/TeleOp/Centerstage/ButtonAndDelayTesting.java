@@ -7,10 +7,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delays.Old.DelayManagerOld;
-import revAmped.components.Delays.Old.DelayOld;
+import revAmped.components.CommandScheduler.Old.DelayManagerOld;
+import revAmped.components.CommandScheduler.Old.DelayOld;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
-import revAmped.components.Delays.Old.SlideEncoderDelay;
+import revAmped.components.CommandScheduler.Old.SlideEncoderDelay;
 import revAmped.config.CenterStageConstants;
 
 @Disabled

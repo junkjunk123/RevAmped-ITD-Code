@@ -1,4 +1,4 @@
-package revAmped.components.Delays.Old;
+package revAmped.components.CommandScheduler.Old;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 

@@ -1,11 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-
 import java.util.function.BooleanSupplier;
 
-import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayManager;
 
 public class DepositionArm {
     private final DepoClawServo clawServo;

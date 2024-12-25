@@ -26,8 +26,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 
-import revAmped.components.Delays.Delay;
-import revAmped.components.Delays.DelayManager;
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.purepursuit.util.Range;
 
 @Config

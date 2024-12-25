@@ -1,4 +1,4 @@
-package revAmped.components.Delays.Old;
+package revAmped.components.CommandScheduler.Old;
 
 public class OffsetDelay {
     private final DelayOld delay;

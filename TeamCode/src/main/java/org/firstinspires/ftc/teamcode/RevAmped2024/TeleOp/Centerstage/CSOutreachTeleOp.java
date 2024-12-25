@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
-import revAmped.components.Delays.Old.DelayManagerOld;
+import revAmped.components.CommandScheduler.Old.DelayManagerOld;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.purepursuit.util.Range;
 
