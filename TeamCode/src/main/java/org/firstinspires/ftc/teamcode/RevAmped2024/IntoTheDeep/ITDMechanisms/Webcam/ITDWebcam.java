@@ -106,9 +106,9 @@ public class ITDWebcam extends HwDevice {
                 for (LLResultTypes.ColorResult cr : results.getColorResults()) {
                     Vector detectionVector = vectorToTarget(cr);
 
-                    if (Math.abs(angleNormalizer(detectionVector.getTheta())) < Math.abs(angleNormalizer(targetVector.getTheta())) && detectionVector.getMagnitude() > 0) {
+                    if (Math.abs(angleNormalizer(detectionVector.getTheta())) < Math.abs(angleNormalizer(targetVector.getTheta())) && detectionVector.getMagnitude() > 0 && detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) < 23) {
                         if (avoidOtherAllianceCrossover) {
-                            if ((angleNormalizer(detectionVector.getTheta()) < 0 && left) || (angleNormalizer(detectionVector.getTheta()) > 0 && !left)) {
+                            if ((detectionVector.getNormalizedAngle() <= 0 && left) || (detectionVector.getNormalizedAngle() >= 0 && !left)) {
                                 targetVector = detectionVector;
                             }
                         } else {

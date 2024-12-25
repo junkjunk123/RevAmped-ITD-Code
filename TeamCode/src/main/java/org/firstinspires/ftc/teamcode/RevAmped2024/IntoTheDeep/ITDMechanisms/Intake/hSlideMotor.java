@@ -40,13 +40,7 @@ public class hSlideMotor extends HwSlide {
     }
 
     public void retract(Runnable action) {
-        retract(() -> {
-            if (getCurrentPosition() < 25) {
-                return -0.8f;
-            } else {
-                return -1f;
-            }
-        }, () -> {
+        retract(-1, () -> {
             currentState = LockState.DOWN; action.run();});
     }
 

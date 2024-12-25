@@ -46,9 +46,6 @@ public class SubmersibleIntakeTest extends OpMode {
         intakeTimer = new ElapsedTime();
         intake = new SubmersibleIntake(delays, follower, robot);
         follower.setStartingPose(new Pose(0, 0, 0));
-    }
-
-    public void start() {
         robot.hslides.hslideInit();
         intake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
     }
@@ -57,29 +54,34 @@ public class SubmersibleIntakeTest extends OpMode {
     public void loop() {
         if (intake.update(overallTimer)) {
             telemetry.addData("state","transfer_now");
-            stop();
+            intake.stop();
         }
 
         assert robot.limelight != null;
-        if (robot.limelight.turnNeeded(intake.getDetectionVector()) && firstTime) {
-            delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-                Vector detectionVector = intake.getDetectionVector();
-                PathChain goToSample = follower.pathBuilder()
-                        .addPath(new BezierLine(new Point(new Pose(0, 0, 0)), new Point(0, 0, Point.CARTESIAN)))
-                        //                   .addPath(new Path(new BezierPoint(new Point(0,0,1))))
-                        .setConstantHeadingInterpolation(-detectionVector.getNormalizedAngle())
-                        .build();
-                follower.followPath(goToSample, true, 0.5);
-            }));
-
-            firstTime = false;
-        }
+        delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
+            Vector detectionVector = intake.getDetectionVector();
+            PathChain goToSample = follower.pathBuilder()
+                    .addPath(new BezierLine(new Point(0,0,1),new Point(0, 0, Point.CARTESIAN)))
+                    //                   .addPath(new Path(new BezierPoint(new Point(0,0,1))))
+                    .setConstantHeadingInterpolation(-1.25*detectionVector.getTheta())
+                    .setPathEndTValueConstraint(1)
+                    .setPathEndTranslationalConstraint(0)
+                    .setPathEndHeadingConstraint(0.003)
+                    .build();
+            follower.followPath(goToSample, 6, false);
+        }));
 
         telemetry.addData("distance",intake.getDetectionVector().getMagnitude());
         telemetry.addData("theta",intake.getDetectionVector().getNormalizedAngle());
         telemetry.addData("hslides",robot.hslides.getTargetPosition());
         telemetry.addData("hslidesPos",robot.hslides.getCurrentPosition());
         telemetry.addData("follower",follower.isBusy());
+        telemetry.addData("turnNeeded",robot.limelight.turnNeeded(intake.getDetectionVector()));
+        telemetry.addData("powerlf",robot.drive.leftFront.getPower());
+        telemetry.addData("powerlr",robot.drive.leftRear.getPower());
+        telemetry.addData("powerrf",robot.drive.rightFront.getPower());
+        telemetry.addData("powerrr",robot.drive.rightRear.getPower());
+        telemetry.addData("heading",follower.getPose().getHeading());
 
         telemetry.update();
         robot.update();

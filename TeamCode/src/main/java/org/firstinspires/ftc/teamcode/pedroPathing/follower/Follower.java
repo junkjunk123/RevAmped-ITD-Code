@@ -10,10 +10,6 @@ import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstan
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftRearMotorName;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightFrontMotorName;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightRearMotorName;
-import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftFrontMotorDirection;
-import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.leftRearMotorDirection;
-import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightFrontMotorDirection;
-import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.rightRearMotorDirection;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.secondaryDrivePIDFFeedForward;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.secondaryHeadingPIDFFeedForward;
 import static org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants.secondaryTranslationalPIDFFeedForward;
@@ -150,6 +146,8 @@ public class Follower {
 
     private boolean scaleToMinPower = false;
     private double minPower = 0;
+
+    private double multiplier;
 
     /**
      * This creates a new Follower given a HardwareMap.
@@ -447,6 +445,8 @@ public class Follower {
      * @param path the Path to follow.
      */
     public void followPath(Path path, boolean holdEnd) {
+        scaleToMinPower = false;
+        minPower = 0;
         breakFollowing();
         holdPositionAtEnd = holdEnd;
         wasBusy = isBusy;
@@ -490,7 +490,28 @@ public class Follower {
     }
 
     public void followPath(PathChain pathChain, boolean holdEnd, double maxPower, boolean scaleToMinPower, double minPower) {
+        multiplier = 1;
+        this.scaleToMinPower = scaleToMinPower;
+        this.minPower = minPower;
         setMaxPower(maxPower);
+        breakFollowing();
+        holdPositionAtEnd = holdEnd;
+        pathStartTimes = new long[pathChain.size()];
+        pathStartTimes[0] = System.currentTimeMillis();
+        wasBusy = isBusy;
+        isBusy = true;
+        followingPathChain = true;
+        chainIndex = 0;
+        currentPathChain = pathChain;
+        currentPath = pathChain.getPath(chainIndex);
+        closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), BEZIER_CURVE_BINARY_STEP_LIMIT);
+    }
+
+    public void followPath(PathChain pathChain, double multiplier, boolean holdEnd) {
+        scaleToMinPower = false;
+        minPower = 0;
+        this.multiplier = multiplier;
+        setMaxPower(1.0);
         breakFollowing();
         holdPositionAtEnd = holdEnd;
         pathStartTimes = new long[pathChain.size()];
@@ -553,7 +574,7 @@ public class Follower {
 
                         drivePowers = driveVectorScaler.getDrivePowers(getCorrectiveVector(), getHeadingVector(), getDriveVector(), poseUpdater.getPose().getHeading());
 
-                        double mult = 1;
+                        double mult = multiplier;
 
                         if (scaleToMinPower) {
                             mult = minPower/Arrays.stream(drivePowers).max().orElse(1);
