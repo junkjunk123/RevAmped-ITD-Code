@@ -3,11 +3,11 @@ package revAmped.components.Hardware;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
-import revAmped.components.MathUtil.FloatSupplier;
+import org.firstinspires.ftc.robotcore.external.Supplier;
 
 public class HwSlideRetract {
     private boolean retract = false;
-    private FloatSupplier power;
+    private Supplier<Float> power;
     private HwSwitch limitSwitch;
     private DcMotorEx motor;
     private Runnable action;
@@ -21,7 +21,7 @@ public class HwSlideRetract {
         return retract;
     }
 
-    public void setRetract(FloatSupplier power, Runnable action) {
+    public void setRetract(Supplier<Float> power, Runnable action) {
         this.retract = true;
         this.power = power;
         this.action = action;
@@ -40,7 +40,7 @@ public class HwSlideRetract {
                 action.run();
                 action = null;
             } else {
-                float currentPower = power.evaluateFloat();
+                float currentPower = power.get();
 
                 if (Math.signum(currentPower) > 0) {
                     currentPower = -currentPower;

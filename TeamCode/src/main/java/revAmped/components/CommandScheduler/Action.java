@@ -45,6 +45,18 @@ public class Action {
         return identifier;
     }
 
+    public void complete() {
+        timesPerformed = count;
+    }
+
+    public void setCount(int count) {
+        this.count = count;
+    }
+
+    public void setTimesPerformed(int timesPerformed) {
+        this.timesPerformed = timesPerformed;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

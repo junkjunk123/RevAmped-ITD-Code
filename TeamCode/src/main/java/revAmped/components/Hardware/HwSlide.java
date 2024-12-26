@@ -5,9 +5,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.Supplier;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import revAmped.components.MathUtil.FloatSupplier;
 
 public class HwSlide extends HwDevice {
     public final DcMotorEx slides;
@@ -125,7 +124,7 @@ public class HwSlide extends HwDevice {
         return targetPosition;
     }
 
-    public void retract(FloatSupplier power, Runnable action) {
+    public void retract(Supplier<Float> power, Runnable action) {
         if (retraction != null) {
             retraction.setRetract(power, () -> {
                 action.run();
@@ -135,7 +134,7 @@ public class HwSlide extends HwDevice {
         }
     }
 
-    public void retract(FloatSupplier power) {
+    public void retract(Supplier<Float> power) {
         if (retraction != null) {
             retraction.setRetract(power, () -> {
                 resetPosition();
