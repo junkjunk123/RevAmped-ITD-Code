@@ -61,7 +61,7 @@ public class ITDTeleOp extends OpMode {
         gamepad_1.update();
         gamepad_2.update();
         delays.update();
-        intake.update();
+        intake.update(this);
         sampleDepoMethods.update();
         specimenMethods.update();
         //telemetry.update();
@@ -120,12 +120,10 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Specimen Deposit
-        else if (gamepad_2.dpad_down.isPress() && robot.isSpecimen()) {
-            specimenMethods.specimenRungDepo(false);
+        else if (gamepad_2.dpad_left.isPress()) {
+            specimenMethods.specimenRungDepo(true);
         } else if (gamepad_2.dpad_down.isPress()) {
             specimenMethods.giveToHumanPlayer();
-        } else if (gamepad_2.dpad_left.isPress()) {
-            specimenMethods.specimenRungDepo(true);
         }
 
         //Toggle Wrist Override
@@ -152,8 +150,12 @@ public class ITDTeleOp extends OpMode {
         if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT)) {
             robot.intake.setPower(-0.3f);
             intake.transfer();
-        } else if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
-            sampleDepoMethods.collapse();
+        } else if (gamepad_2.y.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
+            sampleDepoMethods.collapseFromBasketDeposit();
+        } else if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO) {
+            specimenMethods.collapseFromRungDeposit();
+        } else if (gamepad_2.y.isPress() && robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
+            specimenMethods.giveToHumanPlayerToNeutral();
         }
 
         //Hslides Finetune Upwards
@@ -175,6 +177,8 @@ public class ITDTeleOp extends OpMode {
         //Trapdoor
         if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT) {
             robot.intakeTrapdoor.open();
+            gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
+            gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         }
 
         if (gamepad_2.right_bumper.isReleased()) {

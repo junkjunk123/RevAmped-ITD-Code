@@ -17,4 +17,16 @@ public class Scheduler {
     public void update() {
         delays.update();
     }
+
+    public void add(Delay delay) {
+        delays.add(delay);
+    }
+
+    public void run(String identifier, Runnable action, int count) {
+        actions.run(identifier, action, count);
+    }
+
+    public void run(String identifier, Runnable action) {
+        actions.run(identifier, action);
+    }
 }

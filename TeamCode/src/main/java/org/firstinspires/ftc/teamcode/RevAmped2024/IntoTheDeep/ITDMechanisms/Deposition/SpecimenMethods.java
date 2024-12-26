@@ -69,8 +69,7 @@ public class SpecimenMethods {
             }
         } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             robot.depoClaw.close();
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN+50);
-            delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, this::specimenIntakeArmExtension));
+            specimenIntakeArmExtension();
         } else {
             retractVSlides(true);
         }
@@ -96,14 +95,50 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
+        robot.depoClaw.setCurrentState(DepoClawServo.ClawState.LOOSE_CLOSED, ITDConstants.DEPO_CLAW_SUPER_LOOSE);
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.giveToHumanPlayer();}));
+        depositionArm.giveToHumanPlayer();
     }
 
     public void update() {
 
+    }
+
+    public void collapseFromRungDeposit() {
+        robot.setSpecimen(false);
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+
+        robot.intakeTrapdoor.close();
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+
+        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoClaw.close();
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
+            depositionArm.resetDepoArm();
+            retractVSlides();
+            /*
+            delays.add(new Delay(300, depositionArm::resetDepoArm));
+            delays.add(new Delay(300, this::retractVSlides));
+
+             */
+        } else {
+            retractVSlides();
+            depositionArm.resetDepoArm();
+        }
+    }
+
+    public void giveToHumanPlayerToNeutral() {
+        robot.setSpecimen(false);
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+        robot.intakeTrapdoor.close();
+        robot.depoClaw.close();
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
     }
 }

@@ -69,19 +69,11 @@ public class SampleDepositionMethods {
     }
 
 
-    public void collapseFromRungDeposit() {
-        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.depoClaw.close();
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-            delays.add(new Delay(300, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
-        } else {
-            retractVSlides();
-            depositionArm.resetDepoArm();
-        }
-    }
-
     public void collapseFromBasketDeposit() {
+        robot.setSpecimen(false);
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+        robot.intakeTrapdoor.close();
+
         if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             delays.add(new Delay(180, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
@@ -97,19 +89,6 @@ public class SampleDepositionMethods {
         } else {
             robot.depoClaw.open();
         }
-    }
-
-    public void collapse() {
-        if (robot.isSpecimen()) {
-            collapseFromRungDeposit();
-        } else {
-            collapseFromBasketDeposit();
-        }
-
-        robot.setSpecimen(false);
-        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-
-        robot.intakeTrapdoor.close();
     }
 
     public void JoystickToWristPosition(float x, float y) {
@@ -153,6 +132,11 @@ public class SampleDepositionMethods {
     }
 
     public void update() {
+
+    }
+
+    public void giveToHumanPlayerToNeutral() {
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
     }
 }

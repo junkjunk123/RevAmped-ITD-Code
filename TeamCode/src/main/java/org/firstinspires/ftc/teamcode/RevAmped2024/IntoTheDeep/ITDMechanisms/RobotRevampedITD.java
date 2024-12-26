@@ -808,6 +808,16 @@ public class RobotRevampedITD {
         }
         this.pinpoint = pinpoint;
 
+        HwServo hslideLock = null;
+        try {
+            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeLock" + e.getMessage());
+            telemetry.addLine("missing: intakeLock");
+        }
+        this.hslideLock = hslideLock;
+        servos.add(this.hslideLock);
+
         HwMotor intake = null;
         try {
             intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
@@ -910,16 +920,6 @@ public class RobotRevampedITD {
         }
         this.intakeTrapdoor = intakeTrapdoor;
         servos.add(this.intakeTrapdoor);
-
-        HwServo hslideLock = null;
-        try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
 
         DepoClawServo depoClaw = null;
         try {
@@ -1064,7 +1064,7 @@ public class RobotRevampedITD {
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();
-        clawDistanceSensor.update();
+        //clawDistanceSensor.update();
         intake.update();
         hslides.update();
         vslides.update();

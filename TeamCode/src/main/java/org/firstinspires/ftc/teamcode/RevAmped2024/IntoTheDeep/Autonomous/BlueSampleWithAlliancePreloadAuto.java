@@ -38,8 +38,8 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         public static int slidePos = 300;
         public static double startPoseX = 7, startPoseY = 91.1, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
-        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-6);
-        public static double firstSampleDepoX = 21.25, firstSampleDepoY = 122, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-9);
+        public static double firstSampleDepoX = 19.25, firstSampleDepoY = 124, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-45);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
         public static double secondSampleIntakeHeading = Math.toRadians(-5);
