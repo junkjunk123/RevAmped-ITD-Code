@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceCol
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import java.util.Set;
+import java.util.concurrent.ScheduledExecutorService;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -38,22 +39,19 @@ public class ITDTeleOp extends OpMode {
         gamepad2.reset();
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, AllianceColorInstance.getStartPose(), AllianceColorInstance.getAllianceColor());
+
+        gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
+        gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
     }
 
     @Override
     public void start() {
         robot.initializeServos(this);
-        robot.setBulkReadManual();
         robot.teleopInit();
+
         intake = new IntakeMethods(robot,delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, delays,gamepad_1,gamepad_2);
-
-        gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
-        gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-
-        robot.vslides.resetPosition();
-        robot.hslides.resetPosition();
     }
 
     @Override

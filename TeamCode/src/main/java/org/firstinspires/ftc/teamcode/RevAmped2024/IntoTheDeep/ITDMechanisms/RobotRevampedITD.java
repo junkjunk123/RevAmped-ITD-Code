@@ -321,6 +321,8 @@ public class RobotRevampedITD {
         leftDistanceSensor = null;
         rightDistanceSensor = null;
 
+        setBulkReadManual();
+
         if (numberMissing > 0) {
             telemetry.addData("Missing Devices", numberMissing);
         }
@@ -535,6 +537,8 @@ public class RobotRevampedITD {
 
         leftDistanceSensor = null;
         rightDistanceSensor = null;
+
+        setBulkReadManual();
 
         if (numberMissing > 0) {
             telemetry.addData("Missing Devices", numberMissing);
@@ -761,6 +765,8 @@ public class RobotRevampedITD {
         leftDistanceSensor = null;
         rightDistanceSensor = null;
 
+        setBulkReadManual();
+
         if (numberMissing > 0) {
             telemetry.addData("Missing Devices", numberMissing);
         }
@@ -872,6 +878,8 @@ public class RobotRevampedITD {
         }
 
         vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
+
+        setBulkReadManual();
 
         if (numberMissing > 0) {
             telemetry.addData("Missing Devices", numberMissing);

@@ -58,7 +58,7 @@ public class HwMotor
     }
 
     public void setPower(float power) {
-        if (this.power != power) {
+        if (Math.abs(this.power - power) >= 0.01) {
             motor.setPower(power);
             this.power = power;
         }

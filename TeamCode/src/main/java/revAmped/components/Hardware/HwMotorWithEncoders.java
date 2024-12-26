@@ -21,8 +21,10 @@ public class HwMotorWithEncoders extends HwDevice {
     }
 
     public void setPower(float power) {
-        slides.setPower(power);
-        this.power = power;
+        if (Math.abs(this.power - power) >= 0.01) {
+            slides.setPower(power);
+            this.power = power;
+        }
     }
 
     public void stop() {
