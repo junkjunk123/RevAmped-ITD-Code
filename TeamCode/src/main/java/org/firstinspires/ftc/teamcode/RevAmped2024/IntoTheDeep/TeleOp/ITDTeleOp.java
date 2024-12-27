@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
@@ -20,6 +21,7 @@ import java.util.concurrent.ScheduledExecutorService;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
+import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
@@ -64,6 +66,7 @@ public class ITDTeleOp extends OpMode {
         intake.update(this);
         sampleDepoMethods.update();
         specimenMethods.update();
+
         //telemetry.update();
 
         // Arcade Drive

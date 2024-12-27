@@ -41,7 +41,7 @@ public class HwServo
     }
 
     public void setPosition(float position) {
-        if (Math.abs(this.position - position) >= 0.01) {
+        if (Math.abs(this.position - position) >= 1/255f) {
             servo.setPosition(position);
             this.position = position;
         }

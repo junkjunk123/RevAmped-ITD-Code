@@ -104,7 +104,6 @@ public class Follower {
     private long reachedParametricPathEndTime;
 
     private double[] drivePowers;
-    private double[] previousDrivePowers = {0,0,0,0};
     private double[] teleopDriveValues;
 
     private ArrayList<Vector> velocities = new ArrayList<>();
@@ -565,8 +564,12 @@ public class Follower {
             if (currentPath != null) {
                 if (holdingPosition) {
                     closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), 1);
+
                     drivePowers = driveVectorScaler.getDrivePowers(MathFunctions.scalarMultiplyVector(getTranslationalCorrection(), holdPointTranslationalScaling), MathFunctions.scalarMultiplyVector(getHeadingVector(), holdPointHeadingScaling), new Vector(), poseUpdater.getPose().getHeading());
-                    setPowers(drivePowers, previousDrivePowers);
+
+                    for (int i = 0; i < motors.size(); i++) {
+                        motors.get(i).setPower(drivePowers[i]);
+                    }
                 } else {
                     if (isBusy) {
                         closestPose = currentPath.getClosestPoint(poseUpdater.getPose(), BEZIER_CURVE_BINARY_STEP_LIMIT);
@@ -581,9 +584,9 @@ public class Follower {
                             mult = minPower/Arrays.stream(drivePowers).max().orElse(1);
                         }
 
-                        double mult1 = mult;
-                        drivePowers = Arrays.stream(drivePowers).map(x -> mult1 * x).toArray();
-                        setPowers(drivePowers, previousDrivePowers);
+                        for (int i = 0; i < motors.size(); i++) {
+                            motors.get(i).setPower(drivePowers[i] * mult);
+                        }
                     }
                     if (currentPath.isAtParametricEnd()) {
                         if (followingPathChain && chainIndex < currentPathChain.size() - 1) {
@@ -623,7 +626,10 @@ public class Follower {
             calculateAveragedVelocityAndAcceleration();
 
             drivePowers = driveVectorScaler.getDrivePowers(getCentripetalForceCorrection(), teleopHeadingVector, teleopDriveVector, poseUpdater.getPose().getHeading());
-            setPowers(drivePowers, previousDrivePowers);
+
+            for (int i = 0; i < motors.size(); i++) {
+                motors.get(i).setPower(drivePowers[i]);
+            }
         }
     }
 
@@ -1121,12 +1127,9 @@ public class Follower {
         poseUpdater.resetIMU();
     }
 
-    public void setPowers(double[] powers, double[] previousDrivePowers) {
+    public void setPowers(double[] powers) {
         for (int i = 0; i < motors.size(); i++) {
-            if (Math.abs(powers[i] - previousDrivePowers[i]) >= 0.01) {
-                motors.get(i).setPower(powers[i]);
-                previousDrivePowers = powers;
-            }
+            motors.get(i).setPower(powers[i]);
         }
     }
 

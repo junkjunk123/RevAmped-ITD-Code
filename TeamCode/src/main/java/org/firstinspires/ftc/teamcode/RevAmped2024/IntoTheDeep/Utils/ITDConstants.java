@@ -41,4 +41,6 @@ public interface ITDConstants {
 
     //LIMELIGHT
     double MOUNT_ANGLE = 28.863f, HEIGHT_ABOVE_GROUND = 6.3f, HEIGHT_OF_SAMPLE = 1.157;
+
+    float WRIST_DOWN_CLIP_POSITION = 181/255f;
 }

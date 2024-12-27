@@ -4,6 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
@@ -31,9 +32,9 @@ public class BlueSpecimenAuto extends OpMode {
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private Pose startPose = new Pose(6.45, 66, 0);
-    private Pose initialSpecimenDepositPose = new Pose(33, 66, 0);
-    private Pose firstSampleIntakePose = new Pose(23,23,23);
-    private Pose intakeFirstSpecimenPose = new Pose(9,23,23);
+    private Pose initialSpecimenDepositPose = new Pose(32, 66, 0);
+    private Pose firstSampleIntakePose = new Pose(22.5,24.75,Math.toRadians(0));
+    private Pose intakeFirstSpecimenPose = new Pose(9,24.75,Math.toRadians(0));
     private PathChain presetScore, firstSampleIntake, firstScore, intakeFirstSpecimen;
 
     @Override
@@ -108,9 +109,9 @@ public class BlueSpecimenAuto extends OpMode {
                 }
 
                 if (pathJustComplete()) {
-                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 108/255f);
+                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, 37/255f);
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
                     robot.vslides.runToPosition(200);
                     delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                     delays.add(new Delay(300, () -> {
@@ -139,13 +140,13 @@ public class BlueSpecimenAuto extends OpMode {
                 if (pathJustComplete()) {
                     rungDeposition(false);
                     delays.add(new Delay(300, () -> {
-                        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 111/255f);
-                        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL, 125/255f);
+                        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
+                        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+                        robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
                         robot.vslides.runToPosition(200);
                         delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                         delays.add(new Delay(300, () -> {
                             nextState(firstSampleIntake);
-                            follower.setMaxPower(0.8);
                             robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
                             delays.add(new Delay(200, this::collapseFromRungDeposit));
                         }));
@@ -159,26 +160,21 @@ public class BlueSpecimenAuto extends OpMode {
     private void rungDeposition(boolean initialScore) {
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG, ITDConstants.WRIST_DOWN_CLIP_POSITION);
             delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
                 robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
             }));
         } else {
-
             if (initialScore) {
-                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
-                robot.vslides.runToPosition(BlueSampleAuto.BlueSampleAutoCoordinates.slidePos);
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, 156 / 255f);
-                robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 145 / 255f);
-            } else {
-                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
-                robot.vslides.runToPosition(BlueSampleAuto.BlueSampleAutoCoordinates.slidePos);
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-                robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, 140 / 255f);
-                robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, 109 / 255f);
             }
+
+            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+            robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
+
+            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
         }
     }
 
@@ -244,31 +240,23 @@ public class BlueSpecimenAuto extends OpMode {
     }
 
     public void giveToHumanPlayer(Runnable action) {
-        robot.depoClaw.close();
+        robot.depoClaw.setCurrentState(DepoClawServo.ClawState.LOOSE_CLOSED, ITDConstants.DEPO_CLAW_SUPER_LOOSE);
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
-
-            delays.add(new Delay(400, () -> {robot.depoClaw.open(); action.run();}));
-        }));
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
+        delays.add(new Delay(500, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); robot.depoClaw.open(); action.run();}));
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
     public void giveToHumanPlayer() {
-        robot.depoClaw.close();
+        robot.depoClaw.setCurrentState(DepoClawServo.ClawState.LOOSE_CLOSED, ITDConstants.DEPO_CLAW_SUPER_LOOSE);
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN + 50);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
-
-            delays.add(new Delay(400, () -> {robot.depoClaw.open();}));
-        }));
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
+        delays.add(new Delay(500, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); robot.depoClaw.open();}));
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
     public void intakeSpecimen(Runnable action) {

@@ -91,7 +91,7 @@ public class SubmersibleIntake {
             delays.add(new Delay(400, () -> {
                 robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) - 3, delays);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                delays.add(new Delay(600, () -> {
+                delays.add(new Delay(750, () -> {
                     if (robot.hslides.getTargetPosition() > 100) {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
                     } else {
