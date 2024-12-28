@@ -18,7 +18,8 @@ public class DepoWristServo extends HwServo {
         BASKET,
         TRANSFER,
         GYRO_BASKET,
-        GYRO_RUNG
+        GYRO_RUNG,
+        DOWN_CLIP
     }
 
     private WristState currentState = WristState.TRANSFER;
@@ -57,6 +58,8 @@ public class DepoWristServo extends HwServo {
             setPosition(ITDConstants.DEPO_WRIST_BASKET);
         } else if (currentState == WristState.HIGH_RUNG) {
             setPosition(ITDConstants.DEPO_WRIST_RUNG);
+        } else if (currentState == WristState.DOWN_CLIP) {
+            setPosition(ITDConstants.WRIST_DOWN_CLIP_POSITION);
         }
     }
 
@@ -76,13 +79,16 @@ public class DepoWristServo extends HwServo {
             } else {
                 setPosition(ITDConstants.DEPO_WRIST_BASKET);
             }
-        } else if (currentState == WristState.HIGH_RUNG) {
+        } else if (currentState == WristState.GYRO_RUNG) {
+            /*
             float pos = (float) pinpoint.findWristPosition(false);
             if (pos != -1) {
                 setPosition(pos);
             } else {
                 setPosition(ITDConstants.DEPO_WRIST_RUNG);
             }
+             */
+
         }
     }
 

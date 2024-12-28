@@ -322,10 +322,6 @@ public class ITDTester extends LinearOpMode {
             throws InterruptedException {
 
         for (int i = 0; i <= servoTestInfo.positions.length; i++) {
-            if (servoTestInfo.servo == robot.depoArm || servoTestInfo.servo == robot.depoWrist || servoTestInfo.servo == robot.depoTilt) {
-                robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-            }
-
             float currentPosition = servoTestInfo.servo.getPosition();
 
             float position;
