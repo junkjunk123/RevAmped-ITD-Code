@@ -92,10 +92,10 @@ public class SampleDepositionMethods {
     }
 
     public void JoystickToWristPosition(float x, float y) {
-        if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
-            || robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
+        if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
+            && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
             if (y >= 0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
@@ -103,14 +103,14 @@ public class SampleDepositionMethods {
             } else if (y <= -0.85f) {
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             } else if (x <= -0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_BASKET);
                 }
             }
             if (x >= 0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);

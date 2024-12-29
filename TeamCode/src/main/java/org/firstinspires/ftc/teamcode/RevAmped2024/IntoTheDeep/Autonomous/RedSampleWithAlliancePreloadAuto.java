@@ -28,7 +28,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.components.MathUtil.MovingAverage;
 import revAmped.purepursuit.util.Range;
 
 @Config
@@ -348,7 +347,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
     }
 
     private void rungDeposition() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
         robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);

@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
@@ -21,6 +23,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -34,7 +37,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         public static int slidePos = 300;
         public static double startPoseX = 7, startPoseY = 114, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
-        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-17);
+        public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-20);
         public static double firstSampleDepoX = 15.25, firstSampleDepoY = 124.75, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
@@ -50,10 +53,10 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Pose initialSpecimenIntake = new Pose(BlueSampleAutoCoordinates.initialSpecimenScoreX, BlueSampleAutoCoordinates.initialSpecimenScoreY + 1, BlueSampleAutoCoordinates.initialSpecimenScoreHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 2.5, BlueSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX, BlueSampleAutoCoordinates.firstSampleDepoY + 0.75, BlueSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 4, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
+    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 2, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.thirdSampleIntakeX, BlueSampleAutoCoordinates.thirdSampleIntakeY, BlueSampleAutoCoordinates.thirdSampleIntakeHeading);
     private Pose secondSampleDepoPosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX - 0.5, BlueSampleAutoCoordinates.firstSampleDepoY + 2.5, BlueSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose parkPose = new Pose(58, 105, Math.toRadians(270));
+    private Pose parkPose = new Pose(58.5, 105, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
     private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
     private boolean firstTime = true;
@@ -63,6 +66,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     private boolean extendHslide = false;
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
+    public SubmersibleIntake cameraIntake;
 
     @Override
     public void init() {
@@ -70,6 +74,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        cameraIntake = new SubmersibleIntake(delays,follower, robot);
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
@@ -108,7 +113,7 @@ public class BlueSamplePreloadAuto extends OpMode {
 
     public void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(startPose), new Point(firstSampleDepoPosition.getX() - 0.5, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(startPose), new Point(firstSampleDepoPosition.getX() - 2.25, firstSampleDepoPosition.getY() + 0.75, Point.CARTESIAN))))
                 .setLinearHeadingInterpolation(0, firstSampleDepoPosition.getHeading(), 0.8)
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -119,12 +124,12 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setZeroPowerAccelerationMultiplier(3.5)
                 .build();
         firstSampleDepo = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 1, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 2, firstSampleDepoPosition.getY() - 0.5, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(BlueSampleAutoCoordinates.firstSampleDepoHeading)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         secondSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(secondSampleIntakePosition))))
+                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() - 2, firstSampleDepoPosition.getY() - 0.5, Point.CARTESIAN), new Point(secondSampleIntakePosition))))
                 .setConstantHeadingInterpolation(secondSampleIntakePosition.getHeading())
                 .build();
         secondSampleDepo = follower.pathBuilder()
@@ -181,11 +186,12 @@ public class BlueSamplePreloadAuto extends OpMode {
             case 1:
                 if (pathJustComplete() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
                     robot.intake.setPower(1f);
-                    robot.hslides.runToPosition(robot.hslides.getTargetPosition() + 100);
+                    robot.hslides.runToPosition(robot.hslides.getTargetPosition() + 25);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    intakeTimer.reset();
                 }
 
-                if (firstTime1 && robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(firstSampleDepo))));
                     firstTime1 = false;
                 }
@@ -207,13 +213,14 @@ public class BlueSamplePreloadAuto extends OpMode {
 
                 break;
             case 3:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
+                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime ) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(secondSampleDepo))));
                     firstTime = false;
                 } else if (firstTime1) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    intakeTimer.reset();
                 }
 
                 break;
@@ -229,13 +236,14 @@ public class BlueSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 5:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime) {
+                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(thirdSampleDepo))));
                     firstTime = false;
                 } else if (firstTime1) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    intakeTimer.reset();
                 }
 
                 break;
@@ -251,68 +259,33 @@ public class BlueSamplePreloadAuto extends OpMode {
                 break;
             case 7:
                 if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
-                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
-                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                    delays.add(new Delay(650, () -> {
-                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
-                        robot.intake.setPower(1f);
-                    }));
-                    extendHslide = true;
-                    intake = true;
-                    firstTime2 = true;
-                    intakeTimer.reset();
-                    delays.add(new Delay(200, () -> {robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE); intakeTimer.reset();}));
+                    cameraIntake.start(ITDWebcam.DetectionTarget.BlueAndYellow,true, false);
                 }
 
-                if (intake) {
-                    ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-                    if (color == ITDColorSensor.DetectionColor.None) {
-                        if (overallTimer.milliseconds() > 29000) {
-                            intake = false;
-                            extendHslide = false;
-                            firstTime2 = false;
-                            robot.intake.setPower(0);
-                            transfer(() -> {});
+                if (cameraIntake.update(overallTimer) && firstTime1) {
+                    cameraIntake.stop();
+                    transfer(() -> {
+                        if (overallTimer.milliseconds() < 28000) {
+                            nextState(score);
                         }
+                    });
 
-                        if (extendHslide) {
-                            extendFurther();
-                            extendHslide = false;
-                            delays.add(new Delay(200, () -> extendHslide = true));
-                            robot.intake.setPower(1f);
-                        }
+                    firstTime1 = false;
+                }
 
-                        if (intakeTimer.milliseconds() > 1500 && firstTime2) {
-                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-                            firstTime2 = false;
-                            delays.add(new Delay(500, () -> {
-                                if (extendHslide) {
-                                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                                    intakeTimer.reset();
-                                    firstTime2 = true;
-                                }
-                            }));
-                        }
-                    } else {
-                        if (color == ITDColorSensor.DetectionColor.Blue || color == ITDColorSensor.DetectionColor.Yellow) {
-                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-                            delays.add(new Delay(400, () -> {
-                                robot.intake.setPower(-0.5f);
-                                transfer(() -> {
-                                });
+                if (firstTime2) {
+                    delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
+                        Vector detectionVector = cameraIntake.getDetectionVector();
+                        Pose currentPose = follower.getPose();
+                        PathChain goToSample = follower.pathBuilder()
+                                .addPath(new BezierLine(new Point(currentPose.getX(), currentPose.getY(), 1), new Point(currentPose.getX(), currentPose.getY(), Point.CARTESIAN)))
+                                .setConstantHeadingInterpolation(currentPose.getHeading()-detectionVector.getTheta())
+                                .setPathEndHeadingConstraint(0.003)
+                                .build();
+                        follower.followPath(goToSample, 4, false);
+                    }));
 
-                                if (overallTimer.milliseconds() < 26000) {
-                                    nextState(score);
-                                }
-                            }));
-
-                            extendHslide = false;
-                            intake = false;
-                        } else {
-                            robot.intakeTrapdoor.dropSample(delays, robot.intake);
-                            intakeTimer.reset();
-                        }
-                    }
+                    firstTime2 = false;
                 }
 
                 break;

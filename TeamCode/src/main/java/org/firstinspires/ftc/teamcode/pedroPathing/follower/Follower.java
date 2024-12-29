@@ -886,6 +886,10 @@ public class Follower {
         return MathFunctions.copyVector(headingVector);
     }
 
+    public double getHeadingError() {
+        return headingError;
+    }
+
     /**
      * This returns a combined Vector in the direction the robot must go to correct both translational
      * error as well as centripetal force.

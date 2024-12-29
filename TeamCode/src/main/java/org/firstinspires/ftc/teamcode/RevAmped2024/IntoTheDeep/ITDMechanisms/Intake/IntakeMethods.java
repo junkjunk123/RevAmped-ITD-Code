@@ -64,14 +64,17 @@ public class IntakeMethods {
     private void resetHslides() {
         delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
 
+        /*
         if (!robot.isAllianceSpecificIntakeOnly()) {
+
+         */
             depositionArm.transfer();
             delays.add(new Delay(250, () -> {
                 robot.depoClaw.looseClose();
                 gamepad_1.rumble();
                 gamepad_2.rumble();
             }));
-        }
+        //}
     }
 
     public void fullExtend() {
@@ -94,7 +97,7 @@ public class IntakeMethods {
         robot.intake.setPower(1f);
     }
 
-    public void checkSampleColor(OpMode op) {
+    public void checkSampleColor() {
         ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
         RobotRevampedITD.AllianceColor allianceColor = robot.getAllianceColor();
 
@@ -120,8 +123,6 @@ public class IntakeMethods {
                 robot.intakeTrapdoor.dropSample(delays, robot.intake);
                 gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
                 gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-                op.telemetry.addData("H", robot.colorSensor.getHSVValues().getH());
-                op.telemetry.addData("color",robot.colorSensor.getColor());
             } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
                 hasSample = true;
                 delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
@@ -130,13 +131,15 @@ public class IntakeMethods {
                     gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
+
+                delays.add(new Delay(100, this::transfer));
             }
         }
     }
 
-    public void update(OpMode op) {
+    public void update() {
         if (robot.intake.getPower() > 0f && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.TRANSFER) {
-            checkSampleColor(op);
+            checkSampleColor();
         }
     }
 
@@ -151,14 +154,16 @@ public class IntakeMethods {
             robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             robot.hslides.stop();
             robot.intake.setPower(0f);
+            /*
             if (!robot.isAllianceSpecificIntakeOnly()) {
+             */
                 depositionArm.transfer(VHFinetune);
                 delays.add(new Delay(250, () -> {
                     robot.depoClaw.looseClose();
                     gamepad_1.rumble();
                     gamepad_2.rumble();
                 }));
-            }
+            //}
         } else {
             transfer();
         }

@@ -16,9 +16,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 @TeleOp(name = "SpecimenDepoTest", group = "Test")
 public class SpecimenDepoTest extends OpMode {
@@ -63,7 +61,7 @@ public class SpecimenDepoTest extends OpMode {
             robot.vslides.runToPosition(slidePos);
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
             scheduler.delays.add(new Delay(500, () -> {
-                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
                 robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
                 robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);

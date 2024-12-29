@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
-import android.graphics.Path;
-
-import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -10,8 +7,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.BlueSampleAuto;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.RedSampleAuto;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.ClawDistanceSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
@@ -30,11 +25,9 @@ import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
-import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.List;
 
-import revAmped.components.Hardware.HwMecanumDrive;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
@@ -100,7 +93,8 @@ public class RobotRevampedITD {
         HIGH_BASKET_DEPO,
         GIVE_TO_HUMAN_PLAYER,
         SPECIMEN_INTAKE,
-        SPECIMEN_DEPO,
+        SPECIMEN_DEPO_DOWN_CLIP,
+        SPECIMEN_DEPO_UP_CLIP
     }
     private CycleState cycleState;
     private boolean allianceSpecificIntakeOnly = false;
@@ -1128,8 +1122,8 @@ public class RobotRevampedITD {
             return "LOW_BASKET_DEPO";
         } else if (state == CycleState.SPECIMEN_INTAKE) {
             return "SPECIMEN_INTAKE";
-        } else if (state == CycleState.SPECIMEN_DEPO) {
-            return "SPECIMEN_DEPO";
+        } else if (state == CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+            return "SPECIMEN_DEPO_DOWN_CLIP";
         } else {
             return "HIGH_BASKET_DEPO";
         }

@@ -327,7 +327,7 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void rungDeposition() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO);
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
         robot.vslides.runToPosition(BlueSampleAutoCoordinates.slidePos);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
