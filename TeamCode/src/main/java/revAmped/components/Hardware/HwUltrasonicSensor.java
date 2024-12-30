@@ -10,7 +10,7 @@ import revAmped.components.MathUtil.LinearEquation;
 
 public class HwUltrasonicSensor extends HwDevice {
     protected final AnalogInput distanceSensor;
-    protected volatile Double distance = (double) 0;
+    protected Double distance = (double) 0;
     private LinearEquation sensorConversion;
 
     public HwUltrasonicSensor(HardwareMap hardwareMap, String id) {
@@ -33,7 +33,7 @@ public class HwUltrasonicSensor extends HwDevice {
             distance = distanceSensor.getVoltage();
 
             if (sensorConversion != null) {
-                sensorConversion.evaluateAtInput(distance);
+                distance = sensorConversion.evaluateAtInput(distance);
             }
         }
 

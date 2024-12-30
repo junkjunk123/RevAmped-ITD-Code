@@ -46,13 +46,13 @@ public class ITDColorSensor extends HwColorSensor {
         float distanceToRed = findDistanceHue(h, 21.45f);
         float distanceToYellow = findDistanceHue(h, 87f);
         float distanceToBlue = findDistanceHue(h, 226.5f);
-        float distanceToSilver = findDistanceHue(h, 177f);
+        float distanceToNone = findDistanceHue(h, 177f);
 
-        if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToSilver) {
+        if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToNone) {
             return DetectionColor.Red;
-        } else if (distanceToYellow <= distanceToRed && distanceToYellow <= distanceToBlue && distanceToYellow <= distanceToSilver) {
+        } else if (distanceToYellow <= distanceToRed && distanceToYellow <= distanceToBlue && distanceToYellow <= distanceToNone) {
             return DetectionColor.Yellow;
-        } else if (distanceToBlue <= distanceToRed && distanceToBlue <= distanceToYellow && distanceToBlue <= distanceToSilver) {
+        } else if (distanceToBlue <= distanceToRed && distanceToBlue <= distanceToYellow && distanceToBlue <= distanceToNone) {
             return DetectionColor.Blue;
         } else {
             return DetectionColor.None;

@@ -15,6 +15,14 @@ public class DelayManager {
         delays.add(delay);
     }
 
+    public void addOptionalDelay(boolean runInstantly, Delay delay) {
+        if (runInstantly) {
+            delay.run();
+        } else {
+            add(delay);
+        }
+    }
+
     /**
      * Removes a Delay object from the set.
      */

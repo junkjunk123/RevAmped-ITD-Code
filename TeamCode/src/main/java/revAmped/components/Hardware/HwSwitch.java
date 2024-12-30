@@ -9,7 +9,7 @@ public class HwSwitch extends HwDevice {
     private DigitalChannel digital;
     private final boolean isDigital;
     private final boolean flipped;
-    private volatile Boolean isTouch;
+    private Boolean isTouch;
 
     public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped) {
         super(switchName);

@@ -15,7 +15,7 @@ public class HwServo
     private static final float axonMicroSpeed = 4.44f;
 
     private float initialPosition;
-    private volatile float position;
+    private float position;
 
     /**
      * initialize servos

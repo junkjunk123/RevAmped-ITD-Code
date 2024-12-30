@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.ITDTeleOp;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -37,11 +38,18 @@ public class IntakeMethods {
     }
 
     public void extend(int position) {
-        if (!(Math.signum(robot.hslides.getPower()) == -1f && robot.hslides.getMode() == DcMotor.RunMode.RUN_WITHOUT_ENCODER)) {
+        if (!robot.hslides.isRetracting()) {
             int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-            robot.depoClaw.open();
-            delays.add(new Delay(100, () -> robot.hslides.runToPosition(finalPosition, delays)));
+
+            if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
+                robot.depoClaw.open();
+                delays.add(new Delay(200, () -> {
+                    delays.add(new Delay(100, () -> {robot.hslides.runToPosition(finalPosition, delays);}));
+                }));
+            } else {
+                robot.hslides.runToPosition(finalPosition, delays);
+            }
         }
     }
 

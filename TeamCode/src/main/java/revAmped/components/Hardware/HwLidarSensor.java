@@ -9,7 +9,7 @@ import revAmped.components.MathUtil.LinearEquation;
 
 public class HwLidarSensor extends HwDevice {
     protected final DistanceSensor distanceSensor;
-    protected volatile Double distance = (double) 0;
+    protected Double distance = (double) 0;
     private LinearEquation sensorConversion;
 
     public HwLidarSensor(HardwareMap hardwareMap, String id) {
@@ -32,7 +32,7 @@ public class HwLidarSensor extends HwDevice {
             distance = distanceSensor.getDistance(DistanceUnit.INCH);
 
             if (sensorConversion != null) {
-                sensorConversion.evaluateAtInput(distance);
+                distance = sensorConversion.evaluateAtInput(distance);
             }
         }
 

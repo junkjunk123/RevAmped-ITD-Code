@@ -88,7 +88,6 @@ public class DepoWristServo extends HwServo {
                 setPosition(ITDConstants.DEPO_WRIST_RUNG);
             }
              */
-
         }
     }
 
