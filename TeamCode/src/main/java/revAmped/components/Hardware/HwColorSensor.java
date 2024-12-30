@@ -1,29 +1,43 @@
 package revAmped.components.Hardware;
 
+import static android.graphics.Color.red;
+
+import android.graphics.Color;
+import android.graphics.ColorSpace;
+
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
 public class HwColorSensor extends HwDevice {
-    private ColorSensor colorSensor;
-    private volatile RGBValue rgbValues;
-    private volatile HSVValue hsvValues;
+    private NormalizedColorSensor colorSensor;
+    private RGBValue rgbValues;
+    private HSVValue hsvValues;
+    private Float alpha;
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
         super(id);
-        colorSensor = hardwareMap.get(ColorSensor.class, id);
+        colorSensor = hardwareMap.get(NormalizedColorSensor.class, id);
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
     }
 
-    public int getAlpha() {
-        return colorSensor.alpha();
+    public float getNormalizedAlpha() {
+        if (alpha == null) {
+            updateRGBValues();
+        }
+
+        return alpha;
     }
 
     protected void updateRGBValues() {
-        rgbValues = new RGBValue(colorSensor.red(), colorSensor.green(), colorSensor.blue());
+        NormalizedRGBA values = colorSensor.getNormalizedColors();
+        rgbValues.setRGB((int) (values.red * 255f), (int) (values.green * 255f), (int) (values.blue * 255f));
+        alpha = values.alpha;
     }
 
     protected void updateHSVValues() {
@@ -31,12 +45,13 @@ public class HwColorSensor extends HwDevice {
             updateRGBValues();
         }
 
-        hsvValues = new HSVValue(rgbValues.toHSV().getH(), rgbValues.toHSV().getS(), rgbValues.toHSV().getV());
+        hsvValues = rgbValues.toHSV();
     }
 
     public void update() {
         rgbValues = null;
         hsvValues = null;
+        alpha = null;
     }
 
     public HSVValue getHSVValues() {
