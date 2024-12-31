@@ -39,11 +39,11 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     public static DetectionColor HSVToDetectionColor(float h) {
-        if (h < 10) {
+        if (Math.abs(h-360) < 10) {
             return DetectionColor.None;
         }
 
-        float distanceToRed = findDistanceHue(h, 21.45f);
+        float distanceToRed = Math.min(findDistanceHue(h, 320), findDistanceHue(h, 21.45f));
         float distanceToYellow = findDistanceHue(h, 87f);
         float distanceToBlue = findDistanceHue(h, 226.5f);
         float distanceToNone = findDistanceHue(h, 177f);
