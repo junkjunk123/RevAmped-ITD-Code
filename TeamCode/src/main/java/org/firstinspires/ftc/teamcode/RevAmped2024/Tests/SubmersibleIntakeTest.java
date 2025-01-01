@@ -26,7 +26,6 @@ public class SubmersibleIntakeTest extends OpMode {
     private ElapsedTime overallTimer;
     private ElapsedTime intakeTimer;
     private PathChain goToSample;
-    private boolean firstTime = true;
 
     @Override
     public void init() {

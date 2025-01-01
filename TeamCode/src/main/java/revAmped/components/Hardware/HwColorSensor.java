@@ -14,16 +14,17 @@ import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
 public class HwColorSensor extends HwDevice {
-    private NormalizedColorSensor colorSensor;
+    private ColorSensor colorSensor;
     private RGBValue rgbValues;
     private HSVValue hsvValues;
     private Float alpha;
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
         super(id);
-        colorSensor = hardwareMap.get(NormalizedColorSensor.class, id);
+        colorSensor = hardwareMap.get(ColorSensor.class, id);
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
+        alpha = 0f;
     }
 
     public float getNormalizedAlpha() {
@@ -35,8 +36,8 @@ public class HwColorSensor extends HwDevice {
     }
 
     protected void updateRGBValues() {
-        NormalizedRGBA values = colorSensor.getNormalizedColors();
-        rgbValues.setRGB((int) (values.red * 255f), (int) (values.green * 255f), (int) (values.blue * 255f));
+        NormalizedRGBA values = ((NormalizedColorSensor) (colorSensor)).getNormalizedColors();
+        rgbValues = new RGBValue(values.red * 255.0, values.green * 255.0, values.blue * 255.0);
         alpha = values.alpha;
     }
 

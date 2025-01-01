@@ -67,6 +67,9 @@ public class RedSamplePreloadAuto extends OpMode {
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
     public SubmersibleIntake cameraIntake;
+    Vector detectionVector = new Vector();
+    Pose currentPose = new Pose();
+    private boolean firstTime3 = true;
 
     @Override
     public void init() {
@@ -271,21 +274,28 @@ public class RedSamplePreloadAuto extends OpMode {
                     });
 
                     firstTime1 = false;
+                    firstTime3 = true;
                 }
 
                 if (firstTime2) {
                     delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-                        Vector detectionVector = cameraIntake.getDetectionVector();
-                        Pose currentPose = follower.getPose();
+                        detectionVector = cameraIntake.getDetectionVector();
+                        currentPose = follower.getPose();
+                        firstTime3 = false;
+                    }));
+
+                    firstTime2 = false;
+                }
+
+                if (!firstTime3) {
+                    delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
                         PathChain goToSample = follower.pathBuilder()
                                 .addPath(new BezierLine(new Point(currentPose.getX(), currentPose.getY(), 1), new Point(currentPose.getX(), currentPose.getY(), Point.CARTESIAN)))
                                 .setConstantHeadingInterpolation(currentPose.getHeading()-detectionVector.getTheta())
                                 .setPathEndHeadingConstraint(0.003)
                                 .build();
-                        follower.followPath(goToSample, 4, false);
+                        follower.followPath(goToSample, 6, false);
                     }));
-
-                    firstTime2 = false;
                 }
 
                 break;

@@ -16,7 +16,7 @@ public class ITDColorSensor extends HwColorSensor {
 
     private DetectionColor detectionColor = DetectionColor.None;
 
-    public ITDColorSensor(HardwareMap hardwareMap, String id, boolean starton) {
+    public ITDColorSensor(HardwareMap hardwareMap, String id) {
         super(hardwareMap, id);
     }
 
@@ -39,13 +39,17 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     public static DetectionColor HSVToDetectionColor(float h) {
+        if (Math.abs(h) < 10) {
+            return DetectionColor.None;
+        }
+
         if (Math.abs(h-360) < 10) {
             return DetectionColor.None;
         }
 
-        float distanceToRed = Math.min(findDistanceHue(h, 320), findDistanceHue(h, 21.45f));
-        float distanceToYellow = findDistanceHue(h, 87f);
-        float distanceToBlue = findDistanceHue(h, 226.5f);
+        float distanceToRed = Math.min(findDistanceHue(h, 320), findDistanceHue(h, 22f));
+        float distanceToYellow = findDistanceHue(h, 83f);
+        float distanceToBlue = findDistanceHue(h, 220f);
         float distanceToNone = findDistanceHue(h, 177f);
 
         if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToNone) {

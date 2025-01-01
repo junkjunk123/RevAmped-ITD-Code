@@ -5,7 +5,7 @@ import android.graphics.Color;
 import androidx.annotation.NonNull;
 
 public class RGBValue {
-    private int R=0,G=0,B=0;
+    private double R=0,G=0,B=0;
 
     public RGBValue (int R, int G, int B) {
         this.R=R;
@@ -13,7 +13,19 @@ public class RGBValue {
         this.B=B;
     }
 
+    public RGBValue (double R, double G, double B) {
+        this.R=R;
+        this.G=G;
+        this.B=B;
+    }
+
     public void setRGB(int r, int g, int b) {
+        R = r;
+        G = g;
+        B = b;
+    }
+
+    public void setRGB(double r, double g, double b) {
         R = r;
         G = g;
         B = b;
@@ -31,15 +43,21 @@ public class RGBValue {
         R = r;
     }
 
-    public int getB() {
+    public int getIntegerR() {return (int) Math.round(R);}
+
+    public int getIntegerG() {return (int) Math.round(G);}
+
+    public int getIntegerB() {return (int) Math.round(B);}
+
+    public double getB() {
         return B;
     }
 
-    public int getG() {
+    public double getG() {
         return G;
     }
 
-    public int getR() {
+    public double getR() {
         return R;
     }
 
@@ -55,10 +73,50 @@ public class RGBValue {
         return (G > R && G>B);
     }
 
+    public static HSVValue rgb_to_hsv(double r, double g, double b) {
+
+        // R, G, B values are divided by 255
+        // to change the range from 0..255 to 0..1
+        r = r / 255.0;
+        g = g / 255.0;
+        b = b / 255.0;
+
+        // h, s, v = hue, saturation, value
+        double cmax = Math.max(r, Math.max(g, b)); // maximum of r, g, b
+        double cmin = Math.min(r, Math.min(g, b)); // minimum of r, g, b
+        double diff = cmax - cmin; // diff of cmax and cmin.
+        double h = -1, s = -1;
+
+        // if cmax and cmax are equal then h = 0
+        if (cmax == cmin)
+            h = 0;
+
+            // if cmax equal r then compute h
+        else if (cmax == r)
+            h = (60 * ((g - b) / diff) + 360) % 360;
+
+            // if cmax equal g then compute h
+        else if (cmax == g)
+            h = (60 * ((b - r) / diff) + 120) % 360;
+
+            // if cmax equal b then compute h
+        else if (cmax == b)
+            h = (60 * ((r - g) / diff) + 240) % 360;
+
+        // if cmax equal zero
+        if (cmax == 0)
+            s = 0;
+        else
+            s = (diff / cmax);
+
+        // compute v
+        double v = cmax;
+
+        return new HSVValue(h, s, v);
+    }
+
     public HSVValue toHSV() {
-        float[] hsv = {0f, 0f, 0f};
-        Color.RGBToHSV(R, G, B, hsv);
-        return new HSVValue(hsv[0], hsv[1], hsv[2]);
+        return rgb_to_hsv(R, G, B);
     }
 
     @NonNull

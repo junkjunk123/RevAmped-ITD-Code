@@ -31,7 +31,7 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
 
     public void sendGamepadSignals(RGBValue values){
         rumble(0.5, 0.5, 500);
-        setLED(values.getR(), values.getG(), values.getB(), Gamepad.LED_DURATION_CONTINUOUS);
+        setLED(values.getIntegerR(), values.getIntegerG(), values.getIntegerB(), Gamepad.LED_DURATION_CONTINUOUS);
     }
 
     public void rumble() {

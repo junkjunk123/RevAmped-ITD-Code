@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -12,7 +14,7 @@ import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
 @TeleOp(name = "ColorSensorTester", group = "Test")
-@Disabled
+//@Disabled
 public class ColorSensorTest extends OpMode {
     private ColorSensor colorSensor;
     private ITDColorSensor revampedColorSensor;
@@ -35,7 +37,7 @@ public class ColorSensorTest extends OpMode {
 
         ITDColorSensor revampedColorSensor = null;
         try {
-            revampedColorSensor = new ITDColorSensor(hardwareMap, "colorSensor", true);
+            revampedColorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: webcam" + e.getMessage());
             telemetry.addLine("missing: webcam");
@@ -65,7 +67,6 @@ public class ColorSensorTest extends OpMode {
 
         gamepad_1.sendGamepadSignals(color);
 
-        telemetry.addData("Blue",colorSensor.blue());
         telemetry.addData("Raw RGB",rawRGB.toString());
         telemetry.addData("Filtered RGB",filteredRGB.toString());
         //telemetry.addData("Raw HSV",rawHSV.toString());

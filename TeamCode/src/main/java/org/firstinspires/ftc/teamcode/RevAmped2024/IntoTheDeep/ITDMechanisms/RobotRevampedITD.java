@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
+import android.graphics.Path;
+
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -243,7 +245,7 @@ public class RobotRevampedITD {
 
         ITDColorSensor colorSensor = null;
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: colorSensor" + e.getMessage());
             telemetry.addLine("missing: colorSensor");
@@ -460,7 +462,7 @@ public class RobotRevampedITD {
 
         ITDColorSensor colorSensor = null;
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: colorSensor" + e.getMessage());
             telemetry.addLine("missing: colorSensor");
@@ -687,7 +689,7 @@ public class RobotRevampedITD {
 
         ITDColorSensor colorSensor = null;
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: colorSensor" + e.getMessage());
             telemetry.addLine("missing: colorSensor");
@@ -824,7 +826,7 @@ public class RobotRevampedITD {
 
         ITDColorSensor colorSensor = null;
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor",false);
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e("missing: colorSensor" + e.getMessage());
             telemetry.addLine("missing: colorSensor");
@@ -891,7 +893,7 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public void initializeServos(ITDTeleOp op) {
+    public void initializeServos(OpMode op) {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
 

@@ -19,7 +19,7 @@ public class SampleTester extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor", false);
+            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
         } catch (Exception e) {
             RobotLog.e(e.getMessage());
             telemetry.addData("colorSensor","missing");

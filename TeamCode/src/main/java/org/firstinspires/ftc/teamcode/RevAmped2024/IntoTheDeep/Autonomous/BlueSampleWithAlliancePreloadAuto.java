@@ -85,8 +85,6 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
 
         robot.vslides.vslideInit();
         robot.hslides.hslideInit();
-
-        FollowerConstants.zeroPowerAccelerationMultiplier = 2.5;
     }
 
     @Override
