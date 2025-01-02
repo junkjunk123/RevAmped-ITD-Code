@@ -216,7 +216,7 @@ public class ITDTester extends LinearOpMode {
             //drive.stop();
         }
 
-        robot.drive.setPower(0,0);
+        robot.drive.setPowers(0,0,0,0);
         robot.drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         idle();
     }
@@ -378,8 +378,6 @@ public class ITDTester extends LinearOpMode {
             telemetry.addData("Back", "LeftStick");
             telemetry.addData("colorSensor",robot.colorSensor.getHSVValues().toString());
             telemetry.addData("colorSensor Color Output",robot.colorSensor.detectionColorToString());
-            telemetry.addData("distanceSensor",robot.clawDistanceSensor.getDistance());
-            telemetry.addData("Can grab sample",robot.clawDistanceSensor.canGrabSample());
             telemetry.update();
         }
     }

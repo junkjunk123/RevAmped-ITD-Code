@@ -16,9 +16,9 @@ public class HwMotor
     extends HwDevice {
 
     public final DcMotorEx motor;
-    private float power;
-    private int currentPos = -1;
-    private int encoderBase = 0;
+    protected float power;
+    protected int currentPos = -1;
+    protected int encoderBase = 0;
 
     /**
      * initialize the motor
@@ -63,6 +63,14 @@ public class HwMotor
             this.power = power;
         }
     }
+
+    public void setPower(double power) {
+        if (Math.abs(this.power - power) >= 0.01) {
+            motor.setPower(power);
+            this.power = (float) power;
+        }
+    }
+
     /**
      * @return motor power
      */

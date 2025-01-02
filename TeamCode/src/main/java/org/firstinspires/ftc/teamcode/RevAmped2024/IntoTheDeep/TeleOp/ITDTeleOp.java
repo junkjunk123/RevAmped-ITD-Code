@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
@@ -18,7 +17,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceCol
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.CommandScheduler.Scheduler;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")

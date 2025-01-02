@@ -472,15 +472,12 @@ public class SampleMecanumDrive extends MecanumDrive {
     }
 
     public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
-        if (Math.abs(gamepad1.left_stick_y) > DZ || Math.abs(gamepad1.left_stick_x) > DZ || Math.abs(gamepad1.right_stick_x) > DZ) {
-            double x, y, rx;
+        double x = gamepad1.left_stick_x;
+        double y = gamepad1.left_stick_y;
+        double rx = gamepad1.right_stick_x;
 
-            x = gamepad1.left_stick_x;
-            y = gamepad1.left_stick_y;
-            rx = gamepad1.right_stick_x;
-
-
-            Point movementVector = smoothGamepadAngle(gamepad1.left_stick_x, gamepad1.left_stick_y, angleZero);
+        if (Math.abs(y) > DZ || Math.abs(x) > DZ || Math.abs(rx) > DZ) {
+            Point movementVector = smoothGamepadAngle(x, y, angleZero);
 
             if (Math.abs(y) > DZ) {
                 y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
@@ -506,14 +503,26 @@ public class SampleMecanumDrive extends MecanumDrive {
             double frontRightPow = (y - x - rx) / denominator;
             double backRightPow = (y + x - rx) / denominator;
 
-            leftFront.setPower(slowMode ? slowMult * frontLeftPow : frontLeftPow);
-            leftRear.setPower(slowMode ? slowMult * backLeftPow : backLeftPow);
-            rightFront.setPower(slowMode ? slowMult * frontRightPow : frontRightPow);
-            rightRear.setPower(slowMode ? slowMult * backRightPow : backRightPow);
+            double highestPower = Math.max(Math.max(frontLeftPow, backLeftPow), Math.max(frontRightPow, backRightPow));
 
+            if (highestPower > maxPower) {
+                frontLeftPow *= maxPower / highestPower;
+                frontRightPow *= maxPower / highestPower;
+                backRightPow *= maxPower / highestPower;
+                backLeftPow *= maxPower / highestPower;
+            }
+
+            if (slowMode) {
+                frontLeftPow *= slowMult;
+                frontRightPow *= slowMult;
+                backRightPow *= slowMult;
+                backLeftPow *= slowMult;
+            }
+
+            setPowers(frontLeftPow, backLeftPow, frontRightPow, backRightPow);
             prevVelZero = false;
         } else if (!prevVelZero){
-            setPower(0,0);
+            setPowers(0,0,0,0);
             prevVelZero = true;
         }
     }

@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
-import android.graphics.Path;
-
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -9,7 +7,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.ClawDistanceSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -23,9 +20,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.ITDTeleOp;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
-import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +35,7 @@ import revAmped.components.Hardware.HwUltrasonicSensor;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
+import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
 
 public class RobotRevampedITD {
     protected Telemetry telemetry;
@@ -61,8 +59,6 @@ public class RobotRevampedITD {
     public DepoTiltServo depoTilt; //Up and down motion
     public DepoWristServo depoWrist; //Side to side motion
     public DepoClawServo depoClaw;
-
-    public final ClawDistanceSensor clawDistanceSensor;
 
     public final PinpointGyro pinpoint;
 
@@ -274,16 +270,6 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        ClawDistanceSensor clawDistanceSensor = null;
-        try {
-            clawDistanceSensor = new ClawDistanceSensor(hardwareMap,"clawDistance");
-        } catch (Exception e) {
-            RobotLog.e("missing: clawDistance" + e.getMessage());
-            telemetry.addLine("missing: clawDistance");
-            numberMissing++;
-        }
-        this.clawDistanceSensor = clawDistanceSensor;
-
         hSlideMotor hslides = null;
         try {
             hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
@@ -490,16 +476,6 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.hSwitch = hSwitch;
-
-        ClawDistanceSensor clawDistanceSensor = null;
-        try {
-            clawDistanceSensor = new ClawDistanceSensor(hardwareMap,"clawDistance");
-        } catch (Exception e) {
-            RobotLog.e("missing: clawDistance" + e.getMessage());
-            telemetry.addLine("missing: clawDistance");
-            numberMissing++;
-        }
-        this.clawDistanceSensor = clawDistanceSensor;
 
         hSlideMotor hslides = null;
         try {
@@ -718,16 +694,6 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        ClawDistanceSensor clawDistanceSensor = null;
-        try {
-            clawDistanceSensor = new ClawDistanceSensor(hardwareMap,"clawDistance");
-        } catch (Exception e) {
-            RobotLog.e("missing: clawDistance" + e.getMessage());
-            telemetry.addLine("missing: clawDistance");
-            numberMissing++;
-        }
-        this.clawDistanceSensor = clawDistanceSensor;
-
         hSlideMotor hslides = null;
         try {
             hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
@@ -792,7 +758,6 @@ public class RobotRevampedITD {
         leftDistanceSensor = null;
         rightDistanceSensor = null;
         limelight = null;
-        clawDistanceSensor = null;
 
         PinpointGyro pinpoint = null;
         try {
@@ -1060,11 +1025,9 @@ public class RobotRevampedITD {
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();
-        //clawDistanceSensor.update();
         intake.update();
         hslides.update();
         vslides.update();
-        drive.update();
 
         for (HwServo servo : servos) {
             servo.update();
