@@ -37,6 +37,7 @@ public class ITDTeleOp extends OpMode {
         gamepad2.reset();
         scheduler = new Scheduler();
         robot = new RobotRevampedITD(this, AllianceColorInstance.getStartPose(), AllianceColorInstance.getAllianceColor());
+        robot.drive.setPowers(0,0,0,0);
 
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -97,9 +98,6 @@ public class ITDTeleOp extends OpMode {
             robot.intake.setPower(-0.3f);
             intake.transfer();
         }
-
-        //Wrist
-        sampleDepoMethods.JoystickToWristPosition(gamepad_2.left_stick_x, -gamepad_2.left_stick_y);
 
         //Intake Goes Down
         if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.INTAKE && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
@@ -221,7 +219,7 @@ public class ITDTeleOp extends OpMode {
         }
 
         if (gamepad_1.left_trigger_button.isPress()) {
-            intake.manualTransfer(-7 / 255f);
+            intake.manualTransfer(0f);
         }
     }
 
@@ -229,6 +227,7 @@ public class ITDTeleOp extends OpMode {
         try {
             AllianceColorInstance.reset();
             scheduler.delays.clear();
+            robot.drive.setPowers(0,0,0,0);
 
             if (robot != null) {
                 robot.close();

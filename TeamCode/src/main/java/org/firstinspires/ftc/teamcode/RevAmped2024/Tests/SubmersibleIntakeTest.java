@@ -13,6 +13,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
+import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -24,58 +25,86 @@ public class SubmersibleIntakeTest extends OpMode {
     private SubmersibleIntake intake;
     private DelayManager delays;
     private ElapsedTime overallTimer;
-    private ElapsedTime intakeTimer;
-    private PathChain goToSample;
+    private PathChain goToSample, initialMove;
+    private int pathState = 0;
+    private boolean firstTime = true;
 
     @Override
     public void init() {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
         follower = new Follower(hardwareMap);
+        initialMove = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(0,0,1), new Point(29, 0, 1)))
+                .setPathEndTimeoutConstraint(100)
+                .setConstantHeadingInterpolation(0)
+                .build();
         delays = new DelayManager();
         overallTimer = new ElapsedTime();
-        intakeTimer = new ElapsedTime();
         intake = new SubmersibleIntake(delays, follower, robot);
         follower.setStartingPose(new Pose(0, 0, 0));
         robot.hslides.hslideInit();
-        intake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
+        //intake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
+    }
+
+    @Override
+    public void start() {
+        follower.followPath(initialMove, true);
     }
 
     @Override
     public void loop() {
-        if (intake.update(overallTimer)) {
-            telemetry.addData("state","transfer_now");
-            intake.stop();
-        }
-
-        assert robot.limelight != null;
-        delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-            Vector detectionVector = intake.getDetectionVector();
-            PathChain goToSample = follower.pathBuilder()
-                    .addPath(new BezierLine(new Point(0,0,1),new Point(0, 0, Point.CARTESIAN)))
-                    //                   .addPath(new Path(new BezierPoint(new Point(0,0,1))))
-                    .setConstantHeadingInterpolation(-1.25*detectionVector.getTheta())
-                    .setPathEndTValueConstraint(1)
-                    .setPathEndTranslationalConstraint(0)
-                    .setPathEndHeadingConstraint(0.003)
-                    .build();
-            follower.followPath(goToSample, 6, false);
-        }));
+        autonomousPathUpdater();
 
         telemetry.addData("distance",intake.getDetectionVector().getMagnitude());
         telemetry.addData("theta",intake.getDetectionVector().getNormalizedAngle());
-        telemetry.addData("hslides",robot.hslides.getTargetPosition());
-        telemetry.addData("hslidesPos",robot.hslides.getCurrentPosition());
         telemetry.addData("follower",follower.isBusy());
-        telemetry.addData("turnNeeded",robot.limelight.turnNeeded(intake.getDetectionVector()));
         telemetry.addData("powerlf",robot.drive.leftFront.getPower());
         telemetry.addData("powerlr",robot.drive.leftRear.getPower());
         telemetry.addData("powerrf",robot.drive.rightFront.getPower());
         telemetry.addData("powerrr",robot.drive.rightRear.getPower());
-        telemetry.addData("heading",follower.getPose().getHeading());
+        if (goToSample != null) {
+            telemetry.addData("headingVector", follower.getHeadingVector().getMagnitude());
+        }
 
         telemetry.update();
         robot.update();
         follower.update();
         delays.update();
+    }
+
+    private void autonomousPathUpdater() {
+        switch (pathState) {
+            case 0:
+                if (!follower.isBusy()) {
+                    pathState++;
+                }
+
+                break;
+            case 1:
+                if (firstTime) {
+                    intake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
+                    firstTime = false;
+                }
+
+                if (intake.update(overallTimer)) {
+                    telemetry.addData("state","transfer_now");
+                    intake.stop();
+                }
+
+                assert robot.limelight != null;
+                delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
+                    Vector detectionVector = intake.getDetectionVector();
+                    goToSample = follower.pathBuilder()
+                            .addPath(new BezierLine(new Point(30,0,1),new Point(30, 0, Point.CARTESIAN)))
+                            .setConstantHeadingInterpolation(-1.25*detectionVector.getTheta())
+                            .setPathEndTValueConstraint(1)
+                            .setPathEndTranslationalConstraint(0)
+                            .setPathEndHeadingConstraint(0)
+                            .build();
+                    follower.followPath(goToSample, 6, false);
+                }));
+
+                break;
+        }
     }
 }

@@ -75,33 +75,18 @@ public class SubmersibleIntake {
     }
 
     private void intakeSample() {
-        Pose currentPoint = follower.getPose();
-        /*
-        PathChain goToSample = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(currentPoint), new Point(currentPoint.getX() - Math.signum(detectionVector.getNormalizedAngle()) * Math.cos(detectionVector.getNormalizedAngle()), currentPoint.getY(), Point.CARTESIAN)))
-                .setConstantHeadingInterpolation(currentPoint.getHeading())
-                .setPathEndTValueConstraint(0)
-                .setPathEndTranslationalConstraint(0)
-                .build();
-        follower.followPath(goToSample, true);
-         */
-
         if (ITDConstants.TICKS_PER_INCH > 0) {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
             delays.add(new Delay(400, () -> {
                 robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) - 3, delays);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                delays.add(new Delay(750, () -> {
-                    if (robot.hslides.getTargetPosition() > 100) {
-                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                    } else {
-                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
-                    }
+                delays.add(new Delay(400, () -> {
+                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
                     robot.intake.setPower(1f);
                     intakeTimer.reset();
                     firstTime2 = true;
                     intake = true;
-                    delays.add(new Delay(600, () -> extendHslide = true));
+                    delays.add(new Delay(700, () -> extendHslide = true));
                 }));
             }));
         }
@@ -117,6 +102,7 @@ public class SubmersibleIntake {
             }
 
             if (intake) {
+                transfer = false;
                 ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
                 if (color == ITDColorSensor.DetectionColor.None) {
                     if (overallTimer.milliseconds() > 29000) {

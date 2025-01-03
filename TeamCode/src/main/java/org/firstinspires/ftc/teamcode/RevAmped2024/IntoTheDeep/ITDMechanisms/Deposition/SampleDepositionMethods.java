@@ -50,7 +50,7 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> depositionArm.basketDeposition(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25)));
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> depositionArm.basketDeposition(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_LOW_BASKET) < 25)));
     }
 
     public void closeClaw() {
@@ -91,7 +91,7 @@ public class SampleDepositionMethods {
         }
     }
 
-    public void JoystickToWristPosition(float x, float y) {
+    public void joystickToWristPosition(float x, float y) {
         if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
             && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
             if (y >= 0.85f) {
@@ -132,7 +132,7 @@ public class SampleDepositionMethods {
     }
 
     public void update() {
-
+        joystickToWristPosition(gamepad2.left_stick_x, -gamepad2.left_stick_y);
     }
 
     public void giveToHumanPlayerToNeutral() {

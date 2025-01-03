@@ -547,7 +547,7 @@ public class SampleMecanumDrive extends MecanumDrive {
         y2 = Button.scaleInput(y2);
 
         // drive
-        if (slowMode == true) {
+        if (slowMode) {
             x1 = Range.clip(x1 * slowMult, -1f, 1f);
             x2 = Range.clip(x2 * slowMult, -1f, 1f);
             y1 = Range.clip(y1 * slowMult, -1f, 1f);
@@ -555,7 +555,9 @@ public class SampleMecanumDrive extends MecanumDrive {
         }
 
         //strafe
-        if ((Math.abs(y1) < Math.abs(x1) && Math.abs(y2) < Math.abs(x2)) || (Math.abs(y1) < Math.abs(x1) && x2 == 0) || (Math.abs(y2) < Math.abs(x2) && x1 == 0)) {
+        boolean b = Math.abs(y1) < Math.abs(x1);
+        boolean b1 = Math.abs(y2) < Math.abs(x2);
+        if ((b && b1) || (b && x2 == 0) || (b1 && x1 == 0)) {
             if (Math.abs(x1) >= DZ || Math.abs(x2) >= DZ) {
                 float avg = (x1 + x2) / 2f;
                 setStrafePower(avg, avg);
