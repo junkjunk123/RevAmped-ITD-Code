@@ -3,7 +3,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -73,22 +75,11 @@ public class hSlideMotor extends HwSlide {
 
     public void runToPosition(int position, DelayManager delays) {
         int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-        boolean waitForLock = true;
 
-        if (currentState == LockState.DOWN_SLIDES_OUT) {
-            waitForLock = false;
-        } else {
-            currentState = LockState.UP;
-            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
-        }
-
-        if (waitForLock) {
+        if (currentState == LockState.DOWN) {
             delays.add(new Delay(100, () -> {
                 runToPosition(position1);
-                delays.add(new Delay(500, () -> {
-                    currentState = LockState.DOWN_SLIDES_OUT;
-                    hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
-                }));
+                delays.add(new Delay(500, () -> setCurrentState(LockState.DOWN_SLIDES_OUT)));
             }));
         } else {
             runToPosition(position1);

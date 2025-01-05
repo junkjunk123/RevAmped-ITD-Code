@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.ITDTeleOp;
@@ -41,8 +42,19 @@ public class IntakeMethods {
         if (!robot.hslides.isRetracting()) {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
 
-            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && robot.vSwitch.isTouch()) {
-                robot.hslides.runToPosition(position, delays, robot.depoClaw);
+            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
+                int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+                robot.depoClaw.open();
+
+                if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
+                    robot.hslides.setCurrentState(hSlideMotor.LockState.UP);
+                    delays.add(new Delay(300, () -> {
+                        robot.hslides.runToPosition(position1);
+                        delays.add(new Delay(500, () -> robot.hslides.setCurrentState(hSlideMotor.LockState.DOWN_SLIDES_OUT)));
+                    }));
+                } else {
+                    delays.add(new Delay(300, () -> robot.hslides.runToPosition(position1)));
+                }
             } else {
                 robot.hslides.runToPosition(position, delays);
             }
