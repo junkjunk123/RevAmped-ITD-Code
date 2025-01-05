@@ -40,7 +40,12 @@ public class IntakeMethods {
     public void extend(int position) {
         if (!robot.hslides.isRetracting()) {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-            robot.hslides.runToPosition(position, delays, robot.depoClaw);
+
+            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && robot.vSwitch.isTouch()) {
+                robot.hslides.runToPosition(position, delays, robot.depoClaw);
+            } else {
+                robot.hslides.runToPosition(position, delays);
+            }
         }
     }
 
