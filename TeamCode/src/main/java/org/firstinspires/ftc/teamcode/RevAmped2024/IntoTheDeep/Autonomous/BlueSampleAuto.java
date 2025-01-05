@@ -260,7 +260,7 @@ public class BlueSampleAuto extends OpMode {
             case 7:
                 follower.setMaxPower(0.8);
                 if (pathJustComplete()) {
-                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     delays.add(new Delay(500, () -> {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
@@ -313,14 +313,14 @@ public class BlueSampleAuto extends OpMode {
     }
 
     private void intakeSample() {
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays)));
+        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays, robot.depoClaw)));
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         //robot.intake.setPower(1f);
     }
 
     private void intakeSampleLess() {
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays)));
+        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays, robot.depoClaw)));
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         //robot.intake.setPower(1f);

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -18,7 +19,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 
-@TeleOp(name = "SubmersibleIntakeTest", group = "Test")
+@Autonomous(name = "SubmersibleIntakeTest", group = "Test")
 public class SubmersibleIntakeTest extends OpMode {
     private RobotRevampedITD robot;
     private Follower follower;
@@ -33,6 +34,7 @@ public class SubmersibleIntakeTest extends OpMode {
     public void init() {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
         follower = new Follower(hardwareMap);
+        follower.setStartingPose(new Pose(0, 0, 0));
         initialMove = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(0,0,1), new Point(29, 0, 1)))
                 .setPathEndTimeoutConstraint(100)
@@ -41,7 +43,6 @@ public class SubmersibleIntakeTest extends OpMode {
         delays = new DelayManager();
         overallTimer = new ElapsedTime();
         intake = new SubmersibleIntake(delays, follower, robot);
-        follower.setStartingPose(new Pose(0, 0, 0));
         robot.hslides.hslideInit();
         //intake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
     }
@@ -62,6 +63,7 @@ public class SubmersibleIntakeTest extends OpMode {
         telemetry.addData("powerlr",robot.drive.leftRear.getPower());
         telemetry.addData("powerrf",robot.drive.rightFront.getPower());
         telemetry.addData("powerrr",robot.drive.rightRear.getPower());
+        telemetry.addData("startintakeregardless",intake.isStartIntakeRegardless());
         if (goToSample != null) {
             telemetry.addData("headingVector", follower.getHeadingVector().getMagnitude());
         }
@@ -96,7 +98,7 @@ public class SubmersibleIntakeTest extends OpMode {
                     Vector detectionVector = intake.getDetectionVector();
                     goToSample = follower.pathBuilder()
                             .addPath(new BezierLine(new Point(30,0,1),new Point(30, 0, Point.CARTESIAN)))
-                            .setConstantHeadingInterpolation(-1.25*detectionVector.getTheta())
+                            .setConstantHeadingInterpolation(-(1 + 12 * detectionVector.getTheta()) *detectionVector.getTheta())
                             .setPathEndTValueConstraint(1)
                             .setPathEndTranslationalConstraint(0)
                             .setPathEndHeadingConstraint(0)

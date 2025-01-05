@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -42,27 +43,59 @@ public class hSlideMotor extends HwSlide {
             currentState = LockState.DOWN; action.run();});
     }
 
-    public void runToPosition(int position, DelayManager delays) {
+    public void runToPosition(int position, DelayManager delays, DepoClawServo clawServo) {
         int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-        boolean waitForLock = true;
+        double delay = 0;
+        boolean waitForLock = false;
 
-        if (currentState == LockState.DOWN_SLIDES_OUT) {
-            waitForLock = false;
-        } else {
-            currentState = LockState.UP;
-            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
+        if (currentState == LockState.DOWN) {
+            delay = 100;
+            waitForLock = true;
+        }
+
+        if (clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN) {
+            delay = 300;
+            clawServo.open();
         }
 
         if (waitForLock) {
-            delays.add(new Delay(100, () -> {
+            setCurrentState(LockState.UP);
+            delays.add(new Delay(delay, () -> {
                 runToPosition(position1);
-                delays.add(new Delay(500, () -> {
-                    currentState = LockState.DOWN_SLIDES_OUT;
-                    hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
-                }));
+                delays.add(new Delay(500, () -> setCurrentState(LockState.DOWN_SLIDES_OUT)));
             }));
         } else {
-            runToPosition(position1);
+            delays.add(new Delay(delay, () -> {
+                runToPosition(position1);
+            }));
+        }
+    }
+
+    public void runToPosition(int position, DelayManager delays) {
+        int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+        double delay = 0;
+        boolean waitForLock = false;
+
+        if (currentState == LockState.DOWN) {
+            delay = 100;
+            waitForLock = true;
+        }
+
+        if (clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN) {
+            delay = 300;
+            clawServo.open();
+        }
+
+        if (waitForLock) {
+            setCurrentState(LockState.UP);
+            delays.add(new Delay(delay, () -> {
+                runToPosition(position1);
+                delays.add(new Delay(500, () -> setCurrentState(LockState.DOWN_SLIDES_OUT)));
+            }));
+        } else {
+            delays.add(new Delay(delay, () -> {
+                runToPosition(position1);
+            }));
         }
     }
 
@@ -84,13 +117,25 @@ public class hSlideMotor extends HwSlide {
         return lockStateToString(currentState);
     }
 
-    public void setCurrentLockState(LockState state, float position) {
+    public void setCurrentState(LockState state, float position) {
         this.currentState = state;
         hslideLock.setPosition(position);
     }
 
-    public void runToInches(double inches, DelayManager delays) {
+    public void setCurrentState(LockState state) {
+        this.currentState = state;
+
+        if (currentState == LockState.UP) {
+            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
+        } else if (currentState == LockState.DOWN) {
+            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
+        } else if (currentState == LockState.DOWN_SLIDES_OUT) {
+            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
+        }
+    }
+
+    public void runToInches(double inches, DelayManager delays, DepoClawServo clawServo) {
         int ticks = (int) (inches * ITDConstants.TICKS_PER_INCH);
-        runToPosition(ticks, delays);
+        runToPosition(ticks, delays, clawServo);
     }
 }

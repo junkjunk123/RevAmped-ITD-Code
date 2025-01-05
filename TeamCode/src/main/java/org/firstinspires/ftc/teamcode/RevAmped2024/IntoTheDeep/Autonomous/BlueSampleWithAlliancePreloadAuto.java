@@ -368,14 +368,14 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
     }
 
     private void intakeSample() {
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays, robot.depoClaw);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         robot.intake.setPower(1f);
     }
 
     private void intakeSampleLess() {
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays, robot.depoClaw);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         //robot.intake.setPower(1f);

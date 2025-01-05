@@ -155,12 +155,11 @@ public class ITDWebcam extends HwDevice {
     public Vector vectorToTarget(LLResultTypes.ColorResult colorResult) {
         if (colorResult != null) {
             double angleX = Math.toRadians(colorResult.getTargetXDegrees());
-            double theta = angleX;
             double angleY = Math.toRadians(colorResult.getTargetYDegrees());
             //double horizontalAngle = Math.atan2(Math.sin(angleY), Math.cos(angleX));
             double distance = (ITDConstants.HEIGHT_OF_SAMPLE/2 - ITDConstants.HEIGHT_ABOVE_GROUND) / Math.tan((angleY - Math.toRadians(Math.abs(ITDConstants.MOUNT_ANGLE))));
 
-            return new Vector(distance, theta);
+            return new Vector(distance, angleX);
         } else {
             return new Vector();
         }

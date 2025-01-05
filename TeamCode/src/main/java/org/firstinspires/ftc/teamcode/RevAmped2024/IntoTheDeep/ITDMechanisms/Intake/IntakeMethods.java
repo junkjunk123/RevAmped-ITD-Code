@@ -39,17 +39,8 @@ public class IntakeMethods {
 
     public void extend(int position) {
         if (!robot.hslides.isRetracting()) {
-            int finalPosition = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-
-            if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
-                robot.depoClaw.open();
-                delays.add(new Delay(200, () -> {
-                    delays.add(new Delay(100, () -> {robot.hslides.runToPosition(finalPosition, delays);}));
-                }));
-            } else {
-                robot.hslides.runToPosition(finalPosition, delays);
-            }
+            robot.hslides.runToPosition(position, delays, robot.depoClaw);
         }
     }
 

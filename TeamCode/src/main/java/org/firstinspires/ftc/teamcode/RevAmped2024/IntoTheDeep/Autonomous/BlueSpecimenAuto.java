@@ -324,7 +324,7 @@ public class BlueSpecimenAuto extends OpMode {
 
 
     private void intakeSample() {
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays)));
+        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays, robot.depoClaw)));
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         robot.intake.setPower(1f);
@@ -334,7 +334,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     private void intakeSample(int extension) {
         robot.intakeTrapdoor.close();
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(extension, delays)));
+        delays.add(new Delay(100, () -> robot.hslides.runToPosition(extension, delays, robot.depoClaw)));
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         robot.intake.setPower(1f);
