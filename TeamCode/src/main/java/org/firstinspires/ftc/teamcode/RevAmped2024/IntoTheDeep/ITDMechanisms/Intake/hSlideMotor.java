@@ -73,29 +73,25 @@ public class hSlideMotor extends HwSlide {
 
     public void runToPosition(int position, DelayManager delays) {
         int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-        double delay = 0;
-        boolean waitForLock = false;
+        boolean waitForLock = true;
 
-        if (currentState == LockState.DOWN) {
-            delay = 100;
-            waitForLock = true;
-        }
-
-        if (clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-            delay = 300;
-            clawServo.open();
+        if (currentState == LockState.DOWN_SLIDES_OUT) {
+            waitForLock = false;
+        } else {
+            currentState = LockState.UP;
+            hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
         }
 
         if (waitForLock) {
-            setCurrentState(LockState.UP);
-            delays.add(new Delay(delay, () -> {
+            delays.add(new Delay(100, () -> {
                 runToPosition(position1);
-                delays.add(new Delay(500, () -> setCurrentState(LockState.DOWN_SLIDES_OUT)));
+                delays.add(new Delay(500, () -> {
+                    currentState = LockState.DOWN_SLIDES_OUT;
+                    hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_DOWN);
+                }));
             }));
         } else {
-            delays.add(new Delay(delay, () -> {
-                runToPosition(position1);
-            }));
+            runToPosition(position1);
         }
     }
 
