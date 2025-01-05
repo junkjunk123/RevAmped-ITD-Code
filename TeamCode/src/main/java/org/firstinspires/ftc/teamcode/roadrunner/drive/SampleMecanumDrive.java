@@ -729,4 +729,9 @@ public class SampleMecanumDrive extends MecanumDrive {
     public void rotate(float x,float rotation, float speed){
         setPowers((rotation*speed), (rotation*speed), -(rotation*speed), -(rotation*speed));
     }
+
+    public void teleopStop() {
+        setPowers(0,0,0,0);
+        prevVelZero = true;
+    }
 }

@@ -37,6 +37,14 @@ public class PinpointGyro extends HwDevice {
         currentHeading = startHeading + pinpoint.getHeading();
     }
 
+    public void resetHeading(double heading) {
+        startHeading = heading - pinpoint.getHeading();
+    }
+
+    public void resetHeading() {
+        resetHeading(0);
+    }
+
     public double getHeading() {
         return currentHeading;
     }

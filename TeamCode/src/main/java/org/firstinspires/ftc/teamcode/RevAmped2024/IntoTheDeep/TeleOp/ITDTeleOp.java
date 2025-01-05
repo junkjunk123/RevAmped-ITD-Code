@@ -56,7 +56,7 @@ public class ITDTeleOp extends OpMode {
     @Override
     public void loop() {
         //Update Functions - Called Once at Start of Every Loop3
-
+        
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
@@ -86,6 +86,11 @@ public class ITDTeleOp extends OpMode {
             robot.swapAllianceSpecificIntakeOnly();
             gamepad_1.rumble();
             gamepad_2.rumble();
+        }
+
+        if (gamepad_1.x.isPress()) {
+            assert robot.pinpoint != null;
+            robot.pinpoint.resetHeading();
         }
 
         //Extend Hslide
