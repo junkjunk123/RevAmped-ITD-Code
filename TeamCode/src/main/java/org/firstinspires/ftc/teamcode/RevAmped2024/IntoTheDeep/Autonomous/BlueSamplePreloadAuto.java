@@ -41,7 +41,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         public static double startPoseX = 7, startPoseY = 114, startHeading = 0;
         public static double initialSpecimenScoreX = 33, initialSpecimenScoreY = 78, initialSpecimenScoreHeading = 0;
         public static double firstSampleX = 20, firstSampleY = 126, firstSampleHeading = Math.toRadians(-20);
-        public static double firstSampleDepoX = 15.25, firstSampleDepoY = 124.75, firstSampleDepoHeading = Math.toRadians(-42);
+        public static double firstSampleDepoX = 16.25, firstSampleDepoY = 123.75, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
         public static double secondSampleIntakeHeading = Math.toRadians(-2);
@@ -112,7 +112,9 @@ public class BlueSamplePreloadAuto extends OpMode {
     public void stop() {
         AllianceColorInstance.setStartPose(follower.getPose());
         delays.clear();
+        /*
         cameraIntake.stop();
+         */
     }
 
     public void buildPaths() {
@@ -128,12 +130,12 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setZeroPowerAccelerationMultiplier(3.5)
                 .build();
         firstSampleDepo = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 2, firstSampleDepoPosition.getY() - 0.5, Point.CARTESIAN))))
+                .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition.getX() - 3, firstSampleDepoPosition.getY() + 0.5, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(BlueSampleAutoCoordinates.firstSampleDepoHeading)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         secondSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() - 2, firstSampleDepoPosition.getY() - 0.5, Point.CARTESIAN), new Point(secondSampleIntakePosition))))
+                .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition.getX() - 2, firstSampleDepoPosition.getY(), Point.CARTESIAN), new Point(secondSampleIntakePosition))))
                 .setConstantHeadingInterpolation(secondSampleIntakePosition.getHeading())
                 .build();
         secondSampleDepo = follower.pathBuilder()
@@ -151,7 +153,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         park = follower.pathBuilder()
-                .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 8, Point.CARTESIAN), new Point(parkPose))))
+                .addPath(new Path(new BezierCurve(new Point(thirdSampleDepoPose), new Point(parkPose.getX(), parkPose.getY() + 10, Point.CARTESIAN), new Point(parkPose))))
                 .setConstantHeadingInterpolation(parkPose.getHeading())
                 .setPathEndTimeoutConstraint(200)
                 .setPathEndTranslationalConstraint(1)

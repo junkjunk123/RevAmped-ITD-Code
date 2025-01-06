@@ -78,6 +78,7 @@ public class hSlideMotor extends HwSlide {
 
         if (currentState == LockState.DOWN) {
             delays.add(new Delay(100, () -> {
+                setCurrentState(LockState.UP);
                 runToPosition(position1);
                 delays.add(new Delay(500, () -> setCurrentState(LockState.DOWN_SLIDES_OUT)));
             }));

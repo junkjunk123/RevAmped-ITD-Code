@@ -178,6 +178,8 @@ public class SubmersibleIntake {
     }
 
     public void stop() {
+        assert robot.limelight != null;
+        robot.limelight.pause();
         stop = true;
         reset();
     }

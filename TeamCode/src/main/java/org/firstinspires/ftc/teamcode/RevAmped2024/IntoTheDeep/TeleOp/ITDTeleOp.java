@@ -66,6 +66,8 @@ public class ITDTeleOp extends OpMode {
         specimenMethods.update();
         telemetry.update();
 
+        telemetry.addData("LockState",robot.hslides.lockStateToString());
+
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
