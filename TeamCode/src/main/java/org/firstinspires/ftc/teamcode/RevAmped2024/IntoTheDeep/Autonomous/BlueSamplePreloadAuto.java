@@ -264,41 +264,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
-                if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
-                    cameraIntake.start(ITDWebcam.DetectionTarget.BlueAndYellow,true, false);
-                    firstTime2 = false;
-                }
-
-                if (!firstTime2) {
-                    if (cameraIntake.update(overallTimer) && firstTime1) {
-                        cameraIntake.stop();
-                        transfer(() -> {
-                            if (overallTimer.milliseconds() < 28000) {
-                                nextState(score);
-                            }
-                        }, follower.pathBuilder()
-                                .addPath(new BezierPoint(new Point(parkPose)))
-                                .setConstantHeadingInterpolation(-Math.PI/2)
-                                .setPathEndHeadingConstraint(0.015)
-                                .setPathEndTimeoutConstraint(10000)
-                                .build());
-
-                        firstTime1 = false;
-                    } else if (firstTime1) {
-                        assert robot.limelight != null;
-                        delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-                            Vector detectionVector = cameraIntake.getDetectionVector();
-                            goToSample = follower.pathBuilder()
-                                    .addPath(new BezierLine(new Point(parkPose), new Point(parkPose)))
-                                    .setConstantHeadingInterpolation(parkPose.getHeading() - (1 + 12 * detectionVector.getTheta()) * detectionVector.getTheta())
-                                    .setPathEndTValueConstraint(1)
-                                    .setPathEndTranslationalConstraint(0)
-                                    .setPathEndHeadingConstraint(0)
-                                    .build();
-                            follower.followPath(goToSample, 6, false);
-                        }));
-                    }
-                }
+                intakeAtSubmersible(parkPose);
 
                 break;
             case 8:
@@ -312,43 +278,59 @@ public class BlueSamplePreloadAuto extends OpMode {
 
                 break;
             case 9:
-                if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
-                    cameraIntake.start(ITDWebcam.DetectionTarget.BlueAndYellow,true, false);
-                    firstTime2 = false;
-                }
-
-                if (!firstTime2) {
-                    if (cameraIntake.update(overallTimer) && firstTime1) {
-                        cameraIntake.stop();
-                        transfer(() -> {
-                            if (overallTimer.milliseconds() < 28000) {
-                                nextState(score, 8);
-                            }
-                        }, follower.pathBuilder()
-                                .addPath(new BezierPoint(new Point(finalParkPose)))
-                                .setConstantHeadingInterpolation(-Math.PI/2)
-                                .setPathEndHeadingConstraint(0.015)
-                                .setPathEndTimeoutConstraint(10000)
-                                .build());
-
-                        firstTime1 = false;
-                    } else if (firstTime1) {
-                        assert robot.limelight != null;
-                        delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
-                            Vector detectionVector = cameraIntake.getDetectionVector();
-                            goToSample = follower.pathBuilder()
-                                    .addPath(new BezierLine(new Point(finalParkPose), new Point(finalParkPose)))
-                                    .setConstantHeadingInterpolation(finalParkPose.getHeading() - (1+12*detectionVector.getTheta()) * detectionVector.getTheta())
-                                    .setPathEndTValueConstraint(1)
-                                    .setPathEndTranslationalConstraint(0)
-                                    .setPathEndHeadingConstraint(0)
-                                    .build();
-                            follower.followPath(goToSample, 6, false);
-                        }));
-                    }
-                }
+                intakeAtSubmersible(finalParkPose);
 
                 break;
+        }
+    }
+
+    private void intakeAtSubmersible(Pose pose) {
+        if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
+            cameraIntake.start(ITDWebcam.DetectionTarget.BlueAndYellow,true, false);
+            firstTime2 = false;
+            Follower.useTranslational = false;
+        }
+
+        if (!firstTime2) {
+            if (cameraIntake.update(overallTimer) && firstTime1) {
+                cameraIntake.stop();
+                follower.breakFollowing();
+                Follower.useTranslational = true;
+
+                if (cameraIntake.isBlindIntake()) {
+                    transfer(() -> {
+                        if (overallTimer.milliseconds() < 28000) {
+                            nextState(score, 8);
+                        }
+                    }, follower.pathBuilder()
+                            .addPath(new BezierPoint(new Point(pose)))
+                            .setConstantHeadingInterpolation(pose.getHeading())
+                            .setPathEndHeadingConstraint(0.015)
+                            .setPathEndTimeoutConstraint(10000)
+                            .build());
+                } else {
+                    transfer(() -> {
+                        if (overallTimer.milliseconds() < 28000) {
+                            nextState(score, 8);
+                        }
+                    });
+                }
+
+                firstTime1 = false;
+            } else if (firstTime1) {
+                assert robot.limelight != null;
+                delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
+                    Vector detectionVector = cameraIntake.getDetectionVector();
+                    goToSample = follower.pathBuilder()
+                            .addPath(new BezierLine(new Point(pose), new Point(pose)))
+                            .setConstantHeadingInterpolation(pose.getHeading() - (1+12*detectionVector.getTheta()) * detectionVector.getTheta())
+                            .setPathEndTValueConstraint(1)
+                            .setPathEndTranslationalConstraint(0)
+                            .setPathEndHeadingConstraint(0)
+                            .build();
+                    follower.followPath(goToSample, 6, false);
+                }));
+            }
         }
     }
 

@@ -29,6 +29,7 @@ public class SubmersibleIntake {
     private boolean startIntakeRegardless = false;
     private ElapsedTime intakeTimer = new ElapsedTime();
     private ElapsedTime startTimer = new ElapsedTime();
+    private boolean blindIntake = false;
 
     public SubmersibleIntake(DelayManager delays, Follower follower, RobotRevampedITD robot) {
         this.delays = delays;
@@ -38,6 +39,7 @@ public class SubmersibleIntake {
     }
 
     public void start(ITDWebcam.DetectionTarget detectionTarget, boolean avoidTurningIntoOpposingAlliance, boolean turnLeft) {
+        blindIntake = false;
         detectionVector = new Vector();
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.WEBCAM_DETECTION);
         delays.add(new Delay(200, () -> {
@@ -161,6 +163,7 @@ public class SubmersibleIntake {
     }
 
     public void blindIntake() {
+        blindIntake = true;
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         delays.add(new Delay( 100, () -> {
             robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
@@ -178,6 +181,7 @@ public class SubmersibleIntake {
     }
 
     public void stop() {
+        blindIntake = false;
         assert robot.limelight != null;
         robot.limelight.pause();
         stop = true;
@@ -211,5 +215,9 @@ public class SubmersibleIntake {
 
     public boolean isStartIntakeRegardless() {
         return startIntakeRegardless;
+    }
+
+    public boolean isBlindIntake() {
+        return blindIntake;
     }
 }

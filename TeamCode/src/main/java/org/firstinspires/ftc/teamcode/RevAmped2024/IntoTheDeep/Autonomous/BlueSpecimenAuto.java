@@ -25,8 +25,11 @@ import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
+import revAmped.purepursuit.util.Range;
 
 @Autonomous(name = "BlueSpecimenAuto",group = "Game")
 public class BlueSpecimenAuto extends OpMode {
@@ -36,17 +39,16 @@ public class BlueSpecimenAuto extends OpMode {
     private int pathState = 0;
     private boolean firstTime = true;
     private boolean firstTime1 = true;
+    private boolean firstTime2 = false;
     private Pose startPose = new Pose(6.45, 66, 0);
     private Pose initialSpecimenDepositPose = new Pose(32, 70, 0);
-    private Pose firstSampleIntakePose = new Pose(25.9,47,Math.toRadians(-53));
-    private Pose depositFirstSamplePose = new Pose(25, 43, Math.toRadians(-139));
-    private Pose intakeSecondSamplePose = new Pose(25.9, 35, Math.toRadians(-43));
-    private Pose depositSecondSamplePose = new Pose(25.9, 35, Math.toRadians(-140));
-    private Pose intakeThirdSamplePose = new Pose(25.9, 24, Math.toRadians(-47));
-    private Pose depositThirdSamplePose = new Pose(21.2, 25.9, Math.toRadians(0));
-    //private Pose intakeFirstSpecimenPose = new Pose(11.5,35,Math.toRadians(0));
-    private Pose firstSpecimenDepositPose = new Pose(26, 65, 0);
-    private PathChain presetScore, firstSampleIntake, firstSampleDeposit, secondSampleIntake, secondSampleDeposit, thirdSampleIntake, thirdSampleDepo, firstScore, intakeFirstSpecimen;
+    private Pose firstSampleIntakePose = new Pose(22, 13, 0);
+    private Pose secondSampleIntakePose = new Pose(22, 22.5,0);
+    private Pose specimenIntakePose = new Pose(12.5,35.5,0);
+    private Pose firstSpecimenDepositPose = new Pose(26, 68, 0);
+    private Pose secondSpecimenDepositPose = new Pose(26,66,0);
+    private Pose thirdSpecimenDepositPose = new Pose(26, 64, 0);
+    private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit;
     private ElapsedTime intakeTimer = new ElapsedTime();
 
     @Override
@@ -64,8 +66,6 @@ public class BlueSpecimenAuto extends OpMode {
 
         robot.vslides.vslideInit();
         robot.hslides.hslideInit();
-
-        FollowerConstants.pathEndTValueConstraint = 0.994;
     }
 
     private void buildPaths() {
@@ -77,39 +77,50 @@ public class BlueSpecimenAuto extends OpMode {
                 .setPathEndTValueConstraint(0.8)
                 .build();
         firstSampleIntake = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(initialSpecimenDepositPose),new Point(firstSampleIntakePose))))
-                .setConstantHeadingInterpolation(firstSampleIntakePose.getHeading())
-                .setPathEndTimeoutConstraint(0)
-                .build();
-        firstSampleDeposit = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(firstSampleIntakePose), new Point(depositFirstSamplePose)))
-                .setConstantHeadingInterpolation(depositFirstSamplePose.getHeading())
-                .setPathEndHeadingConstraint(0.017)
-                .setPathEndHeadingConstraint(0)
+                .addPath(new BezierLine(new Point(initialSpecimenDepositPose), new Point(firstSampleIntakePose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(50)
                 .build();
         secondSampleIntake = follower.pathBuilder()
-                .addPath(new BezierPoint(new Point(intakeSecondSamplePose)))
-                .setConstantHeadingInterpolation(intakeSecondSamplePose.getHeading())
-                .setPathEndHeadingConstraint(0)
+                .addPath(new BezierLine(new Point(firstSampleIntakePose), new Point(secondSampleIntakePose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(50)
                 .build();
-        secondSampleDeposit = follower.pathBuilder()
-                .addPath(new BezierPoint(new Point(depositSecondSamplePose)))
-                .setConstantHeadingInterpolation(depositSecondSamplePose.getHeading())
-                .setPathEndHeadingConstraint(0.017)
-                .setPathEndHeadingConstraint(0)
+        firstSpecimenIntake = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(secondSampleIntakePose),new Point(specimenIntakePose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(50)
                 .build();
-        thirdSampleIntake = follower.pathBuilder()
-                .addPath(new BezierPoint(new Point(intakeThirdSamplePose)))
-                .setConstantHeadingInterpolation(intakeThirdSamplePose.getHeading())
-                .setPathEndHeadingConstraint(0)
+        firstSpecimenDeposit = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(specimenIntakePose), new Point(firstSpecimenDepositPose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(2)
+                .setPathEndTValueConstraint(0.8)
                 .build();
-        thirdSampleDepo = follower.pathBuilder()
-                .addPath(new BezierPoint(new Point(depositThirdSamplePose)))
-                .setConstantHeadingInterpolation(depositThirdSamplePose.getHeading())
-                .setPathEndHeadingConstraint(0)
+        secondSpecimenIntake = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(firstSpecimenDepositPose), new Point(specimenIntakePose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(50)
                 .build();
-        firstScore = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(depositThirdSamplePose), new Point(firstSpecimenDepositPose)))
+        secondSpecimenDeposit = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(specimenIntakePose), new Point(secondSpecimenDepositPose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(2)
+                .setPathEndTValueConstraint(0.8)
+                .build();
+        thirdSpecimenIntake = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(secondSpecimenDepositPose), new Point(specimenIntakePose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(50)
+                .build();
+        thirdSpecimenDeposit = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(specimenIntakePose), new Point(thirdSpecimenDepositPose)))
+                .setConstantHeadingInterpolation(0)
+                .setPathEndTimeoutConstraint(0)
+                .setPathEndTranslationalConstraint(2)
+                .setPathEndTValueConstraint(0.8)
                 .build();
     }
 
@@ -123,12 +134,6 @@ public class BlueSpecimenAuto extends OpMode {
         follower.update();
         delays.update();
         autonomousPathUpdate();
-
-        telemetry.addData("headingError",follower.getHeadingError());
-        telemetry.addData("t",follower.getCurrentTValue());
-        telemetry.addData("translational",follower.getTranslationalError());
-        telemetry.addData("vel",follower.getDriveVelocityError());
-        telemetry.update();
     }
 
     @Override
@@ -140,14 +145,8 @@ public class BlueSpecimenAuto extends OpMode {
     private void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                if (firstTime1) {
-                    robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-                    robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-                    robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                    robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
-                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
-                    firstTime1 = false;
+                if (firstTime) {
+                    rungDeposition();
                 }
 
                 if (pathJustComplete()) {
@@ -165,181 +164,136 @@ public class BlueSpecimenAuto extends OpMode {
 
                 break;
             case 1:
-                follower.setMaxPower(0.8);
-
-                if (pathJustComplete()) {
-                    intakeSample(350);
+                if (pathJustComplete() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
+                    robot.intake.setPower(1f);
+                    robot.hslides.runToPosition(robot.hslides.getTargetPosition() + 80);
+                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     intakeTimer.reset();
                 }
 
                 if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
-                    nextState(firstSampleDeposit);
-                    delays.add(new Delay(200, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); intakeTimer.reset();}));
+                    transfer(() -> delays.add(new Delay(200, () -> {giveToHumanPlayer(() -> {
+                        giveToHumanPlayerToNeutral();
+                        nextState(secondSampleIntake);
+                    });})));
                     firstTime1 = false;
-                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                 }
 
                 break;
             case 2:
-                if (pathJustComplete()) {
-                    robot.intake.setPower(0);
-                    robot.intakeTrapdoor.dropSample(delays);
-                    delays.add(new Delay(200, () -> {nextState(secondSampleIntake); robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);}));
-                    delays.add(new Delay(100, () -> robot.hslides.runToPosition(325)));
-                    firstTime = false;
+                if (pathJustComplete() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
                     robot.intake.setPower(1f);
-                }
-
-                break;
-            case 3:
-                if (follower.atParametricEnd()) {
+                    robot.hslides.runToPosition(robot.hslides.getTargetPosition() + 80);
+                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     intakeTimer.reset();
                 }
 
                 if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
-                    nextState(secondSampleDeposit);
-                    delays.add(new Delay(200, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); intakeTimer.reset();}));
+                    transfer(() -> delays.add(new Delay(200, () -> {giveToHumanPlayer(() -> {nextState(firstSpecimenIntake); robot.depoClaw.open();});})));
                     firstTime1 = false;
-                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                }
+
+                break;
+            case 3:
+                if (pathJustComplete()) {
+                    delays.add(new Delay(500, () -> {
+                        robot.depoClaw.close();
+                        delays.add(new Delay(200, () -> {
+                            rungDepositionDownClip();
+                            nextState(firstSpecimenDeposit);
+                        }));
+                    }));
                 }
 
                 break;
             case 4:
                 if (pathJustComplete()) {
-                    firstTime = false;
-                    robot.intake.setPower(0);
-                    robot.intakeTrapdoor.dropSample(delays);
-                    robot.hslides.runToPosition(250);
-                    delays.add(new Delay(200, () -> {nextState(thirdSampleIntake); robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);}));
-                    robot.intake.setPower(1f);
-                }
-
-                break;
-            case 5:
-                if (follower.atParametricEnd()) {
-                    intakeTimer.reset();
-                }
-
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
-                    transfer(() -> nextState(thirdSampleDepo));
-                    firstTime1 = false;
-                }
-
-                break;
-            case 6:
-                if (firstTime1) {
-                    giveToHumanPlayer();
-                    firstTime1 = false;
-                }
-
-                if (pathJustComplete() && !firstTime1) {
-                    delays.add(new Delay(600, () -> intakeSpecimen(() -> delays.add(new Delay(300, () -> {nextState(firstScore); robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER, ITDConstants.WRIST_DOWN_CLIP_POSITION);})))));
-                }
-
-                break;
-            case 7:
-                if (firstTime1) {
-                    prepareForRungDepo();
-                    firstTime1 = false;
-                }
-
-                if (pathJustComplete() && !firstTime1) {
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
                     robot.vslides.runToPosition(200);
                     delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                     delays.add(new Delay(300, () -> {
-                        nextState(firstSampleIntake);
+                        nextState(secondSpecimenIntake);
                         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
-                        delays.add(new Delay(200, this::collapseFromRungDeposit));
+                        delays.add(new Delay(200, () -> {intakeSpecimenFromRungDeposit(); nextState(secondSpecimenIntake);}));
                     }));
                 }
 
                 break;
+            case 5:
+                if (pathJustComplete()) {
+                    delays.add(new Delay(500, () -> {
+                        robot.depoClaw.close();
+                        delays.add(new Delay(200, () -> {
+                            rungDepositionDownClip();
+                            nextState(secondSpecimenDeposit);
+                        }));
+                    }));
+                }
+
+                break;
+            case 6:
+                if (pathJustComplete()) {
+                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
+                    robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
+                    robot.vslides.runToPosition(200);
+                    delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
+                    delays.add(new Delay(300, () -> {
+                        nextState(secondSpecimenIntake);
+                        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+                        delays.add(new Delay(200, () -> {intakeSpecimenFromRungDeposit(); nextState(thirdSpecimenIntake);}));
+                    }));
+                }
+
+                break;
+            case 7:
+                if (pathJustComplete()) {
+                    delays.add(new Delay(500, () -> {
+                        robot.depoClaw.close();
+                        delays.add(new Delay(200, () -> {
+                            rungDepositionDownClip();
+                            nextState(thirdSpecimenDeposit);
+                        }));
+                    }));
+                }
+
+                break;
+            case 8:
+                if (pathJustComplete()) {
+                    robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
+                    robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
+                    robot.vslides.runToPosition(200);
+                    delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
+                    delays.add(new Delay(300, () -> {
+                        nextState(secondSpecimenIntake);
+                        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+                        delays.add(new Delay(200, this::collapseFromRungDeposit));
+                    }));
+                }
         }
     }
 
-    private void prepareForRungDepo() {
-        robot.vslides.runToPosition(slidePos);
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
-        delays.add(new Delay(500, () -> {robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP); rungDeposition();}));
+    private void extendFurther() {
+        int currentPos = robot.hslides.getCurrentPosition();
+        currentPos = Range.clip(currentPos + 50, ITDConstants.HSLIDES_MAX - 200, ITDConstants.HSLIDES_MAX);
+        robot.hslides.runToPosition(currentPos);
     }
-
-    private void rungDeposition() {
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
-    }
-
-    private void collapseFromRungDeposit() {
-        robot.vslides.retract();
-        robot.depoClaw.close();
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-    }
-
-    private void nextState(PathChain pathChain) {
-        firstTime1 = true;
-        follower.followPath(pathChain, true);
-        pathState++;
-        firstTime = true;
-    }
-
-    private void nextState(PathChain pathChain, double power) {
-        firstTime1 = true;
-        follower.followPath(pathChain, true, power);
-        pathState++;
-        firstTime = true;
-    }
-
-    private void nextState(boolean resetFirstTime) {
-        firstTime1 = true;
-        pathState++;
-
-        if (resetFirstTime) {
-            firstTime = true;
-        }
-    }
-
-    private boolean pathJustComplete() {
-        boolean result = !follower.isBusy() && firstTime;
-
-        if (result) {
-            firstTime = false;
-        }
-
-        return result;
-    }
-    private boolean pathJustCompleteHeadingOnly() {
-        boolean result = (follower.getHeadingError() <= follower.getCurrentPath().getPathEndHeadingConstraint()) && firstTime;
-
-        if (result) {
-            firstTime = false;
-        }
-
-        return result;
-    }
-
 
     private void intakeSample() {
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays, robot.depoClaw)));
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         robot.intake.setPower(1f);
-
-        delays.add(new Delay(300, () -> robot.depoClaw.close()));
     }
 
-    private void intakeSample(int extension) {
-        robot.intakeTrapdoor.close();
-        delays.add(new Delay(100, () -> robot.hslides.runToPosition(extension, delays, robot.depoClaw)));
+    private void intakeSampleLess() {
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-        robot.intake.setPower(1f);
-
-        delays.add(new Delay(300, () -> robot.depoClaw.close()));
+        //robot.intake.setPower(1f);
     }
 
     private void transfer(Runnable action) {
@@ -351,13 +305,143 @@ public class BlueSpecimenAuto extends OpMode {
         robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
-            delays.add(new Delay(250, () -> robot.intake.setPower(0f)));
-            delays.add(new Delay(500, () -> {
+            delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
+            delays.add(new Delay(250, () -> {
                 robot.depoClaw.looseClose();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
         })));
+    }
+
+    private void transfer(Runnable action, PathChain turnFirst) {
+        follower.followPath(turnFirst, true);
+        AtomicBoolean run = new AtomicBoolean(false);
+        delays.add(new Delay(750, () -> run.set(true)));
+        delays.add(new Delay(() -> !follower.isBusy() || run.get(), () -> {
+            robot.depoClaw.open();
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+            robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
+                delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
+                delays.add(new Delay(250, () -> {
+                    robot.depoClaw.looseClose();
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                    action.run();
+                }));
+            })));
+        }));
+    }
+
+    private void highBasketDeposition(Runnable action, int cycle) {
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
+        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
+            robot.depoClaw.close();
+            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
+            delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> {
+                delays.add(new Delay(100, () -> robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET)));
+                if (cycle == 1) {
+                    delays.add(new Delay(300, () -> {
+                        robot.depoClaw.open();
+                        delays.add(new Delay(100, action));
+                    }));
+                } else if (cycle == 2) {
+                    delays.add(new Delay(400, () -> {
+                        robot.depoClaw.open();
+                        delays.add(new Delay(100, action));
+                    }));
+                } else if (cycle == 3 || cycle == 4) {
+                    delays.add(new Delay(450, () -> {
+                        robot.depoClaw.open();
+                        delays.add(new Delay(100, action));
+                    }));
+                }
+            }));
+        }));
+    }
+
+    private void retract() {
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoClaw.close();
+
+        delays.add(new Delay(180, () -> {
+            robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+            delays.add(new Delay(200, () -> robot.vslides.retract()));
+            if (!(robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeFlipperState.INTAKE)) {
+                robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+            } else {
+                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+            }
+        }));
+    }
+
+    private void nextState(PathChain pathChain) {
+        firstTime1 = true;
+        follower.followPath(pathChain, true);
+        pathState++;
+        firstTime = true;
+        firstTime2 = true;
+    }
+
+    private void nextState(PathChain pathChain, int state) {
+        firstTime1 = true;
+        follower.followPath(pathChain, true);
+        pathState = state;
+        firstTime = true;
+        firstTime2 = true;
+    }
+
+    private void nextState() {
+        firstTime1 = true;
+        pathState++;
+        firstTime = true;
+        firstTime2 = true;
+    }
+
+    private boolean pathJustComplete() {
+        boolean result = !follower.isBusy() && firstTime;
+
+        if (result) {
+            firstTime = false;
+        }
+
+        return result;
+    }
+
+    private void rungDeposition() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+        robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
+    }
+
+    private void rungDepositionDownClip() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+        robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
+    }
+
+    private void collapseFromRungDeposit() {
+        robot.vslides.retract();
+        robot.depoClaw.close();
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
     }
 
     public void giveToHumanPlayer(Runnable action) {
@@ -383,10 +467,32 @@ public class BlueSpecimenAuto extends OpMode {
     public void intakeSpecimen(Runnable action) {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-        robot.setSpecimen(true);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.vslides.retract();
-
         delays.add(new Delay(300, () -> {robot.depoClaw.close(); action.run();}));
+    }
+
+    public void intakeSpecimenFromRungDeposit() {
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+        delays.add(new Delay(300, () -> {
+            robot.depoClaw.close();
+            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+            delays.add(new Delay(250, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE); robot.depoClaw.open();}));
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoArm.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+            robot.vslides.retract(() -> robot.depoClaw.open());
+        }));
+    }
+
+    public void giveToHumanPlayerToNeutral() {
+        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+        robot.intakeTrapdoor.close();
+        robot.depoClaw.close();
+        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
     }
 }
