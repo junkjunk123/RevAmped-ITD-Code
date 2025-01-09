@@ -105,7 +105,6 @@ public class BlueSamplePreloadAuto extends OpMode {
         follower.update();
         delays.update();
         autonomousPathUpdate();
-        telemetry.update();
     }
 
     @Override

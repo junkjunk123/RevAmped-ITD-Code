@@ -39,6 +39,8 @@ public class ITDTester extends LinearOpMode {
     private Button right_trigger = new Button();
     private Button left_trigger = new Button();
 
+    public static int posJoy1 = 0;
+
     public enum ETest {
         NONE,
         SERVO,
@@ -224,7 +226,7 @@ public class ITDTester extends LinearOpMode {
     private void servoCalibrate(List<HwServo> servoCalibrateList)
             throws InterruptedException {
 
-        int posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
+        posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
 
         long timestamp = System.currentTimeMillis();
 

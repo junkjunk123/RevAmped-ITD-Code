@@ -25,7 +25,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        purplePixelDropper = hardwareMap.get(Servo.class, "depoWrist");
+        purplePixelDropper = hardwareMap.get(Servo.class, "depoTilt");
         /*
         purplePixelDropper2 = hardwareMap.get(Servo.class, "depoTilt");
         purplePixelDropper3 = hardwareMap.get(Servo.class, "VH_MGN_Right");
@@ -34,7 +34,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
          */
 
         long timestamp = 0;
-        int posJoy1 = 173; //(int) (purplePixelDropper.getPosition() * 255f);
+        int posJoy1 = (int) (purplePixelDropper.getPosition() * 255f);
         int posJoy2 = 43; //(int) (purplePixelDropper2.getPosition() * 255f);
         int posJoy3 = 194;//(int) (purplePixelDropper3.getPosition() * 255f);
         int posJoy4 = 194;//(int) (purplePixelDropper4.getPosition() * 255f);
@@ -85,7 +85,7 @@ public class PurplePixelDropperTest extends LinearOpMode {
 
             telemetry.addData("Servo", "servos");
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
-            telemetry.addData("wrist", posJoy1);
+            telemetry.addData("tilt", posJoy1);
             /*
             telemetry.addData("tilt", posJoy2);
             telemetry.addData("right", posJoy3);

@@ -98,7 +98,7 @@ public class SubmersibleIntakeTest extends OpMode {
                     Vector detectionVector = intake.getDetectionVector();
                     goToSample = follower.pathBuilder()
                             .addPath(new BezierLine(new Point(30,0,1),new Point(30, 0, Point.CARTESIAN)))
-                            .setConstantHeadingInterpolation(-(1 + 12 * detectionVector.getTheta()) *detectionVector.getTheta())
+                            .setConstantHeadingInterpolation(-(1 + 6 * detectionVector.getTheta()) * detectionVector.getTheta())
                             .setPathEndTValueConstraint(1)
                             .setPathEndTranslationalConstraint(0)
                             .setPathEndHeadingConstraint(0)

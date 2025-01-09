@@ -11,21 +11,28 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
 
+import revAmped.components.MathUtil.MovingAverage;
+
 @TeleOp(name = "LimelightTester", group = "Test")
 public class LimelightTester extends OpMode {
     private ITDWebcam webcam;
     private Limelight3A webcam1;
     private RobotRevampedITD robot;
+    private MovingAverage theta_average;
+    private MovingAverage distance_average;
+    private double theta_maximum = -1000;
+    private double theta_minimum = 1000;
+    private double distance_minimum = 1000;
+    private double distance_maximum = 1000;
+    private double currentTheta = 0;
+    private double currentMagnitude = 0;
 
     @Override
     public void init() {
         webcam = new ITDWebcam(hardwareMap, "webcam");
-        webcam1 = hardwareMap.get(Limelight3A.class, "webcam");
         webcam.start(ITDWebcam.DetectionTarget.RedAndYellow);
-        webcam1.pipelineSwitch(3);
-        webcam1.start();
-        robot = new RobotRevampedITD(this);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.WEBCAM_DETECTION);
+        theta_average = new MovingAverage(300);
+        distance_average = new MovingAverage(300);
     }
 
     @Override
@@ -35,17 +42,47 @@ public class LimelightTester extends OpMode {
         if (webcam.webcam.getLatestResult() != null && webcam.webcam.getLatestResult().isValid()) {
             telemetry.addData("color results", webcam.webcam.getLatestResult().getColorResults().size());
 
-            for (LLResultTypes.ColorResult cr : webcam.webcam.getLatestResult().getColorResults()) {
-                telemetry.addData("x",cr.getTargetXDegrees());
-                telemetry.addData("y",cr.getTargetYDegrees());
+            currentTheta = Math.toDegrees(webcam.getDetectionVector().getNormalizedAngle());
+            currentMagnitude = webcam.getDetectionVector().getMagnitude();
+
+            distance_average.addData(currentMagnitude);
+            theta_average.addData(currentTheta);
+
+            telemetry.addData("distance",currentMagnitude);
+            telemetry.addData("theta",currentTheta);
+
+            if (currentTheta > theta_maximum) {
+                theta_maximum = currentTheta;
             }
 
-            telemetry.addData("distance",webcam.getDetectionVector().getMagnitude());
-            telemetry.addData("theta",webcam.getDetectionVector().getNormalizedAngle());
+            if (currentTheta < theta_minimum) {
+                theta_minimum = currentTheta;
+            }
+
+            if (currentMagnitude < distance_minimum) {
+                distance_minimum = currentMagnitude;
+            }
+
+            if (currentMagnitude > distance_maximum) {
+                distance_maximum = currentMagnitude;
+            }
+
+            telemetry.addData("distance_max",distance_maximum);
+            telemetry.addData("distance_min",distance_minimum);
+            telemetry.addData("theta_max",theta_maximum);
+            telemetry.addData("theta_min",theta_minimum);
+            telemetry.addData("distance_average",distance_average.getMovingAverageForNum());
+            telemetry.addData("theta_average",theta_average.getMovingAverageForNum());
+
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
 
-        telemetry.addData("magnitude",webcam.getDetectionVector().getMagnitude());
-        telemetry.addData("theta",webcam.getDetectionVector().getNormalizedAngle());
-        telemetry.update();
+        if (theta_average.isCompleted()) {
+            telemetry.update();
+        }
     }
 }
