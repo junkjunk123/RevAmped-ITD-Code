@@ -38,7 +38,6 @@ public class ITDTeleOp extends OpMode {
         scheduler = new Scheduler();
         robot = new RobotRevampedITD(this, AllianceColorInstance.getStartPose(), AllianceColorInstance.getAllianceColor());
         robot.drive.setPowers(0,0,0,0);
-
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
     }
@@ -73,7 +72,7 @@ public class ITDTeleOp extends OpMode {
         // The 3rd parameter changes the minimum the joystick should move in order to count.
         // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
         // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, gamepad_1.y.isToggled());
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_up.isToggled()) {
@@ -188,15 +187,12 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Hslides Finetune Upwards
-        if (gamepad_2.left_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_trigger * 20));
-        }
         if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
             intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));
         }
 
         //Outtake
-        if (gamepad_2.left_bumper.isPress()) {
+        if (gamepad_2.left_bumper.isTrue()) {
             robot.intake.setPower(-0.3f);
         }
         if (gamepad_2.left_bumper.isReleased()) {

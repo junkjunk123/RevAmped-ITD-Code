@@ -42,6 +42,7 @@ import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 import org.firstinspires.ftc.teamcode.roadrunner.trajectorysequence.TrajectorySequence;
@@ -83,6 +84,7 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     private IMU imu;
     private VoltageSensor batteryVoltageSensor;
+    private PinpointGyro pinpoint;
 
     private List<Integer> lastEncPositions = new ArrayList<>();
     private List<Integer> lastEncVels = new ArrayList<>();
@@ -152,6 +154,11 @@ public class SampleMecanumDrive extends MecanumDrive {
         );
     }
 
+    public SampleMecanumDrive(HardwareMap hardwareMap, PinpointGyro pinpoint) {
+        this(hardwareMap);
+        this.pinpoint = pinpoint;
+    }
+
     public DcMotorEx getLeftFront() {
         return leftFront;
     }
@@ -166,6 +173,10 @@ public class SampleMecanumDrive extends MecanumDrive {
 
     public DcMotorEx getLeftRear() {
         return leftRear;
+    }
+
+    public void addPinpoint(PinpointGyro pinpoint) {
+        this.pinpoint = pinpoint;
     }
 
     public TrajectoryBuilder trajectoryBuilder(Pose2d startPose) {
@@ -468,13 +479,14 @@ public class SampleMecanumDrive extends MecanumDrive {
     }
 
     public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero) {
-        arcadeDrive(gamepad1, slowMode, slowMult, DZ, angleZero, 1.0f);
+        arcadeDrive(gamepad1, slowMode, slowMult, DZ, angleZero, 1.0f, false);
     }
 
-    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower, boolean fieldCentric) {
         double x = gamepad1.left_stick_x;
         double y = gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
+        double robotHeading;
 
         if (Math.abs(y) > DZ || Math.abs(x) > DZ || Math.abs(rx) > DZ) {
             Point movementVector = smoothGamepadAngle(x, y, angleZero);
@@ -495,6 +507,16 @@ public class SampleMecanumDrive extends MecanumDrive {
                 rx = 0.5 * Math.tan(rx * 1.12);
             } else {
                 rx = 0;
+            }
+
+            if (fieldCentric) {
+                assert pinpoint != null;
+                robotHeading = pinpoint.getHeading();
+
+                double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
+                double roty = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
+                x = rotx;
+                y = roty;
             }
 
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);

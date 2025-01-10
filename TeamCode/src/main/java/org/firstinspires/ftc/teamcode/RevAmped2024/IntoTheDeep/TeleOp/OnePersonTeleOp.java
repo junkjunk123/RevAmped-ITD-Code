@@ -67,7 +67,7 @@ public class OnePersonTeleOp extends OpMode {
         // The 3rd parameter changes the minimum the joystick should move in order to count.
         // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
         // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
-        robot.drive.arcadeDrive(gamepad_1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
+        robot.drive.arcadeDrive(gamepad_1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, gamepad_1.right_bumper.isToggled());
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_down.isPress()) {
@@ -153,16 +153,8 @@ public class OnePersonTeleOp extends OpMode {
         }
 
         //Outtake
-        if (gamepad_1.left_bumper.isPress()) {
-            robot.intake.setPower(-0.3f);
-        }
-        if (gamepad_1.left_bumper.isReleased()) {
-            robot.intake.setPower(0f);
-        }
-
-        //Intake
         if (gamepad_1.left_trigger_button.isTrue()) {
-            robot.intake.setPower(1f);
+            robot.intake.setPower(-0.3f);
         }
 
         if (gamepad_1.left_trigger_button.isReleased()) {

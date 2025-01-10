@@ -727,6 +727,8 @@ public class RobotRevampedITD {
         leftDistanceSensor = null;
         rightDistanceSensor = null;
 
+        drive.addPinpoint(pinpoint);
+
         setBulkReadManual();
 
         if (numberMissing > 0) {
@@ -849,6 +851,8 @@ public class RobotRevampedITD {
         }
 
         vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
+
+        drive.addPinpoint(pinpoint);
 
         setBulkReadManual();
 
