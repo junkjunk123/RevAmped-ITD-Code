@@ -343,27 +343,6 @@ public class BlueSampleAuto extends OpMode {
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
     }
 
-    /*
-    private void transfer(Runnable action) {
-        robot.depoClaw.open();
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER, 164/255f);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-        delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
-            delays.add(new Delay(250, () -> robot.intake.setPower(0f)));
-            delays.add(new Delay(500, () -> {
-                robot.depoClaw.looseClose();
-                robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                action.run();
-            }));
-        })));
-    }
-
-     */
-
     private void transfer(Runnable action) {
         robot.depoClaw.open();
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
@@ -381,30 +360,6 @@ public class BlueSampleAuto extends OpMode {
             }));
         })));
     }
-
-    /*
-    private void highBasketDeposition(Runnable action) {
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, () -> {
-            robot.depoClaw.close();
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
-            delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 25, () -> {
-                delays.add(new Delay(300, () -> {
-                    robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
-                }));
-                delays.add(new Delay(750, ()-> {
-                    robot.depoClaw.open();
-                    delays.add(new Delay(200, action));
-                }));
-            }));
-        }));
-    }
-
-     */
 
     private void highBasketDeposition(Runnable action, int cycle) {
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
@@ -436,21 +391,6 @@ public class BlueSampleAuto extends OpMode {
             }));
         }));
     }
-
-    /*
-    private void retract() {
-        robot.depoClaw.close();
-        delays.add(new Delay(200, () -> {
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
-            delays.add(new Delay(300, () -> {
-                robot.vslides.retract();
-            }));
-        }));
-    }
-
-     */
 
     private void retract() {
         robot.depoClaw.close();

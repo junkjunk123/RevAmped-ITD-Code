@@ -980,6 +980,10 @@ public class RobotRevampedITD {
     }
 
     public void close() {
+        if (limelight != null) {
+            limelight.pause();
+        }
+
         RobotLog.vv("Close", "Stopped");
     }
 

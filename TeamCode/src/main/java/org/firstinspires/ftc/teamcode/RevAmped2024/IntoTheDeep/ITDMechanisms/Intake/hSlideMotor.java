@@ -56,7 +56,7 @@ public class hSlideMotor extends HwSlide {
         }
 
         if (clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-            delay = 300;
+            delay = 150;
             clawServo.open();
         }
 

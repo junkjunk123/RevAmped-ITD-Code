@@ -2,6 +2,7 @@ package revAmped.components.CommandScheduler;
 
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 public class DelayManager {
     private final Set<Delay> delays = ConcurrentHashMap.newKeySet();
@@ -13,6 +14,21 @@ public class DelayManager {
      */
     public void add(Delay delay) {
         delays.add(delay);
+    }
+
+    /**
+     * @param millis time for delay
+     * @param action action to be performed
+     */
+    public void add(double millis, Runnable action) {
+        add(new Delay(millis, action));
+    }
+
+    /**
+     * Sets the action to occur a set amount of time after the condition is satisfied
+     */
+    public void add(double millis, BooleanSupplier condition, Runnable action) {
+        add(new Delay(condition, () -> add(new Delay(millis, action))));
     }
 
     public void addOptionalDelay(boolean runInstantly, Delay delay) {

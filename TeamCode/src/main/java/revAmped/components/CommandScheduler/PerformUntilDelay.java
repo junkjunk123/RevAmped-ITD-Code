@@ -21,6 +21,12 @@ public class PerformUntilDelay extends Delay{
 
     @Override
     public void update() {
-        super.update(initialAction);
+        if (!isCompleted()) {
+            if (getCondition().getAsBoolean()) {
+                run();
+            } else {
+                initialAction.run();
+            }
+        }
     }
 }

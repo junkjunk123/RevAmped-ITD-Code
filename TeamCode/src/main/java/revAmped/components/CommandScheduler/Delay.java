@@ -47,17 +47,6 @@ public class Delay {
         }
     }
 
-    protected void update(Runnable orElse) {
-        if (!completed) {
-            if (condition.getAsBoolean()) {
-                completed = true;
-                action.run();
-            } else {
-                orElse.run();
-            }
-        }
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

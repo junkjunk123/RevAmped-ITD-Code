@@ -63,9 +63,6 @@ public class ITDTeleOp extends OpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
-        telemetry.update();
-
-        telemetry.addData("LockState",robot.hslides.lockStateToString());
 
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
@@ -186,7 +183,7 @@ public class ITDTeleOp extends OpMode {
             }
         }
 
-        //Hslides Finetune Upwards
+        //Hslide Finetune Upwards
         if (gamepad_2.right_trigger > 0.15f && robot.hslides.getMode() == DcMotor.RunMode.RUN_TO_POSITION) {
             intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));
         }
