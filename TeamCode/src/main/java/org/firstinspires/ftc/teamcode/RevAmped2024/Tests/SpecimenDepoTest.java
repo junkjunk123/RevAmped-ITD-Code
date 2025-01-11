@@ -43,7 +43,7 @@ public class SpecimenDepoTest extends OpMode {
         gamepad_1.update();
         gamepad_2.update();
 
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
+        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, false);
 
         if (gamepad_1.x.isPress()) {
             specimenMethods.specimenIntake();
