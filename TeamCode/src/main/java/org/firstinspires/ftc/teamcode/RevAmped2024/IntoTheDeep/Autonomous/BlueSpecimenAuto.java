@@ -40,16 +40,16 @@ public class BlueSpecimenAuto extends OpMode {
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
     private Pose startPose = new Pose(6.45, 66, 0);
-    private Pose initialSpecimenDepositPose = new Pose(31.5, 72, 0);
-    private Pose secondSampleIntakePose = new Pose(22, 13, 0);
-    private Pose thirdSampleIntakePose = new Pose(22, 24,0);
+    private Pose initialSpecimenDepositPose = new Pose(30.5, 72, 0);
+    private Pose secondSampleIntakePose = new Pose(21.75, 13, 0);
+    private Pose thirdSampleIntakePose = new Pose(21.75, 24,0);
     private Pose firstSampleIntakePose = new Pose(22,13.5,Math.toRadians(-26));
     //private Pose firstSampleIntakePose = new Pose(22,10.5,Math.toRadians(-12));
-    private Pose specimenIntakePose = new Pose(11.75,36,0);
-    private Pose firstSpecimenDepositPose = new Pose(31.5, 70, 0);
-    private Pose secondSpecimenDepositPose = new Pose(31.5,68,0);
-    private Pose thirdSpecimenDepositPose = new Pose(31.5, 66, 0);
-    private Pose fourthSpecimenDepositPose = new Pose(31.25,64,0);
+    private Pose specimenIntakePose = new Pose(11.65,34.5,0);
+    private Pose firstSpecimenDepositPose = new Pose(30.5, 70, 0);
+    private Pose secondSpecimenDepositPose = new Pose(31,68,0);
+    private Pose thirdSpecimenDepositPose = new Pose(30.5, 66, 0);
+    private Pose fourthSpecimenDepositPose = new Pose(28.75,64,0);
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
     private PathChain goBack1, goBack2, goBack3;
     private ElapsedTime intakeTimer = new ElapsedTime();
@@ -459,7 +459,7 @@ public class BlueSpecimenAuto extends OpMode {
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
-        delays.add(new Delay(650, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); robot.depoClaw.open(); delays.add(new Delay(400, action));}));
+        delays.add(new Delay(300, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); delays.add(new Delay(300, () -> {robot.depoClaw.open();})); delays.add(new Delay(400, action));}));
         robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
