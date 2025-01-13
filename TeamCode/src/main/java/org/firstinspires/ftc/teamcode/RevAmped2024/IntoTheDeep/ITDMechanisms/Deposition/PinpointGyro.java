@@ -1,15 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.pedropathing.localization.GoBildaPinpointDriver;
+import com.pedropathing.localization.Pose;
+import com.pedropathing.pathgen.MathFunctions;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.GoBildaPinpointDriver;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 
 import revAmped.components.Hardware.HwDevice;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
-
 import revAmped.purepursuit.util.Range;
 
 public class PinpointGyro extends HwDevice {

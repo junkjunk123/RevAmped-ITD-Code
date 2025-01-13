@@ -4,10 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
-import org.firstinspires.ftc.teamcode.roadrunner.drive.SampleMecanumDrive;
-
-import revAmped.components.GamepadDevices.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
+import revAmped.components.GamepadDevices.Button;
 import revAmped.config.CenterStageConstants;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS TeleOp", group = "Game")

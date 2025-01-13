@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -12,7 +11,6 @@ import com.qualcomm.robotcore.util.Range;
 import java.text.DecimalFormat;
 
 import revAmped.components.GamepadDevices.Button;
-import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "FourMotorTest", group = "Test")
 public class FourMotorTest extends LinearOpMode {

@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.pedropathing.localization.PoseUpdater;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.PoseUpdater;
 
 import java.text.DecimalFormat;
 import java.util.List;
@@ -14,7 +15,6 @@ import java.util.List;
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import revAmped.config.CenterStageConstants;
 
 @TeleOp(name = "IntoTheDeepTester", group = "Test")

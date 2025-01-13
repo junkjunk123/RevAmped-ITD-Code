@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
-import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.BlueSampleAuto.BlueSampleAutoCoordinates.slidePos;
-
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -58,7 +56,7 @@ public class SpecimenDepoTest extends OpMode {
         }
 
         if (gamepad_1.dpad_left.isPress()) {
-            robot.vslides.runToPosition(slidePos);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP - 20);
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
             scheduler.delays.add(new Delay(500, () -> {
                 robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);

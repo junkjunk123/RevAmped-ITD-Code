@@ -1,9 +1,23 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
+import static com.pedropathing.util.Constants.fConstants;
+import static com.pedropathing.util.Constants.lConstants;
+
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Pose;
+import com.pedropathing.pathgen.BezierCurve;
+import com.pedropathing.pathgen.BezierLine;
+import com.pedropathing.pathgen.BezierPoint;
+import com.pedropathing.pathgen.Path;
+import com.pedropathing.pathgen.PathChain;
+import com.pedropathing.pathgen.Point;
+import com.pedropathing.pathgen.Vector;
+import com.pedropathing.util.Constants;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -16,16 +30,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Web
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
-import org.firstinspires.ftc.teamcode.pedroPathing.tuning.FollowerConstants;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -76,6 +80,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
 
     @Override
     public void init() {
+        Constants.setConstants(fConstants, lConstants);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
@@ -94,7 +99,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
 
     @Override
     public void init_loop() {
-        follower.followPath(initialSpecimenScore, true, 1.0, true, 0.85);
+        follower.followPath(initialSpecimenScore, true);
         firstTime = true;
     }
 
@@ -357,7 +362,7 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
 
     private void rungDeposition() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-        robot.vslides.runToPosition(RedSampleAuto.RedSampleAutoCoordinates.slidePos);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP - 20);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
@@ -525,14 +530,6 @@ public class RedSampleWithAlliancePreloadAuto extends OpMode {
     private void nextState(PathChain pathChain, double maxPower) {
         firstTime1 = true;
         follower.followPath(pathChain, true, maxPower);
-        pathState++;
-        firstTime = true;
-        firstTime2 = true;
-    }
-
-    private void nextState(PathChain pathChain, double maxPower, double minPower) {
-        firstTime1 = true;
-        follower.followPath(pathChain, true, maxPower, true, minPower);
         pathState++;
         firstTime = true;
         firstTime2 = true;

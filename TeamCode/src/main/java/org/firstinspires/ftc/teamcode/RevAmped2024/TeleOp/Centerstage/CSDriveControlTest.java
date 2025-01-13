@@ -1,15 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.Centerstage;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.pathgen.MathFunctions;
+import com.pedropathing.pathgen.Vector;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.MathFunctions;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
-
-import revAmped.components.GamepadDevices.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
+import revAmped.components.GamepadDevices.Button;
 
 @Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS Drive Controls Test", group = "Game")

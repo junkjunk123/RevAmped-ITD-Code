@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests.AutoSimulator;
 
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
+import com.pedropathing.pathgen.Point;
 
 public class StoppingDelay {
     public final Point point;

@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwSwitch;
 import revAmped.purepursuit.util.Range;
 
 public class VslideRetract {

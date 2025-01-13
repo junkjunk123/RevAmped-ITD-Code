@@ -1,18 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam;
 
+import com.pedropathing.pathgen.Vector;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
-
-import java.util.Collections;
-import java.util.List;
 
 import revAmped.components.Hardware.HwDevice;
-import revAmped.components.MathUtil.MovingAverage;
 
 public class ITDWebcam extends HwDevice {
     public final Limelight3A webcam;

@@ -8,8 +8,6 @@ import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
-import java.util.List;
-
 import revAmped.components.GamepadDevices.Button;
 import revAmped.linear.util.SelectLinear;
 
