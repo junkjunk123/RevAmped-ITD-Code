@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import static com.pedropathing.util.Constants.fConstants;
+import static com.pedropathing.util.Constants.lConstants;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.pathgen.Vector;
+import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -30,6 +34,7 @@ public class SubmersibleIntakeTest extends OpMode {
 
     @Override
     public void init() {
+        Constants.setConstants(fConstants, lConstants);
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
         follower = new Follower(hardwareMap);
         follower.setStartingPose(new Pose(0, 0, 0));
