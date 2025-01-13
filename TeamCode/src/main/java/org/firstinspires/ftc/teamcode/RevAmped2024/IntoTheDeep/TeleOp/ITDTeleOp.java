@@ -37,7 +37,7 @@ public class ITDTeleOp extends OpMode {
         gamepad2.reset();
         scheduler = new Scheduler();
         robot = new RobotRevampedITD(this, AllianceColorInstance.getStartPose(), AllianceColorInstance.getAllianceColor());
-        robot.drive.setPowers(0,0,0,0);
+        robot.drive.setPowers(0, 0, 0, 0);
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
     }
@@ -47,15 +47,15 @@ public class ITDTeleOp extends OpMode {
         robot.initializeServos(this);
         robot.teleopInit();
 
-        intake = new IntakeMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
-        sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
-        specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
+        intake = new IntakeMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        sampleDepoMethods = new SampleDepositionMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        specimenMethods = new SpecimenMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
     }
 
     @Override
     public void loop() {
         //Update Functions - Called Once at Start of Every Loop3
-        
+
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
@@ -74,7 +74,7 @@ public class ITDTeleOp extends OpMode {
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_up.isToggled()) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
-            gamepad_1.setLED(1,1,1,Gamepad.LED_DURATION_CONTINUOUS);
+            gamepad_1.setLED(1, 1, 1, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (gamepad_1.dpad_down.isPress()) {
             AllianceColorInstance.handleAllianceColor(robot, gamepad_1, gamepad_2);
         }
@@ -229,7 +229,7 @@ public class ITDTeleOp extends OpMode {
         try {
             AllianceColorInstance.reset();
             scheduler.delays.clear();
-            robot.drive.setPowers(0,0,0,0);
+            robot.drive.setPowers(0, 0, 0, 0);
 
             if (robot != null) {
                 robot.close();

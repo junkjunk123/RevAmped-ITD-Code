@@ -4,14 +4,20 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
 
-public class HwVoltageSensor extends HwDevice {
+public class HwVoltageSensor implements HwDevice {
     private final AnalogInput voltageSensor;
     private volatile Double voltage;
+    private final String id;
 
     public HwVoltageSensor(HardwareMap hardwareMap, String id) {
-        super(id);
+        this.id = id;
         this.voltageSensor = hardwareMap.get(AnalogInput.class,id);
         voltage = (double) 0;
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     public void update() {

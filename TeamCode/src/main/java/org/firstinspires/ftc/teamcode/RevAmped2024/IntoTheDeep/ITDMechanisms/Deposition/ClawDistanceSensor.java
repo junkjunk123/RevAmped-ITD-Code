@@ -12,10 +12,6 @@ public class ClawDistanceSensor extends HwLidarSensor {
     }
 
     public boolean canGrabSample() {
-        if (getDistance() <= ITDConstants.HAS_SAMPLE_THRESHOLD) {
-            return true;
-        }
-
-        return false;
+        return getDistance() <= ITDConstants.HAS_SAMPLE_THRESHOLD;
     }
 }

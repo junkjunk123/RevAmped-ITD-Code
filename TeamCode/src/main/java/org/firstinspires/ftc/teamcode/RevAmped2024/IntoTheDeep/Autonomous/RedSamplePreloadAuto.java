@@ -37,7 +37,7 @@ import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.purepursuit.util.Range;
 
 @Config
-@Autonomous(name = "RedSamplePreloadAuto",group = "Game")
+@Autonomous(name = "RedSamplePreloadAuto", group = "Game")
 public class RedSamplePreloadAuto extends OpMode {
     @Config
     public static class RedSampleAutoCoordinates {
@@ -56,17 +56,17 @@ public class RedSamplePreloadAuto extends OpMode {
     private int pathState = 0;
     private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark;
     private RobotRevampedITD robot;
-    private Pose startPose = new Pose(RedSampleAutoCoordinates.startPoseX, RedSampleAutoCoordinates.startPoseY, RedSampleAutoCoordinates.startHeading);
-    private Pose initialSpecimenIntake = new Pose(RedSampleAutoCoordinates.initialSpecimenScoreX, RedSampleAutoCoordinates.initialSpecimenScoreY + 1, RedSampleAutoCoordinates.initialSpecimenScoreHeading);
-    private Pose firstSample = new Pose(RedSampleAutoCoordinates.firstSampleX - 2.5, RedSampleAutoCoordinates.firstSampleY + 3.5, RedSampleAutoCoordinates.firstSampleHeading);
-    private Pose firstSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 0.5, RedSampleAutoCoordinates.firstSampleDepoY + 1.75, RedSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose secondSampleIntakePosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 2, RedSampleAutoCoordinates.firstSampleDepoY + 4.75, RedSampleAutoCoordinates.secondSampleIntakeHeading);
-    private Pose thirdSampleIntakePosition = new Pose(RedSampleAutoCoordinates.thirdSampleIntakeX, RedSampleAutoCoordinates.thirdSampleIntakeY + 0.5, RedSampleAutoCoordinates.thirdSampleIntakeHeading);
-    private Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX - 1, RedSampleAutoCoordinates.firstSampleDepoY + 3.5, RedSampleAutoCoordinates.firstSampleDepoHeading);
-    private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
-    private Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
-    private Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
-    private Pose finalParkPose = new Pose(58.5, 104, Math.toRadians(270));
+    private final Pose startPose = new Pose(RedSampleAutoCoordinates.startPoseX, RedSampleAutoCoordinates.startPoseY, RedSampleAutoCoordinates.startHeading);
+    private final Pose initialSpecimenIntake = new Pose(RedSampleAutoCoordinates.initialSpecimenScoreX, RedSampleAutoCoordinates.initialSpecimenScoreY + 1, RedSampleAutoCoordinates.initialSpecimenScoreHeading);
+    private final Pose firstSample = new Pose(RedSampleAutoCoordinates.firstSampleX - 2.5, RedSampleAutoCoordinates.firstSampleY + 3.5, RedSampleAutoCoordinates.firstSampleHeading);
+    private final Pose firstSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 0.5, RedSampleAutoCoordinates.firstSampleDepoY + 1.75, RedSampleAutoCoordinates.firstSampleDepoHeading);
+    private final Pose secondSampleIntakePosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX + 2, RedSampleAutoCoordinates.firstSampleDepoY + 4.75, RedSampleAutoCoordinates.secondSampleIntakeHeading);
+    private final Pose thirdSampleIntakePosition = new Pose(RedSampleAutoCoordinates.thirdSampleIntakeX, RedSampleAutoCoordinates.thirdSampleIntakeY + 0.5, RedSampleAutoCoordinates.thirdSampleIntakeHeading);
+    private final Pose secondSampleDepoPosition = new Pose(RedSampleAutoCoordinates.firstSampleDepoX - 1, RedSampleAutoCoordinates.firstSampleDepoY + 3.5, RedSampleAutoCoordinates.firstSampleDepoHeading);
+    private final Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
+    private final Pose thirdSampleDepoPose = new Pose(firstSampleDepoPosition.getX(), firstSampleDepoPosition.getY() + 1, firstSampleDepoPosition.getHeading());
+    private final Pose scorePos = new Pose(thirdSampleDepoPose.getX() - 0.5, thirdSampleDepoPose.getY() + 1.5, thirdSampleDepoPose.getHeading());
+    private final Pose finalParkPose = new Pose(58.5, 104, Math.toRadians(270));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
@@ -82,7 +82,7 @@ public class RedSamplePreloadAuto extends OpMode {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-        cameraIntake = new SubmersibleIntake(delays,follower, robot);
+        cameraIntake = new SubmersibleIntake(delays, follower, robot);
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
@@ -210,7 +210,7 @@ public class RedSamplePreloadAuto extends OpMode {
             case 2:
                 if (follower.isBusy() && firstTime) {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
-                    delays.add(new Delay(100,this::intakeSampleLess));
+                    delays.add(new Delay(100, this::intakeSampleLess));
                 }
 
                 if (pathJustComplete()) {
@@ -223,7 +223,7 @@ public class RedSamplePreloadAuto extends OpMode {
 
                 break;
             case 3:
-                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime ) {
+                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(secondSampleDepo))));
                     firstTime = false;
                 } else if (firstTime1) {
@@ -241,7 +241,7 @@ public class RedSamplePreloadAuto extends OpMode {
                     delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
                         retract();
                         nextState(thirdSampleIntake);
-                    },3)));
+                    }, 3)));
                     firstTime = false;
                 }
                 break;
@@ -290,7 +290,7 @@ public class RedSamplePreloadAuto extends OpMode {
 
     private void intakeAtSubmersible(Pose pose) {
         if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
-            cameraIntake.start(ITDWebcam.DetectionTarget.RedAndYellow,true, false);
+            cameraIntake.start(ITDWebcam.DetectionTarget.RedAndYellow, true, false);
             firstTime2 = false;
             Follower.useTranslational = false;
         }
@@ -327,7 +327,7 @@ public class RedSamplePreloadAuto extends OpMode {
                     Vector detectionVector = cameraIntake.getDetectionVector();
                     goToSample = follower.pathBuilder()
                             .addPath(new BezierLine(new Point(pose), new Point(pose)))
-                            .setConstantHeadingInterpolation(pose.getHeading() - (1+12*detectionVector.getTheta()) * detectionVector.getTheta())
+                            .setConstantHeadingInterpolation(pose.getHeading() - (1 + 12 * detectionVector.getTheta()) * detectionVector.getTheta())
                             .setPathEndTValueConstraint(1)
                             .setPathEndTranslationalConstraint(0)
                             .setPathEndHeadingConstraint(0)
@@ -352,7 +352,7 @@ public class RedSamplePreloadAuto extends OpMode {
     }
 
     private void intakeSampleLess() {
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-100, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 100, delays);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
         //robot.intake.setPower(1f);
@@ -366,7 +366,7 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-        delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
+        delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
                 robot.depoClaw.looseClose();
@@ -388,7 +388,7 @@ public class RedSamplePreloadAuto extends OpMode {
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-            delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
+            delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
                 delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
                 delays.add(new Delay(250, () -> {
                     robot.depoClaw.looseClose();

@@ -37,9 +37,9 @@ public class AllianceColorInstance {
     public static void handleAllianceColor(RobotRevampedITD robot, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Blue) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-        } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red){
+        } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
-        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
+        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             robot.setAllianceColor(AllianceColorInstance.getAllianceColor());
         } else {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
@@ -54,7 +54,7 @@ public class AllianceColorInstance {
             alliance = RobotRevampedITD.AllianceColor.Red;
         } else if (alliance == RobotRevampedITD.AllianceColor.Red) {
             alliance = RobotRevampedITD.AllianceColor.Blue;
-        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None){
+        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             alliance = AllianceColorInstance.getAllianceColor();
         } else {
             alliance = RobotRevampedITD.AllianceColor.Red;

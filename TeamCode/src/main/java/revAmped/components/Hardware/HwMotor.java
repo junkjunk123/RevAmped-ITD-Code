@@ -12,13 +12,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 /**
  * Created by zwang on 2/7/2016.
  */
-public class HwMotor
-    extends HwDevice {
-
+public class HwMotor implements HwDevice {
     public final DcMotorEx motor;
     protected float power;
     protected int currentPos = -1;
     protected int encoderBase = 0;
+    private final String id;
 
     /**
      * initialize the motor
@@ -50,7 +49,7 @@ public class HwMotor
                     DcMotor.RunMode runMode)
         throws IllegalArgumentException
     {
-        super(id);
+        this.id = id;
         this.motor = hardwareMap.get(DcMotorEx.class, id);
         this.motor.setDirection(direction);
         this.motor.setMode(runMode);
@@ -142,6 +141,11 @@ public class HwMotor
 
     public void setTargetPosition(int pos) {
         motor.setTargetPosition(pos);
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     @Override

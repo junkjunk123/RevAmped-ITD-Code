@@ -13,14 +13,15 @@ import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
-public class HwColorSensor extends HwDevice {
+public class HwColorSensor implements HwDevice {
     private ColorSensor colorSensor;
     private RGBValue rgbValues;
     private HSVValue hsvValues;
     private Float alpha;
+    private final String id;
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
-        super(id);
+        this.id = id;
         colorSensor = hardwareMap.get(ColorSensor.class, id);
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
@@ -47,6 +48,11 @@ public class HwColorSensor extends HwDevice {
         }
 
         hsvValues = rgbValues.toHSV();
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     public void update() {

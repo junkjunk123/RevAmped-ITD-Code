@@ -11,7 +11,7 @@ public class ITDColorSensor extends HwColorSensor {
         None,
         Blue,
         Yellow,
-        Red;
+        Red
     }
 
     private DetectionColor detectionColor = DetectionColor.None;
@@ -43,7 +43,7 @@ public class ITDColorSensor extends HwColorSensor {
             return DetectionColor.None;
         }
 
-        if (Math.abs(h-360) < 10) {
+        if (Math.abs(h - 360) < 10) {
             return DetectionColor.None;
         }
 
@@ -70,7 +70,7 @@ public class ITDColorSensor extends HwColorSensor {
     public static String detectionColorToString(DetectionColor detectionColor) {
         if (detectionColor == DetectionColor.Red) {
             return "Red";
-        } else if (detectionColor == DetectionColor.Blue){
+        } else if (detectionColor == DetectionColor.Blue) {
             return "Blue";
         } else if (detectionColor == DetectionColor.Yellow) {
             return "Yellow";

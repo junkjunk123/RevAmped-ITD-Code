@@ -75,7 +75,10 @@ public class SampleDepositionMethods {
 
         if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            delays.add(new Delay(180, () -> {retractVSlides(); depositionArm.resetDepoArm();}));
+            delays.add(new Delay(180, () -> {
+                retractVSlides();
+                depositionArm.resetDepoArm();
+            }));
         } else {
             retractVSlides();
             depositionArm.resetDepoArm();
@@ -92,7 +95,7 @@ public class SampleDepositionMethods {
 
     public void joystickToWristPosition(float x, float y) {
         if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
-            && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
+                && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
             if (y >= 0.85f) {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);

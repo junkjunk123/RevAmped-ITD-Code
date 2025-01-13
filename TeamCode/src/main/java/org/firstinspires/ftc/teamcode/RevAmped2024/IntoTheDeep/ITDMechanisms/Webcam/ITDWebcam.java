@@ -12,6 +12,7 @@ import revAmped.components.Hardware.HwDevice;
 
 public class ITDWebcam extends HwDevice {
     public final Limelight3A webcam;
+
     public enum DetectionTarget {
         Blue,
         Red,
@@ -33,7 +34,7 @@ public class ITDWebcam extends HwDevice {
 
     public ITDWebcam(HardwareMap hardwareMap, String name) {
         super(name);
-        webcam = hardwareMap.get(Limelight3A.class,name);
+        webcam = hardwareMap.get(Limelight3A.class, name);
         webcam.setPollRateHz(100);
         //averageDetectionMagnitude = new MovingAverage(5);
         //averageDetectionAngle = new MovingAverage(5);
@@ -137,11 +138,7 @@ public class ITDWebcam extends HwDevice {
     }
 
     public boolean turnNeeded(Vector targetVector) {
-        if (targetVector.getMagnitude() * Math.abs(Math.sin(targetVector.getTheta())) < 4.88f) {
-            return false;
-        }
-
-        return true;
+        return !(targetVector.getMagnitude() * Math.abs(Math.sin(targetVector.getTheta())) < 4.88f);
     }
 
     public LLResult getLatestResults() {
@@ -153,7 +150,7 @@ public class ITDWebcam extends HwDevice {
             double angleX = Math.toRadians(colorResult.getTargetXDegrees());
             double angleY = Math.toRadians(colorResult.getTargetYDegrees());
             //double horizontalAngle = Math.atan2(Math.sin(angleY), Math.cos(angleX));
-            double distance = (ITDConstants.HEIGHT_OF_SAMPLE/2 - ITDConstants.HEIGHT_ABOVE_GROUND) / Math.tan((angleY - Math.toRadians(Math.abs(ITDConstants.MOUNT_ANGLE))));
+            double distance = (ITDConstants.HEIGHT_OF_SAMPLE / 2 - ITDConstants.HEIGHT_ABOVE_GROUND) / Math.tan((angleY - Math.toRadians(Math.abs(ITDConstants.MOUNT_ANGLE))));
 
             return new Vector(distance, angleX);
         } else {
@@ -172,7 +169,7 @@ public class ITDWebcam extends HwDevice {
 
         if (detectionTarget == DetectionTarget.Blue) {
             detectBlueSamples();
-        } else if (detectionTarget == DetectionTarget.Red){
+        } else if (detectionTarget == DetectionTarget.Red) {
             detectRedSamples();
         } else if (detectionTarget == DetectionTarget.NONE) {
             pause();
@@ -186,9 +183,7 @@ public class ITDWebcam extends HwDevice {
     }
 
     public boolean periodCompleted() {
-        if (detectionVector.getMagnitude() > 5) {
-            return true;
-        } return false;
+        return detectionVector.getMagnitude() > 5;
     }
 
     public Vector getDetectionVector() {

@@ -68,18 +68,16 @@ public class DepoWristServo extends HwServo {
         setPosition(position);
     }
 
-    @Override
-    public void update() {
-        super.update();
-
-        if (currentState == WristState.GYRO_BASKET) {
-            float pos = (float) pinpoint.findWristPosition(true);
-            if (pos != -1) {
-                setPosition(pos);
-            } else {
-                setPosition(ITDConstants.DEPO_WRIST_BASKET);
-            }
-        } else if (currentState == WristState.GYRO_RUNG) {
+    public void update(boolean useTurret) {
+        if (!useTurret) {
+            if (currentState == WristState.GYRO_BASKET) {
+                float pos = (float) pinpoint.findWristPosition(true);
+                if (pos != -1) {
+                    setPosition(pos);
+                } else {
+                    setPosition(ITDConstants.DEPO_WRIST_BASKET);
+                }
+            } else if (currentState == WristState.GYRO_RUNG) {
             /*
             float pos = (float) pinpoint.findWristPosition(false);
             if (pos != -1) {
@@ -88,6 +86,7 @@ public class DepoWristServo extends HwServo {
                 setPosition(ITDConstants.DEPO_WRIST_RUNG);
             }
              */
+            }
         }
     }
 

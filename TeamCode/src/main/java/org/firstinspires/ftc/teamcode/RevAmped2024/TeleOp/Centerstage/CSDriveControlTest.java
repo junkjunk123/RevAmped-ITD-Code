@@ -45,7 +45,7 @@ public class CSDriveControlTest extends OpMode{
 
         for (int i = 0; i < 5; i++) {
             robot.leds[i].off();
-            robot.leds[i].draw();
+            robot.leds[i].update();
         }
     }
 

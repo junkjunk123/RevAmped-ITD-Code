@@ -16,6 +16,7 @@ public class DepoArmServo extends HwServo {
         SPECIMEN_INTAKE,
         GIVE_TO_HUMAN_PLAYER,
     }
+
     private ArmState currentState = ArmState.NEUTRAL;
 
     /**

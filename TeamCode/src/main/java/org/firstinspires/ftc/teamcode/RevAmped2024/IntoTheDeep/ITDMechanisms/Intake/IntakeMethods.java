@@ -16,7 +16,7 @@ import revAmped.purepursuit.util.Range;
 
 public class IntakeMethods {
     private final RobotRevampedITD robot;
-    private DelayManager delays;
+    private final DelayManager delays;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private boolean hasSample = false;
@@ -36,25 +36,23 @@ public class IntakeMethods {
     }
 
     public void extend(int position) {
-        if (!robot.hslides.isRetracting()) {
-            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
 
-            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
-                int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-                robot.depoClaw.open();
+        if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
+            int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+            robot.depoClaw.open();
 
-                if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
-                    robot.hslides.setCurrentState(hSlideMotor.LockState.UP);
-                    delays.add(new Delay(300, () -> {
-                        robot.hslides.runToPosition(position1);
-                        delays.add(new Delay(500, () -> robot.hslides.setCurrentState(hSlideMotor.LockState.DOWN_SLIDES_OUT)));
-                    }));
-                } else {
-                    delays.add(new Delay(300, () -> robot.hslides.runToPosition(position1)));
-                }
+            if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
+                robot.hslides.setCurrentState(hSlideMotor.LockState.UP);
+                delays.add(new Delay(300, () -> {
+                    robot.hslides.runToPosition(position1);
+                    delays.add(new Delay(500, () -> robot.hslides.setCurrentState(hSlideMotor.LockState.DOWN_SLIDES_OUT)));
+                }));
             } else {
-                robot.hslides.runToPosition(position, delays);
+                delays.add(new Delay(300, () -> robot.hslides.runToPosition(position1)));
             }
+        } else {
+            robot.hslides.runToPosition(position, delays);
         }
     }
 
@@ -71,7 +69,7 @@ public class IntakeMethods {
                 robot.intake.setPower(0.8f);
             }
         }));
-        delays.add(new Delay(200,() -> robot.hslides.retract(this::resetHslides)));
+        delays.add(new Delay(200, () -> robot.hslides.retract(this::resetHslides)));
     }
 
     private void resetHslides() {
@@ -81,12 +79,12 @@ public class IntakeMethods {
         if (!robot.isAllianceSpecificIntakeOnly()) {
 
          */
-            depositionArm.transfer();
-            delays.add(new Delay(125, () -> {
-                robot.depoClaw.looseClose();
-                gamepad_1.rumble();
-                gamepad_2.rumble();
-            }));
+        depositionArm.transfer();
+        delays.add(new Delay(125, () -> {
+            robot.depoClaw.looseClose();
+            gamepad_1.rumble();
+            gamepad_2.rumble();
+        }));
         //}
     }
 
@@ -170,12 +168,12 @@ public class IntakeMethods {
             /*
             if (!robot.isAllianceSpecificIntakeOnly()) {
              */
-                depositionArm.transfer(VHFinetune);
-                delays.add(new Delay(250, () -> {
-                    robot.depoClaw.looseClose();
-                    gamepad_1.rumble();
-                    gamepad_2.rumble();
-                }));
+            depositionArm.transfer(VHFinetune);
+            delays.add(new Delay(250, () -> {
+                robot.depoClaw.looseClose();
+                gamepad_1.rumble();
+                gamepad_2.rumble();
+            }));
             //}
         } else {
             transfer();

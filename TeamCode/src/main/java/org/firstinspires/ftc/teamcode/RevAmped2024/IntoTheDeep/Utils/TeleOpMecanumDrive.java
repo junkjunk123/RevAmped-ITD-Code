@@ -19,7 +19,7 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 public class TeleOpMecanumDrive {
     public final DcMotorEx leftFront, leftRear, rightRear, rightFront;
-    private List<DcMotorEx> motors;
+    private final List<DcMotorEx> motors;
     public volatile boolean prevVelZero = true;
 
     public TeleOpMecanumDrive(OpMode op) {
@@ -110,14 +110,14 @@ public class TeleOpMecanumDrive {
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
-        if (x == 0 || y==0) {
-            return new Point(x,y);
-        } else if (Math.abs(y/x) < zeroAngle) {
+        if (x == 0 || y == 0) {
+            return new Point(x, y);
+        } else if (Math.abs(y / x) < zeroAngle) {
             return new Point(x, 0);
-        } else if (Math.abs(x/y) < zeroAngle) {
-            return new Point(0,y);
+        } else if (Math.abs(x / y) < zeroAngle) {
+            return new Point(0, y);
         } else {
-            return new Point(x,y);
+            return new Point(x, y);
         }
     }
 
@@ -171,8 +171,8 @@ public class TeleOpMecanumDrive {
 
             setPowers(frontLeftPow, backLeftPow, frontRightPow, backRightPow);
             prevVelZero = false;
-        } else if (!prevVelZero){
-            setPowers(0,0,0,0);
+        } else if (!prevVelZero) {
+            setPowers(0, 0, 0, 0);
             prevVelZero = true;
         }
     }
@@ -202,7 +202,7 @@ public class TeleOpMecanumDrive {
         if ((b1 && b) || (b1 && x2 == 0) || (b && x1 == 0)) {
             if (Math.abs(x1) >= DZ || Math.abs(x2) >= DZ) {
                 float avg = (x1 + x2) / 2f;
-                setPowers(avg, -avg, -avg,  avg);
+                setPowers(avg, -avg, -avg, avg);
                 prevVelZero = false;
             } else {
                 if (!prevVelZero) {

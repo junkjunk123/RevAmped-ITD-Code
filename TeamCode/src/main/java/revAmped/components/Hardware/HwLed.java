@@ -11,8 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 /**
  * Created by zwang status 2/16/2016.
  */
-public class HwLed
-    extends HwDevice {
+public class HwLed implements HwDevice {
 
     private DigitalChannel channel;
 
@@ -20,6 +19,17 @@ public class HwLed
 
     private long blinkStartTime = System.currentTimeMillis();;
     private boolean isBlinkOn = true;
+    public final String id;
+
+    @Override
+    public String getId() {
+        return id;
+    }
+
+    @Override
+    public void update() {
+        draw();
+    }
 
     public enum ELedStatus
     {
@@ -37,10 +47,9 @@ public class HwLed
      */
     public HwLed(HardwareMap hardwareMap,
                  String ledName) {
-        super(ledName);
         // get a reference to our LED object.
         channel = hardwareMap.get(DigitalChannel.class, ledName);
-
+        this.id = ledName;
         // set the channel channel to input.
         channel.setMode(DigitalChannel.Mode.OUTPUT);
         channel.setState(false);
@@ -49,8 +58,7 @@ public class HwLed
     /**
      * update the LED status
      */
-    public void draw () {
-
+    private void draw () {
         switch (this.status) {
             case LED_BLINK: {
                 channel.setState(isBlinkOn);

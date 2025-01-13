@@ -24,12 +24,12 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
         this.trigger0 = trigger0;
     }
 
-    public void sendGamepadSignals(ITDColorSensor.DetectionColor color){
+    public void sendGamepadSignals(ITDColorSensor.DetectionColor color) {
         rumble(0.5, 0.5, 500);
         sendLEDS(color);
     }
 
-    public void sendGamepadSignals(RGBValue values){
+    public void sendGamepadSignals(RGBValue values) {
         rumble(0.5, 0.5, 500);
         setLED(values.getIntegerR(), values.getIntegerG(), values.getIntegerB(), Gamepad.LED_DURATION_CONTINUOUS);
     }
@@ -40,13 +40,13 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
 
     public void sendLEDS(ITDColorSensor.DetectionColor color) {
         if (color == ITDColorSensor.DetectionColor.Yellow) {
-            setLED(1,1,0,Gamepad.LED_DURATION_CONTINUOUS);
+            setLED(1, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.Red) {
-            setLED(1,0,0,Gamepad.LED_DURATION_CONTINUOUS);
+            setLED(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.Blue) {
-            setLED(0,0,1,Gamepad.LED_DURATION_CONTINUOUS);
+            setLED(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (color == ITDColorSensor.DetectionColor.None) {
-            setLED(0,0,0,Gamepad.LED_DURATION_CONTINUOUS);
+            setLED(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
         }
     }
 
@@ -55,14 +55,14 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
         if (isAllianceSpecific) {
             setLED(0, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
         } else {
-            setLED(1,1,0,Gamepad.LED_DURATION_CONTINUOUS);
+            setLED(1, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
         }
     }
 
     public int fineTune(float magnitude, float maxValue) {
         magnitude = smoothControls(magnitude);
 
-        return Math.round(magnitude*1/30*maxValue);
+        return Math.round(magnitude * 1 / 30 * maxValue);
     }
 
     @Override

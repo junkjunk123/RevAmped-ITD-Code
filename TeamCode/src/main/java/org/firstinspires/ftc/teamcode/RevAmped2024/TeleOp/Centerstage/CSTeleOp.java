@@ -231,7 +231,7 @@ public class CSTeleOp extends OpMode {
 
         for (int i = 0; i < 5; i++) {
             robot.leds[i].off();
-            robot.leds[i].draw();
+            robot.leds[i].update();
         }
     }
     public void SlidesInit() {
@@ -903,7 +903,7 @@ public class CSTeleOp extends OpMode {
     public void stop() {
         for (int i = 0; i < 5; i++) {
             robot.leds[i].off();
-            robot.leds[i].draw();
+            robot.leds[i].update();
         }
 
         robot.close();

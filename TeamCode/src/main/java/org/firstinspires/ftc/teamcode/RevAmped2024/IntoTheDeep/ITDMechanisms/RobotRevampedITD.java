@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
@@ -57,6 +58,7 @@ public class RobotRevampedITD {
     public DepoTiltServo depoTilt; //Up and down motion
     public DepoWristServo depoWrist; //Side to side motion
     public DepoClawServo depoClaw;
+    public DepoTurretServo depoTurret;
 
     public final PinpointGyro pinpoint;
 
@@ -72,7 +74,7 @@ public class RobotRevampedITD {
     public enum AllianceColor {
         None,
         Blue,
-        Red;
+        Red
     }
 
     private AllianceColor allianceColor;
@@ -92,6 +94,7 @@ public class RobotRevampedITD {
         SPECIMEN_DEPO_DOWN_CLIP,
         SPECIMEN_DEPO_UP_CLIP
     }
+
     private CycleState cycleState;
     private boolean allianceSpecificIntakeOnly = false;
 
@@ -140,7 +143,7 @@ public class RobotRevampedITD {
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -162,7 +165,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_LOOSE_CLOSED, DepoClawServo.ClawState.LOOSE_CLOSED);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_LOOSE_CLOSED, DepoClawServo.ClawState.LOOSE_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -173,7 +176,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL, DepoArmServo.ArmState.NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL, DepoArmServo.ArmState.NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -194,9 +197,9 @@ public class RobotRevampedITD {
         servos.add(this.depoTilt);
 
         DepoWristServo depoWrist = null;
-        try{
+        try {
             depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch(Exception e){
+        } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
             numberMissing++;
@@ -249,7 +252,7 @@ public class RobotRevampedITD {
 
         HwSwitch vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -347,7 +350,7 @@ public class RobotRevampedITD {
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -369,7 +372,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_CLOSED);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -380,7 +383,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm",173/255f);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", 173 / 255f);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -391,7 +394,7 @@ public class RobotRevampedITD {
 
         DepoTiltServo depoTilt = null;
         try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", 122/255f);
+            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", 122 / 255f);
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");
@@ -401,9 +404,9 @@ public class RobotRevampedITD {
         servos.add(this.depoTilt);
 
         DepoWristServo depoWrist = null;
-        try{
+        try {
             depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch(Exception e){
+        } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
             numberMissing++;
@@ -456,7 +459,7 @@ public class RobotRevampedITD {
 
         HwSwitch vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -564,7 +567,7 @@ public class RobotRevampedITD {
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -586,7 +589,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_OPEN);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -597,7 +600,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -618,9 +621,9 @@ public class RobotRevampedITD {
         servos.add(this.depoTilt);
 
         DepoWristServo depoWrist = null;
-        try{
+        try {
             depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch(Exception e){
+        } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
             numberMissing++;
@@ -673,7 +676,7 @@ public class RobotRevampedITD {
 
         HwSwitch vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -801,7 +804,7 @@ public class RobotRevampedITD {
 
         HwSwitch vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch",true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");
@@ -876,7 +879,7 @@ public class RobotRevampedITD {
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -886,7 +889,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw",ITDConstants.DEPO_CLAW_OPEN);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_OPEN);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -896,7 +899,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm",ITDConstants.DEPO_ARM_NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -915,9 +918,9 @@ public class RobotRevampedITD {
         servos.add(this.depoTilt);
 
         DepoWristServo depoWrist = null;
-        try{
+        try {
             depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch(Exception e){
+        } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
         }
@@ -948,6 +951,7 @@ public class RobotRevampedITD {
 
     /**
      * set the bulk read mode.  Default to OFF
+     *
      * @param mode bulk read mode
      */
     public void setBulkReadMode(LynxModule.BulkCachingMode mode) {
@@ -959,6 +963,7 @@ public class RobotRevampedITD {
     /**
      * set the bulk read mode to manual.  You must call #clearBulkCache() at the
      * beginning of the loop
+     *
      * @see #clearBulkCache()
      */
     public void setBulkReadManual() {
@@ -995,26 +1000,19 @@ public class RobotRevampedITD {
         prepareForTeleOp();
     }
 
-    public void retract() {}
+    public void retract() {
+    }
 
     public AllianceColor getAllianceColor() {
         return allianceColor;
     }
 
     public boolean isRed() {
-        if (allianceColor == AllianceColor.Red) {
-            return true;
-        }
-
-        return false;
+        return allianceColor == AllianceColor.Red;
     }
 
     public boolean isBlue() {
-        if (allianceColor == AllianceColor.Blue) {
-            return true;
-        }
-
-        return false;
+        return allianceColor == AllianceColor.Blue;
     }
 
     public void setAllianceColor(AllianceColor allianceColor) {
@@ -1109,11 +1107,7 @@ public class RobotRevampedITD {
             return true;
         } else if (detectionColor == ITDColorSensor.DetectionColor.None) {
             return false;
-        } else if ((detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue || allianceColor == AllianceColor.Blue)) {
-            return true;
-        } else {
-            return false;
-        }
+        } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue || allianceColor == AllianceColor.Blue);
     }
 
     public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {

@@ -14,12 +14,12 @@ import revAmped.purepursuit.util.Range;
 public class PinpointGyro extends HwDevice {
     private double startHeading;
     private double currentHeading;
-    private GoBildaPinpointDriver pinpoint;
+    private final GoBildaPinpointDriver pinpoint;
     private RobotRevampedITD.AllianceColor alliance;
 
     public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose, RobotRevampedITD.AllianceColor alliance) {
         super(id);
-        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class,"pinpoint");
+        pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         pinpoint.setOffsets(-78, 2.5);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
@@ -50,7 +50,7 @@ public class PinpointGyro extends HwDevice {
 
     private double findWristPositionBasket(double targetPosition) {
         double currentHeadingNormalized = MathFunctions.normalizeAngle(currentHeading);
-        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2*(targetPosition - currentHeadingNormalized + Math.PI/4)*(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET)/Math.PI;
+        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2 * (targetPosition - currentHeadingNormalized + Math.PI / 4) * (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) / Math.PI;
 
         if (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET >= ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) {
             target = Range.clip(target, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET);
@@ -67,7 +67,7 @@ public class PinpointGyro extends HwDevice {
 
     private double findTargetPosition(boolean basket) {
         if (basket) {
-            return 7*Math.PI/4;
+            return 7 * Math.PI / 4;
         } else {
             return Math.PI;
         }

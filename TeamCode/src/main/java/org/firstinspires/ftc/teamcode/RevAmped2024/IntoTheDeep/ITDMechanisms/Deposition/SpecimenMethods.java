@@ -87,7 +87,7 @@ public class SpecimenMethods {
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
             robot.depoClaw.close();
             depositionArm.specimenIntake();
-        } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER){
+        } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             retractVSlides(true);
         }
 

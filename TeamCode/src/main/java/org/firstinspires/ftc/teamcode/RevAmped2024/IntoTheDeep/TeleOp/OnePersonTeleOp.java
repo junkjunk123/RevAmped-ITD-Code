@@ -44,14 +44,14 @@ public class OnePersonTeleOp extends OpMode {
         robot.initializeServos(this);
         robot.teleopInit();
 
-        intake = new IntakeMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
-        sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
-        specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
+        intake = new IntakeMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        sampleDepoMethods = new SampleDepositionMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        specimenMethods = new SpecimenMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
     }
 
     @Override
     public void loop() {
-        telemetry.addData("AllianceSpecificIntakeOnly",robot.isAllianceSpecificIntakeOnly());
+        telemetry.addData("AllianceSpecificIntakeOnly", robot.isAllianceSpecificIntakeOnly());
 
         robot.update(true);
         gamepad_1.update();

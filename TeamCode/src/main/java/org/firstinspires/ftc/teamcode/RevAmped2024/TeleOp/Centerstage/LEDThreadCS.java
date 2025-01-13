@@ -29,8 +29,8 @@ public class LEDThreadCS implements Runnable {
                 robot.leds[2].off();
             }
 
-            robot.leds[0].draw();
-            robot.leds[2].draw();
+            robot.leds[0].update();
+            robot.leds[2].update();
 
             try {
                 sleep(200);

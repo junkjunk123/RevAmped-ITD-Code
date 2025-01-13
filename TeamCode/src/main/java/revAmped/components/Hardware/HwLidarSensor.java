@@ -7,18 +7,19 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import revAmped.components.MathUtil.LinearEquation;
 
-public class HwLidarSensor extends HwDevice {
+public class HwLidarSensor implements HwDevice {
     protected final DistanceSensor distanceSensor;
     protected Double distance = (double) 0;
     private LinearEquation sensorConversion;
+    private final String id;
 
     public HwLidarSensor(HardwareMap hardwareMap, String id) {
-        super(id);
+        this.id = id;
         distanceSensor = hardwareMap.get(DistanceSensor.class, id);
     }
 
     public HwLidarSensor(HardwareMap hardwareMap, String id, LinearEquation sensorConversion) {
-        super(id);
+        this.id = id;;
         distanceSensor = hardwareMap.get(DistanceSensor.class, id);
         this.sensorConversion = sensorConversion;
     }
@@ -41,6 +42,11 @@ public class HwLidarSensor extends HwDevice {
 
     public void setSensorConversion(LinearEquation sensorConversion) {
         this.sensorConversion = sensorConversion;
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     @Override

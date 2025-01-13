@@ -14,9 +14,9 @@ import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.purepursuit.util.Range;
 
 public class IntakeRetrial {
-    private RobotRevampedITD robot;
-    private DelayManager delays;
-    private Follower follower;
+    private final RobotRevampedITD robot;
+    private final DelayManager delays;
+    private final Follower follower;
     private boolean retrialNeeded = false;
     private boolean up = true;
     private int counter = 1;
@@ -28,7 +28,7 @@ public class IntakeRetrial {
         this.follower = follower;
     }
 
-    private void intakeRetrialTurning (boolean up, float degs) {
+    private void intakeRetrialTurning(boolean up, float degs) {
         Pose currentPose = follower.getPose();
         robot.hslides.runToPosition(robot.hslides.getTargetPosition() - 50);
         PathChain retrial;

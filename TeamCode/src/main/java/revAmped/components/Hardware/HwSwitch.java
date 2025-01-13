@@ -4,15 +4,16 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class HwSwitch extends HwDevice {
+public class HwSwitch implements HwDevice {
     private AnalogInput analog;
     private DigitalChannel digital;
     private final boolean isDigital;
     private final boolean flipped;
     private Boolean isTouch;
+    private final String id;
 
     public HwSwitch(HardwareMap hardwareMap, String switchName, boolean isDigital, boolean flipped) {
-        super(switchName);
+        this.id = switchName;
         this.flipped = flipped;
         this.isDigital = isDigital;
         if (isDigital) {
@@ -25,6 +26,11 @@ public class HwSwitch extends HwDevice {
         else {
             analog = hardwareMap.get(AnalogInput.class, switchName);
         }
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     public void update(){

@@ -17,7 +17,7 @@ public class SubmersibleIntake {
     private final DelayManager delays;
     private final Follower follower;
     private Vector detectionVector;
-    private RobotRevampedITD robot;
+    private final RobotRevampedITD robot;
     private boolean turnLeft = false;
     private boolean avoidTurningIntoOpposingAlliance = false;
     private boolean intake = false;
@@ -26,8 +26,8 @@ public class SubmersibleIntake {
     private boolean transfer = false;
     private boolean stop = false;
     private boolean startIntakeRegardless = false;
-    private ElapsedTime intakeTimer = new ElapsedTime();
-    private ElapsedTime startTimer = new ElapsedTime();
+    private final ElapsedTime intakeTimer = new ElapsedTime();
+    private final ElapsedTime startTimer = new ElapsedTime();
     private boolean blindIntake = false;
 
     public SubmersibleIntake(DelayManager delays, Follower follower, RobotRevampedITD robot) {
@@ -164,8 +164,8 @@ public class SubmersibleIntake {
     public void blindIntake() {
         blindIntake = true;
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-        delays.add(new Delay( 100, () -> {
-            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
+        delays.add(new Delay(100, () -> {
+            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 200, delays, robot.depoClaw);
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
             delays.add(new Delay(400, () -> {
                 robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
@@ -175,7 +175,10 @@ public class SubmersibleIntake {
             intake = true;
             firstTime2 = true;
             intakeTimer.reset();
-            delays.add(new Delay(200, () -> {robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE); intakeTimer.reset();}));
+            delays.add(new Delay(200, () -> {
+                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                intakeTimer.reset();
+            }));
         }));
     }
 

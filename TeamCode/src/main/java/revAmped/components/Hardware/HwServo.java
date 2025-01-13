@@ -6,13 +6,12 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 /**
  * Created by zwang on 2/7/2016.
  */
-public class HwServo
-    extends HwDevice {
-
+public class HwServo implements HwDevice {
     public final ServoImplEx servo;
     private static final float axonMaxSpeed = 2.9f;
     private static final float axonMiniSpeed = 3.03f;
     private static final float axonMicroSpeed = 4.44f;
+    private final String id;
 
     private float initialPosition;
     private float position;
@@ -29,7 +28,7 @@ public class HwServo
                    float initialPosition)
         throws IllegalArgumentException
     {
-        super(id);
+        this.id = id;
         this.initialPosition = initialPosition;
         position = initialPosition;
         this.servo = hardwareMap.get(ServoImplEx.class, id);
@@ -64,5 +63,15 @@ public class HwServo
      */
     public static float millisToPosition(float range, float speed, float currentPos, float targetPos) {
        return range*Math.abs(targetPos - currentPos) / 180f * speed;
+    }
+
+    @Override
+    public String getId() {
+        return id;
+    }
+
+    @Override
+    public void update() {
+
     }
 }

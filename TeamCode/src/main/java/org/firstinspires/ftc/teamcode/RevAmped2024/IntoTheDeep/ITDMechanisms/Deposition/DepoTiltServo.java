@@ -16,6 +16,7 @@ public class DepoTiltServo extends HwServo {
         TRANSFER,
         HIGH_RUNG
     }
+
     private TiltState currentState = TiltState.NEUTRAL;
 
     /**

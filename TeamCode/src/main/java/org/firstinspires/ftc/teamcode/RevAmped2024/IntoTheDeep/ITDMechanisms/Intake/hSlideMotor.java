@@ -21,6 +21,7 @@ public class hSlideMotor extends HwSlide {
         UP,
         DOWN_SLIDES_OUT
     }
+
     private LockState currentState = LockState.DOWN;
 
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, HwServo hslideLock) {
@@ -40,7 +41,9 @@ public class hSlideMotor extends HwSlide {
 
     public void retract(Runnable action) {
         retract(-1, () -> {
-            currentState = LockState.DOWN; action.run();});
+            currentState = LockState.DOWN;
+            action.run();
+        });
     }
 
     public void runToPosition(int position, DelayManager delays, DepoClawServo clawServo) {

@@ -50,30 +50,30 @@ public class vSlideMotor {
     }
 
     public void finetune(int change) {
-        change = change/2;
-        change = 3*change/5;
-        int newPos = (topMotor.getTargetPosition() + bottomMotor.getTargetPosition())/2+change;
+        change = change / 2;
+        change = 3 * change / 5;
+        int newPos = (topMotor.getTargetPosition() + bottomMotor.getTargetPosition()) / 2 + change;
         runToPosition(newPos);
     }
 
     public void retract() {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
-        bottomMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
+        topMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
+        bottomMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
-        bottomMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
+        topMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
+        bottomMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
     }
 
     public int getAveragedPosition() {
-        return (topMotor.getCurrentPosition() + bottomMotor.getCurrentPosition())/2;
+        return (topMotor.getCurrentPosition() + bottomMotor.getCurrentPosition()) / 2;
     }
 
     public int getTargetPosition() {
-        return (topMotor.getTargetPosition() + bottomMotor.getTargetPosition())/2;
+        return (topMotor.getTargetPosition() + bottomMotor.getTargetPosition()) / 2;
     }
 
     public void stop() {
