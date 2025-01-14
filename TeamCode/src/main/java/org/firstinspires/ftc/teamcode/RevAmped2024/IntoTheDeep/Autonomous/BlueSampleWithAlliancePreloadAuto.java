@@ -82,7 +82,7 @@ public class BlueSampleWithAlliancePreloadAuto extends OpMode {
         Constants.setConstants(fConstants, lConstants);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_PRELOAD_SAMPLE_AUTO, RobotRevampedITD.AllianceColor.Blue);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         cameraIntake = new SubmersibleIntake(delays, follower, robot);
 

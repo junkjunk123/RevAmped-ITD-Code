@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigu
 import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 import java.util.Arrays;
@@ -21,8 +22,9 @@ public class TeleOpMecanumDrive {
     public final DcMotorEx leftFront, leftRear, rightRear, rightFront;
     private final List<DcMotorEx> motors;
     public volatile boolean prevVelZero = true;
+    public final PinpointGyro pinpoint;
 
-    public TeleOpMecanumDrive(OpMode op) {
+    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint) {
         HardwareMap hardwareMap = op.hardwareMap;
 
         int numberMissing = 0;
@@ -66,6 +68,8 @@ public class TeleOpMecanumDrive {
             numberMissing++;
         }
         this.leftRear = leftRear;
+
+        this.pinpoint = pinpoint;
 
         motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
 
@@ -121,10 +125,11 @@ public class TeleOpMecanumDrive {
         }
     }
 
-    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower, boolean fieldCentric) {
         double x = gamepad1.left_stick_x;
         double y = gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
+        double robotHeading;
 
         if (Math.abs(y) > DZ || Math.abs(x) > DZ || Math.abs(rx) > DZ) {
             Point movementVector = smoothGamepadAngle(x, y, angleZero);
@@ -145,6 +150,16 @@ public class TeleOpMecanumDrive {
                 rx = 0.5 * Math.tan(rx * 1.12);
             } else {
                 rx = 0;
+            }
+
+            if (fieldCentric) {
+                assert pinpoint != null;
+                robotHeading = pinpoint.getHeading();
+
+                double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
+                double roty = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
+                x = rotx;
+                y = roty;
             }
 
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
@@ -171,8 +186,8 @@ public class TeleOpMecanumDrive {
 
             setPowers(frontLeftPow, backLeftPow, frontRightPow, backRightPow);
             prevVelZero = false;
-        } else if (!prevVelZero) {
-            setPowers(0, 0, 0, 0);
+        } else if (!prevVelZero){
+            setPowers(0,0,0,0);
             prevVelZero = true;
         }
     }

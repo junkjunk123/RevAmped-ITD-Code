@@ -24,32 +24,40 @@ public class DepoTiltServo extends HwServo {
      *
      * @param hardwareMap     HardwareMap to get servos from
      * @param id              name of servo
-     * @param initialPosition starting servo position
      * @throws IllegalArgumentException exception
      */
-    public DepoTiltServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
+    public DepoTiltServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+        super(hardwareMap, id);
     }
 
-    public DepoTiltServo(HardwareMap hardwareMap, String id, float initialPosition, TiltState tiltState) throws IllegalArgumentException {
+    public DepoTiltServo(HardwareMap hardwareMap, String id, TiltState tiltState) throws IllegalArgumentException {
+        super(hardwareMap, id);
+        setCurrentState(tiltState);
+        setInitialPosition(tiltStateToPosition(tiltState));
+    }
+
+    public DepoTiltServo(HardwareMap hardwareMap, String id, TiltState tiltState, float initialPosition) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         currentState = tiltState;
     }
 
+    public float tiltStateToPosition(TiltState currentState) {
+        if (currentState == TiltState.LOW_BASKET || currentState == TiltState.HIGH_BASKET) {
+            return ITDConstants.DEPO_TILT_HIGH_BASKET;
+        } else if (currentState == TiltState.SPECIMEN_INTAKE || currentState == TiltState.GIVE_TO_HUMAN_PLAYER) {
+            return ITDConstants.DEPO_TILT_SPECIMEN_INTAKE;
+        } else if (currentState == TiltState.TRANSFER) {
+            return ITDConstants.DEPO_TILT_TRANSFER;
+        } else if (currentState == TiltState.NEUTRAL) {
+            return ITDConstants.DEPO_TILT_NEUTRAL;
+        } else {
+            return ITDConstants.DEPO_TILT_HIGH_RUNG;
+        }
+    }
+
     public void setCurrentState(TiltState currentState) {
         this.currentState = currentState;
-
-        if (currentState == TiltState.LOW_BASKET || currentState == TiltState.HIGH_BASKET) {
-            setPosition(ITDConstants.DEPO_TILT_HIGH_BASKET);
-        } else if (currentState == TiltState.SPECIMEN_INTAKE || currentState == TiltState.GIVE_TO_HUMAN_PLAYER) {
-            setPosition(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE);
-        } else if (currentState == TiltState.TRANSFER) {
-            setPosition(ITDConstants.DEPO_TILT_TRANSFER);
-        } else if (currentState == TiltState.NEUTRAL) {
-            setPosition(ITDConstants.DEPO_TILT_NEUTRAL);
-        } else if (currentState == TiltState.HIGH_RUNG) {
-            setPosition(ITDConstants.DEPO_TILT_HIGH_RUNG);
-        }
+        setPosition(tiltStateToPosition(currentState));
     }
 
     public void setCurrentState(TiltState currentState, float position) {

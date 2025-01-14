@@ -10,8 +10,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwDevice;
 
-public class ITDWebcam extends HwDevice {
+public class ITDWebcam implements HwDevice {
     public final Limelight3A webcam;
+    private String id;
 
     public enum DetectionTarget {
         Blue,
@@ -23,30 +24,19 @@ public class ITDWebcam extends HwDevice {
     }
 
     private DetectionTarget targetColor;
-    //private LLResultTypes.ColorResult colorResult;
     private Vector detectionVector;
     private LLResult results;
-    /*
-    private final MovingAverage averageDetectionMagnitude;
-    private final MovingAverage averageDetectionAngle;
-
-     */
 
     public ITDWebcam(HardwareMap hardwareMap, String name) {
-        super(name);
+        id = name;
         webcam = hardwareMap.get(Limelight3A.class, name);
         webcam.setPollRateHz(100);
-        //averageDetectionMagnitude = new MovingAverage(5);
-        //averageDetectionAngle = new MovingAverage(5);
-        //colorResult = null;
         results = null;
         detectionVector = new Vector();
     }
 
-    //TODO: MAKE IT LEFTMOST or RIGHTMOST detection so as to not cross into other half of the field
-
     private void detectBlueSamples() {
-        webcam.pipelineSwitch(0); //TODO: Change Pipeline Numbers
+        webcam.pipelineSwitch(0);
         targetColor = DetectionTarget.Blue;
         webcam.start();
     }
@@ -83,9 +73,11 @@ public class ITDWebcam extends HwDevice {
         webcam.pause();
         targetColor = DetectionTarget.NONE;
         detectionVector = new Vector();
-        //colorResult = null;
-        //averageDetectionMagnitude.reset();
-        //averageDetectionAngle.reset();
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     public void update() {
@@ -97,7 +89,6 @@ public class ITDWebcam extends HwDevice {
             results = webcam.getLatestResult();
 
             if (results != null && results.isValid()) {
-                //colorResult = results.getColorResults().get(0);
                 Vector targetVector = new Vector(0, Math.PI);
 
                 for (LLResultTypes.ColorResult cr : results.getColorResults()) {
@@ -115,24 +106,10 @@ public class ITDWebcam extends HwDevice {
                 }
 
                 detectionVector = targetVector;
-
-                /*
-                if ((!averageDetectionMagnitude.sameAsPrevious(detectionVector.getMagnitude()) || !averageDetectionAngle.sameAsPrevious(detectionVector.getTheta())) && detectionVector.getMagnitude() > 0) {
-                    //if (!avoidOtherAllianceCrossover || (left > ))
-                    averageDetectionMagnitude.addData(detectionVector.getMagnitude());
-                    averageDetectionAngle.addData(detectionVector.getTheta());
-                }
-
-                 */
             }
         }
     }
 
-    /*
-    public LLResultTypes.ColorResult getColorResults() {
-        return colorResult;
-    }
-     */
     private double angleNormalizer(double angle) {
         return Math.atan2(Math.sin(angle), Math.cos(angle));
     }
@@ -149,7 +126,6 @@ public class ITDWebcam extends HwDevice {
         if (colorResult != null) {
             double angleX = Math.toRadians(colorResult.getTargetXDegrees());
             double angleY = Math.toRadians(colorResult.getTargetYDegrees());
-            //double horizontalAngle = Math.atan2(Math.sin(angleY), Math.cos(angleX));
             double distance = (ITDConstants.HEIGHT_OF_SAMPLE / 2 - ITDConstants.HEIGHT_ABOVE_GROUND) / Math.tan((angleY - Math.toRadians(Math.abs(ITDConstants.MOUNT_ANGLE))));
 
             return new Vector(distance, angleX);
@@ -159,14 +135,6 @@ public class ITDWebcam extends HwDevice {
     }
 
     public void start(DetectionTarget detectionTarget) {
-        /*
-        averageDetectionMagnitude.reset();
-        averageDetectionMagnitude.setPeriod(period);
-        averageDetectionAngle.reset();
-        averageDetectionAngle.setPeriod(period);
-
-         */
-
         if (detectionTarget == DetectionTarget.Blue) {
             detectBlueSamples();
         } else if (detectionTarget == DetectionTarget.Red) {
@@ -188,6 +156,5 @@ public class ITDWebcam extends HwDevice {
 
     public Vector getDetectionVector() {
         return detectionVector;
-        //return new Vector(averageDetectionMagnitude.getMovingAverageForNum(), averageDetectionAngle.getMovingAverageForNum());
     }
 }

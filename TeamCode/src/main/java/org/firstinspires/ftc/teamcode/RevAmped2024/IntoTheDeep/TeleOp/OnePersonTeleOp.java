@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -33,7 +34,7 @@ public class OnePersonTeleOp extends OpMode {
         gamepad1.reset();
         gamepad2.reset();
         scheduler = new Scheduler();
-        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.TELEOP_TEST, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
 
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -41,9 +42,7 @@ public class OnePersonTeleOp extends OpMode {
 
     @Override
     public void start() {
-        robot.initializeServos(this);
         robot.teleopInit();
-
         intake = new IntakeMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
         specimenMethods = new SpecimenMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
@@ -52,7 +51,6 @@ public class OnePersonTeleOp extends OpMode {
     @Override
     public void loop() {
         telemetry.addData("AllianceSpecificIntakeOnly", robot.isAllianceSpecificIntakeOnly());
-
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
@@ -140,7 +138,7 @@ public class OnePersonTeleOp extends OpMode {
 
         //Transfer/Collapse
         if (gamepad_1.y.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT) {
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideLockServo.LockState.DOWN_SLIDES_OUT) {
                 robot.intake.setPower(-0.3f);
                 intake.transfer();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {

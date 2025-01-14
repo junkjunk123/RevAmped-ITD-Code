@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
+import static com.pedropathing.util.Constants.fConstants;
+import static com.pedropathing.util.Constants.lConstants;
+
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
+import com.pedropathing.util.Constants;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -20,6 +24,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.ITDTeleOp;
@@ -43,7 +48,7 @@ public class RobotRevampedITD {
 
     public IntakeFlipperServo intakeFlipper;
     public TrapdoorServo intakeTrapdoor;
-    public HwServo hslideLock;
+    public hSlideLockServo hslideLock;
 
     public final HwMotor intake;
     public final hSlideMotor hslides;
@@ -64,12 +69,9 @@ public class RobotRevampedITD {
 
     public final ITDColorSensor colorSensor;
 
-    public final HwUltrasonicSensor leftDistanceSensor;
-    public final HwUltrasonicSensor rightDistanceSensor;
-
     public final ITDWebcam limelight;
 
-    public SampleMecanumDrive drive;
+    public TeleOpMecanumDrive drive;
 
     public enum AllianceColor {
         None,
@@ -98,451 +100,38 @@ public class RobotRevampedITD {
     private CycleState cycleState;
     private boolean allianceSpecificIntakeOnly = false;
 
+    public enum OpModeType {
+        TELEOP,
+        SAMPLE_PRELOAD_AUTO,
+        SPECIMEN_AUTO,
+        SPECIMEN_PRELOAD_SAMPLE_AUTO,
+        TELEOP_TEST,
+        AUTO_TEST
+    }
+    private OpModeType currentOpMode = OpModeType.TELEOP_TEST;
+
     public RobotRevampedITD(OpMode op) {
-        this(op, AllianceColor.None, new Pose());
+        this(op, OpModeType.TELEOP_TEST, AllianceColor.None, new Pose());
     }
 
     public RobotRevampedITD(OpMode op, AllianceColor allianceColor) {
-        this(op, allianceColor, new Pose());
+        this(op, OpModeType.TELEOP_TEST, allianceColor, new Pose());
     }
 
-    public RobotRevampedITD(OpMode op, AllianceColor allianceColor, boolean startWithSample) {
+    public RobotRevampedITD(OpMode op, OpModeType currentOpMode, AllianceColor allianceColor) {
+        this(op,currentOpMode,allianceColor,new Pose());
+    }
+
+    public RobotRevampedITD(OpMode op, OpModeType currentOpMode, AllianceColor allianceColor, Pose startPose) {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
+        this.currentOpMode = currentOpMode;
 
         hardwareMap.logDevices();
 
         allHubs = hardwareMap.getAll(LynxModule.class);
-
-        drive = new SampleMecanumDrive(hardwareMap);
-
-        ITDWebcam limelight = null;
-        try {
-            limelight = new ITDWebcam(hardwareMap, "webcam");
-        } catch (Exception e) {
-            RobotLog.e("missing: webcam" + e.getMessage());
-            telemetry.addLine("missing: webcam");
-            numberMissing++;
-        }
-        this.limelight = limelight;
-
-        pinpoint = null;
-
-        IntakeFlipperServo intakeFlipper = null;
-        try {
-            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
-        } catch (Exception e) {
-            RobotLog.e("missing: twobar" + e.getMessage());
-            telemetry.addLine("missing: twobar");
-            numberMissing++;
-        }
-        this.intakeFlipper = intakeFlipper;
-        servos.add(this.intakeFlipper);
-
-        TrapdoorServo intakeTrapdoor = null;
-        try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
-            telemetry.addLine("missing: intakeTrapdoor");
-            numberMissing++;
-        }
-        this.intakeTrapdoor = intakeTrapdoor;
-        servos.add(this.intakeTrapdoor);
-
-        HwServo hslideLock = null;
-        try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-            numberMissing++;
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
-
-        DepoClawServo depoClaw = null;
-        try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_LOOSE_CLOSED, DepoClawServo.ClawState.LOOSE_CLOSED);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoClaw" + e.getMessage());
-            telemetry.addLine("missing: depoClaw");
-            numberMissing++;
-        }
-        this.depoClaw = depoClaw;
-        servos.add(this.depoClaw);
-
-        DepoArmServo depoArm = null;
-        try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL, DepoArmServo.ArmState.NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoArm" + e.getMessage());
-            telemetry.addLine("missing: depoArm");
-            numberMissing++;
-        }
-        this.depoArm = depoArm;
-        servos.add(this.depoArm);
-
-        DepoTiltServo depoTilt = null;
-        try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL, DepoTiltServo.TiltState.NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoTilt" + e.getMessage());
-            telemetry.addLine("missing : depoArm");
-            numberMissing++;
-        }
-        this.depoTilt = depoTilt;
-        servos.add(this.depoTilt);
-
-        DepoWristServo depoWrist = null;
-        try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoWrist" + e.getMessage());
-            telemetry.addLine("missing : depoWrist");
-            numberMissing++;
-        }
-        this.depoWrist = depoWrist;
-        servos.add(this.depoWrist);
-
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
-        HwServo VH_MGN_Right = null;
-        try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN_Right");
-            numberMissing++;
-        }
-
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left, VHSlides.MGNState.NEUTRAL);
-
-        servos.add(VH_MGN_Left);
-        servos.add(VH_MGN_Right);
-
-        HwMotor intake = null;
-        try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: intake" + e.getMessage());
-            telemetry.addLine("missing: intake");
-            numberMissing++;
-        }
-        this.intake = intake;
-
-        ITDColorSensor colorSensor = null;
-        try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
-        } catch (Exception e) {
-            RobotLog.e("missing: colorSensor" + e.getMessage());
-            telemetry.addLine("missing: colorSensor");
-            numberMissing++;
-        }
-        this.colorSensor = colorSensor;
-
-        HwSwitch vSwitch = null;
-        try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: vSwitch" + e.getMessage());
-            telemetry.addLine("missing: vSwitch");
-            numberMissing++;
-        }
-        this.vSwitch = vSwitch;
-
-        HwSwitch hSwitch = null;
-        try {
-            hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true);
-        } catch (Exception e) {
-            RobotLog.e("missing: hSwitch" + e.getMessage());
-            telemetry.addLine("missing: hswitch");
-            numberMissing++;
-        }
-        this.hSwitch = hSwitch;
-
-        hSlideMotor hslides = null;
-        try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-        HwSlide bottomMotor = null;
-        try {
-            bottomMotor = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorBottom");
-            numberMissing++;
-        }
-
-        HwSlide topMotor = null;
-        try {
-            topMotor = new HwSlide(hardwareMap, "vslideMotorTop", DcMotorSimple.Direction.FORWARD, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorTop");
-            numberMissing++;
-        }
-
-        vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
-
-        leftDistanceSensor = null;
-        rightDistanceSensor = null;
-
-        setBulkReadManual();
-
-        if (numberMissing > 0) {
-            telemetry.addData("Missing Devices", numberMissing);
-        }
-        telemetry.update();
-    }
-
-    //AUTO-Specimen Preload
-    public RobotRevampedITD(OpMode opMode, AllianceColor allianceColor, Follower follower) {
-        this.allianceColor = allianceColor;
-        int numberMissing = 0;
-        HardwareMap hardwareMap = opMode.hardwareMap;
-        this.telemetry = opMode.telemetry;
-
-        hardwareMap.logDevices();
-
-        allHubs = hardwareMap.getAll(LynxModule.class);
-
-        drive = new SampleMecanumDrive(hardwareMap);
-
-        ITDWebcam limelight = null;
-        try {
-            limelight = new ITDWebcam(hardwareMap, "webcam");
-        } catch (Exception e) {
-            RobotLog.e("missing: webcam" + e.getMessage());
-            telemetry.addLine("missing: webcam");
-            numberMissing++;
-        }
-        this.limelight = limelight;
-
-        pinpoint = null;
-
-        IntakeFlipperServo intakeFlipper = null;
-        try {
-            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
-        } catch (Exception e) {
-            RobotLog.e("missing: twobar" + e.getMessage());
-            telemetry.addLine("missing: twobar");
-            numberMissing++;
-        }
-        this.intakeFlipper = intakeFlipper;
-        servos.add(this.intakeFlipper);
-
-        TrapdoorServo intakeTrapdoor = null;
-        try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
-            telemetry.addLine("missing: intakeTrapdoor");
-            numberMissing++;
-        }
-        this.intakeTrapdoor = intakeTrapdoor;
-        servos.add(this.intakeTrapdoor);
-
-        HwServo hslideLock = null;
-        try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-            numberMissing++;
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
-
-        DepoClawServo depoClaw = null;
-        try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_CLOSED);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoClaw" + e.getMessage());
-            telemetry.addLine("missing: depoClaw");
-            numberMissing++;
-        }
-        this.depoClaw = depoClaw;
-        servos.add(this.depoClaw);
-
-        DepoArmServo depoArm = null;
-        try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", 173 / 255f);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoArm" + e.getMessage());
-            telemetry.addLine("missing: depoArm");
-            numberMissing++;
-        }
-        this.depoArm = depoArm;
-        servos.add(this.depoArm);
-
-        DepoTiltServo depoTilt = null;
-        try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", 122 / 255f);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoTilt" + e.getMessage());
-            telemetry.addLine("missing : depoArm");
-            numberMissing++;
-        }
-        this.depoTilt = depoTilt;
-        servos.add(this.depoTilt);
-
-        DepoWristServo depoWrist = null;
-        try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoWrist" + e.getMessage());
-            telemetry.addLine("missing : depoWrist");
-            numberMissing++;
-        }
-        this.depoWrist = depoWrist;
-        servos.add(this.depoWrist);
-
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
-        HwServo VH_MGN_Right = null;
-        try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN_Right");
-            numberMissing++;
-        }
-
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
-
-        servos.add(VH_MGN_Left);
-        servos.add(VH_MGN_Right);
-
-        HwMotor intake = null;
-        try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: intake" + e.getMessage());
-            telemetry.addLine("missing: intake");
-            numberMissing++;
-        }
-        this.intake = intake;
-
-        ITDColorSensor colorSensor = null;
-        try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
-        } catch (Exception e) {
-            RobotLog.e("missing: colorSensor" + e.getMessage());
-            telemetry.addLine("missing: colorSensor");
-            numberMissing++;
-        }
-        this.colorSensor = colorSensor;
-
-        HwSwitch vSwitch = null;
-        try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: vSwitch" + e.getMessage());
-            telemetry.addLine("missing: vSwitch");
-            numberMissing++;
-        }
-        this.vSwitch = vSwitch;
-
-        HwSwitch hSwitch = null;
-        try {
-            hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true);
-        } catch (Exception e) {
-            RobotLog.e("missing: hSwitch" + e.getMessage());
-            telemetry.addLine("missing: hswitch");
-            numberMissing++;
-        }
-        this.hSwitch = hSwitch;
-
-        hSlideMotor hslides = null;
-        try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-        HwSlide bottomMotor = null;
-        try {
-            bottomMotor = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorBottom");
-            numberMissing++;
-        }
-
-        HwSlide topMotor = null;
-        try {
-            topMotor = new HwSlide(hardwareMap, "vslideMotorTop", DcMotorSimple.Direction.FORWARD, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorTop");
-            numberMissing++;
-        }
-
-        vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
-
-        leftDistanceSensor = null;
-        rightDistanceSensor = null;
-
-        setBulkReadManual();
-
-        if (numberMissing > 0) {
-            telemetry.addData("Missing Devices", numberMissing);
-        }
-        telemetry.update();
-    }
-
-    public RobotRevampedITD(OpMode op, AllianceColor allianceColor, Pose startPose) {
-        this.allianceColor = allianceColor;
-        int numberMissing = 0;
-        HardwareMap hardwareMap = op.hardwareMap;
-        this.telemetry = op.telemetry;
-
-        hardwareMap.logDevices();
-
-        allHubs = hardwareMap.getAll(LynxModule.class);
-
-        drive = new SampleMecanumDrive(hardwareMap);
-
-        limelight = null;
-
-        /*
-        try {
-            webcam = hardwareMap.get(ITDWebcam.class,"webcam");
-        } catch (Exception e) {
-            RobotLog.e("missing: webcam" + e.getMessage());
-            telemetry.addLine("missing: webcam");
-            numberMissing++;
-        }
-        this.webcam = webcam;
-         */
 
         PinpointGyro pinpoint = null;
         try {
@@ -554,105 +143,26 @@ public class RobotRevampedITD {
         }
         this.pinpoint = pinpoint;
 
-        IntakeFlipperServo intakeFlipper = null;
-        try {
-            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
-        } catch (Exception e) {
-            RobotLog.e("missing: twobar" + e.getMessage());
-            telemetry.addLine("missing: twobar");
-            numberMissing++;
-        }
-        this.intakeFlipper = intakeFlipper;
-        servos.add(this.intakeFlipper);
+        if (isAuto()) {
+            Constants.setConstants(fConstants, lConstants);
 
-        TrapdoorServo intakeTrapdoor = null;
-        try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
-            telemetry.addLine("missing: intakeTrapdoor");
-            numberMissing++;
-        }
-        this.intakeTrapdoor = intakeTrapdoor;
-        servos.add(this.intakeTrapdoor);
+            ITDWebcam limelight = null;
+            try {
+                limelight = new ITDWebcam(hardwareMap, "webcam");
+            } catch (Exception e) {
+                RobotLog.e("missing: webcam" + e.getMessage());
+                telemetry.addLine("missing: webcam");
+                numberMissing++;
+            }
+            this.limelight = limelight;
 
-        HwServo hslideLock = null;
-        try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-            numberMissing++;
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
-
-        DepoClawServo depoClaw = null;
-        try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_OPEN);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoClaw" + e.getMessage());
-            telemetry.addLine("missing: depoClaw");
-            numberMissing++;
-        }
-        this.depoClaw = depoClaw;
-        servos.add(this.depoClaw);
-
-        DepoArmServo depoArm = null;
-        try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoArm" + e.getMessage());
-            telemetry.addLine("missing: depoArm");
-            numberMissing++;
-        }
-        this.depoArm = depoArm;
-        servos.add(this.depoArm);
-
-        DepoTiltServo depoTilt = null;
-        try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoTilt" + e.getMessage());
-            telemetry.addLine("missing : depoArm");
-            numberMissing++;
-        }
-        this.depoTilt = depoTilt;
-        servos.add(this.depoTilt);
-
-        DepoWristServo depoWrist = null;
-        try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
-        } catch (Exception e) {
-            RobotLog.e("missing: depoWrist" + e.getMessage());
-            telemetry.addLine("missing : depoWrist");
-            numberMissing++;
-        }
-        this.depoWrist = depoWrist;
-        servos.add(this.depoWrist);
-
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
+            drive = null;
+        } else {
+            limelight = null;
+            drive = new TeleOpMecanumDrive(op, pinpoint);
         }
 
-        HwServo VH_MGN_Right = null;
-        try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN_Right");
-            numberMissing++;
-        }
-
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
-
-        servos.add(VH_MGN_Left);
-        servos.add(VH_MGN_Right);
+        numberMissing = initializeServos(op, numberMissing);
 
         HwMotor intake = null;
         try {
@@ -725,11 +235,6 @@ public class RobotRevampedITD {
 
         vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
 
-        leftDistanceSensor = null;
-        rightDistanceSensor = null;
-
-        drive.addPinpoint(pinpoint);
-
         setBulkReadManual();
 
         if (numberMissing > 0) {
@@ -738,215 +243,152 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public RobotRevampedITD(ITDTeleOp opMode, Pose startPose, AllianceColor allianceColor) {
-        this.allianceColor = allianceColor;
-        int numberMissing = 0;
-        HardwareMap hardwareMap = opMode.hardwareMap;
-        this.telemetry = opMode.telemetry;
-
-        hardwareMap.logDevices();
-
-        allHubs = hardwareMap.getAll(LynxModule.class);
-
-        drive = new SampleMecanumDrive(hardwareMap);
-
-        intakeFlipper = null;
-        intakeTrapdoor = null;
-        hslideLock = null;
-        VHSlide = null;
-        depoClaw = null;
-        depoWrist = null;
-        depoArm = null;
-        depoTilt = null;
-        leftDistanceSensor = null;
-        rightDistanceSensor = null;
-        limelight = null;
-
-        PinpointGyro pinpoint = null;
-        try {
-            pinpoint = new PinpointGyro(hardwareMap, "pinpoint", startPose, allianceColor);
-        } catch (Exception e) {
-            RobotLog.e("missing: pinpoint" + e.getMessage());
-            telemetry.addLine("missing: pinpoint");
-            numberMissing++;
-        }
-        this.pinpoint = pinpoint;
-
-        HwServo hslideLock = null;
-        try {
-            hslideLock = new HwServo(hardwareMap, "intakeLock", ITDConstants.HSLIDE_LOCK_DOWN);
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
-
-        HwMotor intake = null;
-        try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
-        } catch (Exception e) {
-            RobotLog.e("missing: intake" + e.getMessage());
-            telemetry.addLine("missing: intake");
-            numberMissing++;
-        }
-        this.intake = intake;
-
-        ITDColorSensor colorSensor = null;
-        try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
-        } catch (Exception e) {
-            RobotLog.e("missing: colorSensor" + e.getMessage());
-            telemetry.addLine("missing: colorSensor");
-            numberMissing++;
-        }
-        this.colorSensor = colorSensor;
-
-        HwSwitch vSwitch = null;
-        try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: vSwitch" + e.getMessage());
-            telemetry.addLine("missing: vSwitch");
-            numberMissing++;
-        }
-        this.vSwitch = vSwitch;
-
-        HwSwitch hSwitch = null;
-        try {
-            hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true);
-        } catch (Exception e) {
-            RobotLog.e("missing: hSwitch" + e.getMessage());
-            telemetry.addLine("missing: hswitch");
-            numberMissing++;
-        }
-        this.hSwitch = hSwitch;
-
-        hSlideMotor hslides = null;
-        try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
-        HwSlide bottomMotor = null;
-        try {
-            bottomMotor = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorBottom");
-            numberMissing++;
-        }
-
-        HwSlide topMotor = null;
-        try {
-            topMotor = new HwSlide(hardwareMap, "vslideMotorTop", DcMotorSimple.Direction.FORWARD, vSwitch);
-        } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorTop");
-            numberMissing++;
-        }
-
-        vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
-
-        drive.addPinpoint(pinpoint);
-
-        setBulkReadManual();
-
-        if (numberMissing > 0) {
-            telemetry.addData("Missing Devices", numberMissing);
-        }
-        telemetry.update();
+    public boolean isAuto() {
+        return currentOpMode == OpModeType.SAMPLE_PRELOAD_AUTO || currentOpMode == OpModeType.SPECIMEN_AUTO || currentOpMode == OpModeType.SPECIMEN_PRELOAD_SAMPLE_AUTO || currentOpMode == OpModeType.AUTO_TEST;
     }
 
-    public void initializeServos(OpMode op) {
+    public boolean isTest() {
+        return currentOpMode == OpModeType.TELEOP_TEST || currentOpMode == OpModeType.AUTO_TEST;
+    }
+
+    public void teleopInit() {
+        hslides.hslideInit();
+        vslides.vslideInit();
+
+        if (!isTest()) {
+            intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            intakeTrapdoor.close();
+            depoClaw.close();
+            depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+            depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        }
+    }
+
+    public int initializeServos(OpMode op, int numberMissing) {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
 
+        hSlideLockServo hslideLock = null;
+        try {
+            hslideLock = new hSlideLockServo(hardwareMap, "intakeLock");
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeLock" + e.getMessage());
+            telemetry.addLine("missing: intakeLock");
+            numberMissing++;
+        }
+        this.hslideLock = hslideLock;
+        servos.add(this.hslideLock);
+
         IntakeFlipperServo intakeFlipper = null;
         try {
-            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper", ITDConstants.INTAKE_FLIPPER_UP);
+            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper");
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
+            numberMissing++;
         }
         this.intakeFlipper = intakeFlipper;
         servos.add(this.intakeFlipper);
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor", ITDConstants.INTAKE_TRAPDOOR_CLOSED);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor");
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
+            numberMissing++;
         }
         this.intakeTrapdoor = intakeTrapdoor;
         servos.add(this.intakeTrapdoor);
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", ITDConstants.DEPO_CLAW_OPEN);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw");
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
+            numberMissing++;
         }
         this.depoClaw = depoClaw;
         servos.add(this.depoClaw);
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", ITDConstants.DEPO_ARM_NEUTRAL);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm");
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
+            numberMissing++;
         }
         this.depoArm = depoArm;
         servos.add(this.depoArm);
 
         DepoTiltServo depoTilt = null;
         try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt", ITDConstants.DEPO_TILT_NEUTRAL);
+            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt");
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");
+            numberMissing++;
         }
         this.depoTilt = depoTilt;
         servos.add(this.depoTilt);
 
         DepoWristServo depoWrist = null;
         try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", ITDConstants.DEPO_WRIST_TRANSFER, this.pinpoint);
+            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", this.pinpoint);
         } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
+            numberMissing++;
         }
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
         HwServo VH_MGN_Left = null;
         try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
+            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left");
         } catch (Exception e) {
             RobotLog.e("missing: VHSlide" + e.getMessage());
             telemetry.addLine("missing : VHSlide");
+            numberMissing++;
         }
 
         HwServo VH_MGN_Right = null;
         try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
+            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right");
         } catch (Exception e) {
             RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
             telemetry.addLine("missing : VH_MGN_Right");
+            numberMissing++;
         }
 
         VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
 
         servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
+
+        if (!(currentOpMode == OpModeType.TELEOP)) {
+            hslideLock.close();
+            intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            intakeTrapdoor.close();
+            depoClaw.close();
+
+            if (!isTest()) {
+                depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL, ITDConstants.DEPO_ARM_AUTO_START);
+                depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL, ITDConstants.DEPO_TILT_AUTO_START);
+            } else {
+                depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+                depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+            }
+
+            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        }
+
+         return numberMissing;
     }
 
     /**
@@ -1018,11 +460,6 @@ public class RobotRevampedITD {
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
         pinpoint.setAlliance(allianceColor);
-    }
-
-    public void teleopInit() {
-        hslides.hslideInit();
-        vslides.vslideInit();
     }
 
     public void update() {

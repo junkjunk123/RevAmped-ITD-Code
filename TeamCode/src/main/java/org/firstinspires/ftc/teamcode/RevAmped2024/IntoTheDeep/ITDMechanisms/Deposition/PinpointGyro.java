@@ -11,14 +11,15 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.Hardware.HwDevice;
 import revAmped.purepursuit.util.Range;
 
-public class PinpointGyro extends HwDevice {
+public class PinpointGyro implements HwDevice {
+    private String id;
     private double startHeading;
     private double currentHeading;
     private final GoBildaPinpointDriver pinpoint;
     private RobotRevampedITD.AllianceColor alliance;
 
     public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose, RobotRevampedITD.AllianceColor alliance) {
-        super(id);
+        this.id = id;
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         pinpoint.setOffsets(-78, 2.5);
@@ -28,6 +29,11 @@ public class PinpointGyro extends HwDevice {
 
         startHeading = startPose.getHeading();
         currentHeading = startHeading;
+    }
+
+    @Override
+    public String getId() {
+        return id;
     }
 
     @Override

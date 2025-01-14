@@ -24,31 +24,39 @@ public class DepoArmServo extends HwServo {
      *
      * @param hardwareMap     HardwareMap to get servos from
      * @param id              name of servo
-     * @param initialPosition starting servo position
      * @throws IllegalArgumentException exception
      */
-    public DepoArmServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
+    public DepoArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+        super(hardwareMap, id);
     }
 
-    public DepoArmServo(HardwareMap hardwareMap, String id, float initialPosition, ArmState armState) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState) throws IllegalArgumentException {
+        super(hardwareMap, id);
+        setCurrentState(armState);
+        setInitialPosition(armStateToPosition(armState));
+    }
+
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         currentState = armState;
     }
 
     public void setCurrentState(ArmState currentState) {
         this.currentState = currentState;
+        setPosition(armStateToPosition(currentState));
+    }
 
+    public float armStateToPosition(ArmState currentState) {
         if (currentState == ArmState.LOW_BASKET || currentState == ArmState.HIGH_BASKET) {
-            setPosition(ITDConstants.DEPO_ARM_HIGH_BASKET);
+            return ITDConstants.DEPO_ARM_HIGH_BASKET;
         } else if (currentState == ArmState.SPECIMEN_INTAKE || currentState == ArmState.GIVE_TO_HUMAN_PLAYER) {
-            setPosition(ITDConstants.DEPO_ARM_SPECIMEN_INTAKE);
+            return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
         } else if (currentState == ArmState.TRANSFER) {
-            setPosition(ITDConstants.DEPO_ARM_TRANSFER);
+            return ITDConstants.DEPO_ARM_TRANSFER;
         } else if (currentState == ArmState.NEUTRAL) {
-            setPosition(ITDConstants.DEPO_ARM_NEUTRAL);
-        } else if (currentState == ArmState.HIGH_RUNG) {
-            setPosition(ITDConstants.DEPO_ARM_HIGH_RUNG);
+            return ITDConstants.DEPO_ARM_NEUTRAL;
+        } else {
+            return ITDConstants.DEPO_ARM_HIGH_RUNG;
         }
     }
 

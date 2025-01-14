@@ -16,29 +16,35 @@ public class IntakeFlipperServo extends HwServo {
 
     private IntakeFlipperState currentState = IntakeFlipperState.TRANSFER;
 
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @param initialPosition starting servo position
-     * @throws IllegalArgumentException exception
-     */
-    public IntakeFlipperServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
+    public IntakeFlipperServo(HardwareMap hardwareMap, String id, IntakeFlipperState state) throws IllegalArgumentException {
+        super(hardwareMap, id);
+        setCurrentState(state);
+        setInitialPosition(flipperStateToPosition(state));
+    }
+
+    public IntakeFlipperServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+        super(hardwareMap, id);
+    }
+
+    public IntakeFlipperServo(HardwareMap hardwareMap, String id, IntakeFlipperState state, float position) throws IllegalArgumentException {
+        super(hardwareMap, id, position);
+        this.currentState = state;
     }
 
     public void setCurrentState(IntakeFlipperState state) {
         this.currentState = state;
+        setPosition(flipperStateToPosition(currentState));
+    }
 
+    public float flipperStateToPosition(IntakeFlipperState state) {
         if (state == IntakeFlipperState.TRANSFER) {
-            setPosition(ITDConstants.INTAKE_FLIPPER_UP);
+            return ITDConstants.INTAKE_FLIPPER_UP;
         } else if (state == IntakeFlipperState.INTAKE) {
-            setPosition(ITDConstants.INTAKE_FLIPPER_COLLECT);
+            return ITDConstants.INTAKE_FLIPPER_COLLECT;
         } else if (state == IntakeFlipperState.EDGE_SAMPLES) {
-            setPosition(ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES);
-        } else if (state == IntakeFlipperState.WEBCAM_DETECTION) {
-            setPosition(ITDConstants.AUTO_WEBCAM_FLIPPER_POSITION);
+            return ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES;
+        } else {
+            return ITDConstants.AUTO_WEBCAM_FLIPPER_POSITION;
         }
     }
 

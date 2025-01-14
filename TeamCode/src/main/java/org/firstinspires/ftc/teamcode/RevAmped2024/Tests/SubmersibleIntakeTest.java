@@ -35,7 +35,7 @@ public class SubmersibleIntakeTest extends OpMode {
     @Override
     public void init() {
         Constants.setConstants(fConstants, lConstants);
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, follower);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap);
         follower.setStartingPose(new Pose(0, 0, 0));
         initialMove = follower.pathBuilder()

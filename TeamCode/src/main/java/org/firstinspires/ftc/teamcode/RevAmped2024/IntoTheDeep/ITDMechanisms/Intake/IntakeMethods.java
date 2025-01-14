@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -42,11 +43,11 @@ public class IntakeMethods {
             int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
             robot.depoClaw.open();
 
-            if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
-                robot.hslides.setCurrentState(hSlideMotor.LockState.UP);
+            if (robot.hslideLock.getCurrentState() == LockState.DOWN) {
+                robot.hslideLock.open();
                 delays.add(new Delay(300, () -> {
                     robot.hslides.runToPosition(position1);
-                    delays.add(new Delay(500, () -> robot.hslides.setCurrentState(hSlideMotor.LockState.DOWN_SLIDES_OUT)));
+                    delays.add(new Delay(500, robot.hslideLock::downHslidesOut));
                 }));
             } else {
                 delays.add(new Delay(300, () -> robot.hslides.runToPosition(position1)));
@@ -57,7 +58,7 @@ public class IntakeMethods {
     }
 
     public void transfer() {
-        if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT) {
+        if (robot.hslideLock.getCurrentState() == LockState.DOWN_SLIDES_OUT) {
             depositionArm.transfer();
         }
 
@@ -159,7 +160,7 @@ public class IntakeMethods {
     }
 
     public void manualTransfer(float VHFinetune) {
-        if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
+        if (robot.hslideLock.getCurrentState() == LockState.DOWN) {
             robot.depoClaw.open();
             robot.hslides.stop();
             robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

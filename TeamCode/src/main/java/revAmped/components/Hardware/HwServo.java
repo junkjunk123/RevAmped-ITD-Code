@@ -35,6 +35,13 @@ public class HwServo implements HwDevice {
         this.servo.setPosition(initialPosition);
     }
 
+    public HwServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+        this.id = id;
+        this.servo = hardwareMap.get(ServoImplEx.class, id);
+        initialPosition = (float) servo.getPosition();
+        position = initialPosition;
+    }
+
     public float getPosition() {
         return position;
     }
@@ -73,5 +80,9 @@ public class HwServo implements HwDevice {
     @Override
     public void update() {
 
+    }
+
+    protected void setInitialPosition(float position) {
+        initialPosition = position;
     }
 }

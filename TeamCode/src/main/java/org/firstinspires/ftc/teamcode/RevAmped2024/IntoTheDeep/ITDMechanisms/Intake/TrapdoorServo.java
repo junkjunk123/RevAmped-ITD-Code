@@ -17,13 +17,32 @@ public class TrapdoorServo extends HwServo {
 
     private TrapdoorState currentState = TrapdoorState.CLOSE;
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, float initialPosition) {
-        super(hardwareMap, id, initialPosition);
+    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState) {
+        super(hardwareMap, id);
 
-        if (initialPosition == ITDConstants.INTAKE_TRAPDOOR_CLOSED) {
-            currentState = TrapdoorState.CLOSE;
-        } else if (initialPosition == ITDConstants.INTAKE_TRAPDOOR_OPEN) {
-            currentState = TrapdoorState.OPEN;
+        if (trapdoorState == TrapdoorState.OPEN) {
+            open();
+        } else {
+            close();
+        }
+
+        setInitialPosition(trapdoorStateToPosition(trapdoorState));
+    }
+
+    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, float initialPosition) {
+        super(hardwareMap, id, initialPosition);
+        currentState = trapdoorState;
+    }
+
+    public TrapdoorServo(HardwareMap hardwareMap, String id) {
+        super(hardwareMap, id);
+    }
+
+    public float trapdoorStateToPosition(TrapdoorState state) {
+        if (state == TrapdoorState.OPEN) {
+            return ITDConstants.INTAKE_TRAPDOOR_OPEN;
+        } else {
+            return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
         }
     }
 

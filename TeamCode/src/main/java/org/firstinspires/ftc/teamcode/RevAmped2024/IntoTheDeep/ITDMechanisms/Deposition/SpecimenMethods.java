@@ -112,7 +112,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        robot.depoClaw.setCurrentState(DepoClawServo.ClawState.SUPER_LOOSE_CLOSED);
+        robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);

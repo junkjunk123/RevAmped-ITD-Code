@@ -61,7 +61,7 @@ public class BlueSpecimenAuto extends OpMode {
         Constants.setConstants(fConstants, lConstants);
         follower = new Follower(hardwareMap);
         delays = new DelayManager();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, follower);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_AUTO, RobotRevampedITD.AllianceColor.Blue);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
 
         robot.vslides.resetPosition();
@@ -465,7 +465,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     public void giveToHumanPlayer(Runnable action, PathChain pathChain) {
         follower.followPath(pathChain, true);
-        robot.depoClaw.setCurrentState(DepoClawServo.ClawState.SUPER_LOOSE_CLOSED);
+        robot.depoClaw.superLooseClose();
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
