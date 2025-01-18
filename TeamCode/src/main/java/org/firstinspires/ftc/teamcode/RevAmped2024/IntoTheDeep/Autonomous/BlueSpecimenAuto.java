@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
 import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
+import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
@@ -48,10 +49,11 @@ public class BlueSpecimenAuto extends OpMode {
     private Pose specimenIntakePose = new Pose(11.65,34.5,0);
     private Pose firstSpecimenDepositPose = new Pose(30.5, 70, 0);
     private Pose secondSpecimenDepositPose = new Pose(31,68,0);
-    private Pose thirdSpecimenDepositPose = new Pose(30.5, 66, 0);
+    private Pose thirdSpecimenDepositPose = new Pose(31, 66, 0);
     private Pose fourthSpecimenDepositPose = new Pose(28.75,64,0);
+    private Pose parkPose = new Pose(15.75,50,Math.toRadians(250));
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
-    private PathChain goBack1, goBack2, goBack3;
+    private PathChain goBack1, goBack2, goBack3, park;
     private ElapsedTime intakeTimer = new ElapsedTime();
 
     @Override
@@ -154,6 +156,13 @@ public class BlueSpecimenAuto extends OpMode {
                 .addPath(new BezierCurve(new Point(specimenIntakePose), new Point(fourthSpecimenDepositPose.getX() - 15, fourthSpecimenDepositPose.getY(), 1), new Point(fourthSpecimenDepositPose)))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(50)
+                .build();
+        park = follower.pathBuilder()
+                .addPath(new BezierLine(new Point(fourthSpecimenDepositPose), new Point(parkPose)))
+                .addPath(new BezierPoint(new Point(parkPose)))
+                .addParametricCallback(0, this::intakeSample)
+                .setConstantHeadingInterpolation(parkPose.getHeading())
+                .setPathEndTimeoutConstraint(0)
                 .build();
     }
 
@@ -342,8 +351,16 @@ public class BlueSpecimenAuto extends OpMode {
                     delays.add(new Delay(300, () -> {
                         robot.depoClaw.open();
                         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
-                        delays.add(new Delay(200, this::collapseFromRungDeposit));
+                        delays.add(new Delay(200, () -> {collapseFromRungDeposit(); nextState(park);}));
                     }));
+                }
+
+                break;
+            case 12:
+                if (firstTime) {
+                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                    robot.intake.setPower(1f);
+                    firstTime = false;
                 }
 
                 break;
@@ -428,7 +445,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     private void rungDeposition() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP-8);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
