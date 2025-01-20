@@ -17,6 +17,12 @@ public class vSlideMotor {
     private int startPos = -1;
     private HwSwitch limitSwitch;
 
+    public enum SlideState {
+        UP,
+        DOWN
+    }
+    private SlideState currentState = SlideState.DOWN;
+
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwSlide bottomMotor = null;
         try {
@@ -47,6 +53,10 @@ public class vSlideMotor {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
         bottomMotor.runToPosition(position);
         topMotor.runToPosition(position);
+
+        if (position != 0) {
+            currentState = SlideState.UP;
+        }
     }
 
     public void finetune(int change) {
@@ -58,14 +68,14 @@ public class vSlideMotor {
 
     public void retract() {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
+        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, () -> {currentState = SlideState.DOWN;});
         bottomMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
-        bottomMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
+        topMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = SlideState.DOWN;});
+        bottomMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
     }
 
     public int getAveragedPosition() {
@@ -96,5 +106,9 @@ public class vSlideMotor {
         if (!limitSwitch.isTouch()) {
             retract();
         }
+    }
+
+    public SlideState getCurrentState() {
+        return currentState;
     }
 }
