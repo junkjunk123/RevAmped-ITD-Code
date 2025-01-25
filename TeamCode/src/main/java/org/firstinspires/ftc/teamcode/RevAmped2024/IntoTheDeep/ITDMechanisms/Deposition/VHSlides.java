@@ -36,22 +36,27 @@ public class VHSlides {
 
     public void setCurrentState(MGNState currentState) {
         this.currentState = currentState;
+        float set = MGNStateToPosition(currentState);
 
+        if (set != -1f) {
+            VH_MGN_LEFT.setPosition(set);
+            VH_MGN_RIGHT.setPosition(set);
+        }
+    }
+
+    public float MGNStateToPosition(MGNState currentState) {
         if (currentState == MGNState.NEUTRAL) {
-            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_NEUTRAL);
-            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_NEUTRAL);
+            return ITDConstants.VH_MGN_RIGHT_NEUTRAL;
         } else if (currentState == MGNState.TRANSFER) {
-            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER);
-            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_TRANSFER);
+            return ITDConstants.VH_MGN_RIGHT_TRANSFER;
         } else if (currentState == MGNState.RUNG_DEPO) {
-            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO);
-            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_SPECIMEN_DEPO);
+            return ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO;
         } else if (currentState == MGNState.SPECIMEN_INTAKE || currentState == MGNState.GIVE_TO_HUMAN_PLAYER) {
-            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_SPECIMEN_INTAKE);
-            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_SPECIMEN_INTAKE);
+            return ITDConstants.VH_MGN_RIGHT_SPECIMEN_INTAKE;
         } else if (currentState == MGNState.BASKET_DEPO) {
-            VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_HIGH_BASKET);
-            VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_HIGH_BASKET);
+            return ITDConstants.VH_MGN_RIGHT_HIGH_BASKET;
+        } else {
+            return -1f;
         }
     }
 
