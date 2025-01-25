@@ -56,12 +56,12 @@ public class BlueSamplePreloadAuto extends OpMode {
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 3.5, BlueSampleAutoCoordinates.firstSampleHeading);
-    private Pose firstSampleDepoPosition = new Pose(13.5, 128, Math.toRadians(-42));
+    private Pose firstSampleDepoPosition = new Pose(14.25, 127.25, Math.toRadians(-42));
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 2, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
-    private Pose thirdSampleIntakePosition = new Pose(22, 131, Math.toRadians(20));
-    private Pose secondSampleDepoPosition = new Pose(15.5, 131, Math.toRadians(-42));
+    private Pose thirdSampleIntakePosition = new Pose(21, 130.5, Math.toRadians(20));
+    private Pose secondSampleDepoPosition = new Pose(16.25, 130.25, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
-    private Pose thirdSampleDepoPose = new Pose(14.5, 130.5, Math.toRadians(-42));
+    private Pose thirdSampleDepoPose = new Pose(15.25, 129.75, Math.toRadians(-42));
     private Pose scorePos = new Pose(14, 128.5, Math.toRadians(-42));
     private Pose finalParkPose = new Pose(58.5, 100, Math.toRadians(270));
     private boolean firstTime = true;
