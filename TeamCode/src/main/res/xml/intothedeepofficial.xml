@@ -9,6 +9,11 @@
 
         <!--This line declares the Expansion Hub. We use RS485 connection, so we declare it with a port.-->
         <LynxModule name="Expansion Hub 2" port="2">
+            <!--
+                Top SPM Expansion Side:
+                    0 - Claw
+                    3 - Arm
+                -->
 
             <!--These are the Expansion Hub's motors. Change the ports and names of your motors.-->
             <goBILDA5202SeriesMotor name="intake" port="0"/>

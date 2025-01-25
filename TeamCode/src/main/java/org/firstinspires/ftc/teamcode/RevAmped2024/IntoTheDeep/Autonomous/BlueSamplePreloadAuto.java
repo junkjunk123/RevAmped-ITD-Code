@@ -123,30 +123,30 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .build();
         firstSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(presetScorePose), new Point(firstSample))))
-                .setLinearHeadingInterpolation(firstSampleDepoPosition.getHeading(), firstSample.getHeading(), 0.75)
+                .setLinearHeadingInterpolation(firstSampleDepoPosition.getHeading(), firstSample.getHeading(), 0.5)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         firstSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(firstSample), new Point(firstSampleDepoPosition))))
-                .setLinearHeadingInterpolation(firstSample.getHeading(), firstSampleDepoPosition.getHeading(),0.75)
+                .setLinearHeadingInterpolation(firstSample.getHeading(), firstSampleDepoPosition.getHeading(),0.5)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         secondSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(firstSampleDepoPosition), new Point(secondSampleIntakePosition))))
-                .setLinearHeadingInterpolation(firstSampleDepoPosition.getHeading(), secondSampleIntakePosition.getHeading(), 0.75)
+                .setLinearHeadingInterpolation(firstSampleDepoPosition.getHeading(), secondSampleIntakePosition.getHeading(), 0.5)
                 .build();
         secondSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(secondSampleIntakePosition), new Point(secondSampleDepoPosition))))
-                .setLinearHeadingInterpolation(secondSampleIntakePosition.getHeading(), secondSampleDepoPosition.getHeading(), 0.75)
+                .setLinearHeadingInterpolation(secondSampleIntakePosition.getHeading(), secondSampleDepoPosition.getHeading(), 0.5)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         thirdSampleIntake = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(secondSampleDepoPosition), new Point(thirdSampleIntakePosition))))
-                .setLinearHeadingInterpolation(secondSampleDepoPosition.getHeading(), thirdSampleIntakePosition.getHeading(), 0.75)
+                .setLinearHeadingInterpolation(secondSampleDepoPosition.getHeading(), thirdSampleIntakePosition.getHeading(), 0.5)
                 .build();
         thirdSampleDepo = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(new Point(thirdSampleIntakePosition), new Point(thirdSampleDepoPose))))
-                .setLinearHeadingInterpolation(thirdSampleIntakePosition.getHeading(), thirdSampleDepoPose.getHeading(), 0.75)
+                .setLinearHeadingInterpolation(thirdSampleIntakePosition.getHeading(), thirdSampleDepoPose.getHeading(), 0.5)
                 .setPathEndTimeoutConstraint(0)
                 .build();
         park = follower.pathBuilder()
