@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import java.util.function.BooleanSupplier;
@@ -26,6 +27,14 @@ public class DepositionArm {
         this.turretServo = turretServo;
         this.delays = delays;
         this.gyro = gyro;
+    }
+
+    public DepositionArm(RobotRevampedITD robot, DelayManager delays) {
+        this(new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret), robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
+    }
+
+    public DepositionArm(GyroHandler gyro, RobotRevampedITD robot, DelayManager delays) {
+        this(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
     public void basketDeposition(BooleanSupplier useWrist) {

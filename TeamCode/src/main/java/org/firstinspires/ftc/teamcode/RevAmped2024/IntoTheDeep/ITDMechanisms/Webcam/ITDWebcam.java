@@ -94,9 +94,9 @@ public class ITDWebcam implements HwDevice {
                 for (LLResultTypes.ColorResult cr : results.getColorResults()) {
                     Vector detectionVector = vectorToTarget(cr);
 
-                    if (Math.abs(angleNormalizer(detectionVector.getTheta())) < Math.abs(angleNormalizer(targetVector.getTheta())) && detectionVector.getMagnitude() > 7 && detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) < 24) {
+                    if (Math.abs(angleNormalizer(detectionVector.getTheta())) < Math.abs(angleNormalizer(targetVector.getTheta())) && detectionVector.getMagnitude() > 7 && detectionVector.getMagnitude() * Math.cos(getNormalizedAngle(detectionVector)) < 24) {
                         if (avoidOtherAllianceCrossover) {
-                            if ((detectionVector.getNormalizedAngle() <= 0 && left) || (detectionVector.getNormalizedAngle() >= 0 && !left)) {
+                            if ((getNormalizedAngle(detectionVector) <= 0 && left) || (getNormalizedAngle(detectionVector) >= 0 && !left)) {
                                 targetVector = detectionVector;
                             }
                         } else {
@@ -156,5 +156,13 @@ public class ITDWebcam implements HwDevice {
 
     public Vector getDetectionVector() {
         return detectionVector;
+    }
+
+    public double getNormalizedVectorAngle() {
+        return getNormalizedAngle(getDetectionVector());
+    }
+
+    private double getNormalizedAngle(Vector vector) {
+        return Math.atan2(Math.sin(vector.getTheta()), Math.cos(vector.getTheta()));
     }
 }

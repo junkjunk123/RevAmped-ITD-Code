@@ -5,6 +5,7 @@ import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.pathgen.Vector;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.purepursuit.util.Range;
@@ -34,6 +35,10 @@ public class GyroHandler {
         this.pinpoint = pinpoint;
         this.wristServo = wristServo;
         this.turretServo = turretServo;
+    }
+
+    public GyroHandler(RobotRevampedITD robot) {
+        this(robot.pinpoint, robot.depoWrist, robot.depoTurret);
     }
 
     private double findTargetHeading() {
@@ -134,8 +139,8 @@ public class GyroHandler {
 
     private void updateBasket(Pose targetPose) {
         Vector turretVector = vectorThroughPoints(new Point(pinpoint.getPose()), new Point(targetPose));
-        turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(turretVector.getTheta(), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT));
-        wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET, angleToServoPos(findAngleToTarget(7*Math.PI/4, pinpoint.getHeading() + turretVector.getTheta()), ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET));
+        turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(getNormalizedAngle(turretVector), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT));
+        wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET, angleToServoPos(findAngleToTarget(7*Math.PI/4, pinpoint.getHeading() + getNormalizedAngle(turretVector)), ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET));
     }
 
     private void updateRung() {
@@ -156,5 +161,9 @@ public class GyroHandler {
         } else if (currentState == GyroState.RUNG_UP) {
             start(GyroState.RUNG_DOWN);
         }
+    }
+
+    private double getNormalizedAngle(Vector vector) {
+        return Math.atan2(Math.sin(vector.getTheta()), Math.cos(vector.getTheta()));
     }
 }

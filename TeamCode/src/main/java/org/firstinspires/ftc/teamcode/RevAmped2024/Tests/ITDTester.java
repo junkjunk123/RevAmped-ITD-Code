@@ -86,8 +86,6 @@ public class ITDTester extends LinearOpMode {
                         ITDConstants.INTAKE_FLIPPER_UP),
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
-                new ServoTestInfo(robot.hslideLock, ITDConstants.HSLIDE_LOCK_UP,
-                        ITDConstants.HSLIDE_LOCK_DOWN),
                 new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
                         ITDConstants.DEPO_CLAW_OPEN),
                 new ServoTestInfo(robot.depoArm, ITDConstants.DEPO_ARM_HIGH_BASKET,
@@ -391,7 +389,6 @@ public class ITDTester extends LinearOpMode {
             robot.update();
             gamepad_1.update();
 
-            robot.hslideLock.setPosition(ITDConstants.HSLIDE_LOCK_UP);
             robot.intakeTrapdoor.open();
 
             if (gamepad_1.left_stick_button.isPress()) {

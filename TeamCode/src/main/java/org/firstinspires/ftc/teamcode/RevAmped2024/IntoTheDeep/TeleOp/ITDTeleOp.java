@@ -6,12 +6,15 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -28,6 +31,8 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private Scheduler scheduler;
+    private DepositionArm depositionArm;
+    private GyroHandler gyro;
 
     @Override
     public void init() {
@@ -45,15 +50,16 @@ public class ITDTeleOp extends OpMode {
     @Override
     public void start() {
         robot.teleopInit();
-        intake = new IntakeMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
-        sampleDepoMethods = new SampleDepositionMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
-        specimenMethods = new SpecimenMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
+        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2);
+        sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
+        specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
     }
 
     @Override
     public void loop() {
         //Update Functions - Called Once at Start of Every Loop3
-
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
@@ -61,6 +67,7 @@ public class ITDTeleOp extends OpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
+        gyro.update();
 
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
@@ -94,7 +101,7 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Transfer
-        if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == LockState.DOWN_SLIDES_OUT)) {
+        if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT)) {
             robot.intake.setPower(-0.3f);
             intake.transfer();
         }
@@ -171,7 +178,7 @@ public class ITDTeleOp extends OpMode {
         //Transfer/Collapse
         if (gamepad_2.y.isPress()) {
             sampleDepoMethods.stopGyro();
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == LockState.DOWN_SLIDES_OUT) {
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
                 robot.intake.setPower(-0.3f);
                 intake.transfer();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
@@ -202,7 +209,7 @@ public class ITDTeleOp extends OpMode {
         //Trapdoor
         if (gamepad_2.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
             sampleDepoMethods.gyroBasketRight();
-        } else if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == LockState.DOWN_SLIDES_OUT && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
+        } else if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
             robot.intakeTrapdoor.open();
             gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
             gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());

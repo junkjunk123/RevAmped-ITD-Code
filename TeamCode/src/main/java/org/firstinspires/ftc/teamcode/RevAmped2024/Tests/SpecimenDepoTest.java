@@ -7,6 +7,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -30,7 +32,8 @@ public class SpecimenDepoTest extends OpMode {
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
         scheduler = new Scheduler();
-        specimenMethods = new SpecimenMethods(robot, scheduler.delays, gamepad_1, gamepad_2);
+        GyroHandler gyro = new GyroHandler(robot);
+        specimenMethods = new SpecimenMethods(new DepositionArm(gyro, robot, scheduler.delays), gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
     }
 
     @Override

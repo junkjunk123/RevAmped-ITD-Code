@@ -38,7 +38,7 @@ public class LimelightTester extends OpMode {
         if (webcam.webcam.getLatestResult() != null && webcam.webcam.getLatestResult().isValid()) {
             telemetry.addData("color results", webcam.webcam.getLatestResult().getColorResults().size());
 
-            currentTheta = Math.toDegrees(webcam.getDetectionVector().getNormalizedAngle());
+            currentTheta = Math.toDegrees(webcam.getNormalizedVectorAngle());
             currentMagnitude = webcam.getDetectionVector().getMagnitude();
 
             distance_average.addData(currentMagnitude);

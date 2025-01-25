@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -23,12 +24,12 @@ public class IntakeMethods {
     private boolean hasSample = false;
     private DepositionArm depositionArm;
 
-    public IntakeMethods(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
+    public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad_1 = gamepad_1;
         this.gamepad_2 = gamepad_2;
-        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        this.depositionArm = depositionArm;
     }
 
     public IntakeMethods(RobotRevampedITD robot, DelayManager delays) {
@@ -40,25 +41,14 @@ public class IntakeMethods {
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
-            int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-            robot.depoClaw.open();
-
-            if (robot.hslideLock.getCurrentState() == LockState.DOWN) {
-                robot.hslideLock.open();
-                delays.add(new Delay(300, () -> {
-                    robot.hslides.runToPosition(position1);
-                    delays.add(new Delay(500, robot.hslideLock::downHslidesOut));
-                }));
-            } else {
-                delays.add(new Delay(300, () -> robot.hslides.runToPosition(position1)));
-            }
-        } else {
             robot.hslides.runToPosition(position, delays);
+        } else {
+            robot.hslides.runToPosition(position);
         }
     }
 
     public void transfer() {
-        if (robot.hslideLock.getCurrentState() == LockState.DOWN_SLIDES_OUT) {
+        if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
             depositionArm.transfer();
         }
 
@@ -160,7 +150,7 @@ public class IntakeMethods {
     }
 
     public void manualTransfer(float VHFinetune) {
-        if (robot.hslideLock.getCurrentState() == LockState.DOWN) {
+        if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
             robot.depoClaw.open();
             robot.hslides.stop();
             robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

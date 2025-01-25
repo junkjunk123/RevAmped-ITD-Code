@@ -50,13 +50,13 @@ public class SubmersibleIntake {
             startIntakeRegardless = true;
             if (avoidTurningIntoOpposingAlliance) {
                 if (turnLeft) {
-                    delays.add(new Delay(() -> robot.limelight.getDetectionVector().getMagnitude() >= 5 && robot.limelight.getDetectionVector().getNormalizedAngle() <= 0, () -> {
+                    delays.add(new Delay(() -> robot.limelight.getDetectionVector().getMagnitude() >= 5 && getNormalizedAngle(robot.limelight.getDetectionVector()) <= 0, () -> {
                         detectionVector = robot.limelight.getDetectionVector();
                         robot.limelight.pause();
                         delays.add(new Delay(200, this::intakeSample));
                     }));
                 } else {
-                    delays.add(new Delay(() -> robot.limelight.getDetectionVector().getMagnitude() >= 5 && robot.limelight.getDetectionVector().getNormalizedAngle() >= 0, () -> {
+                    delays.add(new Delay(() -> robot.limelight.getDetectionVector().getMagnitude() >= 5 && getNormalizedAngle(robot.limelight.getDetectionVector()) >= 0, () -> {
                         detectionVector = robot.limelight.getDetectionVector();
                         robot.limelight.pause();
                         delays.add(new Delay(200, this::intakeSample));
@@ -83,7 +83,7 @@ public class SubmersibleIntake {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
             startIntakeRegardless = false;
             delays.add(new Delay(400, () -> {
-                robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(detectionVector.getNormalizedAngle()) - 3, delays, robot.depoClaw);
+                robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(getNormalizedAngle(detectionVector)) - 3, delays);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                 delays.add(new Delay(400, () -> {
                     robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
@@ -165,7 +165,7 @@ public class SubmersibleIntake {
         blindIntake = true;
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         delays.add(new Delay(100, () -> {
-            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 200, delays, robot.depoClaw);
+            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 200, delays);
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
             delays.add(new Delay(400, () -> {
                 robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
@@ -221,5 +221,13 @@ public class SubmersibleIntake {
 
     public boolean isBlindIntake() {
         return blindIntake;
+    }
+
+    private double getNormalizedAngle(Vector vector) {
+        return Math.atan2(Math.sin(vector.getTheta()), Math.cos(vector.getTheta()));
+    }
+
+    public double getNormalizedAngleDetectionVector() {
+        return getNormalizedAngle(detectionVector);
     }
 }

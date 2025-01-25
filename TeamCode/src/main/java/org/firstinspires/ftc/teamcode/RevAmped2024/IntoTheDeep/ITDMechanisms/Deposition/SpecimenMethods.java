@@ -16,13 +16,13 @@ public class SpecimenMethods {
     private final ITDRevAmpedGamepad gamepad2;
     private final GyroHandler gyro;
 
-    public SpecimenMethods(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
+    public SpecimenMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
-        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
+        this.gyro = gyro;
+        this.depositionArm = depositionArm;
     }
 
     public void specimenRungDepo(boolean useVHSlides) {

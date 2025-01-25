@@ -48,7 +48,6 @@ public class RobotRevampedITD {
 
     public IntakeFlipperServo intakeFlipper;
     public TrapdoorServo intakeTrapdoor;
-    public hSlideLockServo hslideLock;
 
     public final HwMotor intake;
     public final hSlideMotor hslides;
@@ -207,7 +206,7 @@ public class RobotRevampedITD {
 
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.hslideLock);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.depoClaw);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -269,17 +268,6 @@ public class RobotRevampedITD {
     public int initializeServos(OpMode op, int numberMissing) {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
-
-        hSlideLockServo hslideLock = null;
-        try {
-            hslideLock = new hSlideLockServo(hardwareMap, "intakeLock");
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeLock" + e.getMessage());
-            telemetry.addLine("missing: intakeLock");
-            numberMissing++;
-        }
-        this.hslideLock = hslideLock;
-        servos.add(this.hslideLock);
 
         IntakeFlipperServo intakeFlipper = null;
         try {
@@ -371,7 +359,6 @@ public class RobotRevampedITD {
         servos.add(VH_MGN_Right);
 
         if (!(currentOpMode == OpModeType.TELEOP)) {
-            hslideLock.close();
             intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
             intakeTrapdoor.close();
             depoClaw.close();

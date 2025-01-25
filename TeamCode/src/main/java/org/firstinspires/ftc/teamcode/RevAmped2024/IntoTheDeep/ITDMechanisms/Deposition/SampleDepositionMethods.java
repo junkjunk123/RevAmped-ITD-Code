@@ -16,11 +16,11 @@ public class SampleDepositionMethods {
     private final DepositionArm depositionArm;
     private final GyroHandler gyro;
 
-    public SampleDepositionMethods(RobotRevampedITD robot, DelayManager delays) {
+    public SampleDepositionMethods(GyroHandler gyro, DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
         this.delays = delays;
-        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
+        this.gyro = gyro;
+        this.depositionArm = depositionArm;
     }
 
     public enum WristPosition {
@@ -30,13 +30,13 @@ public class SampleDepositionMethods {
         REST
     }
 
-    public SampleDepositionMethods(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
+    public SampleDepositionMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         this.delays = delays;
         this.robot = robot;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
-        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
+        this.gyro = gyro;
+        this.depositionArm = depositionArm;
     }
 
     public void highBasketDepo() {

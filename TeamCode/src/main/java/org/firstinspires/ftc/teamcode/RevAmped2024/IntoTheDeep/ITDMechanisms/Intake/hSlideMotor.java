@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -17,84 +18,65 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import java.util.concurrent.locks.Lock;
 
 public class hSlideMotor extends HwSlide {
-    private final hSlideLockServo hslideLock;
+    private final DepoClawServo claw;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, hSlideLockServo hslideLock) {
+    public enum HslideState {
+        OUT,
+        IN
+    }
+    private HslideState currentState = HslideState.IN;
+
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DepoClawServo claw) {
         super(hardwareMap, id, direction, limitSwitch);
-        this.hslideLock = hslideLock;
+        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        this.claw = claw;
     }
 
     public void retract() {
+        currentState = HslideState.IN;
         retract(() -> {
             if (getCurrentPosition() < 25) {
                 return -0.8f;
             } else {
                 return -1f;
             }
-        }, hslideLock::close);
-    }
-
-    public void retract(Runnable action) {
-        retract(-1, () -> {
-            hslideLock.close();
-            action.run();
         });
     }
 
-    public void runToPosition(int position, DelayManager delays, DepoClawServo clawServo) {
-        int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-        double delay = 0;
-        boolean waitForLock = false;
-
-        if (hslideLock.getCurrentState() == LockState.DOWN) {
-            delay = 100;
-            waitForLock = true;
-        }
-
-        if (clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-            delay = 150;
-            clawServo.open();
-        }
-
-        if (waitForLock) {
-            hslideLock.open();
-            delays.add(new Delay(delay, () -> {
-                runToPosition(position1);
-                delays.add(new Delay(500, hslideLock::downHslidesOut));
-            }));
-        } else {
-            delays.add(new Delay(delay, () -> {
-                runToPosition(position1);
-            }));
-        }
+    public void retract(Runnable action) {
+        currentState = HslideState.IN;
+        retract(-1, action);
     }
 
     public void runToPosition(int position, DelayManager delays) {
-        int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+        double delay = 0;
 
-        if (hslideLock.getCurrentState() == LockState.DOWN) {
-            delays.add(new Delay(100, () -> {
-                hslideLock.open();
-                runToPosition(position1);
-                delays.add(new Delay(500, hslideLock::downHslidesOut));
-            }));
-        } else {
-            runToPosition(position1);
+        if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
+            delay = 150;
+            claw.open();
         }
+
+        delays.add(new Delay(delay, () -> runToPosition(position)));
+    }
+
+    public void runToPosition(int position) {
+        currentState = HslideState.OUT;
+        int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+        super.runToPosition(position1);
     }
 
     public void hslideInit() {
         if (!limitSwitch.isTouch()) {
-            retract(hslideLock::close);
+            retract();
         }
     }
 
-    public void runToInches(double inches, DelayManager delays, DepoClawServo clawServo) {
+    public void runToInches(double inches, DelayManager delays) {
         int ticks = (int) (inches * ITDConstants.TICKS_PER_INCH);
-        runToPosition(ticks, delays, clawServo);
+        runToPosition(ticks, delays);
     }
 
-    public LockState getCurrentState() {
-        return hslideLock.getCurrentState();
+    public HslideState getCurrentState() {
+        return currentState;
     }
 }

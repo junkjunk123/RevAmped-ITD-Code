@@ -60,7 +60,7 @@ public class SubmersibleIntakeTest extends OpMode {
         autonomousPathUpdater();
 
         telemetry.addData("distance",intake.getDetectionVector().getMagnitude());
-        telemetry.addData("theta",intake.getDetectionVector().getNormalizedAngle());
+        telemetry.addData("theta",intake.getNormalizedAngleDetectionVector());
         telemetry.addData("follower",follower.isBusy());
         telemetry.addData("powerlf",robot.drive.leftFront.getPower());
         telemetry.addData("powerlr",robot.drive.leftRear.getPower());
