@@ -72,7 +72,7 @@ public class DepoWristServo extends HwServo {
             return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_RUNG;
         } else if (currentState == WristState.LEFT_RUNG) {
             return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_RUNG;
-        } else if (currentState == WristState.TRANSFER) {
+        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_SPECIMEN_INTAKE) {
             return ITDConstants.DEPO_WRIST_TRANSFER;
         } else if (currentState == WristState.BASKET) {
             return ITDConstants.DEPO_WRIST_BASKET;
