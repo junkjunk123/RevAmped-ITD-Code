@@ -20,7 +20,8 @@ public class GyroHandler {
     private static Pose BASKET_LEFT_POSE = new Pose(4.25,136, Math.toRadians(-45));
 
     public enum GyroState {
-        RUNG,
+        RUNG_DOWN,
+        RUNG_UP,
         BASKET_MIDDLE,
         BASKET_RIGHT, // the one we want to use when heading is at 0 radians
         BASKET_LEFT, // the one we want to use when heading is at 3*PI/4 radians
@@ -36,7 +37,7 @@ public class GyroHandler {
     }
 
     private double findTargetHeading() {
-        if (currentState == GyroState.RUNG) {
+        if (currentState == GyroState.RUNG_DOWN) {
             return Math.PI;
         } else {
             return 0;
@@ -48,17 +49,40 @@ public class GyroHandler {
     }
 
     public void start(GyroState gyroState) {
+        start(gyroState, true, true);
+    }
+
+    public void start(GyroState gyroState, boolean setWristState, boolean setTurretState) {
         currentState = gyroState;
 
-        if (gyroState == GyroState.RUNG) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_RUNG);
-            wristServo.setCurrentState(DepoWristServo.WristState.GYRO_RUNG_DOWN);
+        if (gyroState == GyroState.RUNG_DOWN) {
+            if (setTurretState) {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_RUNG);
+            }
+            if (setWristState) {
+                wristServo.setCurrentState(DepoWristServo.WristState.GYRO_RUNG_DOWN);
+            }
         } else if (gyroState == GyroState.BASKET_LEFT || gyroState == GyroState.BASKET_RIGHT || gyroState == GyroState.BASKET_MIDDLE) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET);
-            wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET);
+            if (setTurretState) {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET);
+            }
+            if (setWristState) {
+                wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET);
+            }
         } else if (gyroState == GyroState.SPECIMEN_INTAKE) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE);
-            wristServo.setCurrentState(DepoWristServo.WristState.GYRO_SPECIMEN_INTAKE);
+            if (setTurretState) {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE);
+            }
+            if (setWristState) {
+                wristServo.setCurrentState(DepoWristServo.WristState.GYRO_SPECIMEN_INTAKE);
+            }
+        } else if (gyroState == GyroState.RUNG_UP) {
+            if (setTurretState) {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_RUNG);
+            }
+            if (setWristState) {
+                wristServo.setCurrentState(DepoWristServo.WristState.GYRO_RUNG_UP);
+            }
         }
     }
 
@@ -77,7 +101,7 @@ public class GyroHandler {
                 updateBasket(BASKET_LEFT_POSE);
             } else if (currentState == GyroState.BASKET_RIGHT) {
                 updateBasket(BASKET_RIGHT_POSE);
-            } else if (currentState == GyroState.RUNG) {
+            } else if (currentState == GyroState.RUNG_DOWN || currentState == GyroState.RUNG_UP) {
                 updateRung();
             } else if (currentState == GyroState.SPECIMEN_INTAKE) {
                 updateSpecimenIntake();
@@ -124,5 +148,13 @@ public class GyroHandler {
 
     public GyroState getCurrentState() {
         return currentState;
+    }
+
+    public void toggleUpAndDownRung() {
+        if (currentState == GyroState.RUNG_DOWN) {
+            start(GyroState.RUNG_UP);
+        } else if (currentState == GyroState.RUNG_UP) {
+            start(GyroState.RUNG_DOWN);
+        }
     }
 }

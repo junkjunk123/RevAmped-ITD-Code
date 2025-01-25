@@ -31,15 +31,8 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
             robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-            delays.add(new Delay(200, () -> {
-                if (useVHSlides) {
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-                }
-            }));
+            depositionArm.specimenDepositDownClip(useVHSlides);
         }
     }
 
@@ -54,13 +47,13 @@ public class SpecimenMethods {
     public void downClipToUpClip() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG + 50);
-        depositionArm.specimenDeposit();
+        depositionArm.specimenDepositUpClip();
     }
 
     public void upClipToDownClip() {
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
+        depositionArm.specimenDepositDownClip(false);
     }
 
     public void specimenIntake() {
@@ -104,7 +97,9 @@ public class SpecimenMethods {
     }
 
     public void retractVSlides(boolean transfer) {
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        if (transfer) {
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        }
         robot.vslides.retract();
     }
 

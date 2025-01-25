@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
 import java.util.function.BooleanSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -36,12 +38,21 @@ public class DepositionArm {
         delays.add(new Delay(useWrist, () -> gyro.start(GyroHandler.GyroState.BASKET_MIDDLE)));
     }
 
-    public void specimenDeposit() {
+    public void specimenDepositUpClip() {
         gyro.stop();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
-        delays.add(new Delay(500, () -> gyro.start(GyroHandler.GyroState.RUNG)));
+        delays.add(new Delay(500, () -> gyro.start(GyroHandler.GyroState.RUNG_UP)));
+    }
+
+    public void specimenDepositDownClip(boolean useVHslides) {
+        gyro.start(GyroHandler.GyroState.RUNG_DOWN);
+        armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
+        if (useVHslides) {
+            delays.add(new Delay(200, () -> VHServos.setCurrentState(VHSlides.MGNState.RUNG_DEPO)));
+        }
     }
 
     public void specimenIntake() {

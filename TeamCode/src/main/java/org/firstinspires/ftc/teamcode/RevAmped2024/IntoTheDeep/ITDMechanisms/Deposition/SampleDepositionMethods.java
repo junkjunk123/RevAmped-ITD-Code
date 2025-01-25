@@ -133,7 +133,7 @@ public class SampleDepositionMethods {
     }
 
     public void gyroToggle() {
-        if (gyro.getCurrentState() == GyroHandler.GyroState.RUNG) {
+        if (gyro.getCurrentState() == GyroHandler.GyroState.RUNG_DOWN) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         } else if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET_MIDDLE || gyro.getCurrentState() == GyroHandler.GyroState.BASKET_RIGHT || gyro.getCurrentState() == GyroHandler.GyroState.BASKET_LEFT) {
@@ -145,7 +145,7 @@ public class SampleDepositionMethods {
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.BASKET) {
             gyro.start(GyroHandler.GyroState.BASKET_MIDDLE);
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.HIGH_RUNG) {
-            gyro.start(GyroHandler.GyroState.RUNG);
+            gyro.start(GyroHandler.GyroState.RUNG_DOWN);
         } else if (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.SPECIMEN_INTAKE) {
             gyro.start(GyroHandler.GyroState.SPECIMEN_INTAKE);
         }
