@@ -68,7 +68,7 @@ public class vSlideMotor {
 
     public void retract() {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, () -> {currentState = SlideState.DOWN;});
+        topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, () -> currentState = SlideState.DOWN);
         bottomMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
     }
 

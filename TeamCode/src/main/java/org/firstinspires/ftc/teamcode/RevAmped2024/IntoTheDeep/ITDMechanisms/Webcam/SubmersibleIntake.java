@@ -30,6 +30,8 @@ public class SubmersibleIntake {
     private ElapsedTime intakeTimer = new ElapsedTime();
     private ElapsedTime startTimer = new ElapsedTime();
     private boolean blindIntake = false;
+    private boolean restart = false;
+    private boolean firstTime3 = false;
 
     public SubmersibleIntake(DelayManager delays, Follower follower, RobotRevampedITD robot) {
         this.delays = delays;
@@ -40,6 +42,8 @@ public class SubmersibleIntake {
 
     public void start(ITDWebcam.DetectionTarget detectionTarget, boolean avoidTurningIntoOpposingAlliance, boolean turnLeft) {
         blindIntake = false;
+        firstTime3 = false;
+        restart = false;
         detectionVector = new Vector();
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.WEBCAM_DETECTION);
         delays.add(new Delay(200, () -> {
@@ -78,6 +82,7 @@ public class SubmersibleIntake {
     public void start(ITDWebcam.DetectionTarget detectionTarget) {
         start(detectionTarget, false, false);
     }
+
 
     private void intakeSample() {
         if (ITDConstants.TICKS_PER_INCH > 0) {
@@ -131,23 +136,34 @@ public class SubmersibleIntake {
                         robot.intake.setPower(1f);
                     }
 
-                    if (intakeTimer.milliseconds() > 1500 && firstTime2) {
-                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                    if (robot.hslides.getTargetPosition() == ITDConstants.HSLIDES_MAX && firstTime2) {
                         firstTime2 = false;
-                        delays.add(new Delay(500, () -> {
-                            if (!stop) {
-                                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                                intakeTimer.reset();
-                                firstTime2 = true;
+                        delays.add(new Delay(400, () -> {
+                            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                            if (firstTime3) {
+                                delays.add(new Delay(400, () -> {
+                                    if (!stop) {
+                                        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                                        intakeTimer.reset();
+                                        firstTime2 = true;
+                                    }
+
+
+                                }));
+                                firstTime3 = false;
+                            } else {
+                                returnHslides();
+                                delays.add(new Delay(() -> robot.hslides.closeEnough(20), () -> {
+                                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                                    intakeTimer.reset();
+                                    firstTime2 = true;}));
                             }
                         }));
                     }
                 } else {
                     if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow) {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-                        delays.add(new Delay(400, () -> {
-                            robot.intake.setPower(-0.3f);
-                        }));
+                        delays.add(new Delay(400, () -> robot.intake.setPower(-0.3f)));
                         extendHslide = false;
                         intake = false;
                         transfer = true;
@@ -163,21 +179,25 @@ public class SubmersibleIntake {
     }
 
     public void blindIntake() {
+        blindIntake(400);
+    }
+
+    public void blindIntake(double flipperWait) {
+        restart = false;
+        firstTime3 = false;
         blindIntake = true;
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-        delays.add(new Delay( 100, () -> {
-            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
-            robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-            delays.add(new Delay(400, () -> {
-                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
-                robot.intake.setPower(1f);
-            }));
-            extendHslide = true;
-            intake = true;
-            firstTime2 = true;
-            intakeTimer.reset();
-            delays.add(new Delay(200, () -> {robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE); intakeTimer.reset();}));
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
+        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+        delays.add(new Delay(flipperWait, () -> {
+            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
+            robot.intake.setPower(1f);
         }));
+        extendHslide = true;
+        intake = true;
+        firstTime2 = true;
+        intakeTimer.reset();
+        delays.add(new Delay(200, () -> {robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE); intakeTimer.reset();}));
     }
 
     public void stop() {
@@ -219,5 +239,9 @@ public class SubmersibleIntake {
 
     public boolean isBlindIntake() {
         return blindIntake;
+    }
+
+    public void returnHslides() {
+        robot.hslides.runToPosition(150, delays);
     }
 }
