@@ -22,7 +22,7 @@ public class SpecimenMethods {
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
@@ -114,7 +114,6 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        gyro.stop();
         robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());

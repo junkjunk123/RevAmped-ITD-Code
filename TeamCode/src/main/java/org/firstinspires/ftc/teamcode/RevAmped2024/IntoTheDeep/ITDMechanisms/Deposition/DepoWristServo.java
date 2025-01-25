@@ -18,7 +18,8 @@ public class DepoWristServo extends HwServo {
         BASKET,
         TRANSFER,
         GYRO_BASKET,
-        GYRO_RUNG,
+        GYRO_RUNG_DOWN,
+        GYRO_RUNG_UP,
         DOWN_CLIP,
         GYRO_SPECIMEN_INTAKE
     }
@@ -76,9 +77,9 @@ public class DepoWristServo extends HwServo {
             return ITDConstants.DEPO_WRIST_TRANSFER;
         } else if (currentState == WristState.BASKET) {
             return ITDConstants.DEPO_WRIST_BASKET;
-        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG) {
+        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG_UP) {
             return ITDConstants.DEPO_WRIST_RUNG;
-        } else if (currentState == WristState.DOWN_CLIP) {
+        } else if (currentState == WristState.DOWN_CLIP || currentState == WristState.GYRO_RUNG_DOWN) {
             return ITDConstants.WRIST_DOWN_CLIP_POSITION;
         } else {
             return -1f;

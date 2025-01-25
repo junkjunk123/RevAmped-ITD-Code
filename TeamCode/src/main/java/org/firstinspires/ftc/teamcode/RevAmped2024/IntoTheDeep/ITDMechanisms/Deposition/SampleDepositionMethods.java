@@ -20,7 +20,7 @@ public class SampleDepositionMethods {
         this.robot = robot;
         this.delays = delays;
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
     public enum WristPosition {
@@ -36,7 +36,7 @@ public class SampleDepositionMethods {
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
     public void highBasketDepo() {
@@ -77,9 +77,10 @@ public class SampleDepositionMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
 
-        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
+        if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER || robot.depoTurret.getCurrentState() != DepoTurretServo.TurretState.NEUTRAL) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            delays.add(new Delay(180, () -> {
+            robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            delays.add(new Delay(250, () -> {
                 retractVSlides();
                 depositionArm.resetDepoArm();
             }));
@@ -167,7 +168,11 @@ public class SampleDepositionMethods {
     }
 
     public void basketGyro() {
-        gyro.start(GyroHandler.GyroState.BASKET_MIDDLE);
+        if (gyro.getCurrentState() != GyroHandler.GyroState.BASKET_MIDDLE) {
+            gyro.start(GyroHandler.GyroState.BASKET_MIDDLE);
+        } else {
+            gyro.stop();
+        }
     }
 
     public void stopGyro() {

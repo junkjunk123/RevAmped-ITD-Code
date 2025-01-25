@@ -459,7 +459,6 @@ public class RobotRevampedITD {
 
     public void setAllianceColor(AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
-        pinpoint.setAlliance(allianceColor);
     }
 
     public void update() {
