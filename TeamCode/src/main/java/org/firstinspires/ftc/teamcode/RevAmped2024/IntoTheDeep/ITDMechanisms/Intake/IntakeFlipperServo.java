@@ -33,7 +33,11 @@ public class IntakeFlipperServo extends HwServo {
 
     public void setCurrentState(IntakeFlipperState state) {
         this.currentState = state;
-        setPosition(flipperStateToPosition(currentState));
+        float set = flipperStateToPosition(state);
+
+        if (set != -1f) {
+            setPosition(set);
+        }
     }
 
     public float flipperStateToPosition(IntakeFlipperState state) {
@@ -43,8 +47,10 @@ public class IntakeFlipperServo extends HwServo {
             return ITDConstants.INTAKE_FLIPPER_COLLECT;
         } else if (state == IntakeFlipperState.EDGE_SAMPLES) {
             return ITDConstants.INTAKE_FLIPPER_EDGE_SAMPLES;
-        } else {
+        } else if (state == IntakeFlipperState.WEBCAM_DETECTION){
             return ITDConstants.AUTO_WEBCAM_FLIPPER_POSITION;
+        } else {
+            return -1f;
         }
     }
 

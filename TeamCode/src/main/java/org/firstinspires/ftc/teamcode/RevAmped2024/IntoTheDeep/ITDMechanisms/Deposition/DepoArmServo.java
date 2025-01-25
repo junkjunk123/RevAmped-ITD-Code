@@ -43,7 +43,11 @@ public class DepoArmServo extends HwServo {
 
     public void setCurrentState(ArmState currentState) {
         this.currentState = currentState;
-        setPosition(armStateToPosition(currentState));
+        float set = armStateToPosition(currentState);
+
+        if (set != -1f) {
+            setPosition(set);
+        }
     }
 
     public float armStateToPosition(ArmState currentState) {
@@ -55,8 +59,10 @@ public class DepoArmServo extends HwServo {
             return ITDConstants.DEPO_ARM_TRANSFER;
         } else if (currentState == ArmState.NEUTRAL) {
             return ITDConstants.DEPO_ARM_NEUTRAL;
-        } else {
+        } else if (currentState == ArmState.HIGH_RUNG){
             return ITDConstants.DEPO_ARM_HIGH_RUNG;
+        } else {
+            return -1f;
         }
     }
 

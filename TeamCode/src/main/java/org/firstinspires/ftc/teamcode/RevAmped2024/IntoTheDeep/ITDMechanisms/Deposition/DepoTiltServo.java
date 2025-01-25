@@ -50,14 +50,20 @@ public class DepoTiltServo extends HwServo {
             return ITDConstants.DEPO_TILT_TRANSFER;
         } else if (currentState == TiltState.NEUTRAL) {
             return ITDConstants.DEPO_TILT_NEUTRAL;
-        } else {
+        } else if (currentState == TiltState.HIGH_RUNG){
             return ITDConstants.DEPO_TILT_HIGH_RUNG;
+        } else {
+            return -1f;
         }
     }
 
     public void setCurrentState(TiltState currentState) {
         this.currentState = currentState;
-        setPosition(tiltStateToPosition(currentState));
+        float set = tiltStateToPosition(currentState);
+
+        if (set != -1f) {
+            setPosition(set);
+        }
     }
 
     public void setCurrentState(TiltState currentState, float position) {

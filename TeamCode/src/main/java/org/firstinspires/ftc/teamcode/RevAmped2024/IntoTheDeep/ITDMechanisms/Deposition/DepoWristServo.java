@@ -19,7 +19,8 @@ public class DepoWristServo extends HwServo {
         TRANSFER,
         GYRO_BASKET,
         GYRO_RUNG,
-        DOWN_CLIP
+        DOWN_CLIP,
+        GYRO_SPECIMEN_INTAKE
     }
 
     private WristState currentState = WristState.TRANSFER;
@@ -55,7 +56,11 @@ public class DepoWristServo extends HwServo {
 
     public void setCurrentState(WristState currentState) {
         this.currentState = currentState;
-        setPosition(wristStateToPosition(currentState));
+        float set = wristStateToPosition(currentState);
+
+        if (set != -1f) {
+            setPosition(wristStateToPosition(currentState));
+        }
     }
 
     public float wristStateToPosition(WristState currentState) {
@@ -71,38 +76,18 @@ public class DepoWristServo extends HwServo {
             return ITDConstants.DEPO_WRIST_TRANSFER;
         } else if (currentState == WristState.BASKET) {
             return ITDConstants.DEPO_WRIST_BASKET;
-        } else if (currentState == WristState.HIGH_RUNG) {
+        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG) {
             return ITDConstants.DEPO_WRIST_RUNG;
-        } else {
+        } else if (currentState == WristState.DOWN_CLIP) {
             return ITDConstants.WRIST_DOWN_CLIP_POSITION;
+        } else {
+            return -1f;
         }
     }
 
     public void setCurrentState(WristState currentState, float position) {
         this.currentState = currentState;
         setPosition(position);
-    }
-
-    public void update(boolean useTurret) {
-        if (!useTurret) {
-            if (currentState == WristState.GYRO_BASKET) {
-                float pos = (float) pinpoint.findWristPosition(true);
-                if (pos != -1) {
-                    setPosition(pos);
-                } else {
-                    setPosition(ITDConstants.DEPO_WRIST_BASKET);
-                }
-            } else if (currentState == WristState.GYRO_RUNG) {
-            /*
-            float pos = (float) pinpoint.findWristPosition(false);
-            if (pos != -1) {
-                setPosition(pos);
-            } else {
-                setPosition(ITDConstants.DEPO_WRIST_RUNG);
-            }
-             */
-            }
-        }
     }
 
     public static String wristStateToString(WristState state) {

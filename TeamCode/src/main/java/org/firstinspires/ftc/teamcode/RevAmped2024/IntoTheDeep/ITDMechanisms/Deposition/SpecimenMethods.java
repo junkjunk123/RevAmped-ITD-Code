@@ -14,13 +14,15 @@ public class SpecimenMethods {
     private final DepositionArm depositionArm;
     private final ITDRevAmpedGamepad gamepad1;
     private final ITDRevAmpedGamepad gamepad2;
+    private final GyroHandler gyro;
 
     public SpecimenMethods(RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
-        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
@@ -112,6 +114,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
+        gyro.stop();
         robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -124,6 +127,7 @@ public class SpecimenMethods {
     }
 
     public void collapseFromRungDeposit() {
+        gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
@@ -152,6 +156,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayerToNeutral() {
+        gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);

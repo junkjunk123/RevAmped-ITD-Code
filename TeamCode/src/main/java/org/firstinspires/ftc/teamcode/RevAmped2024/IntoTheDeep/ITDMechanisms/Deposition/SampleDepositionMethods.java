@@ -14,11 +14,13 @@ public class SampleDepositionMethods {
     private ITDRevAmpedGamepad gamepad1;
     private ITDRevAmpedGamepad gamepad2;
     private final DepositionArm depositionArm;
+    private final GyroHandler gyro;
 
     public SampleDepositionMethods(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
         this.delays = delays;
-        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
     }
 
     public enum WristPosition {
@@ -33,7 +35,8 @@ public class SampleDepositionMethods {
         this.robot = robot;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
-        depositionArm = new DepositionArm(robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
+        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
+        depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, delays);
     }
 
     public void highBasketDepo() {
@@ -69,6 +72,7 @@ public class SampleDepositionMethods {
 
 
     public void collapseFromBasketDeposit() {
+        gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
@@ -102,6 +106,8 @@ public class SampleDepositionMethods {
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
                 }
+
+                gyro.stop();
             } else if (y <= -0.85f) {
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             } else if (x <= -0.85f) {
@@ -110,6 +116,8 @@ public class SampleDepositionMethods {
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_BASKET);
                 }
+
+                gyro.stop();
             }
             if (x >= 0.85f) {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
@@ -117,19 +125,28 @@ public class SampleDepositionMethods {
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);
                 }
+
+                gyro.stop();
             }
         }
     }
 
     public void gyroToggle() {
-        if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.GYRO_RUNG) {
+        if (gyro.getCurrentState() == GyroHandler.GyroState.RUNG) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
-        } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.GYRO_BASKET) {
+            robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        } else if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET_MIDDLE || gyro.getCurrentState() == GyroHandler.GyroState.BASKET_RIGHT || gyro.getCurrentState() == GyroHandler.GyroState.BASKET_LEFT) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
+            robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        } else if (gyro.getCurrentState() == GyroHandler.GyroState.SPECIMEN_INTAKE) {
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.BASKET) {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.GYRO_BASKET);
+            gyro.start(GyroHandler.GyroState.BASKET_MIDDLE);
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.HIGH_RUNG) {
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.GYRO_RUNG);
+            gyro.start(GyroHandler.GyroState.RUNG);
+        } else if (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.SPECIMEN_INTAKE) {
+            gyro.start(GyroHandler.GyroState.SPECIMEN_INTAKE);
         }
     }
 
@@ -139,6 +156,21 @@ public class SampleDepositionMethods {
 
     public void giveToHumanPlayerToNeutral() {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+    }
 
+    public void gyroBasketRight() {
+        gyro.start(GyroHandler.GyroState.BASKET_RIGHT);
+    }
+
+    public void gyroBasketLeft() {
+        gyro.start(GyroHandler.GyroState.BASKET_LEFT);
+    }
+
+    public void basketGyro() {
+        gyro.start(GyroHandler.GyroState.BASKET_MIDDLE);
+    }
+
+    public void stopGyro() {
+        gyro.stop();
     }
 }

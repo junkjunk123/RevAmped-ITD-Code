@@ -3,20 +3,29 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 import com.pedropathing.localization.GoBildaPinpointDriver;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.MathFunctions;
+import com.pedropathing.pathgen.Vector;
+import com.pedropathing.util.NanoTimer;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
+import java.util.Objects;
 
 import revAmped.components.Hardware.HwDevice;
 import revAmped.purepursuit.util.Range;
 
 public class PinpointGyro implements HwDevice {
     private String id;
-    private double startHeading;
-    private double currentHeading;
+    private Pose startPose;
+    private Pose currentPose;
+    private Pose driveVelocity;
     private final GoBildaPinpointDriver pinpoint;
-    private RobotRevampedITD.AllianceColor alliance;
+    private NanoTimer timer = new NanoTimer();
+    private double deltaTime = 0;
 
     public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose, RobotRevampedITD.AllianceColor alliance) {
         this.id = id;
@@ -27,8 +36,9 @@ public class PinpointGyro implements HwDevice {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
 
-        startHeading = startPose.getHeading();
-        currentHeading = startHeading;
+        this.startPose = startPose;
+        this.currentPose = startPose;
+        timer.resetTimer();
     }
 
     @Override
@@ -38,12 +48,24 @@ public class PinpointGyro implements HwDevice {
 
     @Override
     public void update() {
+        if (startPose != currentPose) {
+            deltaTime = timer.getElapsedTimeSeconds();
+        }
+        timer.resetTimer();
         pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
-        currentHeading = startHeading + pinpoint.getHeading();
+        Pose previousPose = currentPose;
+        currentPose = getPoseEstimate(pinpoint.getPosition(), currentPose, deltaTime);
+        driveVelocity = MathFunctions.subtractPoses(currentPose, previousPose);
+        driveVelocity.scalarDivide(deltaTime);
+    }
+
+    public void setPose(Pose set) {
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, set.getX(), set.getY(), AngleUnit.RADIANS, set.getHeading()));
+        currentPose = set;
     }
 
     public void resetHeading(double heading) {
-        startHeading = heading - pinpoint.getHeading();
+        setPose(new Pose(currentPose.getX(), currentPose.getY(), heading));
     }
 
     public void resetHeading() {
@@ -51,35 +73,39 @@ public class PinpointGyro implements HwDevice {
     }
 
     public double getHeading() {
-        return currentHeading;
+        return currentPose.getHeading();
     }
 
-    private double findWristPositionBasket(double targetPosition) {
-        double currentHeadingNormalized = MathFunctions.normalizeAngle(currentHeading);
-        double target = ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET + 2 * (targetPosition - currentHeadingNormalized + Math.PI / 4) * (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET - ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) / Math.PI;
+    public Pose getPose() {
+        return currentPose.copy();
+    }
 
-        if (ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET >= ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET) {
-            target = Range.clip(target, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET);
-            return target;
+    public Pose getStartPose() {
+        return startPose;
+    }
+
+    public void setStartPose(Pose setStart) {
+        if (!Objects.equals(startPose, new Pose()) && startPose != null) {
+            Pose currentPose = MathFunctions.subtractPoses(MathFunctions.rotatePose(this.currentPose, -startPose.getHeading(), false), startPose);
+            setPose(MathFunctions.addPoses(setStart, MathFunctions.rotatePose(currentPose, setStart.getHeading(), false)));
         } else {
-            target = Range.clip(target, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET);
-            return target;
+            setPose(setStart);
         }
+
+        this.startPose = setStart;
     }
 
-    public void setAlliance(RobotRevampedITD.AllianceColor alliance) {
-        this.alliance = alliance;
-    }
-
-    private double findTargetPosition(boolean basket) {
-        if (basket) {
-            return 7 * Math.PI / 4;
-        } else {
-            return Math.PI;
+    private Pose getPoseEstimate(Pose2D pinpointEstimate, Pose currentPose, double deltaTime) {
+        if (Double.isNaN(pinpointEstimate.getX(DistanceUnit.INCH)) || Double.isNaN(pinpointEstimate.getY(DistanceUnit.INCH)) || Double.isNaN(pinpointEstimate.getHeading(AngleUnit.RADIANS))) {
+            return MathFunctions.addPoses(currentPose, new Pose(driveVelocity.getX() * deltaTime, driveVelocity.getY() * deltaTime, driveVelocity.getHeading() * deltaTime));
         }
-    }
 
-    public double findWristPosition(boolean basket) {
-        return findWristPositionBasket(findTargetPosition(basket));
+        Pose estimate = new Pose(pinpointEstimate.getX(DistanceUnit.INCH), pinpointEstimate.getY(DistanceUnit.INCH), pinpointEstimate.getHeading(AngleUnit.RADIANS));
+
+        if (estimate.roughlyEquals(new Pose(), 0.002)) {
+            return MathFunctions.addPoses(currentPose, new Pose(driveVelocity.getX() * deltaTime, driveVelocity.getY() * deltaTime, driveVelocity.getHeading() * deltaTime));
+        }
+
+        return estimate;
     }
 }

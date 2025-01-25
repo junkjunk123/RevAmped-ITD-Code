@@ -49,8 +49,10 @@ public class DepoClawServo extends HwServo {
             return ITDConstants.DEPO_CLAW_LOOSE_CLOSED;
         } else if (currentState == ClawState.SPECIMEN_INTAKE_OPEN) {
             return ITDConstants.CLAW_SPECIMEN_INTAKE_OPEN;
-        } else {
+        } else if (currentState == ClawState.SUPER_LOOSE_CLOSED) {
             return ITDConstants.DEPO_CLAW_SUPER_LOOSE;
+        } else {
+            return -1f;
         }
     }
 
@@ -81,7 +83,11 @@ public class DepoClawServo extends HwServo {
 
     public void setCurrentState(ClawState currentState) {
         this.currentState = currentState;
-        setPosition(clawStateToPosition(currentState));
+        float set = clawStateToPosition(currentState);
+
+        if (set != -1f) {
+            setPosition(set);
+        }
     }
 
     public void setCurrentState(ClawState currentState, float position) {

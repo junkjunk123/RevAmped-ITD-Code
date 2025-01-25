@@ -33,7 +33,11 @@ public class hSlideLockServo extends HwServo {
 
     private void setCurrentState(LockState currentState) {
         this.currentState = currentState;
-        setPosition(lockStateToPosition(currentState));
+        float set = lockStateToPosition(currentState);
+
+        if (set != -1f) {
+            setPosition(lockStateToPosition(currentState));
+        }
     }
 
     public void open() {
@@ -54,7 +58,7 @@ public class hSlideLockServo extends HwServo {
         } else if (currentState == LockState.DOWN) {
             return ITDConstants.HSLIDE_LOCK_DOWN;
         } else {
-            return ITDConstants.HSLIDE_LOCK_DOWN;
+            return -1f;
         }
     }
 
