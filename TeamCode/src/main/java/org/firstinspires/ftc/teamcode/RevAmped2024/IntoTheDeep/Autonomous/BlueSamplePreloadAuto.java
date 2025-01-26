@@ -56,12 +56,12 @@ public class BlueSamplePreloadAuto extends OpMode {
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 3.5, BlueSampleAutoCoordinates.firstSampleHeading);
-    private Pose firstSampleDepoPosition = new Pose(14.25, 127.25, Math.toRadians(-42));
+    private Pose firstSampleDepoPosition = new Pose(14.25, 128, Math.toRadians(-42));
     private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 1, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
-    private Pose thirdSampleIntakePosition = new Pose(21, 130.5, Math.toRadians(20));
+    private Pose thirdSampleIntakePosition = new Pose(20, 130.5, Math.toRadians(20));
     private Pose secondSampleDepoPosition = new Pose(16.25, 130.25, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
-    private Pose thirdSampleDepoPose = new Pose(15.25, 129.75, Math.toRadians(-42));
+    private Pose thirdSampleDepoPose = new Pose(13.5, 129.75, Math.toRadians(-42));
     private Pose scorePos = new Pose(14, 128.5, Math.toRadians(-42));
     private Pose finalParkPose = new Pose(58.5, 100, Math.toRadians(270));
     private boolean firstTime = true;
@@ -274,7 +274,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 7:
-                intakeAtSubmersible(parkPose);
+                intakeAtSubmersible();
 
                 break;
             case 8:
@@ -288,35 +288,33 @@ public class BlueSamplePreloadAuto extends OpMode {
 
                 break;
             case 9:
-                intakeAtSubmersible(finalParkPose, 750);
+                intakeAtSubmersible(750);
 
                 break;
         }
     }
 
-    private void intakeAtSubmersible(Pose pose, double millis) {
+    private void intakeAtSubmersible(double millis) {
         if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
             cameraIntake.blindIntake(millis);
         }
 
-        boolean transfer = cameraIntake.update(overallTimer);
-        telemetry.addData("transfer",transfer);
-        telemetry.addData("colorSensor",robot.colorSensor.getColor());
-
-        if (transfer && firstTime1) {
-            cameraIntake.stop();
-            transfer(() -> {
-                if (overallTimer.milliseconds() < 28000) {
-                    nextState(score, 8);
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
-                }
-            });
-            firstTime1 = false;
+        if (firstTime1) {
+            if (cameraIntake.update(overallTimer)) {
+                cameraIntake.stop();
+                transfer(() -> {
+                    if (overallTimer.milliseconds() < 28000) {
+                        nextState(score, 8);
+                        delays.add(new Delay(500, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX)));
+                    }
+                });
+                firstTime1 = false;
+            }
         }
     }
 
-    private void intakeAtSubmersible(Pose pose) {
-        intakeAtSubmersible(pose, 400);
+    private void intakeAtSubmersible() {
+        intakeAtSubmersible(400);
     }
 
     private void extendFurther() {
