@@ -156,16 +156,12 @@ public class IntakeMethods {
             robot.hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             robot.hslides.stop();
             robot.intake.setPower(0f);
-            /*
-            if (!robot.isAllianceSpecificIntakeOnly()) {
-             */
             depositionArm.transfer(VHFinetune);
             delays.add(new Delay(250, () -> {
                 robot.depoClaw.looseClose();
                 gamepad_1.rumble();
                 gamepad_2.rumble();
             }));
-            //}
         } else {
             transfer();
         }

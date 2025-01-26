@@ -200,16 +200,6 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        hSlideMotor hslides = null;
-        try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.depoClaw);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
-        }
-        this.hslides = hslides;
-
         HwSlide bottomMotor = null;
         try {
             bottomMotor = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE, vSwitch);
@@ -229,6 +219,16 @@ public class RobotRevampedITD {
         }
 
         vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
+
+        hSlideMotor hslides = null;
+        try {
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.depoClaw, this.vslides);
+        } catch (Exception e) {
+            RobotLog.e("missing: hslides" + e.getMessage());
+            telemetry.addLine("missing: hslides");
+            numberMissing++;
+        }
+        this.hslides = hslides;
 
         setBulkReadManual();
 

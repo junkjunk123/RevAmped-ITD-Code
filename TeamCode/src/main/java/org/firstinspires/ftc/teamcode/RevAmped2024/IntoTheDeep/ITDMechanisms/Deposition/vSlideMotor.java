@@ -17,6 +17,13 @@ public class vSlideMotor {
     private int startPos = -1;
     private HwSwitch limitSwitch;
 
+    public enum VSlideState {
+        OUT,
+        RETRACTION,
+        IN
+    }
+    private VSlideState currentState = VSlideState.IN;
+
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
         HwSlide bottomMotor = null;
         try {
@@ -47,6 +54,10 @@ public class vSlideMotor {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
         bottomMotor.runToPosition(position);
         topMotor.runToPosition(position);
+
+        if (position > 0) {
+            currentState = VSlideState.OUT;
+        }
     }
 
     public void finetune(int change) {
@@ -57,15 +68,17 @@ public class vSlideMotor {
     }
 
     public void retract() {
+        currentState = VSlideState.RETRACTION;
         startPos = getAveragedPosition();
-        topMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
+        topMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
         bottomMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
         startPos = getAveragedPosition();
-        topMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
-        bottomMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), action);
+        currentState = VSlideState.RETRACTION;
+        topMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
+        bottomMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
     }
 
     public int getAveragedPosition() {
@@ -96,5 +109,9 @@ public class vSlideMotor {
         if (!limitSwitch.isTouch()) {
             retract();
         }
+    }
+
+    public VSlideState getCurrentState() {
+        return currentState;
     }
 }

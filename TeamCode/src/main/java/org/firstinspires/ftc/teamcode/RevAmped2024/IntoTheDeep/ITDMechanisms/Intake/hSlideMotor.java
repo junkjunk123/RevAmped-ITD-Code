@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -19,39 +20,42 @@ import java.util.concurrent.locks.Lock;
 
 public class hSlideMotor extends HwSlide {
     private final DepoClawServo claw;
+    private final vSlideMotor vslides;
 
     public enum HslideState {
         OUT,
-        IN
+        IN,
+        RETRACTION
     }
     private HslideState currentState = HslideState.IN;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DepoClawServo claw) {
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DepoClawServo claw, vSlideMotor vslides) {
         super(hardwareMap, id, direction, limitSwitch);
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.claw = claw;
+        this.vslides = vslides;
     }
 
     public void retract() {
-        currentState = HslideState.IN;
+        currentState = HslideState.RETRACTION;
         retract(() -> {
             if (getCurrentPosition() < 25) {
                 return -0.8f;
             } else {
                 return -1f;
             }
-        });
+        }, () -> currentState = HslideState.IN);
     }
 
     public void retract(Runnable action) {
         currentState = HslideState.IN;
-        retract(-1, action);
+        retract(-1, () -> {action.run(); currentState = HslideState.IN;});
     }
 
     public void runToPosition(int position, DelayManager delays) {
         double delay = 0;
 
-        if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
+        if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && vslides.getCurrentState() == vSlideMotor.VSlideState.IN) {
             delay = 150;
             claw.open();
         }
