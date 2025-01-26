@@ -198,9 +198,12 @@ public class RedSamplePreloadAuto extends OpMode {
                     intakeTimer.reset();
                 }
 
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE))) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(firstSampleDepo))));
                     firstTime1 = false;
+                } else if (firstTime1 && intakeTimer.milliseconds() > 3500 && !firstTime) {
+                    firstTime1 = false;
+                    transfer(() -> delays.add(new Delay(200, () -> {nextState(secondSampleIntake, 3); intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4);})));
                 }
 
                 break;
@@ -211,36 +214,27 @@ public class RedSamplePreloadAuto extends OpMode {
                     firstTime1 = false;
                 }
 
-                if (pathJustComplete()) {
-                    highBasketDeposition(() -> {
-                        retract();
-                        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-                        delays.add(new Delay(500, () -> nextState(secondSampleIntake)));
-                    }, 2);
-                }
+                deposit(secondSampleIntake, 2);
 
                 break;
             case 3:
-                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime2) {
+                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime2) {
                     transfer(() -> delays.add(new Delay(200, () -> {nextState(secondSampleDepo); robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);})));
                     firstTime2 = false;
-                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint) {
+                } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
+                    firstTime2 = false;
+                    transfer(() -> delays.add(new Delay(200, () -> {nextState(thirdSampleIntake, 5); intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4);})));
+                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint && firstTime) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    firstTime = false;
                     intakeTimer.reset();
                 }
 
                 break;
             case 4:
-                if (pathJustComplete()) {
-                    delays.add(new Delay(100, () -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
-                    highBasketDeposition(() -> {
-                        retract();
-                        nextState(thirdSampleIntake);
-                    },3);
-                    firstTime = false;
-                }
+                deposit(thirdSampleIntake, 3);
 
                 if (firstTime1) {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
@@ -248,25 +242,23 @@ public class RedSamplePreloadAuto extends OpMode {
                 }
                 break;
             case 5:
-                if ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None || (intakeTimer.milliseconds() > 4000 && !firstTime1)) && firstTime2) {
+                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime2) {
                     transfer(() -> delays.add(new Delay(200, () -> nextState(thirdSampleDepo))));
                     firstTime2 = false;
-                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint) {
+                } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
+                    firstTime2 = false;
+                    transfer(() -> delays.add(new Delay(200, () -> {nextState(park, 7); intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4);})));
+                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint && firstTime) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
+                    firstTime = false;
                     intakeTimer.reset();
                 }
 
                 break;
             case 6:
-                if (pathJustComplete()) {
-                    highBasketDeposition(() -> {
-                        retract();
-                        nextState(park);
-                    },3);
-                    firstTime = false;
-                }
+                deposit(park, 3);
 
                 if (firstTime1) {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
@@ -278,13 +270,7 @@ public class RedSamplePreloadAuto extends OpMode {
 
                 break;
             case 8:
-                if (pathJustComplete()) {
-                    highBasketDeposition(() -> {
-                        retract();
-                        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-                        delays.add(new Delay(500, () -> nextState(finalpark)));
-                    }, 4);
-                }
+                deposit(finalpark, 4);
 
                 break;
             case 9:
@@ -310,6 +296,16 @@ public class RedSamplePreloadAuto extends OpMode {
                 });
                 firstTime1 = false;
             }
+        }
+    }
+
+    private void deposit(PathChain nextPath, int cycle) {
+        if (pathJustComplete()) {
+            highBasketDeposition(() -> {
+                retract();
+                robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+                delays.add(new Delay(500, () -> nextState(nextPath)));
+            }, cycle);
         }
     }
 
