@@ -42,7 +42,7 @@ public class IntakeMethods {
         if (!robot.hslides.isRetracting()) {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
 
-            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
+            if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
                 int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
                 robot.depoClaw.open();
 
