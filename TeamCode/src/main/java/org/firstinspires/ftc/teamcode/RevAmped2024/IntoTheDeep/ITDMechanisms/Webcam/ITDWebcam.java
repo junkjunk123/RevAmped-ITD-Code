@@ -39,14 +39,10 @@ public class ITDWebcam extends HwDevice {
         super(name);
         webcam = hardwareMap.get(Limelight3A.class,name);
         webcam.setPollRateHz(100);
-        //averageDetectionMagnitude = new MovingAverage(5);
-        //averageDetectionAngle = new MovingAverage(5);
-        //colorResult = null;
+        webcam.pause();
         results = null;
         detectionVector = new Vector();
     }
-
-    //TODO: MAKE IT LEFTMOST or RIGHTMOST detection so as to not cross into other half of the field
 
     private void detectBlueSamples() {
         webcam.pipelineSwitch(0); //TODO: Change Pipeline Numbers
@@ -197,6 +193,5 @@ public class ITDWebcam extends HwDevice {
 
     public Vector getDetectionVector() {
         return detectionVector;
-        //return new Vector(averageDetectionMagnitude.getMovingAverageForNum(), averageDetectionAngle.getMovingAverageForNum());
     }
 }

@@ -45,7 +45,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         public static double firstSampleDepoX = 16.25, firstSampleDepoY = 123.75, firstSampleDepoHeading = Math.toRadians(-42);
         public static double secondSampleDepoHeading = Math.toRadians(-42);
         public static double thirdSampleIntakeX = 23, thirdSampleIntakeY = 130, thirdSampleIntakeHeading = Math.toRadians(27);
-        public static double secondSampleIntakeHeading = Math.toRadians(-2);
+        public static double secondSampleIntakeHeading = Math.toRadians(-4);
     }
 
     private Follower follower;
@@ -57,7 +57,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 3.5, BlueSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(14.25, 127.25, Math.toRadians(-42));
-    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 2, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
+    private Pose secondSampleIntakePosition = new Pose(BlueSampleAutoCoordinates.firstSampleDepoX + 1, BlueSampleAutoCoordinates.firstSampleDepoY + 4.75, BlueSampleAutoCoordinates.secondSampleIntakeHeading);
     private Pose thirdSampleIntakePosition = new Pose(21, 130.5, Math.toRadians(20));
     private Pose secondSampleDepoPosition = new Pose(16.25, 130.25, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
@@ -70,7 +70,6 @@ public class BlueSamplePreloadAuto extends OpMode {
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
     public SubmersibleIntake cameraIntake;
-    private PathChain goToSample;
 
     @Override
     public void init() {
@@ -88,6 +87,7 @@ public class BlueSamplePreloadAuto extends OpMode {
 
         robot.vslides.vslideInit();
         robot.hslides.hslideInit();
+        robot.limelight.webcam.close();
     }
 
     @Override
@@ -110,9 +110,10 @@ public class BlueSamplePreloadAuto extends OpMode {
 
     @Override
     public void stop() {
-        AllianceColorInstance.setStartPose(follower.getPose());
-        delays.clear();
-        cameraIntake.stop();
+        try {
+            AllianceColorInstance.setStartPose(follower.getPose());
+            delays.clear();
+        } catch (Exception e) {}
     }
 
     public void buildPaths() {
@@ -157,18 +158,13 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setPathEndTValueConstraint(0.95)
                 .build();
         score = follower.pathBuilder()
-                .addPath(new Path(new BezierCurve(new Point(parkPose), new Point(parkPose.getX(), parkPose.getY() + 13, Point.CARTESIAN))))
-                .setConstantHeadingInterpolation(parkPose.getHeading())
-                .setPathEndTimeoutConstraint(0)
-                .addPath(new Path(new BezierCurve(new Point(parkPose.getX(), parkPose.getY() + 13, Point.CARTESIAN), new Point(12.25, 109, 1))))
-                .setTangentHeadingInterpolation()
-                .setPathEndTimeoutConstraint(0)
-                .addPath(new Path(new BezierCurve(new Point(12.25, 109, 1), new Point(scorePos))))
+                .addPath(new Path(new BezierCurve(new Point(parkPose), new Point(parkPose.getX() - 12, parkPose.getY() + 12, Point.CARTESIAN))))
                 .setConstantHeadingInterpolation(scorePos.getHeading())
-                .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(0, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX); robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2, delays, robot.depoClaw);})
-                .setPathEndTranslationalConstraint(1)
-                .setPathEndTValueConstraint(0.95)
+                .setPathEndTimeoutConstraint(50)
+                .addPath(new Path(new BezierCurve(new Point(parkPose.getX() - 12, parkPose.getY() + 12, Point.CARTESIAN), new Point(scorePos))))
+                .setConstantHeadingInterpolation(scorePos.getHeading())
+                .setPathEndTimeoutConstraint(50)
+                .addParametricCallback(0, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX); delays.add(new Delay(500, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2, delays)));})
                 .build();
         finalpark = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(finalParkPose.getX(), finalParkPose.getY() + 13, Point.CARTESIAN), new Point(finalParkPose))))
@@ -301,24 +297,21 @@ public class BlueSamplePreloadAuto extends OpMode {
     private void intakeAtSubmersible(Pose pose, double millis) {
         if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
             cameraIntake.blindIntake(millis);
-            firstTime2 = false;
         }
 
         boolean transfer = cameraIntake.update(overallTimer);
-
         telemetry.addData("transfer",transfer);
-        telemetry.addData("color", robot.colorSensor.getColor().name());
-        telemetry.addData("firstTime1",firstTime1);
-        telemetry.addData("rightcolor",robot.colorSensor.getColor() == robot.allianceColorToDetectionColor() || robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow);
-        if (cameraIntake.update(overallTimer) && firstTime1) {
+        telemetry.addData("colorSensor",robot.colorSensor.getColor());
+
+        if (transfer && firstTime1) {
             cameraIntake.stop();
             transfer(() -> {
                 if (overallTimer.milliseconds() < 28000) {
                     nextState(score, 8);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
                 }
             });
             firstTime1 = false;
-            firstTime2 = true;
         }
     }
 

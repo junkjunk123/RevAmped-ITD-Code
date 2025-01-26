@@ -10,9 +10,17 @@
         <!--This line declares the Expansion Hub. We use RS485 connection, so we declare it with a port.-->
         <LynxModule name="Expansion Hub 2" port="2">
             <!--
-                Top SPM Expansion Side:
+                Top SPM Expansion Side (From Top to Bottom):
                     0 - Claw
                     3 - Arm
+                    5 - Wrist
+                -->
+
+            <!--
+                Bottom SPM Expansion Side (From Back to Forward):
+                    0 - MGN_LEFT
+                    3 - Tilt
+                    5 - MGN_RIGHT
                 -->
 
             <!--These are the Expansion Hub's motors. Change the ports and names of your motors.-->

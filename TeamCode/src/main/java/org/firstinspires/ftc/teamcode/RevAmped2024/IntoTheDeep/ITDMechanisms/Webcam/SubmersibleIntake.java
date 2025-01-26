@@ -104,6 +104,7 @@ public class SubmersibleIntake {
     }
 
     public boolean update(ElapsedTime overallTimer) {
+        transfer = false;
         if (!stop) {
             if (!intake) {
                 assert robot.limelight != null;
@@ -118,15 +119,11 @@ public class SubmersibleIntake {
             }
 
             if (intake) {
-                transfer = false;
                 ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
                 if (color == ITDColorSensor.DetectionColor.None) {
                     if (overallTimer.milliseconds() > 29000) {
-                        intake = false;
-                        extendHslide = false;
-                        firstTime2 = false;
-                        robot.intake.setPower(0);
-                        transfer = true;
+                        robot.intake.setPower(0f);
+                        transfer();
                     }
 
                     if (extendHslide) {
@@ -136,7 +133,7 @@ public class SubmersibleIntake {
                         robot.intake.setPower(1f);
                     }
 
-                    if (robot.hslides.getTargetPosition() == ITDConstants.HSLIDES_MAX && firstTime2) {
+                    if (robot.hslides.getTargetPosition() == ITDConstants.HSLIDES_MAX && firstTime2 && !transfer) {
                         firstTime2 = false;
                         delays.add(new Delay(400, () -> {
                             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
@@ -147,8 +144,6 @@ public class SubmersibleIntake {
                                         intakeTimer.reset();
                                         firstTime2 = true;
                                     }
-
-
                                 }));
                                 firstTime3 = false;
                             } else {
@@ -164,9 +159,7 @@ public class SubmersibleIntake {
                     if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow) {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                         delays.add(new Delay(400, () -> robot.intake.setPower(-0.3f)));
-                        extendHslide = false;
-                        intake = false;
-                        transfer = true;
+                        transfer();
                     } else {
                         robot.intakeTrapdoor.dropSample(delays, robot.intake);
                         intakeTimer.reset();
@@ -178,13 +171,22 @@ public class SubmersibleIntake {
         return transfer;
     }
 
+    private void transfer() {
+        extendHslide = false;
+        intake = false;
+        transfer = true;
+        firstTime2 = false;
+        firstTime3 = false;
+    }
+
     public void blindIntake() {
         blindIntake(400);
     }
 
     public void blindIntake(double flipperWait) {
+        resume();
         restart = false;
-        firstTime3 = false;
+        firstTime3 = true;
         blindIntake = true;
         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays, robot.depoClaw);
@@ -201,7 +203,6 @@ public class SubmersibleIntake {
     }
 
     public void stop() {
-        blindIntake = false;
         assert robot.limelight != null;
         robot.limelight.pause();
         stop = true;
@@ -209,6 +210,7 @@ public class SubmersibleIntake {
     }
 
     private void reset() {
+        blindIntake = false;
         detectionVector = new Vector();
         intakeTimer.reset();
         startTimer.reset();
@@ -242,6 +244,11 @@ public class SubmersibleIntake {
     }
 
     public void returnHslides() {
-        robot.hslides.runToPosition(150, delays);
+        robot.hslides.runToPosition(250, delays);
+    }
+
+    public void kill() {
+        stop();
+        robot.limelight.webcam.close();
     }
 }
