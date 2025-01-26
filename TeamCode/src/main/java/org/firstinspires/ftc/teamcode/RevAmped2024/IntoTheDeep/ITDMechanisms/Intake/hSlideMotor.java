@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -16,11 +17,12 @@ import revAmped.components.Hardware.HwSwitch;
 import revAmped.purepursuit.util.Range;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
 
+import java.util.concurrent.Callable;
 import java.util.concurrent.locks.Lock;
 
 public class hSlideMotor extends HwSlide {
+    private final Callable<RobotRevampedITD.CycleState> cycleStateCallable;
     private final DepoClawServo claw;
-    private final vSlideMotor vslides;
 
     public enum HslideState {
         OUT,
@@ -29,11 +31,11 @@ public class hSlideMotor extends HwSlide {
     }
     private HslideState currentState = HslideState.IN;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DepoClawServo claw, vSlideMotor vslides) {
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw) {
         super(hardwareMap, id, direction, limitSwitch);
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.claw = claw;
-        this.vslides = vslides;
+        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        this.cycleStateCallable = cycleStateCallable;
     }
 
     public void retract() {
@@ -55,10 +57,12 @@ public class hSlideMotor extends HwSlide {
     public void runToPosition(int position, DelayManager delays) {
         double delay = 0;
 
-        if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && vslides.getCurrentState() == vSlideMotor.VSlideState.IN) {
-            delay = 150;
-            claw.open();
-        }
+        try {
+            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER) {
+                delay = 150;
+                claw.open();
+            }
+        } catch (Exception e) {}
 
         delays.add(new Delay(delay, () -> runToPosition(position)));
     }

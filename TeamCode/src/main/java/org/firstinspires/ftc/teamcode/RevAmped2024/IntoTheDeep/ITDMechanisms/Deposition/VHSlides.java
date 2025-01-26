@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
 
-public class VHSlides {
-    public final HwServo VH_MGN_RIGHT;
-    public final HwServo VH_MGN_LEFT;
-
+public class VHSlides extends HwServo {
     public enum MGNState {
         NEUTRAL,
         TRANSFER,
@@ -19,15 +18,8 @@ public class VHSlides {
 
     private MGNState currentState = MGNState.NEUTRAL;
 
-    public VHSlides(HwServo VH_MGN_LEFT, HwServo VH_MGN_RIGHT) {
-        this.VH_MGN_RIGHT = VH_MGN_RIGHT;
-        this.VH_MGN_LEFT = VH_MGN_LEFT;
-    }
-
-    public VHSlides(HwServo VH_MGN_LEFT, HwServo VH_MGN_RIGHT, MGNState mgnState) {
-        this.VH_MGN_RIGHT = VH_MGN_RIGHT;
-        this.VH_MGN_LEFT = VH_MGN_LEFT;
-        currentState = mgnState;
+    public VHSlides(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+        super(hardwareMap, id);
     }
 
     public MGNState getCurrentState() {
@@ -39,8 +31,7 @@ public class VHSlides {
         float set = MGNStateToPosition(currentState);
 
         if (set != -1f) {
-            VH_MGN_LEFT.setPosition(set);
-            VH_MGN_RIGHT.setPosition(set);
+            setPosition(set);
         }
     }
 
@@ -62,8 +53,7 @@ public class VHSlides {
 
     public void setCurrentState(MGNState currentState, float position) {
         this.currentState = currentState;
-        VH_MGN_LEFT.setPosition(position);
-        VH_MGN_RIGHT.setPosition(position);
+        setPosition(position);
     }
 
     /**
@@ -71,8 +61,7 @@ public class VHSlides {
      */
     public void MGNTransferFinetune(float change) {
         currentState = MGNState.TRANSFER;
-        VH_MGN_RIGHT.setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER + change);
-        VH_MGN_LEFT.setPosition(ITDConstants.VH_MGN_LEFT_TRANSFER + change);
+        setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER + change);
     }
 
     public static String MGNStateToString(MGNState state) {

@@ -222,7 +222,7 @@ public class RobotRevampedITD {
 
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this.depoClaw, this.vslides);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this::getCycleState, this.depoClaw);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -331,27 +331,16 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_MGN_Left = null;
+        VHSlides VH_MGN_Right = null;
         try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left");
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
-        HwServo VH_MGN_Right = null;
-        try {
-            VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right");
+            VH_MGN_Right = new VHSlides(hardwareMap, "VH_MGN_Right");
         } catch (Exception e) {
             RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
             telemetry.addLine("missing : VH_MGN_Right");
             numberMissing++;
         }
+        this.VHSlide = VH_MGN_Right;
 
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
-
-        servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
 
         if (!(currentOpMode == OpModeType.TELEOP)) {
