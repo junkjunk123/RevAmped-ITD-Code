@@ -47,13 +47,13 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Follower follower;
     private DelayManager delays;
     private int pathState = 0;
-    private Pose presetScorePose = new Pose(15, 125, Math.toRadians(-42));
+    private Pose presetScorePose = new Pose(14.25, 124.25, Math.toRadians(-42));
     private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark, victoryLap;
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 3.5, BlueSampleAutoCoordinates.firstSampleHeading);
     private Pose firstSampleDepoPosition = new Pose(17.75, 128.5, Math.toRadians(-42));
-    private Pose secondSampleIntakePosition = new Pose(17.25, 130.25, Math.toRadians(-2));
+    private Pose secondSampleIntakePosition = new Pose(18.25, 129.75, Math.toRadians(-2));
     private Pose thirdSampleIntakePosition = new Pose(20, 130.5, Math.toRadians(20));
     private Pose secondSampleDepoPosition = new Pose(16.75, 128.75, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
