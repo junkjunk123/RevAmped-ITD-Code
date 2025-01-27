@@ -1,10 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcontroller.internal.FtcRobotControllerActivity;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
@@ -19,6 +23,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
+@Config
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends OpMode {
     private RobotRevampedITD robot;
@@ -28,6 +33,7 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private Scheduler scheduler;
+    private ElapsedTime elapsedTime = new ElapsedTime();
 
     @Override
     public void init() {
@@ -45,17 +51,20 @@ public class ITDTeleOp extends OpMode {
     @Override
     public void start() {
         robot.initializeServos(this);
-        robot.teleopInit();
-
+        //robot.teleopInit();
         intake = new IntakeMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
+        elapsedTime.reset();
+        FtcDashboard.start(new FtcRobotControllerActivity());
     }
 
     @Override
     public void loop() {
         //Update Functions - Called Once at Start of Every Loop3
-        
+        FtcDashboard.getInstance().getTelemetry().addData("Loop Time (Hz)",1000/elapsedTime.milliseconds());
+        FtcDashboard.getInstance().getTelemetry().update();
+        elapsedTime.reset();
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();

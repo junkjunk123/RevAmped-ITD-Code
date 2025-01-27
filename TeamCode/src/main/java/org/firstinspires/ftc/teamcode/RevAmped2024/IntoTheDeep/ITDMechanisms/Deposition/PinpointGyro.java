@@ -33,7 +33,7 @@ public class PinpointGyro extends HwDevice {
 
     @Override
     public void update() {
-        pinpoint.update();
+        pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
         currentHeading = startHeading + pinpoint.getHeading();
     }
 
