@@ -2,12 +2,10 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.We
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Vector;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -103,26 +101,7 @@ public class SubmersibleIntake {
         }
     }
 
-    public boolean update(ElapsedTime overallTimer) {
-        transfer = false;
-        ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-
-        if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow) {
-            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-            delays.add(new Delay(400, () -> robot.intake.setPower(-0.6f)));
-            transfer();
-            return true;
-        } else if (color != ITDColorSensor.DetectionColor.None) {
-            robot.intakeTrapdoor.dropSample(delays, robot.intake);
-            intakeTimer.reset();
-            return false;
-        }
-
-        if (overallTimer.milliseconds() > 29000) {
-            robot.intake.setPower(-0.3f);
-            transfer();
-        }
-
+    public void update() {
         if (!stop) {
             if (!intake) {
                 assert robot.limelight != null;
@@ -160,8 +139,6 @@ public class SubmersibleIntake {
                 }
             }
         }
-
-        return transfer;
     }
 
     private void transfer() {
