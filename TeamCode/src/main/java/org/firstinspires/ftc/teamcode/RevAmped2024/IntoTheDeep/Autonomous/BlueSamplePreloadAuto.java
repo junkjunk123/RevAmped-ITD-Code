@@ -174,7 +174,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .setPathEndTValueConstraint(0.95)
                 .build();
         victoryLap = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(new Point(scorePos), new Point(victoryLapPose))))
+                .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(victoryLapPose.getX(), victoryLapPose.getY() + 13, Point.CARTESIAN), new Point(victoryLapPose))))
                 .setConstantHeadingInterpolation(victoryLapPose.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
