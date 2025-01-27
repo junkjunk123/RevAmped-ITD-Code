@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dr
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
@@ -71,6 +72,9 @@ public class TeleOpMecanumDrive {
 
         this.pinpoint = pinpoint;
 
+        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
+        leftRear.setDirection(DcMotorSimple.Direction.REVERSE);
+
         motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
 
         for (DcMotorEx motor : motors) {
@@ -114,14 +118,14 @@ public class TeleOpMecanumDrive {
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
-        if (x == 0 || y == 0) {
-            return new Point(x, y);
-        } else if (Math.abs(y / x) < zeroAngle) {
+        if (x == 0 || y==0) {
+            return new Point(x,y);
+        } else if (Math.abs(y/x) < zeroAngle) {
             return new Point(x, 0);
-        } else if (Math.abs(x / y) < zeroAngle) {
-            return new Point(0, y);
+        } else if (Math.abs(x/y) < zeroAngle) {
+            return new Point(0,y);
         } else {
-            return new Point(x, y);
+            return new Point(x,y);
         }
     }
 
