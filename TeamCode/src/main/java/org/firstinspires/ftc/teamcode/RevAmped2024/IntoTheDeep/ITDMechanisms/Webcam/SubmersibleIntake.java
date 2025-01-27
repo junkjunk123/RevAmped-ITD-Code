@@ -109,13 +109,18 @@ public class SubmersibleIntake {
 
         if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow) {
             robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-            delays.add(new Delay(400, () -> robot.intake.setPower(-0.3f)));
+            delays.add(new Delay(400, () -> robot.intake.setPower(-0.6f)));
             transfer();
             return true;
         } else if (color != ITDColorSensor.DetectionColor.None) {
             robot.intakeTrapdoor.dropSample(delays, robot.intake);
             intakeTimer.reset();
             return false;
+        }
+
+        if (overallTimer.milliseconds() > 29000) {
+            robot.intake.setPower(-0.3f);
+            transfer();
         }
 
         if (!stop) {
@@ -132,11 +137,6 @@ public class SubmersibleIntake {
             }
 
             if (intake) {
-                if (overallTimer.milliseconds() > 29000) {
-                    robot.intake.setPower(0f);
-                    transfer();
-                }
-
                 if (extendHslide) {
                     extendFurther();
                     extendHslide = false;
@@ -148,22 +148,14 @@ public class SubmersibleIntake {
                     firstTime2 = false;
                     delays.add(new Delay(400, () -> {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
-                        if (firstTime3) {
-                            delays.add(new Delay(400, () -> {
-                                if (!stop) {
-                                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
-                                    intakeTimer.reset();
-                                    firstTime2 = true;
-                                }
-                            }));
-                            firstTime3 = false;
-                        } else {
-                            returnHslides();
-                            delays.add(new Delay(() -> robot.hslides.closeEnough(20), () -> {
+                        delays.add(new Delay(400, () -> {
+                            if (!stop) {
                                 robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
                                 intakeTimer.reset();
-                                firstTime2 = true;}));
-                        }
+                                firstTime2 = true;
+                            }
+                        }));
+                        firstTime3 = false;
                     }));
                 }
             }
