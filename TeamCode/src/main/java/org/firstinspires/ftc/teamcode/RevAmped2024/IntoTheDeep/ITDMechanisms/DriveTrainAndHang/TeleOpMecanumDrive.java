@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrain;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -83,6 +83,8 @@ public class TeleOpMecanumDrive {
             motor.setMotorType(motorConfigurationType);
         }
 
+        setPowers(0,0,0,0);
+
         if (numberMissing > 0) {
             op.telemetry.addData("drive number missing", numberMissing);
             op.telemetry.update();
@@ -115,6 +117,12 @@ public class TeleOpMecanumDrive {
         leftRear.setPower(lr);
         rightFront.setPower(rf);
         rightRear.setPower(rr);
+
+        if (lf == lr && lr == rf && rf == rr && lf == 0) {
+            prevVelZero = true;
+        } else {
+            prevVelZero = false;
+        }
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
@@ -157,7 +165,6 @@ public class TeleOpMecanumDrive {
             }
 
             if (fieldCentric) {
-                assert pinpoint != null;
                 robotHeading = pinpoint.getHeading();
 
                 double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
@@ -189,10 +196,8 @@ public class TeleOpMecanumDrive {
             }
 
             setPowers(frontLeftPow, backLeftPow, frontRightPow, backRightPow);
-            prevVelZero = false;
         } else if (!prevVelZero){
             setPowers(0,0,0,0);
-            prevVelZero = true;
         }
     }
 
@@ -222,11 +227,9 @@ public class TeleOpMecanumDrive {
             if (Math.abs(x1) >= DZ || Math.abs(x2) >= DZ) {
                 float avg = (x1 + x2) / 2f;
                 setPowers(avg, -avg, -avg, avg);
-                prevVelZero = false;
             } else {
                 if (!prevVelZero) {
                     setPowers(0f, 0f, 0f, 0f);
-                    prevVelZero = true;
                 }
             }
         }
@@ -235,11 +238,9 @@ public class TeleOpMecanumDrive {
         else {
             if (Math.abs(y1) >= DZ || Math.abs(y2) >= DZ) {
                 setPowers(y1, y1, y2, y2);
-                prevVelZero = false;
             } else {
                 if (!prevVelZero) {
                     setPowers(0f, 0f, 0f, 0f);
-                    prevVelZero = true;
                 }
             }
         }

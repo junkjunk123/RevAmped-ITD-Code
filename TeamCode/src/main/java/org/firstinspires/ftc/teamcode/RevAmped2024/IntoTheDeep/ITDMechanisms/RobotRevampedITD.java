@@ -20,7 +20,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrain.TeleOpMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.DriveTrainHangServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
@@ -60,6 +63,10 @@ public class RobotRevampedITD {
     public DepoClawServo depoClaw;
     public DepoTurretServo depoTurret;
 
+    public PTOServo ptoServo;
+    public DriveTrainHangServo dtHangServo;
+    public SlideHangServo slideHangServo;
+
     public final PinpointGyro pinpoint;
 
     public final ITDColorSensor colorSensor;
@@ -89,7 +96,8 @@ public class RobotRevampedITD {
         GIVE_TO_HUMAN_PLAYER,
         SPECIMEN_INTAKE,
         SPECIMEN_DEPO_DOWN_CLIP,
-        SPECIMEN_DEPO_UP_CLIP
+        SPECIMEN_DEPO_UP_CLIP,
+        HANG
     }
 
     private CycleState cycleState;
@@ -251,6 +259,7 @@ public class RobotRevampedITD {
         vslides.vslideInit();
 
         if (!isTest()) {
+            ptoServo.stop();
             intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
             intakeTrapdoor.close();
             depoClaw.close();
@@ -340,8 +349,40 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.VHSlide = VH_MGN_Right;
-
         servos.add(VH_MGN_Right);
+
+        PTOServo ptoServo = null;
+        try {
+            ptoServo = new PTOServo(hardwareMap, "pto");
+        } catch (Exception e) {
+            RobotLog.e("missing: ptoServo" + e.getMessage());
+            telemetry.addLine("missing: ptoServo");
+            numberMissing++;
+        }
+        this.ptoServo = ptoServo;
+        servos.add(ptoServo);
+
+        DriveTrainHangServo dtHangServo = null;
+        try {
+            dtHangServo = new DriveTrainHangServo(hardwareMap, "dtHang");
+        } catch (Exception e) {
+            RobotLog.e("missing: dtHangServo" + e.getMessage());
+            telemetry.addLine("missing: dtHangServo");
+            numberMissing++;
+        }
+        this.dtHangServo = dtHangServo;
+        servos.add(dtHangServo);
+
+        SlideHangServo slideHangServo = null;
+        try {
+            slideHangServo = new SlideHangServo(hardwareMap, "slideHang");
+        } catch (Exception e) {
+            RobotLog.e("missing: slideHangServo" + e.getMessage());
+            telemetry.addLine("missing: slideHangServo");
+            numberMissing++;
+        }
+        this.slideHangServo = slideHangServo;
+        servos.add(slideHangServo);
 
         if (!(currentOpMode == OpModeType.TELEOP)) {
             intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);

@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
@@ -33,6 +34,7 @@ public class ITDTeleOp extends OpMode {
     private Scheduler scheduler;
     private DepositionArm depositionArm;
     private GyroHandler gyro;
+    private HangMethods hang;
 
     @Override
     public void init() {
@@ -45,16 +47,17 @@ public class ITDTeleOp extends OpMode {
         robot.drive.setPowers(0, 0, 0, 0);
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-    }
-
-    @Override
-    public void start() {
-        robot.teleopInit();
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
         specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
+        hang = new HangMethods(robot, scheduler.delays);
+    }
+
+    @Override
+    public void start() {
+        robot.teleopInit();
     }
 
     @Override
@@ -74,7 +77,7 @@ public class ITDTeleOp extends OpMode {
         // The 3rd parameter changes the minimum the joystick should move in order to count.
         // The 4th parameter changes the angle between the joysticks to create better strafing and combat unwanted strafing.
         // The 5th parameter is the maxPower (from 0 to 1, keep at 1 unless special cases)
-        robot.drive.arcadeDrive(gamepad_1, gamepad_1.a.isToggled(), 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, gamepad_1.y.isToggled());
+        robot.drive.arcadeDrive(gamepad_1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, gamepad_1.y.isToggled());
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_up.isToggled()) {
@@ -227,12 +230,24 @@ public class ITDTeleOp extends OpMode {
             robot.intake.setPower(0f);
         }
 
-        if (gamepad_1.right_trigger_button.isPress()) {
+        if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
+            hang.hangStage1();
+        } else if (gamepad_1.right_trigger_button.isPress()) {
             intake.manualTransfer(7 / 255f);
+        } else if (gamepad_1.left_trigger_button.isPress()) {
+            intake.manualTransfer(0f);
         }
 
-        if (gamepad_1.left_trigger_button.isPress()) {
-            intake.manualTransfer(0f);
+        if (gamepad_1.a.isPress()) {
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
+                hang.resetStage1();
+            }
+        }
+
+        if (gamepad_1.b.isPress()) {
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
+                hang.hangStage2();
+            }
         }
     }
 
