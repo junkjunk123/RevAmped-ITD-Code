@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -15,14 +17,16 @@ public class SpecimenMethods {
     private final ITDRevAmpedGamepad gamepad1;
     private final ITDRevAmpedGamepad gamepad2;
     private final GyroHandler gyro;
+    private final IntakeFourbar intakeFourbar;
 
-    public SpecimenMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
+    public SpecimenMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2, IntakeFourbar intakeFourbar) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
         this.gyro = gyro;
         this.depositionArm = depositionArm;
+        this.intakeFourbar = intakeFourbar;
     }
 
     public void specimenRungDepo(boolean useVHSlides) {
@@ -92,19 +96,18 @@ public class SpecimenMethods {
 
     public void retractVSlides() {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        //robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
         robot.vslides.retract();
     }
 
     public void retractVSlides(boolean transfer) {
         if (transfer) {
-            robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+            intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
         }
         robot.vslides.retract();
     }
 
     public void retractVSlides(Runnable action) {
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
         robot.vslides.retract(action);
     }
 
@@ -126,7 +129,7 @@ public class SpecimenMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
         robot.intakeTrapdoor.close();
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+        intakeFourbar.intake(false);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER) {
@@ -153,7 +156,7 @@ public class SpecimenMethods {
         gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+        intakeFourbar.intake(false);
         robot.intakeTrapdoor.close();
         robot.depoClaw.close();
         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);

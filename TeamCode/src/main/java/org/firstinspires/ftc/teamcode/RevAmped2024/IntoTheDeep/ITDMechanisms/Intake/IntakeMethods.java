@@ -20,22 +20,25 @@ public class IntakeMethods {
     private ITDRevAmpedGamepad gamepad_2;
     private boolean hasSample = false;
     private DepositionArm depositionArm;
+    private final IntakeFourbar intakeFourbar;
 
-    public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2) {
+    public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2, IntakeFourbar intakeFourbar) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad_1 = gamepad_1;
         this.gamepad_2 = gamepad_2;
         this.depositionArm = depositionArm;
+        this.intakeFourbar = intakeFourbar;
     }
 
     public IntakeMethods(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
         this.delays = delays;
+        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, delays);
     }
 
     public void extend(int position) {
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
             robot.hslides.runToPosition(position, delays);
@@ -51,7 +54,7 @@ public class IntakeMethods {
 
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoClaw.open();
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
         delays.add(new Delay(500, () -> {
             if (robot.intake.getPower() != 0f) {
                 robot.intake.setPower(0.8f);
@@ -85,14 +88,23 @@ public class IntakeMethods {
         hasSample = false;
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);
+        robot.intake.setPower(1f);
+    }
+
+    public void intakeWithoutDelay() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+        hasSample = false;
+        robot.depoClaw.open();
+        robot.intakeTrapdoor.close();
+        intakeFourbar.intake(false);
         robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.EDGE_SAMPLES);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
 
@@ -137,7 +149,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && robot.intakeTwobar.getCurrentState() != IntakeTwobarServo.IntakeTwobarState.TRANSFER) {
+        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
             checkSampleColor();
         }
     }

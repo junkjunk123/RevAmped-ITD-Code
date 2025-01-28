@@ -5,7 +5,8 @@ import com.pedropathing.pathgen.Vector;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -79,13 +80,15 @@ public class SubmersibleIntake {
 
     private void intakeSample() {
         if (ITDConstants.TICKS_PER_INCH > 0) {
-            robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
             startIntakeRegardless = false;
             delays.add(new Delay(400, () -> {
                 robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(getNormalizedAngle(detectionVector)) - 3, delays);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                 delays.add(new Delay(400, () -> {
-                    robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
                     robot.intake.setPower(1f);
                     intakeTimer.reset();
                     firstTime2 = true;
@@ -130,11 +133,13 @@ public class SubmersibleIntake {
                     }
 
                     if (intakeTimer.milliseconds() > 1500 && firstTime2) {
-                        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
                         firstTime2 = false;
                         delays.add(new Delay(500, () -> {
                             if (!stop) {
-                                robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+                                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+                                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
                                 intakeTimer.reset();
                                 firstTime2 = true;
                             }
@@ -142,7 +147,8 @@ public class SubmersibleIntake {
                     }
                 } else {
                     if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow) {
-                        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
                         delays.add(new Delay(400, () -> {
                             robot.intake.setPower(-0.3f);
                         }));
@@ -162,12 +168,14 @@ public class SubmersibleIntake {
 
     public void blindIntake() {
         blindIntake = true;
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(100, () -> {
             robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 200, delays);
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
             delays.add(new Delay(400, () -> {
-                robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.EDGE_SAMPLES);
+                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
                 robot.intake.setPower(1f);
             }));
             extendHslide = true;
@@ -175,7 +183,8 @@ public class SubmersibleIntake {
             firstTime2 = true;
             intakeTimer.reset();
             delays.add(new Delay(200, () -> {
-                robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
                 intakeTimer.reset();
             }));
         }));

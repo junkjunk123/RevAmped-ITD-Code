@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -15,12 +17,14 @@ public class SampleDepositionMethods {
     private ITDRevAmpedGamepad gamepad2;
     private final DepositionArm depositionArm;
     private final GyroHandler gyro;
+    private final IntakeFourbar intakeFourbar;
 
-    public SampleDepositionMethods(GyroHandler gyro, DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays) {
+    public SampleDepositionMethods(GyroHandler gyro, DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, IntakeFourbar intakeFourbar) {
         this.robot = robot;
         this.delays = delays;
         this.gyro = gyro;
         this.depositionArm = depositionArm;
+        this.intakeFourbar = intakeFourbar;
     }
 
     public enum WristPosition {
@@ -30,13 +34,14 @@ public class SampleDepositionMethods {
         REST
     }
 
-    public SampleDepositionMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2) {
+    public SampleDepositionMethods(DepositionArm depositionArm, GyroHandler gyro, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad1, ITDRevAmpedGamepad gamepad2, IntakeFourbar intakeFourbar) {
         this.delays = delays;
         this.robot = robot;
         this.gamepad1 = gamepad1;
         this.gamepad2 = gamepad2;
         this.gyro = gyro;
         this.depositionArm = depositionArm;
+        this.intakeFourbar = intakeFourbar;
     }
 
     public void highBasketDepo() {
@@ -66,7 +71,7 @@ public class SampleDepositionMethods {
     }
 
     public void retractVSlides() {
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
         robot.vslides.retract();
     }
 

@@ -23,7 +23,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
@@ -347,14 +348,16 @@ public class RedSamplePreloadAuto extends OpMode {
     private void intakeSample() {
         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         robot.intake.setPower(1f);
     }
 
     private void intakeSampleLess() {
         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 100, delays);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         //robot.intake.setPower(1f);
     }
 
@@ -365,7 +368,8 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
@@ -387,7 +391,8 @@ public class RedSamplePreloadAuto extends OpMode {
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-            robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
             delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
                 delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
                 delays.add(new Delay(250, () -> {
@@ -439,7 +444,7 @@ public class RedSamplePreloadAuto extends OpMode {
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
             delays.add(new Delay(200, () -> robot.vslides.retract()));
-            if (!(robot.intakeTwobar.getCurrentState() == IntakeTwobarServo.IntakeTwobarState.INTAKE)) {
+            if (!(robot.intakeArm.getCurrentState() == IntakeFourbarArmServo.IntakeArmState.INTAKE)) {
                 robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
             } else {
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
