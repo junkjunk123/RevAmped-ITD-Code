@@ -5,16 +5,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.MathUtil.RGBValue;
-import revAmped.purepursuit.util.Range;
 
 public class IntakeMethods {
     private final RobotRevampedITD robot;
@@ -38,7 +35,7 @@ public class IntakeMethods {
     }
 
     public void extend(int position) {
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
             robot.hslides.runToPosition(position, delays);
@@ -54,7 +51,7 @@ public class IntakeMethods {
 
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoClaw.open();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
         delays.add(new Delay(500, () -> {
             if (robot.intake.getPower() != 0f) {
                 robot.intake.setPower(0.8f);
@@ -88,14 +85,14 @@ public class IntakeMethods {
         hasSample = false;
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
         robot.intake.setPower(1f);
     }
 
     public void intakeEdgeSamples() {
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.EDGE_SAMPLES);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
 
@@ -140,7 +137,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.TRANSFER) {
+        if (robot.intake.getPower() > 0f && robot.intakeTwobar.getCurrentState() != IntakeTwobarServo.IntakeTwobarState.TRANSFER) {
             checkSampleColor();
         }
     }

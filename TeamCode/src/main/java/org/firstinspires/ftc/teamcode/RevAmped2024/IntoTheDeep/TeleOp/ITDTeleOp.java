@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
@@ -12,9 +11,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -110,9 +108,9 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Intake Goes Down
-        if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.INTAKE && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
+        if (gamepad_2.b.isPress() && robot.intakeTwobar.getCurrentState() != IntakeTwobarServo.IntakeTwobarState.INTAKE && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             intake.intakeDown();
-        } else if (gamepad_2.b.isPress() && robot.intakeFlipper.getCurrentState() == IntakeFlipperServo.IntakeFlipperState.INTAKE) {
+        } else if (gamepad_2.b.isPress() && robot.intakeTwobar.getCurrentState() == IntakeTwobarServo.IntakeTwobarState.INTAKE) {
             intake.intakeEdgeSamples();
         }
 
@@ -190,7 +188,7 @@ public class ITDTeleOp extends OpMode {
                 specimenMethods.collapseFromRungDeposit();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
                 specimenMethods.giveToHumanPlayerToNeutral();
-            } else if (robot.intakeFlipper.getCurrentState() != IntakeFlipperServo.IntakeFlipperState.TRANSFER) {
+            } else if (robot.intakeTwobar.getCurrentState() != IntakeTwobarServo.IntakeTwobarState.TRANSFER) {
                 intake.transfer();
             }
         }

@@ -82,8 +82,8 @@ public class ITDTester extends LinearOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
 
         servoTestInfos = new ServoTestInfo[]{
-                new ServoTestInfo(robot.intakeFlipper, ITDConstants.INTAKE_FLIPPER_COLLECT,
-                        ITDConstants.INTAKE_FLIPPER_UP),
+                new ServoTestInfo(robot.intakeTwobar, ITDConstants.INTAKE_TWOBAR_COLLECT,
+                        ITDConstants.INTAKE_TWOBAR_UP),
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
                 new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
@@ -98,10 +98,7 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
-                new ServoTestInfo(robot.VHSlide.VH_MGN_LEFT, ITDConstants.VH_MGN_LEFT_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_LEFT_TRANSFER),
-                new ServoTestInfo(robot.VHSlide.VH_MGN_RIGHT, ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_RIGHT_TRANSFER,
+                new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO,
                         ITDConstants.VH_MGN_RIGHT_TRANSFER)
         };
 
@@ -260,12 +257,6 @@ public class ITDTester extends LinearOpMode {
             }
 
             posJoy1 = Range.clip(posJoy1, 0, 255);
-            if (servoCalibrateList.get(servoCalibrateCounter) != robot.VHSlide.VH_MGN_RIGHT && servoCalibrateList.get(servoCalibrateCounter) != robot.VHSlide.VH_MGN_LEFT) {
-                servoCalibrateList.get(servoCalibrateCounter).setPosition(posJoy1 / 255f);
-            } else {
-                robot.VHSlide.VH_MGN_LEFT.setPosition(posJoy1/255f);
-                robot.VHSlide.VH_MGN_RIGHT.setPosition(posJoy1/255f);
-            }
 
             if (gamepad_1.right_bumper.isPress()) {
                 robot.intake.setPower(CenterStageConstants.POWER_SPINNER);
@@ -340,13 +331,6 @@ public class ITDTester extends LinearOpMode {
             //============
             while (opModeIsActive() &&
                     timeStamp - startTimestamp < timeout) {
-                if (servoTestInfo.servo != robot.VHSlide.VH_MGN_LEFT && servoTestInfo.servo != robot.VHSlide.VH_MGN_RIGHT) {
-                    servoTestInfo.servo.setPosition(position);
-                } else {
-                    robot.VHSlide.VH_MGN_RIGHT.setPosition(position);
-                    robot.VHSlide.VH_MGN_LEFT.setPosition(position);
-                }
-
                 gamepad_1.update();
 
                 if (gamepad_1.left_stick_button.isPress()) {

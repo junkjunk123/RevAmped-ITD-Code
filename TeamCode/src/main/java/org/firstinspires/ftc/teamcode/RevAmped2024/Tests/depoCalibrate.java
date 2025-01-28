@@ -16,7 +16,7 @@ public class depoCalibrate extends OpMode {
     Button b = new Button();
     Button x = new Button();
     Button y = new Button();
-    int posJoy1 = 105, posJoy2 = (int) (robot.VHSlide.VH_MGN_RIGHT.getPosition() * 255f), posJoy3 = 192, posJoy4 = (int) (robot.depoWrist.getPosition() * 255f);
+    int posJoy1 = 105, posJoy2 = (int) (robot.VHSlide.getPosition() * 255f), posJoy3 = 192, posJoy4 = (int) (robot.depoWrist.getPosition() * 255f);
 
     @Override
     public void init() {
@@ -52,8 +52,7 @@ public class depoCalibrate extends OpMode {
         posJoy2 = Range.clip(posJoy2, 0, 255);
         posJoy3 = Range.clip(posJoy3, 0, 255);
         posJoy4 = Range.clip(posJoy4, 0, 255);
-        robot.VHSlide.VH_MGN_LEFT.setPosition(posJoy1 / 255f);
-        robot.VHSlide.VH_MGN_RIGHT.setPosition(posJoy2 / 255f);
+        robot.VHSlide.setPosition(posJoy1 / 255f);
         robot.depoArm.setPosition(posJoy3 / 255f);
         robot.depoWrist.setPosition(posJoy4 / 255f);
 

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -92,19 +92,19 @@ public class SpecimenMethods {
 
     public void retractVSlides() {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        //robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        //robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
         robot.vslides.retract();
     }
 
     public void retractVSlides(boolean transfer) {
         if (transfer) {
-            robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
         }
         robot.vslides.retract();
     }
 
     public void retractVSlides(Runnable action) {
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
         robot.vslides.retract(action);
     }
 
@@ -126,7 +126,7 @@ public class SpecimenMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
         robot.intakeTrapdoor.close();
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
             if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER) {
@@ -153,7 +153,7 @@ public class SpecimenMethods {
         gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+        robot.intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.INTAKE);
         robot.intakeTrapdoor.close();
         robot.depoClaw.close();
         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);

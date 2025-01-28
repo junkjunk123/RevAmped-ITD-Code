@@ -25,7 +25,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dri
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeTwobarServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
@@ -45,7 +46,9 @@ public class RobotRevampedITD {
 
     public List<LynxModule> allHubs;
 
-    public IntakeFlipperServo intakeFlipper;
+    public IntakeTwobarServo intakeTwobar;
+    public IntakeFourbarServo intakeFourbar;
+
     public TrapdoorServo intakeTrapdoor;
 
     public final HwMotor intake;
@@ -260,7 +263,8 @@ public class RobotRevampedITD {
 
         if (!isTest()) {
             ptoServo.stop();
-            intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+            intakeFourbar.setCurrentState(IntakeFourbarServo.IntakeFourbarState.TRANSFER);
             intakeTrapdoor.close();
             depoClaw.close();
             depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
@@ -274,16 +278,26 @@ public class RobotRevampedITD {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
 
-        IntakeFlipperServo intakeFlipper = null;
+        IntakeTwobarServo intakeTwobar = null;
         try {
-            intakeFlipper = new IntakeFlipperServo(hardwareMap, "intakeFlipper");
+            intakeTwobar = new IntakeTwobarServo(hardwareMap, "intakeTwobar");
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
             numberMissing++;
         }
-        this.intakeFlipper = intakeFlipper;
-        servos.add(this.intakeFlipper);
+        this.intakeTwobar = intakeTwobar;
+        servos.add(this.intakeTwobar);
+
+        IntakeFourbarServo intakeFourbar = null;
+        try {
+            intakeFourbar = new IntakeFourbarServo(hardwareMap, "intakeFourbar");
+        } catch (Exception e) {
+            RobotLog.e("missing: fourbar" + e.getMessage());
+            telemetry.addLine("missing: fourbar");
+            numberMissing++;
+        }
+        this.intakeFourbar = intakeFourbar;
 
         TrapdoorServo intakeTrapdoor = null;
         try {
@@ -385,7 +399,8 @@ public class RobotRevampedITD {
         servos.add(slideHangServo);
 
         if (!(currentOpMode == OpModeType.TELEOP)) {
-            intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+            intakeTwobar.setCurrentState(IntakeTwobarServo.IntakeTwobarState.TRANSFER);
+            intakeFourbar.setCurrentState(IntakeFourbarServo.IntakeFourbarState.TRANSFER);
             intakeTrapdoor.close();
             depoClaw.close();
 
