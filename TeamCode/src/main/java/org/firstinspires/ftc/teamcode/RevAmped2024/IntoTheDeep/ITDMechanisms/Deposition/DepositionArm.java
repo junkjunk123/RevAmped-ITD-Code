@@ -40,7 +40,7 @@ public class DepositionArm {
 
     public void specimenIntake() {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-        delays.add(new Delay(250, () -> {tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE); clawServo.open();}));
+        delays.add(new Delay(250, () -> {tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE); clawServo.specimenOpen();}));
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
         VHServos.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);

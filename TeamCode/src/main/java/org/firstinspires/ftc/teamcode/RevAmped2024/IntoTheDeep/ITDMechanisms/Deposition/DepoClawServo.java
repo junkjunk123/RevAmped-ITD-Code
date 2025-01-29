@@ -11,7 +11,7 @@ public class DepoClawServo extends HwServo {
     public enum ClawState {
         OPEN,
         CLOSED,
-        LOOSE_CLOSED
+        LOOSE_CLOSED,
     }
 
     private ClawState currentState = ClawState.OPEN;
@@ -46,6 +46,10 @@ public class DepoClawServo extends HwServo {
     public void looseClose() {
         currentState = ClawState.LOOSE_CLOSED;
         setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+    }
+
+    public void specimenOpen() {
+        setCurrentState(ClawState.OPEN, ITDConstants.SPEC_OPEN);
     }
 
     public void setCurrentState(ClawState currentState, float position) {

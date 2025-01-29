@@ -86,8 +86,10 @@ public class SampleDepositionMethods {
     public void clawToggle() {
         if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
             closeClaw();
-        } else {
+        } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.open();
+        } else {
+            robot.depoClaw.specimenOpen();
         }
     }
 

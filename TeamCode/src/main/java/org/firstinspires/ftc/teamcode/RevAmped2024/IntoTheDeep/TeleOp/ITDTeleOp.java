@@ -33,7 +33,6 @@ public class ITDTeleOp extends OpMode {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private Scheduler scheduler;
-    private ElapsedTime elapsedTime = new ElapsedTime();
 
     @Override
     public void init() {
@@ -55,16 +54,11 @@ public class ITDTeleOp extends OpMode {
         intake = new IntakeMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
-        elapsedTime.reset();
-        FtcDashboard.start(new FtcRobotControllerActivity());
     }
 
     @Override
     public void loop() {
         //Update Functions - Called Once at Start of Every Loop3
-        FtcDashboard.getInstance().getTelemetry().addData("Loop Time (Hz)",1000/elapsedTime.milliseconds());
-        FtcDashboard.getInstance().getTelemetry().update();
-        elapsedTime.reset();
         robot.update(true);
         gamepad_1.update();
         gamepad_2.update();
@@ -172,7 +166,7 @@ public class ITDTeleOp extends OpMode {
                 specimenMethods.specimenIntake();
             } else {
                 robot.vslides.retract();
-                robot.depoClaw.open();
+                robot.depoClaw.specimenOpen();
             }
         }
 

@@ -79,14 +79,14 @@ public class SpecimenMethods {
                 delays.add(new Delay(300, () -> {
                     robot.depoClaw.close();
                     depositionArm.specimenIntake();
-                    robot.vslides.retract(() -> robot.depoClaw.open());
+                    robot.vslides.retract(() -> robot.depoClaw.specimenOpen());
                 }));
             } else {
                 robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                 delays.add(new Delay(300, () -> {
                     robot.depoClaw.close();
                     depositionArm.specimenIntake();
-                    robot.vslides.retract(() -> robot.depoClaw.open());
+                    robot.vslides.retract(() -> robot.depoClaw.specimenOpen());
                 }));
             }
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
