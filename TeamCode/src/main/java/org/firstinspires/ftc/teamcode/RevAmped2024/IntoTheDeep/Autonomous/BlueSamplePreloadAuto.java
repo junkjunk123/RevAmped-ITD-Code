@@ -467,7 +467,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                     }));
                 }
                 else if (cycle == 5) {
-                    delays.add(new Delay(600, () -> {
+                    delays.add(new Delay(400, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));
