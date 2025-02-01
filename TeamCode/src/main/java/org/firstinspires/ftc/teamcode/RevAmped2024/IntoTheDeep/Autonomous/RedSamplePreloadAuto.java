@@ -384,7 +384,7 @@ public class RedSamplePreloadAuto extends OpMode {
         delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
-                robot.depoClaw.looseClose();
+                robot.depoClaw.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
@@ -402,7 +402,7 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
-                robot.depoClaw.looseClose();
+                robot.depoClaw.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
@@ -425,7 +425,7 @@ public class RedSamplePreloadAuto extends OpMode {
             delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
                 delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
                 delays.add(new Delay(250, () -> {
-                    robot.depoClaw.looseClose();
+                    robot.depoClaw.close();
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     action.run();
                 }));
@@ -494,12 +494,12 @@ public class RedSamplePreloadAuto extends OpMode {
 
     private void depo(int cycle, Runnable action) {
         if (cycle == 5) {
-            delays.add(new Delay(500, () -> {
+            delays.add(new Delay(250, () -> {
                 robot.depoClaw.open();
                 delays.add(new Delay(100, action));
             }));
         } else if (cycle == 6) {
-            delays.add(new Delay(700, () -> {
+            delays.add(new Delay(250, () -> {
                 robot.depoClaw.open();
                 delays.add(new Delay(100, action));
             }));

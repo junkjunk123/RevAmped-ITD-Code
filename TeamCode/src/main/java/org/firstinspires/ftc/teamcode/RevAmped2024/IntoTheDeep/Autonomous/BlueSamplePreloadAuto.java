@@ -384,7 +384,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
-                robot.depoClaw.looseClose();
+                robot.depoClaw.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
@@ -402,7 +402,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
-                robot.depoClaw.looseClose();
+                robot.depoClaw.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
@@ -425,7 +425,7 @@ public class BlueSamplePreloadAuto extends OpMode {
             delays.add(new Delay(200,() -> robot.hslides.retract(() -> {
                 delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
                 delays.add(new Delay(250, () -> {
-                    robot.depoClaw.looseClose();
+                    robot.depoClaw.close();
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     action.run();
                 }));

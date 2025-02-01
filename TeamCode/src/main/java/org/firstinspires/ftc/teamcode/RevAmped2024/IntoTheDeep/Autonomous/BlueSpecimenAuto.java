@@ -403,7 +403,7 @@ public class BlueSpecimenAuto extends OpMode {
         delays.add(new Delay(150,() -> robot.hslides.retract(() -> {
             delays.add(new Delay(50, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(200, () -> {
-                robot.depoClaw.looseClose();
+                robot.depoClaw.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
             }));
