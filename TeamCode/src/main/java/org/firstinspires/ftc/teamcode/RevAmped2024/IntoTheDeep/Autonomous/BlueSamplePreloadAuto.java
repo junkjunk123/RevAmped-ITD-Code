@@ -494,12 +494,12 @@ public class BlueSamplePreloadAuto extends OpMode {
 
     private void depo(int cycle, Runnable action) {
         if (cycle == 5) {
-            delays.add(new Delay(500, () -> {
+            delays.add(new Delay(250, () -> {
                 robot.depoClaw.open();
                 delays.add(new Delay(100, action));
             }));
         } else if (cycle == 6) {
-            delays.add(new Delay(700, () -> {
+            delays.add(new Delay(250, () -> {
                 robot.depoClaw.open();
                 delays.add(new Delay(100, action));
             }));

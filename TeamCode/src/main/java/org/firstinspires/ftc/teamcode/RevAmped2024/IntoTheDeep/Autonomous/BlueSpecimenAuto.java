@@ -41,16 +41,17 @@ public class BlueSpecimenAuto extends OpMode {
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
     private Pose startPose = new Pose(6.45, 66, 0);
-    private Pose initialSpecimenDepositPose = new Pose(30.5, 72, 0);
-    private Pose secondSampleIntakePose = new Pose(21.75, 13, 0);
+    private Pose initialSpecimenDepositPose = new Pose(30.25, 72, 0);
+    private Pose secondSampleIntakePose = new Pose(22.75, 13, 0);
     private Pose thirdSampleIntakePose = new Pose(21.75, 24,0);
     private Pose firstSampleIntakePose = new Pose(22,13.5,Math.toRadians(-26));
     //private Pose firstSampleIntakePose = new Pose(22,10.5,Math.toRadians(-12));
     private Pose specimenIntakePose = new Pose(11.65,34.5,0);
-    private Pose firstSpecimenDepositPose = new Pose(30.5, 70, 0);
+    private Pose secondSpecimenIntakePose = new Pose(12.5,34.5,0);
+    private Pose firstSpecimenDepositPose = new Pose(30, 69.5, 0);
     private Pose secondSpecimenDepositPose = new Pose(31,68,0);
-    private Pose thirdSpecimenDepositPose = new Pose(31, 66, 0);
-    private Pose fourthSpecimenDepositPose = new Pose(28.75,64,0);
+    private Pose thirdSpecimenDepositPose = new Pose(30.5, 66, 0);
+    private Pose fourthSpecimenDepositPose = new Pose(27.8,64,0);
     private Pose parkPose = new Pose(15.75,50,Math.toRadians(250));
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
     private PathChain goBack1, goBack2, goBack3, park;
@@ -124,12 +125,12 @@ public class BlueSpecimenAuto extends OpMode {
                 .setPathEndTValueConstraint(0.8)
                 .build();
         secondSpecimenIntake = follower.pathBuilder()
-                .addPath(new BezierCurve(new Point(firstSpecimenDepositPose), new Point(firstSpecimenDepositPose.getX() - 10, firstSpecimenDepositPose.getY(), 1), new Point(specimenIntakePose.getX() + 10, specimenIntakePose.getY(), 1), new Point(specimenIntakePose.getX(), specimenIntakePose.getY(), 1)))
+                .addPath(new BezierCurve(new Point(firstSpecimenDepositPose), new Point(firstSpecimenDepositPose.getX() - 10, firstSpecimenDepositPose.getY(), 1), new Point(secondSpecimenIntakePose.getX() + 10, secondSpecimenIntakePose.getY(), 1), new Point(secondSpecimenIntakePose.getX(), secondSpecimenIntakePose.getY(), 1)))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(200)
                 .build();
         secondSpecimenDeposit = follower.pathBuilder()
-                .addPath(new BezierCurve(new Point(specimenIntakePose), new Point(secondSpecimenDepositPose.getX() - 15, secondSpecimenDepositPose.getY() - 5, 1), new Point(secondSpecimenDepositPose)))
+                .addPath(new BezierCurve(new Point(secondSpecimenIntakePose), new Point(secondSpecimenDepositPose.getX() - 15, secondSpecimenDepositPose.getY() - 5, 1), new Point(secondSpecimenDepositPose)))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(2)
@@ -361,6 +362,10 @@ public class BlueSpecimenAuto extends OpMode {
                     robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
                     robot.intake.setPower(1f);
                     firstTime = false;
+                }
+
+                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None) {
+                    robot.intake.stop();
                 }
 
                 break;

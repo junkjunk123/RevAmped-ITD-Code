@@ -48,7 +48,7 @@ public class TrapdoorServo extends HwServo {
 
     public void dropSample(DelayManager delays, HwMotor intake) {
         float power = intake.getPower();
-        intake.stop();
+        intake.setPower(-0.3f);
         open();
 
         delays.add(new Delay(500, () -> {
