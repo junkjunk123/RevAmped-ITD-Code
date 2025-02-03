@@ -75,6 +75,8 @@ public class ITDTester extends LinearOpMode {
     private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
 
+    private int servospeed = 1;
+
     @Override
     public void runOpMode() throws InterruptedException {
         robot = new RobotRevampedITD(this);
@@ -247,13 +249,23 @@ public class ITDTester extends LinearOpMode {
 
             //calibration
             if (gamepad1.x && x.canPress(timestamp)) {
-                posJoy1 -= MIN_SERVO_TICK;
+                posJoy1 -= servospeed;
             } else if (gamepad1.b && b.canPress(timestamp)) {
-                posJoy1 += MIN_SERVO_TICK;
+                posJoy1 += servospeed;
             } else if (gamepad1.y && y.canPress(timestamp)) {
                 posJoy1 = 255;
             } else if (gamepad1.a && a.canPress(timestamp)) {
                 posJoy1 = 0;
+            }
+
+            if (gamepad_1.dpad_up.isPress()) {
+                servospeed += 5;
+                servospeed = Range.clip(servospeed, 1, 100);
+            }
+
+            if (gamepad_1.dpad_down.isPress()) {
+                servospeed -= 5;
+                servospeed = Range.clip(servospeed, 1, 100);
             }
 
             posJoy1 = Range.clip(posJoy1, 0, 255);
@@ -271,6 +283,7 @@ public class ITDTester extends LinearOpMode {
             telemetry.addData("Servo", servoCalibrateList.get(servoCalibrateCounter));
             telemetry.addData("Select", "Next: RightTrigger Prev: LeftTrigger");
             telemetry.addData("Back", "LeftStick");
+            telemetry.addData("speed",servospeed);
             telemetry.update();
             idle();
         }

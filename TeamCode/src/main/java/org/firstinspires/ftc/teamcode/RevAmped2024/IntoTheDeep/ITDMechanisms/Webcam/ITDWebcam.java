@@ -31,6 +31,7 @@ public class ITDWebcam implements HwDevice {
         id = name;
         webcam = hardwareMap.get(Limelight3A.class, name);
         webcam.setPollRateHz(100);
+        webcam.pause();
         results = null;
         detectionVector = new Vector();
     }

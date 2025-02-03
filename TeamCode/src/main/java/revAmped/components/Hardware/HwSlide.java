@@ -143,4 +143,12 @@ public class HwSlide extends HwMotor {
     public double getEncoderBase() {
         return encoderBase;
     }
+
+    public boolean closeEnough(int target, int tolerance) {
+        return Math.abs(getCurrentPosition() - target) < tolerance;
+    }
+
+    public boolean closeEnough(int tolerance) {
+        return Math.abs(getCurrentPosition() - getTargetPosition()) < tolerance;
+    }
 }
