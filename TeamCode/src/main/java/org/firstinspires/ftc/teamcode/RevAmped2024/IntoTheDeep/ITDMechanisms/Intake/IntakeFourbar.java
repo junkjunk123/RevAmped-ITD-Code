@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 
@@ -19,6 +21,10 @@ public class IntakeFourbar {
         this.fourbarArm = fourbarArm;
         this.fourbarTilt = fourbarTilt;
         this.delays = delays;
+    }
+
+    public IntakeFourbar(RobotRevampedITD robot, DelayManager delays) {
+        this(robot.intakeArm, robot.intakeTilt, delays);
     }
 
     private IntakeFourbarArmServo.IntakeArmState fourbarStateToArmState(FourbarState fourbarState) {

@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -33,7 +34,7 @@ public class SpecimenDepoTest extends OpMode {
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2);
         scheduler = new Scheduler();
         GyroHandler gyro = new GyroHandler(robot);
-        specimenMethods = new SpecimenMethods(new DepositionArm(gyro, robot, scheduler.delays), gyro, robot, scheduler.delays, gamepad_1, gamepad_2);
+        specimenMethods = new SpecimenMethods(new DepositionArm(gyro, robot, scheduler.delays), gyro, robot, scheduler.delays, gamepad_1, gamepad_2, new IntakeFourbar(robot, scheduler.delays));
     }
 
     @Override
