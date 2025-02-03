@@ -8,6 +8,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
+import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
@@ -22,18 +23,11 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFlipperServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.follower.Follower;
-import org.firstinspires.ftc.teamcode.pedroPathing.localization.Pose;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierCurve;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierLine;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.BezierPoint;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Path;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.PathChain;
-import org.firstinspires.ftc.teamcode.pedroPathing.pathGeneration.Point;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -370,7 +364,8 @@ public class BlueSpecimenAuto extends OpMode {
                 break;
             case 12:
                 if (firstTime) {
-                    robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
                     robot.intake.setPower(1f);
                     firstTime = false;
                 }
@@ -496,7 +491,7 @@ public class BlueSpecimenAuto extends OpMode {
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
-        delays.add(new Delay(300, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); delays.add(new Delay(300, () -> robot.depoClaw.specimenOpen())); delays.add(new Delay(400, action));}));
+        delays.add(new Delay(300, () -> {robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER); delays.add(new Delay(300, () -> robot.depoClaw.specimenIntake())); delays.add(new Delay(400, action));}));
         robot.VHSlide.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
@@ -512,7 +507,7 @@ public class BlueSpecimenAuto extends OpMode {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            robot.vslides.retract(() -> robot.depoClaw.specimenOpen());
+            robot.vslides.retract(() -> robot.depoClaw.specimenIntake());
         }));
     }
 
