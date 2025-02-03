@@ -101,7 +101,7 @@ public class SampleDepositionMethods {
         } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.open();
         } else {
-            robot.depoClaw.specimenOpen();
+            robot.depoClaw.specimenIntake();
         }
     }
 

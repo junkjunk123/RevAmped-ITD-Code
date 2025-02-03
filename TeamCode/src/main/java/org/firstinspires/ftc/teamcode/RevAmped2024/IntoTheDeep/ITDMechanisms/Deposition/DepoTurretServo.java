@@ -48,6 +48,8 @@ public class DepoTurretServo extends HwServo {
             setPosition(ITDConstants.DEPO_TURRET_NEUTRAL);
         } else if (currentState == TurretState.AUTO_RUNG) {
             setPosition(ITDConstants.DEPO_TURRET_AUTO_RUNG);
+        } else if (currentState == TurretState.AUTO_SPECIMEN_INTAKE) {
+            setPosition(ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE);
         }
     }
 
