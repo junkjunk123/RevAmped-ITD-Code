@@ -1,9 +1,18 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.pedropathing.follower.FollowerConstants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Pose;
+import com.pedropathing.pathgen.BezierCurve;
+import com.pedropathing.pathgen.BezierLine;
+import com.pedropathing.pathgen.Path;
+import com.pedropathing.pathgen.PathChain;
+import com.pedropathing.pathgen.Point;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -16,6 +25,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -221,7 +231,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
                     firstTime2 = false;
                     transferPreset(() -> delays.add(new Delay(200, () -> {nextState(thirdSampleIntake, 5); intakeSpikeMarkFailure(ITDConstants.HSLIDES_MAX*3/4);})));
-                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint && firstTime) {
+                } else if (!follower.isBusy() && firstTime) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
@@ -246,7 +256,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
                     firstTime2 = false;
                     transferPreset(() -> delays.add(new Delay(200, () -> nextState(park, 7))));
-                } else if (follower.atParametricEnd() && follower.getHeadingError() <= FollowerConstants.pathEndHeadingConstraint && firstTime) {
+                } else if (!follower.isBusy() && firstTime) {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     firstTime1 = false;
@@ -312,7 +322,8 @@ public class RedSamplePreloadAuto extends OpMode {
                     robot.intake.setPower(-0.3f);
                     transfer(() -> {});
                 }
-                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.6f)));
                 transfer(() -> {
                     if (overallTimer.milliseconds() < 28000) {
@@ -394,7 +405,8 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         robot.hslides.retract(() -> {
             delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
             delays.add(new Delay(250, () -> {
