@@ -36,10 +36,12 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.components.CommandScheduler.Old.VoltageDelay;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwVoltageSensor;
 
 public class RobotRevampedITD {
     protected Telemetry telemetry;
@@ -270,6 +272,7 @@ public class RobotRevampedITD {
             depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
         }
     }
@@ -311,9 +314,18 @@ public class RobotRevampedITD {
         this.intakeTrapdoor = intakeTrapdoor;
         servos.add(this.intakeTrapdoor);
 
+        HwSwitch clawSwitch = null;
+        try {
+            clawSwitch = new HwSwitch(hardwareMap, "clawVoltage", true, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: clawVoltage" + e.getMessage());
+            telemetry.addLine("missing: clawVoltage");
+            numberMissing++;
+        }
+
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw");
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawSwitch);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -322,9 +334,18 @@ public class RobotRevampedITD {
         this.depoClaw = depoClaw;
         servos.add(this.depoClaw);
 
+        HwVoltageSensor armVoltage = null;
+        try {
+            armVoltage = new HwVoltageSensor(hardwareMap, "armVoltage");
+        } catch (Exception e) {
+            RobotLog.e("missing: armVoltage" + e.getMessage());
+            telemetry.addLine("missing: armVoltage");
+            numberMissing++;
+        }
+
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm");
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", armVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -332,6 +353,26 @@ public class RobotRevampedITD {
         }
         this.depoArm = depoArm;
         servos.add(this.depoArm);
+
+        HwVoltageSensor turretVoltage = null;
+        try {
+            turretVoltage = new HwVoltageSensor(hardwareMap, "turretVoltage");
+        } catch (Exception e) {
+            RobotLog.e("missing: turretVoltage" + e.getMessage());
+            telemetry.addLine("missing: turretVoltage");
+            numberMissing++;
+        }
+
+        DepoTurretServo depoTurret = null;
+        try {
+            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", turretVoltage);
+        } catch (Exception e) {
+            RobotLog.e("missing: depoTurret" + e.getMessage());
+            telemetry.addLine("missing: depoTurret");
+            numberMissing++;
+        }
+        this.depoTurret = depoTurret;
+        servos.add(this.depoTurret);
 
         DepoTiltServo depoTilt = null;
         try {
@@ -355,9 +396,18 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
+        HwVoltageSensor MGNVoltage = null;
+        try {
+            MGNVoltage = new HwVoltageSensor(hardwareMap, "MGNVoltage");
+        } catch (Exception e) {
+            RobotLog.e("missing: MGNVoltage" + e.getMessage());
+            telemetry.addLine("missing : MGNVoltage");
+            numberMissing++;
+        }
+
         VHSlides VH_MGN_Right = null;
         try {
-            VH_MGN_Right = new VHSlides(hardwareMap, "VH_MGN_Right");
+            VH_MGN_Right = new VHSlides(hardwareMap, "VH_MGN_Right", MGNVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
             telemetry.addLine("missing : VH_MGN_Right");

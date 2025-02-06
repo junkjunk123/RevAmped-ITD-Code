@@ -27,10 +27,8 @@ public class HwVoltageSensor implements HwDevice {
     public double getVoltage() {
         if (voltage == null) {
             voltage = voltageSensor.getVoltage();
-            return voltage;
-        } else {
-            return voltage;
         }
+        return voltage;
     }
 
     public AnalogInput getVoltageSensor() {

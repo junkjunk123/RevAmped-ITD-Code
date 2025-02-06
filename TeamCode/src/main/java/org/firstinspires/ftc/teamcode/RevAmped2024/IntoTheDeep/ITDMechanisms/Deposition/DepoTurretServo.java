@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwVoltageSensor;
 
 public class DepoTurretServo extends HwServo {
     public enum TurretState {
@@ -17,6 +18,12 @@ public class DepoTurretServo extends HwServo {
         AUTO_BASKET,
     }
     private TurretState currentState;
+    private final HwVoltageSensor turretVoltage;
+
+    public DepoTurretServo(HardwareMap hardwareMap, String id, HwVoltageSensor turretVoltage) {
+        super(hardwareMap, id);
+        this.turretVoltage = turretVoltage;
+    }
 
     /**
      * initialize servos
@@ -26,13 +33,16 @@ public class DepoTurretServo extends HwServo {
      * @param initialPosition starting servo position
      * @throws IllegalArgumentException exception
      */
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition) {
+
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, HwVoltageSensor turretVoltage) {
         super(hardwareMap, id, initialPosition);
+        this.turretVoltage = turretVoltage;
     }
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState) {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState, HwVoltageSensor turretVoltage) {
         super(hardwareMap, id, initialPosition);
         this.currentState = turretState;
+        this.turretVoltage = turretVoltage;
     }
 
     public TurretState getCurrentState() {
@@ -56,5 +66,9 @@ public class DepoTurretServo extends HwServo {
     public void setCurrentState(TurretState currentState, float position) {
         this.currentState = currentState;
         setPosition(position);
+    }
+
+    public boolean reachedRest() {
+        return turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST;
     }
 }

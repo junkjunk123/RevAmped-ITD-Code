@@ -65,16 +65,17 @@ public class SpecimenDepoTest extends OpMode {
             scheduler.delays.add(new Delay(500, () -> {
                 robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
                 robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.AUTO_RUNG_ARM_FINAL);
-                robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_FINAL);
+                robot.depoArm.specDepoDownInitial();
+                robot.depoTilt.specDepoDownInitial();
             }));
         }
 
         if (gamepad_1.b.isPress()) {
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
+            robot.depoTilt.specDepoDownFinal();
+            robot.depoArm.specDepoDownFinal();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-            robot.vslides.runToPosition(200);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP_FINAL);
         }
     }
 }

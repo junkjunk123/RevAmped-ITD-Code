@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -41,9 +39,9 @@ public class SpecimenMethods {
     }
 
     public void downClip() {
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
+        robot.depoTilt.specDepoDownFinal();
+        robot.depoArm.specDepoDownFinal();
+        robot.VHSlide.specDepoDownFinal();
         robot.vslides.runToPosition(200);
         delays.add(new Delay(200, robot.depoClaw::open));
     }
@@ -66,23 +64,13 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-
-            if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                robot.depoClaw.open();
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-                delays.add(new Delay(300, () -> {
-                    robot.depoClaw.close();
-                    depositionArm.specimenIntake();
-                    robot.vslides.retract(() -> robot.depoClaw.specimenIntake());
-                }));
-            } else {
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-                delays.add(new Delay(300, () -> {
-                    robot.depoClaw.close();
-                    depositionArm.specimenIntake();
-                    robot.vslides.retract(() -> robot.depoClaw.specimenIntake());
-                }));
-            }
+            robot.depoClaw.open();
+            robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+            delays.add(new Delay(robot.VHSlide::atSpecIntake, () -> {
+                robot.depoClaw.close();
+                depositionArm.specimenIntake();
+                robot.vslides.retract();
+            }));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
             robot.depoClaw.close();
             depositionArm.specimenIntake();
@@ -131,25 +119,14 @@ public class SpecimenMethods {
         robot.intakeTrapdoor.close();
         intakeFourbar.intake(false);
 
-        if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED) {
-            if (robot.depoWrist.getCurrentState() != DepoWristServo.WristState.TRANSFER) {
-                robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                robot.depoClaw.close();
-                delays.add(new Delay(200, () -> {
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-                    depositionArm.resetDepoArm();
-                    delays.add(new Delay(200, this::retractVSlides));
-                }));
-            } else {
-                robot.depoClaw.close();
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-                depositionArm.resetDepoArm();
-                delays.add(new Delay(400, this::retractVSlides));
-            }
-        } else {
-            robot.depoClaw.open();
-            delays.add(new Delay(300, this::collapseFromRungDeposit));
-        }
+        delays.addOptionalDelay(robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED, new Delay(300, () -> {
+            delays.addOptionalDelay(robot.depoWrist.getCurrentState() == DepoWristServo.WristState.TRANSFER, new Delay(200, () -> {
+            robot.depoClaw.close();
+            depositionArm.resetDepoArm();
+            delays.add(new Delay(robot.VHSlide::atNeutral, this::retractVSlides));}));
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        }));
+        robot.depoClaw.open();
     }
 
     public void giveToHumanPlayerToNeutral() {

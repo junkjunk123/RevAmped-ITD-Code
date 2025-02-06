@@ -16,9 +16,11 @@ public class MinTimeDelay extends Delay{
     }
 
     @Override
-    public void run() {
-        if ((System.currentTimeMillis() - startTime) < millis) {
-            super.run();
+    public void update() {
+        if (!isCompleted()) {
+            if (getCondition().getAsBoolean() && (System.currentTimeMillis() - startTime) < millis) {
+                run();
+            }
         }
     }
 }

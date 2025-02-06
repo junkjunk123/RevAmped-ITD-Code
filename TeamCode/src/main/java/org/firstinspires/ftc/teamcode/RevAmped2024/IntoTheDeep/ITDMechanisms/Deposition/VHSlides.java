@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwVoltageSensor;
 
 public class VHSlides extends HwServo {
     public enum MGNState {
@@ -17,9 +18,11 @@ public class VHSlides extends HwServo {
     }
 
     private MGNState currentState = MGNState.NEUTRAL;
+    private final HwVoltageSensor MGNVoltage;
 
-    public VHSlides(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+    public VHSlides(HardwareMap hardwareMap, String id, HwVoltageSensor mgnVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
+        MGNVoltage = mgnVoltage;
     }
 
     public MGNState getCurrentState() {
@@ -70,5 +73,25 @@ public class VHSlides extends HwServo {
 
     public String MGNStateToString() {
         return MGNStateToString(currentState);
+    }
+
+    public boolean atSpecDepo() {
+        return MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+    }
+
+    public boolean atSpecIntake() {
+        return MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE;
+    }
+
+    public void specDepoDownFinal() {
+        setCurrentState(MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
+    }
+
+    public boolean atNeutral() {
+        return MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
+    }
+
+    public boolean atBasketDepo() {
+        return MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_BASKET_DEPO;
     }
 }

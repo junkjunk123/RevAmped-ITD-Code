@@ -73,8 +73,10 @@ public class IntakeMethods {
         depositionArm.transfer();
         delays.add(new Delay(125, () -> {
             robot.depoClaw.looseClose();
-            gamepad_1.rumble();
-            gamepad_2.rumble();
+            if (robot.depoClaw.hasSample()) {
+                gamepad_1.rumble();
+                gamepad_2.rumble();
+            }
         }));
         //}
     }

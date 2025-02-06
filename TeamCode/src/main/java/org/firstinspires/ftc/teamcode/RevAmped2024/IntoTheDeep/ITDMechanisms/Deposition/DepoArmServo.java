@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwVoltageSensor;
 
 public class DepoArmServo extends HwServo {
     public enum ArmState {
@@ -18,6 +19,7 @@ public class DepoArmServo extends HwServo {
     }
 
     private ArmState currentState = ArmState.NEUTRAL;
+    private final HwVoltageSensor depoArmVoltage;
 
     /**
      * initialize servos
@@ -26,19 +28,22 @@ public class DepoArmServo extends HwServo {
      * @param id              name of servo
      * @throws IllegalArgumentException exception
      */
-    public DepoArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
+        this.depoArmVoltage = depoArmVoltage;
     }
 
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
+        this.depoArmVoltage = depoArmVoltage;
         setCurrentState(armState);
         setInitialPosition(armStateToPosition(armState));
     }
 
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         currentState = armState;
+        this.depoArmVoltage = depoArmVoltage;
     }
 
     public void setCurrentState(ArmState currentState) {
@@ -81,5 +86,25 @@ public class DepoArmServo extends HwServo {
 
     public String armStateToString() {
         return armStateToString(currentState);
+    }
+
+    public void specDepoDownInitial() {
+        setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_INITIAL);
+    }
+
+    public void specDepoDownFinal() {
+        setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
+    }
+
+    public boolean pastMGNs() {
+        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+    }
+
+    public boolean atBasketDepo() {
+        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
+    }
+
+    public boolean atSpecIntake() {
+        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
     }
 }

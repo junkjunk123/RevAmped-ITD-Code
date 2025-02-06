@@ -9,10 +9,10 @@ public interface HwDevice
 {
     String id = "";
 
-    public String getId();
+    String getId();
 
     @NonNull
-    public String toString ();
+    String toString();
 
-    public void update();
+    void update();
 }

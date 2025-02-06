@@ -5,6 +5,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwVoltageSensor;
 
 public class DepoClawServo extends HwServo {
     public enum ClawState {
@@ -16,6 +18,8 @@ public class DepoClawServo extends HwServo {
     }
 
     private ClawState currentState = ClawState.OPEN;
+    private final HwSwitch clawSwitch;
+    private boolean hasSample = false;
 
     /**
      * initialize servos
@@ -25,19 +29,22 @@ public class DepoClawServo extends HwServo {
      * @param initialPosition starting servo position
      * @throws IllegalArgumentException exception
      */
-    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState, float initialPosition) throws IllegalArgumentException {
+    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState, float initialPosition, HwSwitch clawSwitch) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         currentState = clawState;
+        this.clawSwitch = clawSwitch;
     }
 
-    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState) throws IllegalArgumentException {
+    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState, HwSwitch clawSwitch) throws IllegalArgumentException {
         super(hardwareMap, id);
+        this.clawSwitch = clawSwitch;
         setCurrentState(clawState);
         setInitialPosition(clawStateToPosition(clawState));
     }
 
-    public DepoClawServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
+    public DepoClawServo(HardwareMap hardwareMap, String id, HwSwitch clawSwitch) throws IllegalArgumentException {
         super(hardwareMap, id);
+        this.clawSwitch = clawSwitch;
     }
 
     public float clawStateToPosition(ClawState currentState) {
@@ -59,6 +66,7 @@ public class DepoClawServo extends HwServo {
     public void open() {
         currentState = ClawState.OPEN;
         setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        hasSample = false;
     }
 
     public void close() {
@@ -74,6 +82,7 @@ public class DepoClawServo extends HwServo {
     public void specimenIntake() {
         currentState = ClawState.SPECIMEN_INTAKE_OPEN;
         setPosition(ITDConstants.SPEC_OPEN);
+        hasSample = false;
     }
 
     public void superLooseClose() {
@@ -105,5 +114,20 @@ public class DepoClawServo extends HwServo {
 
     public String clawStateToString() {
         return clawStateToString(currentState);
+    }
+
+    public boolean notOpen() {
+        return currentState == ClawState.LOOSE_CLOSED || currentState == ClawState.CLOSED || currentState == ClawState.SUPER_LOOSE_CLOSED;
+    }
+
+    public boolean hasSample() {
+        if (!notOpen()) {
+            return false;
+        } else if (hasSample) {
+            return true;
+        }
+
+        hasSample = clawSwitch.isTouch();
+        return hasSample;
     }
 }
