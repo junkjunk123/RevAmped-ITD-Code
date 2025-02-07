@@ -19,6 +19,7 @@ public class VHSlides extends HwServo {
 
     private MGNState currentState = MGNState.NEUTRAL;
     private final HwVoltageSensor MGNVoltage;
+    private boolean reached = true;
 
     public VHSlides(HardwareMap hardwareMap, String id, HwVoltageSensor mgnVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
@@ -59,6 +60,15 @@ public class VHSlides extends HwServo {
         setPosition(position);
     }
 
+    @Override
+    public void setPosition(float position) {
+        if (getPosition() != position) {
+            reached = false;
+        }
+
+        super.setPosition(position);
+    }
+
     /**
      * @param change examples: -2/255f or 2/255f
      */
@@ -76,11 +86,27 @@ public class VHSlides extends HwServo {
     }
 
     public boolean atSpecDepo() {
-        return MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+        if (currentState != MGNState.RUNG_DEPO) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+        }
+
+        return reached;
     }
 
     public boolean atSpecIntake() {
-        return MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE;
+        if (currentState != MGNState.SPECIMEN_INTAKE) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE;
+        }
+
+        return reached;
     }
 
     public void specDepoDownFinal() {
@@ -88,10 +114,26 @@ public class VHSlides extends HwServo {
     }
 
     public boolean atNeutral() {
-        return MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
+        if (currentState != MGNState.NEUTRAL) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
+        }
+
+        return reached;
     }
 
     public boolean atBasketDepo() {
-        return MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_BASKET_DEPO;
+        if (currentState != MGNState.BASKET_DEPO) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_BASKET_DEPO;
+        }
+
+        return reached;
     }
 }

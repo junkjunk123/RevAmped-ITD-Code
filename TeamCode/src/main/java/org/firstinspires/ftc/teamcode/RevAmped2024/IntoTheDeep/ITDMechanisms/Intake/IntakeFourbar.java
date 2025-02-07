@@ -72,12 +72,7 @@ public class IntakeFourbar {
     public void intake(boolean delay) {
         currentState = FourbarState.INTAKE;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
-
-        if (delay) {
-            delays.add(new Delay(250, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE)));
-        } else {
-            fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
-        }
+        delays.addOptionalDelay(!delay, new Delay(250, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE)));
     }
 
     private void transfer() {
@@ -94,7 +89,7 @@ public class IntakeFourbar {
 
     public void setCurrentState(FourbarState fourbarState) {
         if (fourbarState == FourbarState.INTAKE) {
-            intake();
+            intake(false);
         } else if (fourbarState == FourbarState.TRANSFER) {
             transfer();
         } else if (fourbarState == FourbarState.EDGE_SAMPLES) {

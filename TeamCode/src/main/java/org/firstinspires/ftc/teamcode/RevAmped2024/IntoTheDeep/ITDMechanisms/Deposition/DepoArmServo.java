@@ -20,6 +20,8 @@ public class DepoArmServo extends HwServo {
 
     private ArmState currentState = ArmState.NEUTRAL;
     private final HwVoltageSensor depoArmVoltage;
+    private boolean reached = true;
+    private boolean pastMGNS = false;
 
     /**
      * initialize servos
@@ -47,8 +49,13 @@ public class DepoArmServo extends HwServo {
     }
 
     public void setCurrentState(ArmState currentState) {
-        this.currentState = currentState;
         float set = armStateToPosition(currentState);
+
+        if (getPosition() != set && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
+            pastMGNS = false;
+        }
+
+        this.currentState = currentState;
 
         if (set != -1f) {
             setPosition(set);
@@ -72,12 +79,25 @@ public class DepoArmServo extends HwServo {
     }
 
     public void setCurrentState(ArmState currentState, float position) {
+        if (getPosition() != position && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
+            pastMGNS = false;
+        }
+
         this.currentState = currentState;
         setPosition(position);
     }
 
     public ArmState getCurrentState() {
         return currentState;
+    }
+
+    @Override
+    public void setPosition(float position) {
+        if (getPosition() != position) {
+            reached = false;
+        }
+
+        super.setPosition(position);
     }
 
     public static String armStateToString(ArmState armState) {
@@ -97,14 +117,45 @@ public class DepoArmServo extends HwServo {
     }
 
     public boolean pastMGNs() {
-        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+        if (pastMGNS) {
+            return true;
+        } else {
+            pastMGNS = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+        }
+
+        return pastMGNS;
     }
 
     public boolean atBasketDepo() {
-        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
+        if (currentState != ArmState.LOW_BASKET && currentState != ArmState.HIGH_BASKET) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
+        }
+
+        return reached;
+    }
+
+    private boolean isExteriorState(ArmState state) {
+        if (state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
+            || state == ArmState.GIVE_TO_HUMAN_PLAYER) {
+            return true;
+        }
+
+        return false;
     }
 
     public boolean atSpecIntake() {
-        return depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
+        if (currentState != ArmState.SPECIMEN_INTAKE) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;;
+        }
+
+        return reached;
     }
 }

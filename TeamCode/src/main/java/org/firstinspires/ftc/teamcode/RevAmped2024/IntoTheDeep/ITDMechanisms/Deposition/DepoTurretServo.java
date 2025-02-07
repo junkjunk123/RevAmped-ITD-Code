@@ -19,6 +19,7 @@ public class DepoTurretServo extends HwServo {
     }
     private TurretState currentState;
     private final HwVoltageSensor turretVoltage;
+    private boolean currentlyAtNeutral = true;
 
     public DepoTurretServo(HardwareMap hardwareMap, String id, HwVoltageSensor turretVoltage) {
         super(hardwareMap, id);
@@ -52,6 +53,10 @@ public class DepoTurretServo extends HwServo {
     public void setCurrentState(TurretState currentState) {
         this.currentState = currentState;
 
+        if (currentState != TurretState.NEUTRAL) {
+            currentlyAtNeutral = false;
+        }
+
         if (currentState == TurretState.AUTO_BASKET) {
             setPosition(ITDConstants.DEPO_TURRET_AUTO_BASKET);
         } else if (currentState == TurretState.NEUTRAL) {
@@ -66,9 +71,21 @@ public class DepoTurretServo extends HwServo {
     public void setCurrentState(TurretState currentState, float position) {
         this.currentState = currentState;
         setPosition(position);
+
+        if (currentState != TurretState.NEUTRAL) {
+            currentlyAtNeutral = false;
+        }
     }
 
     public boolean reachedRest() {
-        return turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST;
+        if (currentState != TurretState.NEUTRAL) {
+            return false;
+        } else if (currentlyAtNeutral) {
+            return true;
+        } else {
+            currentlyAtNeutral = turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST;
+        }
+
+        return currentlyAtNeutral;
     }
 }
