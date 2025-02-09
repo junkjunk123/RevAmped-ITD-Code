@@ -99,7 +99,7 @@ public class IntakeMethods {
         hasSample = false;
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        intakeFourbar.intake(false);
+        intakeFourbar.intake();
         robot.intake.setPower(1f);
     }
 
