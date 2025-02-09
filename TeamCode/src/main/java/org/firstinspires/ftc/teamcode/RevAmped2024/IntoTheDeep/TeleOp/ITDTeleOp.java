@@ -205,18 +205,14 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Outtake
-        if (gamepad_2.left_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
-            sampleDepoMethods.gyroBasketLeft();
-        } else if (gamepad_2.left_bumper.isTrue() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
+        if (gamepad_2.left_bumper.isTrue()) {
             robot.intake.setPower(-0.3f);
         } else if (gamepad_2.left_bumper.isReleased() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
             robot.intake.setPower(0f);
         }
 
         //Trapdoor
-        if (gamepad_2.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
-            sampleDepoMethods.gyroBasketRight();
-        } else if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
+        if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
             robot.intakeTrapdoor.open();
             gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
             gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());

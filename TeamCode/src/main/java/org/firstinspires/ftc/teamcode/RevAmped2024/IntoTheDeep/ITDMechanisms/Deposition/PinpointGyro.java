@@ -20,12 +20,12 @@ import revAmped.purepursuit.util.Range;
 
 public class PinpointGyro implements HwDevice {
     private String id;
-    private Pose startPose;
-    private Pose currentPose;
-    private Pose driveVelocity;
+    private double startHeading;
+    private double currentHeading;
     private final GoBildaPinpointDriver pinpoint;
     private NanoTimer timer = new NanoTimer();
     private double deltaTime = 0;
+    private double headingVelocity = 0;
 
     public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose, RobotRevampedITD.AllianceColor alliance) {
         this.id = id;
@@ -36,8 +36,8 @@ public class PinpointGyro implements HwDevice {
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
 
-        this.startPose = startPose;
-        this.currentPose = startPose;
+        this.startHeading = startPose.getHeading();
+        currentHeading = startHeading;
         timer.resetTimer();
     }
 
@@ -48,24 +48,19 @@ public class PinpointGyro implements HwDevice {
 
     @Override
     public void update() {
-        if (startPose != currentPose) {
+        if (startHeading != currentHeading) {
             deltaTime = timer.getElapsedTimeSeconds();
         }
         timer.resetTimer();
         pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
-        Pose previousPose = currentPose;
-        currentPose = getPoseEstimate(pinpoint.getPosition(), currentPose, deltaTime);
-        driveVelocity = MathFunctions.subtractPoses(currentPose, previousPose);
-        driveVelocity.scalarDivide(deltaTime);
-    }
 
-    public void setPose(Pose set) {
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, set.getX(), set.getY(), AngleUnit.RADIANS, set.getHeading()));
-        currentPose = set;
+        double pinpointHeadingEstimate = getHeadingEstimate(pinpoint.getHeading(), currentHeading, deltaTime);
+        headingVelocity = (pinpointHeadingEstimate - currentHeading)/deltaTime;
+        currentHeading = pinpointHeadingEstimate;
     }
 
     public void resetHeading(double heading) {
-        setPose(new Pose(currentPose.getX(), currentPose.getY(), heading));
+        startHeading = heading - pinpoint.getHeading();
     }
 
     public void resetHeading() {
@@ -73,39 +68,14 @@ public class PinpointGyro implements HwDevice {
     }
 
     public double getHeading() {
-        return currentPose.getHeading();
+        return currentHeading;
     }
 
-    public Pose getPose() {
-        return currentPose.copy();
-    }
+    private double getHeadingEstimate(double headingEstimate, double previousHeading, double deltaTime) {
+        if (Double.isNaN(headingEstimate)) {
+            return previousHeading + deltaTime * headingVelocity;
+        };
 
-    public Pose getStartPose() {
-        return startPose;
-    }
-
-    public void setStartPose(Pose setStart) {
-        if (!Objects.equals(startPose, new Pose()) && startPose != null) {
-            Pose currentPose = MathFunctions.subtractPoses(MathFunctions.rotatePose(this.currentPose, -startPose.getHeading(), false), startPose);
-            setPose(MathFunctions.addPoses(setStart, MathFunctions.rotatePose(currentPose, setStart.getHeading(), false)));
-        } else {
-            setPose(setStart);
-        }
-
-        this.startPose = setStart;
-    }
-
-    private Pose getPoseEstimate(Pose2D pinpointEstimate, Pose currentPose, double deltaTime) {
-        if (Double.isNaN(pinpointEstimate.getX(DistanceUnit.INCH)) || Double.isNaN(pinpointEstimate.getY(DistanceUnit.INCH)) || Double.isNaN(pinpointEstimate.getHeading(AngleUnit.RADIANS))) {
-            return MathFunctions.addPoses(currentPose, new Pose(driveVelocity.getX() * deltaTime, driveVelocity.getY() * deltaTime, driveVelocity.getHeading() * deltaTime));
-        }
-
-        Pose estimate = new Pose(pinpointEstimate.getX(DistanceUnit.INCH), pinpointEstimate.getY(DistanceUnit.INCH), pinpointEstimate.getHeading(AngleUnit.RADIANS));
-
-        if (estimate.roughlyEquals(new Pose(), 0.002)) {
-            return MathFunctions.addPoses(currentPose, new Pose(driveVelocity.getX() * deltaTime, driveVelocity.getY() * deltaTime, driveVelocity.getHeading() * deltaTime));
-        }
-
-        return estimate;
+        return headingEstimate + startHeading;
     }
 }

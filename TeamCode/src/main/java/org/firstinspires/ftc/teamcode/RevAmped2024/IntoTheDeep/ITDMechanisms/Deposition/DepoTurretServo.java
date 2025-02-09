@@ -11,7 +11,6 @@ public class DepoTurretServo extends HwServo {
     public enum TurretState {
         NEUTRAL,
         GYRO_RUNG,
-        GYRO_BASKET,
         GYRO_SPECIMEN_INTAKE,
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,

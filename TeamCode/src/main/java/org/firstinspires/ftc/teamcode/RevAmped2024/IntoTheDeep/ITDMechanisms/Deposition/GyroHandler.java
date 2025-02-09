@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
-import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.MathFunctions;
-import com.pedropathing.pathgen.Point;
 import com.pedropathing.pathgen.Vector;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -16,16 +13,10 @@ public class GyroHandler {
     private final DepoTurretServo turretServo;
     private double targetHeading = 0;
 
-    private static Pose BASKET_CENTER_POSE = new Pose(6, 137.75, Math.toRadians(-45));
-    private static Pose BASKET_RIGHT_POSE = new Pose(7.5, 140, Math.toRadians(-45));
-    private static Pose BASKET_LEFT_POSE = new Pose(4.25,136, Math.toRadians(-45));
-
     public enum GyroState {
         RUNG_DOWN,
         RUNG_UP,
-        BASKET_MIDDLE,
-        BASKET_RIGHT, // the one we want to use when heading is at 0 radians
-        BASKET_LEFT, // the one we want to use when heading is at 3*PI/4 radians
+        BASKET,
         SPECIMEN_INTAKE,
         UNACTIVATED
     }
@@ -67,9 +58,9 @@ public class GyroHandler {
             if (setWristState) {
                 wristServo.setCurrentState(DepoWristServo.WristState.GYRO_RUNG_DOWN);
             }
-        } else if (gyroState == GyroState.BASKET_LEFT || gyroState == GyroState.BASKET_RIGHT || gyroState == GyroState.BASKET_MIDDLE) {
+        } else if (gyroState == GyroState.BASKET) {
             if (setTurretState) {
-                turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET);
+                turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET);
             }
             if (setWristState) {
                 wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET);
@@ -97,15 +88,11 @@ public class GyroHandler {
 
     public void update() {
         if (!(wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_RUNG_DOWN || wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_BASKET || wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_SPECIMEN_INTAKE)
-            && !(turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_BASKET || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG)) {
+            && !(turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG)) {
             currentState = GyroState.UNACTIVATED;
         } else if (currentState != GyroState.UNACTIVATED){
-            if (currentState == GyroState.BASKET_MIDDLE) {
-                updateBasket(BASKET_CENTER_POSE);
-            } else if (currentState == GyroState.BASKET_LEFT) {
-                updateBasket(BASKET_LEFT_POSE);
-            } else if (currentState == GyroState.BASKET_RIGHT) {
-                updateBasket(BASKET_RIGHT_POSE);
+            if (currentState == GyroState.BASKET) {
+                updateBasket();
             } else if (currentState == GyroState.RUNG_DOWN || currentState == GyroState.RUNG_UP) {
                 updateRung();
             } else if (currentState == GyroState.SPECIMEN_INTAKE) {
@@ -130,17 +117,8 @@ public class GyroHandler {
         return target - current;
     }
 
-    private Vector vectorThroughPoints(Point tail, Point head) {
-        Vector returnVector = new Vector();
-        Point resultant = MathFunctions.subtractPoints(head, tail);
-        returnVector.setOrthogonalComponents(resultant.getX(), resultant.getY());
-        return returnVector;
-    }
-
-    private void updateBasket(Pose targetPose) {
-        Vector turretVector = vectorThroughPoints(new Point(pinpoint.getPose()), new Point(targetPose));
-        turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(getNormalizedAngle(turretVector), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT));
-        wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET, angleToServoPos(findAngleToTarget(7*Math.PI/4, pinpoint.getHeading() + getNormalizedAngle(turretVector)), ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET));
+    private void updateBasket() {
+        wristServo.setCurrentState(DepoWristServo.WristState.GYRO_BASKET, angleToServoPos(findAngleToTarget(pinpoint.getHeading(), 7*Math.PI/4), ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET, ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET));
     }
 
     private void updateRung() {
