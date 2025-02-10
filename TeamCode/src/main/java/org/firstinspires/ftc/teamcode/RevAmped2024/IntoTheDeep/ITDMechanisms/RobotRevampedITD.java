@@ -541,6 +541,8 @@ public class RobotRevampedITD {
     }
 
     public void update() {
+        clearBulkCache();
+
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();
@@ -551,8 +553,6 @@ public class RobotRevampedITD {
         for (HwServo servo : servos) {
             servo.update();
         }
-
-        clearBulkCache();
     }
 
     public void update(boolean usePinpoint) {

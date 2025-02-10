@@ -32,14 +32,6 @@ public class GyroHandler {
         this(robot.pinpoint, robot.depoWrist, robot.depoTurret);
     }
 
-    private double findTargetHeading() {
-        if (currentState == GyroState.RUNG_DOWN) {
-            return Math.PI;
-        } else {
-            return 0;
-        }
-    }
-
     public double getTargetHeading() {
         return targetHeading;
     }
@@ -139,9 +131,5 @@ public class GyroHandler {
         } else if (currentState == GyroState.RUNG_UP) {
             start(GyroState.RUNG_DOWN);
         }
-    }
-
-    private double getNormalizedAngle(Vector vector) {
-        return Math.atan2(Math.sin(vector.getTheta()), Math.cos(vector.getTheta()));
     }
 }
