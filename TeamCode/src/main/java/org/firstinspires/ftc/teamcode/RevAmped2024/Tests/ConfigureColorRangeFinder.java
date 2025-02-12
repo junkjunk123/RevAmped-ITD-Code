@@ -24,18 +24,21 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
         only pin0 --> blue
         only pin1 --> red
         neither   --> no object
+
+
          */
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 205 / 360.0 * 255, 250 / 360.0 * 255); // blue
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 100 / 360.0 * 255); // yellow
+        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 50);
+        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 50);
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 5 / 360.0 * 255, 50 / 360.0 * 255); //red
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 320 / 360.0 * 255, 357 / 360.0 * 255);
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 100 / 360.0 * 255); //yellow
 
-        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 180 / 360.0 * 255, 250 / 360.0 * 255); // blue
-        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 90 / 360.0 * 255); // yellow
-
-        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 140 / 360.0 * 255, 210 / 360.0 * 255); // inverted red
-        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 235 / 360.0 * 255, 255 / 360.0 * 255); // inverted yellow
-        crf.setPin1InvertHue(); // invert hue values
-
-        crf.setLedBrightness(20);
+        crf.setLedBrightness(25);
 
         //crf.setPin0Analog(ColorRangeFinder.AnalogMode.HSV);
+        //crf.setPin0InvertHue();
 
         waitForStart();
         stop();
