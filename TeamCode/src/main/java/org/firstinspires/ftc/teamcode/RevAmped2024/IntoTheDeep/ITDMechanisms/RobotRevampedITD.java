@@ -8,6 +8,7 @@ import com.pedropathing.util.Constants;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
@@ -24,6 +25,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dri
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDBrushlandColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
@@ -74,7 +76,7 @@ public class RobotRevampedITD {
 
     public final PinpointGyro pinpoint;
 
-    public final ITDColorSensor colorSensor;
+    public final ITDBrushlandColorSensor colorSensor;
 
     public final ITDWebcam limelight;
 
@@ -182,15 +184,25 @@ public class RobotRevampedITD {
         }
         this.intake = intake;
 
-        ITDColorSensor colorSensor = null;
+        HwSwitch pin0 = null;
         try {
-            colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
+            pin0 = new HwSwitch(hardwareMap, "pin0",true, false);
         } catch (Exception e) {
-            RobotLog.e("missing: colorSensor" + e.getMessage());
-            telemetry.addLine("missing: colorSensor");
+            RobotLog.e("missing: colorpin0" + e.getMessage());
+            telemetry.addLine("missing: colorpin0");
             numberMissing++;
         }
-        this.colorSensor = colorSensor;
+
+        HwSwitch pin1 = null;
+        try {
+            pin1 = new HwSwitch(hardwareMap, "pin1",true, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: colorpin1" + e.getMessage());
+            telemetry.addLine("missing: colorpin1");
+            numberMissing++;
+        }
+
+        colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
 
         HwSwitch vSwitch = null;
         try {
@@ -281,26 +293,26 @@ public class RobotRevampedITD {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
 
-        IntakeFourbarArmServo intakeTwobar = null;
+        IntakeFourbarArmServo intakeFourbarArm = null;
         try {
-            intakeTwobar = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
+            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
             numberMissing++;
         }
-        this.intakeArm = intakeTwobar;
+        this.intakeArm = intakeFourbarArm;
         servos.add(this.intakeArm);
 
-        IntakeFourbarTiltServo intakeFourbar = null;
+        IntakeFourbarTiltServo intakeFourbarTilt = null;
         try {
-            intakeFourbar = new IntakeFourbarTiltServo(hardwareMap, "intakeTilt");
+            intakeFourbarTilt = new IntakeFourbarTiltServo(hardwareMap, "intakeTilt");
         } catch (Exception e) {
             RobotLog.e("missing: fourbar" + e.getMessage());
             telemetry.addLine("missing: fourbar");
             numberMissing++;
         }
-        this.intakeTilt = intakeFourbar;
+        this.intakeTilt = intakeFourbarTilt;
         servos.add(this.intakeTilt);
 
         TrapdoorServo intakeTrapdoor = null;
@@ -450,8 +462,8 @@ public class RobotRevampedITD {
         servos.add(slideHangServo);
 
         if (!(currentOpMode == OpModeType.TELEOP)) {
-            intakeTwobar.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            intakeFourbar.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+            intakeFourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+            intakeFourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTrapdoor.close();
             depoClaw.close();
 

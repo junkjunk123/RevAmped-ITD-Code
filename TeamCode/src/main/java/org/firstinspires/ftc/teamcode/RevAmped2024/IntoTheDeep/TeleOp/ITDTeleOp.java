@@ -116,8 +116,6 @@ public class ITDTeleOp extends OpMode {
         //Intake Goes Down
         if (gamepad_2.b.isPress() && robot.intakeArm.getCurrentState() != IntakeFourbarArmServo.IntakeArmState.INTAKE && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             intake.intakeDown();
-        } else if (gamepad_2.b.isPress() && robot.intakeArm.getCurrentState() == IntakeFourbarArmServo.IntakeArmState.INTAKE) {
-            intake.intakeEdgeSamples();
         }
 
         //High Basket Drop Depo
@@ -199,9 +197,9 @@ public class ITDTeleOp extends OpMode {
             }
         }
 
-        //Hslide Finetune Upwards
-        if (gamepad_2.right_trigger > 0.15f) {
-            intake.extend(robot.hslides.getCurrentPosition() - Math.round(gamepad_2.right_trigger * 20));
+        //Hslide Finetune Downwards
+        if (gamepad_2.right_trigger_button.isPress()) {
+            intake.edgeSampleIntake();
         }
 
         //Outtake
@@ -251,6 +249,12 @@ public class ITDTeleOp extends OpMode {
                 intake.fullExtend();
                 intake.intakeWithoutDelay();
             }
+        }
+
+        if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO) {
+            sampleDepoMethods.joystickToWristPosition();
+        } else if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
+            intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.right_stick_y * 20), intakeFourbar.getCurrentState());
         }
     }
 

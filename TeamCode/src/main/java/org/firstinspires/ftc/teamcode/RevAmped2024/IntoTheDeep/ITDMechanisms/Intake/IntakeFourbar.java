@@ -13,7 +13,8 @@ public class IntakeFourbar {
     public enum FourbarState {
         INTAKE,
         TRANSFER,
-        EDGE_SAMPLES
+        EDGE_SAMPLES,
+        MIDDLE
     }
     private FourbarState currentState = FourbarState.TRANSFER;
 
@@ -69,16 +70,22 @@ public class IntakeFourbar {
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
     }
 
-    private void transfer() {
+    public void transfer() {
         currentState = FourbarState.TRANSFER;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
     }
 
-    private void edgeSamples() {
+    public void edgeSamples() {
         currentState = FourbarState.EDGE_SAMPLES;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+    }
+
+    public void middlePosition() {
+        currentState = FourbarState.MIDDLE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
     }
 
     public void setCurrentState(FourbarState fourbarState) {

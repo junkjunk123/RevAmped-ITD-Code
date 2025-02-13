@@ -38,13 +38,26 @@ public class IntakeMethods {
     }
 
     public void extend(int position) {
-        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
+        extend(position, IntakeFourbar.FourbarState.MIDDLE);
+    }
+
+    public void extend(int position, IntakeFourbar.FourbarState fourbarState) {
+        intakeFourbar.setCurrentState(fourbarState);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
             robot.hslides.runToPosition(position, delays);
         } else {
             robot.hslides.runToPosition(position);
         }
+    }
+
+    public void edgeSampleIntake() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+        extend(ITDConstants.HSLIDES_EDGE_SAMPLES, IntakeFourbar.FourbarState.EDGE_SAMPLES);
+        hasSample = false;
+        robot.depoClaw.open();
+        robot.intakeTrapdoor.close();
+        robot.intake.setPower(1f);
     }
 
     public void transfer() {
@@ -83,15 +96,6 @@ public class IntakeMethods {
 
     public void fullExtend() {
         extend(ITDConstants.HSLIDES_MAX);
-    }
-
-    public void goDown() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-        hasSample = false;
-        robot.depoClaw.open();
-        robot.intakeTrapdoor.close();
-        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);
-        robot.intake.setPower(1f);
     }
 
     public void intakeWithoutDelay() {
@@ -157,7 +161,20 @@ public class IntakeMethods {
     }
 
     public void intakeDown() {
-        goDown();
+        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+        hasSample = false;
+        robot.depoClaw.open();
+        robot.intakeTrapdoor.close();
+        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);
+        robot.intake.setPower(1f);
+    }
+
+    public void intakeMiddle() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+        hasSample = false;
+        robot.depoClaw.open();
+        robot.intakeTrapdoor.close();
+        intakeFourbar.middlePosition();
     }
 
     public void manualTransfer(float VHFinetune) {

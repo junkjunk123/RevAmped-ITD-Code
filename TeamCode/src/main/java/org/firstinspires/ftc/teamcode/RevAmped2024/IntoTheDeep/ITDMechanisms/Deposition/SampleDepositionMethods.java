@@ -93,7 +93,10 @@ public class SampleDepositionMethods {
         }
     }
 
-    public void joystickToWristPosition(float x, float y) {
+    public void joystickToWristPosition() {
+        float x = gamepad1.left_stick_x;
+        float y = gamepad1.left_stick_y;
+
         if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
                 && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
             if (y >= 0.85f) {
@@ -146,9 +149,7 @@ public class SampleDepositionMethods {
         }
     }
 
-    public void update() {
-        joystickToWristPosition(gamepad2.left_stick_x, -gamepad2.left_stick_y);
-    }
+    public void update() {}
 
     public void giveToHumanPlayerToNeutral() {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);

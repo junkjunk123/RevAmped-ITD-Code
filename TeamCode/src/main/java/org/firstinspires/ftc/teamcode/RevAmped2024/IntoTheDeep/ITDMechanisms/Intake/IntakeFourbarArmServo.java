@@ -11,6 +11,7 @@ public class IntakeFourbarArmServo extends HwServo {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
+        MIDDLE
     }
 
     private IntakeArmState currentState = IntakeArmState.TRANSFER;
@@ -18,7 +19,7 @@ public class IntakeFourbarArmServo extends HwServo {
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state) throws IllegalArgumentException {
         super(hardwareMap, id);
         setCurrentState(state);
-        setInitialPosition(twoBarStateToPosition(state));
+        setInitialPosition(fourbarBarStateToPosition(state));
     }
 
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
@@ -32,20 +33,22 @@ public class IntakeFourbarArmServo extends HwServo {
 
     public void setCurrentState(IntakeArmState state) {
         this.currentState = state;
-        float set = twoBarStateToPosition(state);
+        float set = fourbarBarStateToPosition(state);
 
         if (set != -1f) {
             setPosition(set);
         }
     }
 
-    private float twoBarStateToPosition(IntakeArmState state) {
+    private float fourbarBarStateToPosition(IntakeArmState state) {
         if (state == IntakeArmState.TRANSFER) {
             return ITDConstants.INTAKE_ARM_UP;
         } else if (state == IntakeArmState.INTAKE) {
             return ITDConstants.INTAKE_ARM_COLLECT;
         } else if (state == IntakeArmState.EDGE_SAMPLES) {
             return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
+        } else if (state == IntakeArmState.MIDDLE) {
+            return ITDConstants.INTAKE_ARM_MIDDLE;
         } else {
             return -1f;
         }

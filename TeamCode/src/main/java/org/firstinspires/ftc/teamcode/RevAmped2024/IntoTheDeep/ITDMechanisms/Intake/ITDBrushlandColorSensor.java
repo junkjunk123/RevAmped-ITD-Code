@@ -1,15 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
-import com.qualcomm.robotcore.hardware.DigitalChannel;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import revAmped.components.Hardware.HwDevice;
 import revAmped.components.Hardware.HwSwitch;
 
 public class ITDBrushlandColorSensor implements HwDevice {
     private final HwSwitch pin0;
     private final HwSwitch pin1;
-    private ITDColorSensor.DetectionColor color;
+    private ITDColorSensor.DetectionColor color = ITDColorSensor.DetectionColor.None;
 
     public ITDBrushlandColorSensor(HwSwitch pin0, HwSwitch pin1) {
         this.pin0 = pin0;
@@ -46,5 +43,17 @@ public class ITDBrushlandColorSensor implements HwDevice {
         } else {
             color = ITDColorSensor.DetectionColor.None;
         }
+    }
+
+    public String detectionColorToString() {
+        return getColor().name();
+    }
+
+    public boolean getPin0State() {
+        return pin0.isTouch();
+    }
+
+    public boolean getPin1State() {
+        return pin1.isTouch();
     }
 }

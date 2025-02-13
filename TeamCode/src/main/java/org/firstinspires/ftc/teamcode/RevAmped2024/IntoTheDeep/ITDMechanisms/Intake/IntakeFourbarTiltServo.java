@@ -11,6 +11,7 @@ public class IntakeFourbarTiltServo extends HwServo {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
+        MIDDLE
     }
 
     private IntakeTiltState currentState = IntakeTiltState.TRANSFER;
@@ -18,7 +19,7 @@ public class IntakeFourbarTiltServo extends HwServo {
     public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, IntakeTiltState state) throws IllegalArgumentException {
         super(hardwareMap, id);
         setCurrentState(state);
-        setInitialPosition(FourbarStateToPosition(state));
+        setInitialPosition(fourbarStateToPosition(state));
     }
 
     public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
@@ -32,20 +33,22 @@ public class IntakeFourbarTiltServo extends HwServo {
 
     public void setCurrentState(IntakeTiltState state) {
         this.currentState = state;
-        float set = FourbarStateToPosition(state);
+        float set = fourbarStateToPosition(state);
 
         if (set != -1f) {
             setPosition(set);
         }
     }
 
-    private float FourbarStateToPosition(IntakeTiltState state) {
+    private float fourbarStateToPosition(IntakeTiltState state) {
         if (state == IntakeTiltState.TRANSFER) {
             return ITDConstants.INTAKE_TILT_UP;
         } else if (state == IntakeTiltState.INTAKE) {
             return ITDConstants.INTAKE_TILT_COLLECT;
         } else if (state == IntakeTiltState.EDGE_SAMPLES) {
             return ITDConstants.INTAKE_TILT_EDGE_SAMPLES;
+        } else if (state == IntakeTiltState.MIDDLE) {
+            return ITDConstants.INTAKE_TILT_MIDDLE;
         } else {
             return -1f;
         }

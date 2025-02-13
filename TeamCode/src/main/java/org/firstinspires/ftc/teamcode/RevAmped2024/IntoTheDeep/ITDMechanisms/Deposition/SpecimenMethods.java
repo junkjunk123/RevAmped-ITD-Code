@@ -117,7 +117,7 @@ public class SpecimenMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
 
         robot.intakeTrapdoor.close();
-        intakeFourbar.intake();
+        intakeFourbar.middlePosition();
 
         delays.addOptionalDelay(robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED, new Delay(300, () -> {
             delays.addOptionalDelay(robot.depoWrist.getCurrentState() == DepoWristServo.WristState.TRANSFER, new Delay(200, () -> {
@@ -133,7 +133,7 @@ public class SpecimenMethods {
         gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        intakeFourbar.intake();
+        intakeFourbar.middlePosition();
         robot.intakeTrapdoor.close();
         robot.depoClaw.close();
         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
