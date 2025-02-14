@@ -162,7 +162,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 .addPath(new Path(new BezierCurve(new Point(parkPose.getX() - 12, parkPose.getY() + 12, Point.CARTESIAN), new Point(scorePos))))
                 .setConstantHeadingInterpolation(scorePos.getHeading())
                 .setPathEndTimeoutConstraint(200)
-                .addParametricCallback(0, () -> {basketCycleDepo(); delays.add(new Delay(500, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2, delays)));})
+                .addParametricCallback(0, () -> {basketCycleDepo(); delays.add(new Delay(500, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2)));})
                 .build();
         finalpark = follower.pathBuilder()
                 .addPath(new Path(new BezierCurve(new Point(scorePos), new Point(finalParkPose.getX(), finalParkPose.getY() + 13, Point.CARTESIAN), new Point(finalParkPose))))
@@ -283,7 +283,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 break;
             case 10:
                 if (firstTime1) {
-                    delays.add(new Delay(500, () -> {basketCycleDepo(); delays.add(new Delay(500, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2, delays)));}));
+                    delays.add(new Delay(500, () -> {basketCycleDepo(); delays.add(new Delay(500, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2)));}));
                     firstTime1 = false;
                 }
 
@@ -327,7 +327,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                     }
                 });
             } else if (color != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
                 intakeTimer.reset();
             } else {
                 cameraIntake.update();
@@ -361,14 +361,14 @@ public class BlueSamplePreloadAuto extends OpMode {
     }
 
     private void intakeSpikeMark(int pos) {
-        robot.hslides.runToPosition(pos, delays);
+        robot.hslides.runToPosition(pos);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
     }
 
     private void intakeSpikeMarkFailure(int pos) {
-        robot.hslides.runToPosition(pos, delays);
+        robot.hslides.runToPosition(pos);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);

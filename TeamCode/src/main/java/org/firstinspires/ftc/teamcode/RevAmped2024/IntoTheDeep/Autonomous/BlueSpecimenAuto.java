@@ -365,7 +365,7 @@ public class BlueSpecimenAuto extends OpMode {
     }
 
     private void intakeSample() {
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
@@ -373,7 +373,7 @@ public class BlueSpecimenAuto extends OpMode {
     }
 
     private void intakeSampleLess() {
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 150, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX - 150);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);

@@ -122,7 +122,7 @@ public class IntakeMethods {
         if (!robot.isAllianceSpecificIntakeOnly()) {
             if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                     ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red))) {
-                robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
             } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {
                 hasSample = true;
                 delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
@@ -138,7 +138,7 @@ public class IntakeMethods {
             if (((allianceColor == RobotRevampedITD.AllianceColor.Red) && (sampleColor == ITDColorSensor.DetectionColor.Blue)) ||
                     ((allianceColor == RobotRevampedITD.AllianceColor.Blue) && (sampleColor == ITDColorSensor.DetectionColor.Red)) ||
                     sampleColor == ITDColorSensor.DetectionColor.Yellow) {
-                robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
                 gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
                 gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
             } else if (!(sampleColor == ITDColorSensor.DetectionColor.None) && !(allianceColor == RobotRevampedITD.AllianceColor.None)) {

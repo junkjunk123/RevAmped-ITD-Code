@@ -56,7 +56,7 @@ public class SubIntakeTestBlind extends OpMode {
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.55f)));
                 transfer();
             } else if (color != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
             } else {
                 cameraIntake.update();
             }
