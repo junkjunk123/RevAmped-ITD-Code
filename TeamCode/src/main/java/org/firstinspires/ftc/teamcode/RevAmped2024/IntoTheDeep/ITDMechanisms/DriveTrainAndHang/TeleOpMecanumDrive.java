@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
 
+import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -11,7 +12,6 @@ import com.qualcomm.robotcore.util.Range;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
-import org.firstinspires.ftc.teamcode.roadrunner.purepursuit.geometry.Point;
 
 import java.util.Arrays;
 import java.util.List;
@@ -147,13 +147,13 @@ public class TeleOpMecanumDrive {
             Point movementVector = smoothGamepadAngle(x, y, angleZero);
 
             if (Math.abs(y) > DZ) {
-                y = -0.5 * Math.tan(movementVector.y * 1.12); // Remember, this is reversed!
+                y = -0.5 * Math.tan(movementVector.getY() * 1.12); // Remember, this is reversed!
             } else {
                 y = 0;
             }
 
             if (Math.abs(x) > DZ) {
-                x = 0.5 * Math.tan(movementVector.x * 1.12);
+                x = 0.5 * Math.tan(movementVector.getX() * 1.12);
             } else {
                 x = 0;
             }

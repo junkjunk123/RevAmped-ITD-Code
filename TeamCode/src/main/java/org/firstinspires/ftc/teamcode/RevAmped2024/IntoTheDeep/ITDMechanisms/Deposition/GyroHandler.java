@@ -5,7 +5,7 @@ import com.pedropathing.pathgen.Vector;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class GyroHandler {
     private final PinpointGyro pinpoint;

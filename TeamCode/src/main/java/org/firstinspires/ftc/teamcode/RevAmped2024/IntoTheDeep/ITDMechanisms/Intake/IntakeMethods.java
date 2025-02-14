@@ -45,7 +45,7 @@ public class IntakeMethods {
         intakeFourbar.setCurrentState(fourbarState);
 
         if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
-            robot.hslides.runToPosition(position, delays);
+            robot.hslides.runToPosition(position);
         } else {
             robot.hslides.runToPosition(position);
         }
@@ -68,6 +68,7 @@ public class IntakeMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoClaw.open();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
+        delays.add(new Delay(intakeFourbar::transferComplete, robot.intakeTrapdoor::open));
         delays.add(new Delay(500, () -> {
             if (robot.intake.getPower() != 0f) {
                 robot.intake.setPower(0.8f);

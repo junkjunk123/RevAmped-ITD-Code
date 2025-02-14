@@ -34,8 +34,8 @@ public class SubmersibleIntakeTest extends OpMode {
 
     @Override
     public void init() {
-        Constants.setConstants(fConstants, lConstants);
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Red);
+        delays = new DelayManager();
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Red, delays);
         follower = new Follower(hardwareMap);
         follower.setStartingPose(new Pose(0, 0, 0));
         initialMove = follower.pathBuilder()
@@ -43,7 +43,6 @@ public class SubmersibleIntakeTest extends OpMode {
                 .setPathEndTimeoutConstraint(100)
                 .setConstantHeadingInterpolation(0)
                 .build();
-        delays = new DelayManager();
         overallTimer = new ElapsedTime();
         intake = new SubmersibleIntake(delays, follower, robot);
         robot.hslides.hslideInit();

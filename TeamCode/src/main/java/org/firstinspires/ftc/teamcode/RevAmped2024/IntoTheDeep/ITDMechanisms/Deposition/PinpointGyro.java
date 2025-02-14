@@ -16,7 +16,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import java.util.Objects;
 
 import revAmped.components.Hardware.HwDevice;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class PinpointGyro implements HwDevice {
     private String id;

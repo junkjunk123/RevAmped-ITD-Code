@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class IntakeRetrial {
     private final RobotRevampedITD robot;

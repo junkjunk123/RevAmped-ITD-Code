@@ -28,7 +28,7 @@
  * THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package revAmped.purepursuit.util;
+package revAmped.util;
 
 /**
  * Utility class for performing range operations

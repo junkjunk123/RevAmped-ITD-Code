@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class vSlideMotor {
     public final HwSlide bottomMotor;

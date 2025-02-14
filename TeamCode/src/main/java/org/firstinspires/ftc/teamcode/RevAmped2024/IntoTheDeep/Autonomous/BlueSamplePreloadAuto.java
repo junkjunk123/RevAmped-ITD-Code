@@ -71,9 +71,9 @@ public class BlueSamplePreloadAuto extends OpMode {
 
     @Override
     public void init() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_PRELOAD_AUTO, RobotRevampedITD.AllianceColor.Blue);
-        follower = new Follower(hardwareMap);
         delays = new DelayManager();
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_PRELOAD_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
+        follower = new Follower(hardwareMap);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         cameraIntake = new SubmersibleIntake(delays,follower, robot);
 
@@ -83,9 +83,7 @@ public class BlueSamplePreloadAuto extends OpMode {
         buildPaths();
         follower.setStartingPose(startPose);
 
-        robot.vslides.vslideInit();
-        robot.hslides.hslideInit();
-        robot.limelight.webcam.close();
+        robot.init();
     }
 
     @Override

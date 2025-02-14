@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 import revAmped.components.Hardware.HwMotor;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class VslideRetract {
     private volatile boolean running = false;

@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.GamepadDevices.Button;
 
 @TeleOp(name = "depoCalibrater", group = "Test")
@@ -20,7 +21,7 @@ public class depoCalibrate extends OpMode {
 
     @Override
     public void init() {
-        robot = new RobotRevampedITD(this);
+        robot = new RobotRevampedITD(this, new DelayManager());
     }
 
     @Override

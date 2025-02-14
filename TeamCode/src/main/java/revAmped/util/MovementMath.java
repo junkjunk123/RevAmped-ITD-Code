@@ -1,7 +1,7 @@
 package revAmped.util;
 
 
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 /**
  * Math operations for Move to Point functions

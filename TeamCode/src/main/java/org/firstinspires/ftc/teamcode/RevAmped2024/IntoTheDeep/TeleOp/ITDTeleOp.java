@@ -1,13 +1,8 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
-import com.acmerobotics.dashboard.FtcDashboard;
-import com.acmerobotics.dashboard.config.Config;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.robotcontroller.internal.FtcRobotControllerActivity;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
@@ -22,32 +17,35 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
-public class ITDTeleOp extends OpMode {
+public class ITDTeleOp extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private IntakeMethods intake;
     private SampleDepositionMethods sampleDepoMethods;
     private SpecimenMethods specimenMethods;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
-    private Scheduler scheduler;
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
 
     @Override
-    public void init() {
+    public RobotRevampedITD.OpModeType getOpModeType() {
+        return RobotRevampedITD.OpModeType.TELEOP;
+    }
+
+    @Override
+    public void RevAmpedInit() {
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1, 0.3f);
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
         gamepad1.reset();
         gamepad2.reset();
-        scheduler = new Scheduler();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.TELEOP, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
-        robot.drive.setPowers(0, 0, 0, 0);
+        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
@@ -60,22 +58,12 @@ public class ITDTeleOp extends OpMode {
     }
 
     @Override
-    public void start() {
-        robot.teleopInit();
+    public void RevAmpedStart() {
+        robot.init();
     }
 
     @Override
-    public void loop() {
-        //Update Functions - Called Once at Start of Every Loop3
-        robot.update(true);
-        gamepad_1.update();
-        gamepad_2.update();
-        scheduler.update();
-        intake.update();
-        sampleDepoMethods.update();
-        specimenMethods.update();
-        gyro.update();
-
+    public void RevAmpedLoop() {
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -258,10 +246,22 @@ public class ITDTeleOp extends OpMode {
         }
     }
 
-    public void stop() {
+    @Override
+    public void update() {
+        //Update Functions - Called Once at Start of Every Loop3
+        robot.update(true);
+        gamepad_1.update();
+        gamepad_2.update();
+        intake.update();
+        sampleDepoMethods.update();
+        specimenMethods.update();
+        gyro.update();
+    }
+
+    @Override
+    public void RevAmpedStop() {
         try {
             AllianceColorInstance.reset();
-            scheduler.delays.clear();
             robot.drive.setPowers(0, 0, 0, 0);
 
             if (robot != null) {

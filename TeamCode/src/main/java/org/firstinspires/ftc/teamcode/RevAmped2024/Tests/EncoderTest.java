@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 
 import java.text.DecimalFormat;
 
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.GamepadDevices.Button;
 
 @TeleOp(name = "EncoderTester", group = "Test")
@@ -23,7 +24,7 @@ public class EncoderTest extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        RobotRevampedITD robot = new RobotRevampedITD(this);
+        RobotRevampedITD robot = new RobotRevampedITD(this, new DelayManager());
 
         driveLeftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
         driveLeftBack = hardwareMap.get(DcMotorEx.class, "motor_lb");

@@ -16,9 +16,11 @@ public class TrapdoorServo extends HwServo {
     }
 
     private TrapdoorState currentState = TrapdoorState.CLOSE;
+    private final DelayManager delays;
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState) {
+    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, DelayManager delays) {
         super(hardwareMap, id);
+        this.delays = delays;
 
         if (trapdoorState == TrapdoorState.OPEN) {
             open();
@@ -29,13 +31,15 @@ public class TrapdoorServo extends HwServo {
         setInitialPosition(trapdoorStateToPosition(trapdoorState));
     }
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, float initialPosition) {
+    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, float initialPosition, DelayManager delays) {
         super(hardwareMap, id, initialPosition);
         currentState = trapdoorState;
+        this.delays = delays;
     }
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id) {
+    public TrapdoorServo(HardwareMap hardwareMap, String id, DelayManager delays) {
         super(hardwareMap, id);
+        this.delays = delays;
     }
 
     public float trapdoorStateToPosition(TrapdoorState state) {
@@ -60,12 +64,12 @@ public class TrapdoorServo extends HwServo {
         return currentState;
     }
 
-    public void dropSample(DelayManager delays) {
+    public void dropSample() {
         open();
         delays.add(new Delay(500, this::close));
     }
 
-    public void dropSample(DelayManager delays, HwMotor intake) {
+    public void dropSample(HwMotor intake) {
         float power = intake.getPower();
         intake.setPower(-0.3f);
         open();

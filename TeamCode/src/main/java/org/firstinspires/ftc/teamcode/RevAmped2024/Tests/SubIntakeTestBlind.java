@@ -18,7 +18,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Web
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.components.CommandScheduler.Scheduler;
 
 @Autonomous(name = "SubIntakeTestBlind", group = "Test")
 public class SubIntakeTestBlind extends OpMode {
@@ -30,10 +29,10 @@ public class SubIntakeTestBlind extends OpMode {
 
     @Override
     public void init() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Blue, new Pose());
         delays = new DelayManager();
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Blue, new Pose(), delays);
         cameraIntake = new SubmersibleIntake(delays, new Follower(hardwareMap), robot);
-        robot.teleopInit();
+        robot.init();
     }
 
     @Override

@@ -29,7 +29,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 @Config
 @Autonomous(name = "BlueSpecimenAuto", group = "Game")
@@ -58,10 +58,9 @@ public class BlueSpecimenAuto extends OpMode {
 
     @Override
     public void init() {
-        Constants.setConstants(fConstants, lConstants);
-        follower = new Follower(hardwareMap);
         delays = new DelayManager();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_AUTO, RobotRevampedITD.AllianceColor.Blue);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
+        follower = new Follower(hardwareMap);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
 
         robot.vslides.resetPosition();
@@ -69,9 +68,7 @@ public class BlueSpecimenAuto extends OpMode {
 
         buildPaths();
         follower.setStartingPose(startPose);
-
-        robot.vslides.vslideInit();
-        robot.hslides.hslideInit();
+        robot.init();
     }
 
     private void buildPaths() {

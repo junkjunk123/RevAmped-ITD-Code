@@ -39,7 +39,7 @@ public class OnePersonTeleOp extends OpMode {
         gamepad1.reset();
         gamepad2.reset();
         scheduler = new Scheduler();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.TELEOP_TEST, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.TELEOP_TEST, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose(), scheduler.delays);
 
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -47,7 +47,7 @@ public class OnePersonTeleOp extends OpMode {
 
     @Override
     public void start() {
-        robot.teleopInit();
+        robot.init();
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, scheduler.delays);
         depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);

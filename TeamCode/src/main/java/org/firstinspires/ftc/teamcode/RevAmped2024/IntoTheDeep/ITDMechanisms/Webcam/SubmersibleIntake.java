@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.purepursuit.util.Range;
+import revAmped.util.Range;
 
 public class SubmersibleIntake {
     private final DelayManager delays;
@@ -88,7 +88,7 @@ public class SubmersibleIntake {
             robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
             startIntakeRegardless = false;
             delays.add(new Delay(400, () -> {
-                robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(getNormalizedAngle(detectionVector)) - 3, delays);
+                robot.hslides.runToInches(detectionVector.getMagnitude() * Math.cos(getNormalizedAngle(detectionVector)) - 3);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                 delays.add(new Delay(400, () -> {
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
@@ -164,7 +164,7 @@ public class SubmersibleIntake {
         blindIntake = true;
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200, delays);
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX-200);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         delays.add(new Delay(flipperWait, () -> {
             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
@@ -224,7 +224,7 @@ public class SubmersibleIntake {
     }
 
     public void returnHslides() {
-        robot.hslides.runToPosition(250, delays);
+        robot.hslides.runToPosition(250);
     }
 
     public void kill() {
