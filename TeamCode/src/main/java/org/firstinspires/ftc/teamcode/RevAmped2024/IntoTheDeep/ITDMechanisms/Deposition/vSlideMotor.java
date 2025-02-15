@@ -12,8 +12,8 @@ import revAmped.components.Hardware.HwSwitch;
 import revAmped.util.Range;
 
 public class vSlideMotor {
-    public final HwSlide bottomMotor;
-    public final HwSlide topMotor;
+    public final HwSlide leftMotor;
+    public final HwSlide rightMotor;
     private int startPos = -1;
     private HwSwitch limitSwitch;
 
@@ -25,35 +25,35 @@ public class vSlideMotor {
     private VSlideState currentState = VSlideState.IN;
 
     public vSlideMotor(OpMode op, HardwareMap hardwareMap, String idBottom, String idTop, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
-        HwSlide bottomMotor = null;
+        HwSlide leftMotor = null;
         try {
-            bottomMotor = new HwSlide(hardwareMap, idBottom, directionBottom);
+            leftMotor = new HwSlide(hardwareMap, idBottom, directionBottom);
         } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            op.telemetry.addLine("missing: vslideMotorBottom");
+            RobotLog.e("missing: vslideMotorLeft" + e.getMessage());
+            op.telemetry.addLine("missing: vslideMotorLeft");
         }
-        this.bottomMotor = bottomMotor;
+        this.leftMotor = leftMotor;
 
-        HwSlide topMotor = null;
+        HwSlide rightMotor = null;
         try {
-            topMotor = new HwSlide(hardwareMap, idTop, directionTop);
+            rightMotor = new HwSlide(hardwareMap, idTop, directionTop);
         } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            op.telemetry.addLine("missing: vslideMotorTop");
+            RobotLog.e("missing: vslideMotorRight" + e.getMessage());
+            op.telemetry.addLine("missing: vslideMotorRight");
         }
-        this.topMotor = topMotor;
+        this.rightMotor = rightMotor;
     }
 
-    public vSlideMotor(HwSlide bottomMotor, HwSlide topMotor, HwSwitch limitSwitch) {
-        this.bottomMotor = bottomMotor;
-        this.topMotor = topMotor;
+    public vSlideMotor(HwSlide leftMotor, HwSlide rightMotor, HwSwitch limitSwitch) {
+        this.leftMotor = leftMotor;
+        this.rightMotor = rightMotor;
         this.limitSwitch = limitSwitch;
     }
 
     public void runToPosition(int position) {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
-        bottomMotor.runToPosition(position);
-        topMotor.runToPosition(position);
+        leftMotor.runToPosition(position);
+        rightMotor.runToPosition(position);
 
         if (position > 0) {
             currentState = VSlideState.OUT;
@@ -63,45 +63,45 @@ public class vSlideMotor {
     public void finetune(int change) {
         change = change / 2;
         change = 3 * change / 5;
-        int newPos = (topMotor.getTargetPosition() + bottomMotor.getTargetPosition()) / 2 + change;
+        int newPos = (rightMotor.getTargetPosition() + leftMotor.getTargetPosition()) / 2 + change;
         runToPosition(newPos);
     }
 
     public void retract() {
         currentState = VSlideState.RETRACTION;
         startPos = getAveragedPosition();
-        topMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
-        bottomMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
+        rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
+        leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
         startPos = getAveragedPosition();
         currentState = VSlideState.RETRACTION;
-        topMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
-        bottomMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
+        rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
+        leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
     }
 
     public int getAveragedPosition() {
-        return (topMotor.getCurrentPosition() + bottomMotor.getCurrentPosition()) / 2;
+        return (rightMotor.getCurrentPosition() + leftMotor.getCurrentPosition()) / 2;
     }
 
     public int getTargetPosition() {
-        return (topMotor.getTargetPosition() + bottomMotor.getTargetPosition()) / 2;
+        return (rightMotor.getTargetPosition() + leftMotor.getTargetPosition()) / 2;
     }
 
     public void stop() {
-        bottomMotor.stop();
-        topMotor.stop();
+        leftMotor.stop();
+        rightMotor.stop();
     }
 
     public void update() {
-        bottomMotor.update();
-        topMotor.update();
+        leftMotor.update();
+        rightMotor.update();
     }
 
     public void resetPosition() {
-        bottomMotor.resetPosition();
-        topMotor.resetPosition();
+        leftMotor.resetPosition();
+        rightMotor.resetPosition();
         startPos = -1;
     }
 

@@ -411,8 +411,8 @@ public class ITDTester extends LinearOpMode {
 
             telemetry.addData("hslides encoder", integerFormatter.format(robot.hslides.getCurrentPosition()));
             telemetry.addData("hswitch",robot.hSwitch.isTouch());
-            telemetry.addData("vslides bottom encoder",integerFormatter.format(robot.vslides.bottomMotor.getCurrentPosition()));
-            telemetry.addData("vslides top encoder",integerFormatter.format(robot.vslides.topMotor.getCurrentPosition()));
+            telemetry.addData("vslides bottom encoder",integerFormatter.format(robot.vslides.leftMotor.getCurrentPosition()));
+            telemetry.addData("vslides top encoder",integerFormatter.format(robot.vslides.rightMotor.getCurrentPosition()));
             telemetry.addData("vswitch",robot.vSwitch.isTouch());
 
             if (robot.hSwitch.isTouch()) {

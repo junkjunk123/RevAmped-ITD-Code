@@ -227,25 +227,25 @@ public class RobotRevampedITD {
         }
         this.intake = intake;
 
-        HwSlide bottomMotor = null;
+        HwSlide leftMotor = null;
         try {
-            bottomMotor = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE, vSwitch);
+            leftMotor = new HwSlide(hardwareMap, "vslideMotorLeft", DcMotorSimple.Direction.REVERSE, vSwitch);
         } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorBottom" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorBottom");
+            RobotLog.e("missing: vslideMotorLeft" + e.getMessage());
+            telemetry.addLine("missing: vslideMotorLeft");
             numberMissing++;
         }
 
-        HwSlide topMotor = null;
+        HwSlide rightMotor = null;
         try {
-            topMotor = new HwSlide(hardwareMap, "vslideMotorTop", DcMotorSimple.Direction.FORWARD, vSwitch);
+            rightMotor = new HwSlide(hardwareMap, "vslideMotorRight", DcMotorSimple.Direction.FORWARD, vSwitch);
         } catch (Exception e) {
-            RobotLog.e("missing: vslideMotorTop" + e.getMessage());
-            telemetry.addLine("missing: vslideMotorTop");
+            RobotLog.e("missing: vslideMotorRight" + e.getMessage());
+            telemetry.addLine("missing: vslideMotorRight");
             numberMissing++;
         }
 
-        vslides = new vSlideMotor(bottomMotor, topMotor, vSwitch);
+        vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch);
 
         hSlideMotor hslides = null;
         try {
@@ -393,10 +393,10 @@ public class RobotRevampedITD {
 
         HwSwitch clawSwitch = null;
         try {
-            clawSwitch = new HwSwitch(hardwareMap, "clawVoltage", true, false);
+            clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, false);
         } catch (Exception e) {
-            RobotLog.e("missing: clawVoltage" + e.getMessage());
-            telemetry.addLine("missing: clawVoltage");
+            RobotLog.e("missing: clawSwitch" + e.getMessage());
+            telemetry.addLine("missing: clawSwitch");
             numberMissing++;
         }
 
@@ -482,16 +482,16 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        VHSlides VH_MGN_Right = null;
+        VHSlides VHSlide = null;
         try {
-            VH_MGN_Right = new VHSlides(hardwareMap, "VH_MGN_Right", MGNVoltage);
+            VHSlide = new VHSlides(hardwareMap, "VHSlide", MGNVoltage);
         } catch (Exception e) {
-            RobotLog.e("missing: VH_MGN_RIGHT" + e.getMessage());
-            telemetry.addLine("missing : VH_MGN_Right");
+            RobotLog.e("missing: VHSlide" + e.getMessage());
+            telemetry.addLine("missing : VHSlide");
             numberMissing++;
         }
-        this.VHSlide = VH_MGN_Right;
-        servos.add(VH_MGN_Right);
+        this.VHSlide = VHSlide;
+        servos.add(this.VHSlide);
 
         PTOServo ptoServo = null;
         try {

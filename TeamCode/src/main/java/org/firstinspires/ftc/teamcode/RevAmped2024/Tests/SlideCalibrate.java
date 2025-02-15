@@ -28,16 +28,16 @@ public class SlideCalibrate extends OpMode {
         timestamp = System.currentTimeMillis();
 
         if (gamepad1.a && Button.BTN_START.canPress(timestamp)) {
-            vslides.topMotor.setTargetPosition(100);
-            vslides.bottomMotor.setTargetPosition(100);
-            vslides.topMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            vslides.bottomMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            vslides.topMotor.setPower(1f);
-            vslides.bottomMotor.setPower(1f);
+            vslides.rightMotor.setTargetPosition(100);
+            vslides.leftMotor.setTargetPosition(100);
+            vslides.rightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            vslides.leftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            vslides.rightMotor.setPower(1f);
+            vslides.leftMotor.setPower(1f);
         }
 
-        telemetry.addData("pos_bottom",vslides.bottomMotor.getCurrentPosition());
-        telemetry.addData("pos_top",vslides.topMotor.getCurrentPosition());
+        telemetry.addData("pos_bottom",vslides.leftMotor.getCurrentPosition());
+        telemetry.addData("pos_top",vslides.rightMotor.getCurrentPosition());
         telemetry.addData("pos_averaged",vslides.getAveragedPosition());
         vslides.update();
         telemetry.update();

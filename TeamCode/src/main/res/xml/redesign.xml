@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes' ?> <!--This is the xml declaration and can be copy pasted-->
+<!--Author: Havish Sripada - 12808 RevAmped Robotics-->
+<Robot type="FirstInspires-FTC">
+    <LynxUsbDevice name="Control Hub Portal" serialNumber="(embedded)" parentModuleAddress="173">
+        <LynxModule name="Expansion Hub 2" port="2">
+            <goBILDA5202SeriesMotor name="vslideMotorLeft" port="0"/>
+            <goBILDA5202SeriesMotor name="vslideMotorRight" port="1"/>
+            <goBILDA5202SeriesMotor name="hslides" port="2"/>
+            <goBILDA5202SeriesMotor name="intake" port="3"/>
+            <Servo name="pto" port="0"/>
+            <Servo name="slideHang" port="1"/>
+            <Servo name="depoArm" port="2"/>
+            <Servo name="depoWrist" port="3"/>
+            <Servo name="depoTilt" port="4"/>
+            <Servo name="depoTurret" port="5"/>
+            <AnalogInput name="armVoltage" port="0"/>
+            <AnalogInput name="turretVoltage" port="1"/>
+            <AnalogInput name="MGNVoltage" port="2"/>
+            <DigitalDevice name="vswitch" port="0"/>
+            <DigitalDevice name="clawSwitch" port="1"/>
+        </LynxModule>
+        <LynxModule name="Control Hub" port="173">
+            <goBILDA5202SeriesMotor name="motor_lb" port="0"/>
+            <goBILDA5202SeriesMotor name="motor_rf" port="1"/>
+            <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
+            <goBILDA5202SeriesMotor name="motor_rb" port="3"/>
+            <Servo name="dtHang" port="0"/>
+            <Servo name="intakeTilt" port="1"/>
+            <Servo name="intakeTrapdoor" port="2"/>
+            <Servo name="intakeArm" port="3"/>
+            <Servo name="VHSlide" port="4"/>
+            <Servo name="depoClaw" port="5"/>
+            <DigitalDevice name="hswitch" port="1"/>
+            <RevColorSensorV3 name="colorSensor" port="0" bus="1"/>
+            <goBILDAPinpoint name="pinpoint" port="0" bus="0"/>
+        </LynxModule>
+    </LynxUsbDevice>
+</Robot>
