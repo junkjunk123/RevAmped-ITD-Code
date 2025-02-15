@@ -219,7 +219,7 @@ public class RobotRevampedITD {
     public int initMotors(int numberMissing, HardwareMap hardwareMap, DelayManager delays) {
         HwMotor intake = null;
         try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.FORWARD);
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         } catch (Exception e) {
             RobotLog.e("missing: intake" + e.getMessage());
             telemetry.addLine("missing: intake");

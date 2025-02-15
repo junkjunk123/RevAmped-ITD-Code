@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 public interface ITDConstants {
     //Intake Flipper
     float INTAKE_ARM_UP = 174 / 255f, INTAKE_ARM_COLLECT = 102 / 255f, INTAKE_ARM_EDGE_SAMPLES = 116 / 255f, INTAKE_ARM_MIDDLE = 0/255f;
-    float INTAKE_TILT_UP = 0 / 255f, INTAKE_TILT_COLLECT = 0/255f, INTAKE_TILT_EDGE_SAMPLES = 0/255f, INTAKE_TILT_MIDDLE = 0/255f;
+    float INTAKE_TILT_UP = 0 / 255f, INTAKE_TILT_COLLECT = 170/255f, INTAKE_TILT_EDGE_SAMPLES = 0/255f, INTAKE_TILT_MIDDLE = 0/255f;
 
     //Intake Trapdoor
     float INTAKE_TRAPDOOR_CLOSED = 82/255f, INTAKE_TRAPDOOR_OPEN = 212/255f;

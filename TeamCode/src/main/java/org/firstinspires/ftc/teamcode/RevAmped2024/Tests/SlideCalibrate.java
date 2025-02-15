@@ -6,20 +6,23 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 
 import revAmped.components.GamepadDevices.Button;
+import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 
 @TeleOp(name = "SlideCalibrater", group = "Test")
 public class SlideCalibrate extends OpMode {
+    HwSlide hslides;
     vSlideMotor vslides;
     HwSwitch vswitch;
     long timestamp = 0;
 
     @Override
     public void init() {
-        vslides = new vSlideMotor(this, hardwareMap, "vslideMotorBottom","vslideMotorTop", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
         vswitch = new HwSwitch(hardwareMap, "vswitch",true, false);
+        vslides = new vSlideMotor(this, "vslideMotorLeft","vslideMotorRight", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD, vswitch);
         vslides.resetPosition();
     }
 
@@ -28,17 +31,15 @@ public class SlideCalibrate extends OpMode {
         timestamp = System.currentTimeMillis();
 
         if (gamepad1.a && Button.BTN_START.canPress(timestamp)) {
-            vslides.rightMotor.setTargetPosition(100);
-            vslides.leftMotor.setTargetPosition(100);
-            vslides.rightMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            vslides.leftMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            vslides.rightMotor.setPower(1f);
-            vslides.leftMotor.setPower(1f);
+            vslides.runToPosition(848);
         }
 
-        telemetry.addData("pos_bottom",vslides.leftMotor.getCurrentPosition());
-        telemetry.addData("pos_top",vslides.rightMotor.getCurrentPosition());
-        telemetry.addData("pos_averaged",vslides.getAveragedPosition());
+        if (gamepad1.b && Button.BTN_MINUS.canPress(timestamp)) {
+            vslides.retract();
+        }
+
+        telemetry.addData("vswitch",vswitch.isTouch());
+        telemetry.addData("vslides",vslides.getAveragedPosition());
         vslides.update();
         telemetry.update();
     }
