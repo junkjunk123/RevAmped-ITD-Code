@@ -278,7 +278,7 @@ public class RobotRevampedITD {
         HwSwitch hSwitch = null;
         try {
             hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, false);
+                    "hSwitch", true, true);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             telemetry.addLine("missing: hswitch");
@@ -335,7 +335,7 @@ public class RobotRevampedITD {
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            intakeTrapdoor.close();
+            intakeTrapdoor.open();
             depoClaw.close();
             depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
@@ -364,7 +364,7 @@ public class RobotRevampedITD {
 
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
-            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm",intakeFourbarArmVoltage);
+            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -397,7 +397,7 @@ public class RobotRevampedITD {
 
         HwSwitch clawSwitch = null;
         try {
-            clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, false);
+            clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, true);
         } catch (Exception e) {
             RobotLog.e("missing: clawSwitch" + e.getMessage());
             telemetry.addLine("missing: clawSwitch");
@@ -732,7 +732,7 @@ public class RobotRevampedITD {
     }
 
     public void intake() {
-        intakeTrapdoor.close();
+        intakeTrapdoor.open();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);
@@ -741,7 +741,7 @@ public class RobotRevampedITD {
 
     public void intake(int hslidePos) {
         hslides.runToPosition(hslidePos);
-        intakeTrapdoor.close();
+        intakeTrapdoor.open();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);

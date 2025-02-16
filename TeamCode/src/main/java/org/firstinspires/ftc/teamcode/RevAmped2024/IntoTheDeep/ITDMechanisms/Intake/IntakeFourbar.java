@@ -97,8 +97,4 @@ public class IntakeFourbar {
             edgeSamples();
         }
     }
-
-    public boolean transferComplete() {
-        return fourbarArm.reachedTransfer();
-    }
 }

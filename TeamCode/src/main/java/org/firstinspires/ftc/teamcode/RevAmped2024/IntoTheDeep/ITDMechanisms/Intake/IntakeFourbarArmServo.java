@@ -17,25 +17,21 @@ public class IntakeFourbarArmServo extends HwServo {
     }
 
     private IntakeArmState currentState = IntakeArmState.TRANSFER;
-    private final HwVoltageSensor intakeArmVoltageSensor;
     private boolean reached = true;
 
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, HwVoltageSensor intakeArmVoltageSensor) throws IllegalArgumentException {
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state) throws IllegalArgumentException {
         super(hardwareMap, id);
-        this.intakeArmVoltageSensor = intakeArmVoltageSensor;
         setCurrentState(state);
         setInitialPosition(fourbarBarStateToPosition(state));
     }
 
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, HwVoltageSensor intakeArmVoltageSensor) throws IllegalArgumentException {
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
         super(hardwareMap, id);
-        this.intakeArmVoltageSensor = intakeArmVoltageSensor;
     }
 
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, float position, HwVoltageSensor intakeArmVoltageSensor) throws IllegalArgumentException {
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, float position) throws IllegalArgumentException {
         super(hardwareMap, id, position);
         this.currentState = state;
-        this.intakeArmVoltageSensor = intakeArmVoltageSensor;
     }
 
     public void setCurrentState(IntakeArmState state) {
@@ -76,31 +72,5 @@ public class IntakeFourbarArmServo extends HwServo {
 
     public String intakeTwobarStateToString() {
         return intakeTwobarStateToString(currentState);
-    }
-
-    public boolean reachedTransfer() {
-        if (currentState != IntakeArmState.TRANSFER) {
-            return false;
-        } else if (reached) {
-            return true;
-        }
-
-        reached = intakeArmVoltageSensor.getVoltage() > ITDConstants.VOLTAGE_INTAKEARM_TRANSFER;
-        return reached;
-    }
-
-    @Override
-    public void setPosition(float position) {
-        if (getPosition() != position) {
-            reached = false;
-        }
-
-        super.setPosition(position);
-    }
-
-    @Override
-    public void update() {
-        intakeArmVoltageSensor.update();
-        super.update();
     }
 }

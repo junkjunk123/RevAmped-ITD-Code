@@ -38,7 +38,7 @@ public class ServoCalibrateTest extends LinearOpMode {
         prevPort = port;
         intake = hardwareMap.get(DcMotor.class, "intake");
         hslides = hardwareMap.get(DcMotor.class, "hslides");
-        //analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
+        analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
 
         telemetry.addData(">>", "Press start to continue");
@@ -90,13 +90,13 @@ public class ServoCalibrateTest extends LinearOpMode {
                 intake.setPower(0);
             }
 
-            telemetry.addData("Servo", "servo0");
+            telemetry.addData("Servo", "servo"+port);
             telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
             telemetry.addData("Position", Integer.toString(posJoy1));
             telemetry.addData("TICK_CHANGE",TICK_CHANGE);
             //telemetry.addData("PWM",
             //        Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
-            //telemetry.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
+            telemetry.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
 
             telemetry.update();
             idle();

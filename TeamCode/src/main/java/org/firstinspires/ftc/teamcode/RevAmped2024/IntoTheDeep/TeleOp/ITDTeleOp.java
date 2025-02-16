@@ -268,7 +268,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 robot.close();
             }
         } catch (Exception e) {
-            throw new RuntimeException();
+            //throw new RuntimeException();
         }
     }
 }

@@ -15,8 +15,7 @@ import revAmped.util.ColorRangeFinder;
 public class ConfigureColorRangeFinder extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
-        ColorRangeFinder crf =
-                new ColorRangeFinder(hardwareMap.get(RevColorSensorV3.class, "Color"));
+        ColorRangeFinder crf = new ColorRangeFinder(hardwareMap.get(RevColorSensorV3.class, "Color"));
 
         /*
         Using this example configuration, you can detect all three sample colors based on which pin is reading true:

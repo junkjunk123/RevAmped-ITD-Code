@@ -23,15 +23,19 @@ public class SlideCalibrate extends OpMode {
     public void init() {
         hslides = new HwSlide(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD);
         //vswitch = new HwSwitch(hardwareMap, "vswitch",true, false);
-        //vslides = new vSlideMotor(this, "vslideMotorLeft","vslideMotorRight", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD, vswitch);
-        //vslides.resetPosition();
+        vslides = new vSlideMotor(this, "vslideMotorLeft","vslideMotorRight", DcMotorSimple.Direction.REVERSE, DcMotorSimple.Direction.FORWARD);
+        vslides.resetPosition();
+        hslides.resetPosition();
     }
 
     @Override
     public void loop() {
+        hslides.update();
+        vslides.update();
+
         timestamp = System.currentTimeMillis();
 
-        /*
+
         if (gamepad1.a && Button.BTN_START.canPress(timestamp)) {
             vslides.runToPosition(830);
         }
@@ -39,8 +43,6 @@ public class SlideCalibrate extends OpMode {
         if (gamepad1.b && Button.BTN_MINUS.canPress(timestamp)) {
             vslides.retract();
         }
-
-         */
 
         if (gamepad1.x && Button.BTN_MIN.canPress(timestamp)) {
             hslides.runToPosition(250);
@@ -56,6 +58,11 @@ public class SlideCalibrate extends OpMode {
         vslides.update();
         telemetry.update();
 
+
          */
+
+        telemetry.addData("hslides",hslides.getCurrentPosition());
+        telemetry.addData("vslides",vslides.getAveragedPosition());
+        telemetry.update();
     }
 }
