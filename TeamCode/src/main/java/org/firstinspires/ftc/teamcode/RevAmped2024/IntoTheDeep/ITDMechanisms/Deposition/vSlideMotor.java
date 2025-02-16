@@ -24,10 +24,10 @@ public class vSlideMotor {
     }
     private VSlideState currentState = VSlideState.IN;
 
-    public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionBottom, DcMotorSimple.Direction directionTop) {
+    public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
         try {
-            leftMotor = new HwSlide(op.hardwareMap, idLeft, directionBottom);
+            leftMotor = new HwSlide(op.hardwareMap, idLeft, directionLeft);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorLeft" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorLeft");
@@ -36,7 +36,7 @@ public class vSlideMotor {
 
         HwSlide rightMotor = null;
         try {
-            rightMotor = new HwSlide(op.hardwareMap, idRight, directionTop);
+            rightMotor = new HwSlide(op.hardwareMap, idRight, directionRight);
         } catch (Exception e) {
             RobotLog.e("missing: vslideMotorRight" + e.getMessage());
             op.telemetry.addLine("missing: vslideMotorRight");

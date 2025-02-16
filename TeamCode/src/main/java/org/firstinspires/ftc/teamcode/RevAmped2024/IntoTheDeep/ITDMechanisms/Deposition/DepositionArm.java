@@ -46,10 +46,12 @@ public class DepositionArm {
 
     public void specimenDepositUpClip() {
         gyro.stop();
-        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
-        tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
-        gyro.start(GyroHandler.GyroState.RUNG_UP);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        delays.add(new Delay(turretServo::reachedRest, () -> {
+            wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
+            tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
+        }));
     }
 
     public void specimenDepositDownClip(boolean useVHslides) {

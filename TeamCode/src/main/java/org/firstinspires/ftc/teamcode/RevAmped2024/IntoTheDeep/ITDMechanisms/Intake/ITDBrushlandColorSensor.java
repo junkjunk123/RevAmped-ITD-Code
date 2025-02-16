@@ -33,7 +33,7 @@ public class ITDBrushlandColorSensor implements HwDevice {
         return color;
     }
 
-    public void updateColor() {
+    private void updateColor() {
         if (pin1.isTouch() && pin0.isTouch()) {
             color = ITDColorSensor.DetectionColor.Yellow;
         } else if (pin1.isTouch() && !pin0.isTouch()) {

@@ -158,4 +158,10 @@ public class DepoArmServo extends HwServo {
 
         return reached;
     }
+
+    @Override
+    public void update() {
+        depoArmVoltage.update();
+        super.update();
+    }
 }

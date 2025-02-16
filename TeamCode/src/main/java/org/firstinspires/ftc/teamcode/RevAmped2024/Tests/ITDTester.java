@@ -79,7 +79,7 @@ public class ITDTester extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
-        robot = new RobotRevampedITD(this);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.TELEOP);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
 
@@ -100,8 +100,8 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
-                new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_RIGHT_TRANSFER)
+                new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_TRANSFER)
         };
 
         int testCounter = 0;

@@ -139,6 +139,10 @@ public class RobotRevampedITD {
         this(op, OpModeType.TELEOP_TEST, AllianceColor.None, new Pose(), delays);
     }
 
+    public RobotRevampedITD(OpMode op, OpModeType opModeType) {
+        this(op, opModeType, AllianceColor.None, new DelayManager());
+    }
+
     public RobotRevampedITD(OpMode op, OpModeType opModeType, AllianceColor allianceColor, DelayManager delays) {
         this(op, opModeType, allianceColor, new Pose(), delays);
     }
@@ -155,7 +159,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, hardwareMap);
+        numberMissing = autoInit(numberMissing, op);
         numberMissing = initSensors(hardwareMap, numberMissing, startPose);
         numberMissing = initializeServos(op, numberMissing, delays);
         numberMissing = initMotors(numberMissing, hardwareMap, delays);
@@ -180,7 +184,7 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, hardwareMap);
+        numberMissing = autoInit(numberMissing, op);
         numberMissing = initSensors(hardwareMap, numberMissing, startPose);
         numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
         numberMissing = initMotors(numberMissing, hardwareMap, op.scheduler.delays);
@@ -193,13 +197,13 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public int autoInit(int numberMissing, HardwareMap hardwareMap) {
+    public int autoInit(int numberMissing, OpMode op) {
         if (isAuto()) {
             Constants.setConstants(fConstants, lConstants);
 
             ITDWebcam limelight = null;
             try {
-                limelight = new ITDWebcam(hardwareMap, "webcam");
+                limelight = new ITDWebcam(op.hardwareMap, "webcam");
             } catch (Exception e) {
                 RobotLog.e("missing: webcam" + e.getMessage());
                 telemetry.addLine("missing: webcam");
@@ -210,7 +214,7 @@ public class RobotRevampedITD {
             drive = null;
         } else {
             limelight = null;
-            drive = new TeleOpMecanumDrive(opMode, pinpoint);
+            drive = new TeleOpMecanumDrive(op, pinpoint);
         }
 
         return numberMissing;
@@ -249,7 +253,7 @@ public class RobotRevampedITD {
 
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.REVERSE, this.hSwitch, this::getCycleState, this.depoClaw, delays);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -274,7 +278,7 @@ public class RobotRevampedITD {
         HwSwitch hSwitch = null;
         try {
             hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true);
+                    "hSwitch", true, false);
         } catch (Exception e) {
             RobotLog.e("missing: hSwitch" + e.getMessage());
             telemetry.addLine("missing: hswitch");
@@ -464,7 +468,7 @@ public class RobotRevampedITD {
 
         DepoWristServo depoWrist = null;
         try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist", this.pinpoint);
+            depoWrist = new DepoWristServo(hardwareMap, "depoWrist");
         } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");

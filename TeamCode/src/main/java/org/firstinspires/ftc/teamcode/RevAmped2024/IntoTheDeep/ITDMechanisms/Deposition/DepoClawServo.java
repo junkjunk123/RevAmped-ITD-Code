@@ -130,4 +130,10 @@ public class DepoClawServo extends HwServo {
         hasSample = clawSwitch.isTouch();
         return hasSample;
     }
+
+    @Override
+    public void update() {
+        clawSwitch.update();
+        super.update();
+    }
 }

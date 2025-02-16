@@ -40,9 +40,9 @@ public class HwSwitch implements HwDevice {
     public boolean isTouch () {
         if (isTouch == null) {
             if (isDigital) {
-                isTouch = (flipped == digital.getState());
+                isTouch = (flipped != digital.getState());
             } else {
-                isTouch = (flipped == (analog.getVoltage() / analog.getMaxVoltage() <= 0.99));
+                isTouch = (flipped != (analog.getVoltage() / analog.getMaxVoltage() <= 0.99));
             }
         }
 

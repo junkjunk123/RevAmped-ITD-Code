@@ -12,8 +12,6 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 public class MotorTest extends OpMode {
     private DcMotor motor;
     public static int port = 0;
-    private RevAmpedGamepad gamepad;
-    private int prevPort = 0;
     public static boolean isControlHub = false;
 
     @Override
@@ -23,28 +21,12 @@ public class MotorTest extends OpMode {
         } else {
             motor = hardwareMap.get(DcMotor.class, "motor" + (port + 4));
         }
-        gamepad = new RevAmpedGamepad(gamepad1);
-        prevPort = port;
     }
 
     @Override
     public void loop() {
-        if (prevPort != port) {
-            motor.setPower(0);
-            if (!isControlHub) {
-                motor = hardwareMap.get(DcMotor.class, "motor" + port);
-            } else {
-                motor = hardwareMap.get(DcMotor.class, "motor" + (port + 4));
-            }
-            prevPort = port;
-        }
+        motor.setPower(1f);
 
-        if (gamepad.a.isPress()) {
-            motor.setPower(1);
-        } else if (gamepad.b.isPress()) {
-            motor.setPower(-1);
-        } else if (gamepad.x.isPress()) {
-            motor.setPower(0);
-        }
+        telemetry.addData("power",motor.getPower());
     }
 }

@@ -7,8 +7,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import revAmped.components.Hardware.HwServo;
 
 public class DepoWristServo extends HwServo {
-    private final PinpointGyro pinpoint;
-
     public enum WristState {
         LEFT_BASKET,
         LEFT_RUNG,
@@ -33,22 +31,19 @@ public class DepoWristServo extends HwServo {
      * @param id              name of servo
      * @throws IllegalArgumentException exception
      */
-    public DepoWristServo(HardwareMap hardwareMap, String id, PinpointGyro pinpoint) throws IllegalArgumentException {
+    public DepoWristServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
         super(hardwareMap, id);
-        this.pinpoint = pinpoint;
     }
 
-    public DepoWristServo(HardwareMap hardwareMap, String id, WristState depoWrist, PinpointGyro pinpoint) throws IllegalArgumentException {
+    public DepoWristServo(HardwareMap hardwareMap, String id, WristState depoWrist) throws IllegalArgumentException {
         super(hardwareMap, id);
         setCurrentState(depoWrist);
         setInitialPosition(wristStateToPosition(depoWrist));
-        this.pinpoint = pinpoint;
     }
 
-    public DepoWristServo(HardwareMap hardwareMap, String id, WristState wristState, float initialPosition, PinpointGyro pinpoint) throws IllegalArgumentException {
+    public DepoWristServo(HardwareMap hardwareMap, String id, WristState wristState, float initialPosition) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         this.currentState = wristState;
-        this.pinpoint = pinpoint;
     }
 
     public WristState getCurrentState() {
@@ -69,18 +64,12 @@ public class DepoWristServo extends HwServo {
             return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET;
         } else if (currentState == WristState.LEFT_BASKET) {
             return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET;
-        } else if (currentState == WristState.RIGHT_RUNG) {
-            return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_RUNG;
-        } else if (currentState == WristState.LEFT_RUNG) {
-            return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_RUNG;
-        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_SPECIMEN_INTAKE) {
+        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_RUNG_DOWN || currentState == WristState.DOWN_CLIP) {
             return ITDConstants.DEPO_WRIST_TRANSFER;
-        } else if (currentState == WristState.BASKET) {
+        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG_UP || currentState == WristState.GYRO_SPECIMEN_INTAKE) {
+            return ITDConstants.WRIST_SPECIMEN_INTAKE;
+        } else if (currentState == WristState.BASKET || currentState == WristState.GYRO_BASKET) {
             return ITDConstants.DEPO_WRIST_BASKET;
-        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG_UP) {
-            return ITDConstants.DEPO_WRIST_RUNG;
-        } else if (currentState == WristState.DOWN_CLIP || currentState == WristState.GYRO_RUNG_DOWN) {
-            return ITDConstants.WRIST_DOWN_CLIP_POSITION;
         } else {
             return -1f;
         }

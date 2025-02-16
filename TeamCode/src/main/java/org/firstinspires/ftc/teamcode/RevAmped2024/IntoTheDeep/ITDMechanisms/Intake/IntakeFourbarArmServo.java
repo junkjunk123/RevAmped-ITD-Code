@@ -97,4 +97,10 @@ public class IntakeFourbarArmServo extends HwServo {
 
         super.setPosition(position);
     }
+
+    @Override
+    public void update() {
+        intakeArmVoltageSensor.update();
+        super.update();
+    }
 }

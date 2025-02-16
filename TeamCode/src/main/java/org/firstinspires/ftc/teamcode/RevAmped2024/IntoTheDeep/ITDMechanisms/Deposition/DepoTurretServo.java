@@ -87,4 +87,10 @@ public class DepoTurretServo extends HwServo {
 
         return currentlyAtNeutral;
     }
+
+    @Override
+    public void update() {
+        turretVoltage.update();
+        super.update();
+    }
 }

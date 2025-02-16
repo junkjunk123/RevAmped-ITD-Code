@@ -45,7 +45,7 @@ public class ServoCalibrateTest extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
-        int posJoy1 = (int) (servo.getPosition() * 255f);
+        int posJoy1 = 128;
         while(opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
@@ -55,7 +55,7 @@ public class ServoCalibrateTest extends LinearOpMode {
                 } else {
                     servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
                 }
-                posJoy1 = (int) (servo.getPosition() * 255f);
+                posJoy1 = 128;
                 prevPort = port;
             }
 

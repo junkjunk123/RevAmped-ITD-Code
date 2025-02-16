@@ -41,15 +41,15 @@ public class VHSlides extends HwServo {
 
     public float MGNStateToPosition(MGNState currentState) {
         if (currentState == MGNState.NEUTRAL) {
-            return ITDConstants.VH_MGN_RIGHT_NEUTRAL;
+            return ITDConstants.VH_MGN_NEUTRAL;
         } else if (currentState == MGNState.TRANSFER) {
-            return ITDConstants.VH_MGN_RIGHT_TRANSFER;
+            return ITDConstants.VH_MGN_TRANSFER;
         } else if (currentState == MGNState.RUNG_DEPO) {
-            return ITDConstants.VH_MGN_RIGHT_SPECIMEN_DEPO;
+            return ITDConstants.VH_MGN_SPECIMEN_DEPO;
         } else if (currentState == MGNState.SPECIMEN_INTAKE || currentState == MGNState.GIVE_TO_HUMAN_PLAYER) {
-            return ITDConstants.VH_MGN_RIGHT_SPECIMEN_INTAKE;
+            return ITDConstants.VH_MGN_SPECIMEN_INTAKE;
         } else if (currentState == MGNState.BASKET_DEPO) {
-            return ITDConstants.VH_MGN_RIGHT_HIGH_BASKET;
+            return ITDConstants.VH_MGN_HIGH_BASKET;
         } else {
             return -1f;
         }
@@ -74,7 +74,7 @@ public class VHSlides extends HwServo {
      */
     public void MGNTransferFinetune(float change) {
         currentState = MGNState.TRANSFER;
-        setPosition(ITDConstants.VH_MGN_RIGHT_TRANSFER + change);
+        setPosition(ITDConstants.VH_MGN_TRANSFER + change);
     }
 
     public static String MGNStateToString(MGNState state) {
@@ -135,5 +135,11 @@ public class VHSlides extends HwServo {
         }
 
         return reached;
+    }
+
+    @Override
+    public void update() {
+        MGNVoltage.update();
+        super.update();
     }
 }
