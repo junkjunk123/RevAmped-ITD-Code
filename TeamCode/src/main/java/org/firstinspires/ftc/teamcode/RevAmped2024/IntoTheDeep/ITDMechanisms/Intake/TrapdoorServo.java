@@ -12,7 +12,8 @@ import revAmped.components.Hardware.HwServo;
 public class TrapdoorServo extends HwServo {
     public enum TrapdoorState {
         OPEN,
-        CLOSE
+        CLOSE,
+        SAMPLE_UNLOCKED
     }
 
     private TrapdoorState currentState = TrapdoorState.CLOSE;
@@ -45,8 +46,10 @@ public class TrapdoorServo extends HwServo {
     public float trapdoorStateToPosition(TrapdoorState state) {
         if (state == TrapdoorState.OPEN) {
             return ITDConstants.INTAKE_TRAPDOOR_OPEN;
-        } else {
+        } else if (state == TrapdoorState.CLOSE){
             return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
+        } else {
+            return ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER;
         }
     }
 
@@ -78,6 +81,17 @@ public class TrapdoorServo extends HwServo {
             close();
             intake.setPower(power);
         }));
+    }
+
+    public void unlockSample() {
+        setPosition(ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER);
+        currentState = TrapdoorState.SAMPLE_UNLOCKED;
+    }
+
+    public void spitSample(HwMotor intake) {
+        unlockSample();
+        intake.setPower(-0.5f);
+        delays.add(new Delay(500, this::open));
     }
 
     public void setCurrentState(TrapdoorState state, float position) {

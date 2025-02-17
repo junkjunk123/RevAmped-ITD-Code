@@ -54,9 +54,9 @@ public class hSlideLockServo extends HwServo {
 
     public float lockStateToPosition(LockState currentState) {
         if (currentState == LockState.UP) {
-            return ITDConstants.HSLIDE_LOCK_UP;
+            return 187/255f;
         } else if (currentState == LockState.DOWN) {
-            return ITDConstants.HSLIDE_LOCK_DOWN;
+            return 131/255f;
         } else {
             return -1f;
         }

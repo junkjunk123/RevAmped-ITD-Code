@@ -4,7 +4,7 @@ import java.util.function.BooleanSupplier;
 
 public class Delay {
     private final Runnable action;
-    private boolean completed;
+    protected boolean completed;
     private final BooleanSupplier condition;
 
     public Delay(BooleanSupplier condition, Runnable action) {

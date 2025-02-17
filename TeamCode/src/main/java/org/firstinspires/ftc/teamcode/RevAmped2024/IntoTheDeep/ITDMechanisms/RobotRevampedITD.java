@@ -789,6 +789,11 @@ public class RobotRevampedITD {
         }
     }
 
+    public void spitToHumanPlayer() {
+        intakeTrapdoor.unlockSample();
+        intake.setPower(-0.5f);
+    }
+
     public void giveToHumanPlayer() {
 
     }

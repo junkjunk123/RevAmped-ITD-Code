@@ -26,6 +26,7 @@ public class ServoCalibrateTest extends LinearOpMode {
     public static int port = 0;
     private int prevPort = 0;
     public static boolean isControlHub = true;
+    private DcMotor intake;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -37,6 +38,7 @@ public class ServoCalibrateTest extends LinearOpMode {
         prevPort = port;
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
+        intake = hardwareMap.get(DcMotor.class, "intake");
 
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
@@ -44,6 +46,7 @@ public class ServoCalibrateTest extends LinearOpMode {
         waitForStart();
         int posJoy1 = denominator/2;
         while(opModeIsActive()) {
+            gamepad_1.update();
             long timeStamp = System.currentTimeMillis();
 
             if (port != prevPort) {
@@ -79,6 +82,12 @@ public class ServoCalibrateTest extends LinearOpMode {
                 TICK_CHANGE = Range.clip(TICK_CHANGE, 1, 100);
             } else if (gamepad_1.right_stick_button.isPress()) {
                 TICK_CHANGE = 1;
+            }
+
+            if (gamepad_1.dpad_right.isPress()) {
+                intake.setPower(-1f);
+            } else if (gamepad_1.dpad_left.isPress()) {
+                intake.setPower(0f);
             }
 
             telemetry.addData("Servo", "servo"+port);

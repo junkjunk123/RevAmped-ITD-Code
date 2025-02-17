@@ -127,18 +127,6 @@ public class VHSlides extends HwServo {
         setCurrentState(MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
     }
 
-    public boolean atNeutral() {
-        if (currentState != MGNState.NEUTRAL) {
-            return false;
-        } else if (reached) {
-            return true;
-        } else {
-            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
-        }
-
-        return reached;
-    }
-
     public boolean atBasketDepo() {
         if (currentState != MGNState.BASKET_DEPO) {
             return false;

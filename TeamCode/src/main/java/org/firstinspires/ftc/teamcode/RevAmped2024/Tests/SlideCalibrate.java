@@ -45,7 +45,7 @@ public class SlideCalibrate extends OpMode {
         }
 
         if (gamepad1.x && Button.BTN_MIN.canPress(timestamp)) {
-            hslides.runToPosition(250);
+            hslides.runToPosition(500);
         }
 
         if (gamepad1.y && Button.BTN_PLUS.canPress(timestamp)) {

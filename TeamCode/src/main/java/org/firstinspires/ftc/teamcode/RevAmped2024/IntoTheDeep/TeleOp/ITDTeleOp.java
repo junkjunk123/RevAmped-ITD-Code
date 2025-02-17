@@ -97,8 +97,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT)) {
-            robot.intake.setPower(-0.3f);
-            intake.transfer();
+            robot.hslides.retract();
         }
 
         //Intake Goes Down
