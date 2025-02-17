@@ -42,12 +42,7 @@ public class IntakeMethods {
 
     public void extend(int position, IntakeFourbar.FourbarState fourbarState) {
         intakeFourbar.setCurrentState(fourbarState);
-
-        if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN && (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.TRANSFER || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.NEUTRAL) && robot.vSwitch.isTouch()) {
-            robot.hslides.runToPosition(position);
-        } else {
-            robot.hslides.runToPosition(position);
-        }
+        robot.hslides.runToPosition(position);
     }
 
     public void edgeSampleIntake() {
@@ -91,7 +86,6 @@ public class IntakeMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         hasSample = false;
         robot.depoClaw.open();
-        robot.intakeTrapdoor.close();
         intakeFourbar.intake();
         robot.intake.setPower(1f);
     }

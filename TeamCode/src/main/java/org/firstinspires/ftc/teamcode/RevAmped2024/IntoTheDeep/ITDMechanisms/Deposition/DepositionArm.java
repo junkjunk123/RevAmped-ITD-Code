@@ -97,13 +97,13 @@ public class DepositionArm {
 
     public void resetDepoArm() {
         gyro.stop();
-        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        delays.addOptionalDelay(clawServo.getCurrentState() == DepoClawServo.ClawState.CLOSED, new Delay(200, () -> delays.add(new Delay(turretServo::reachedRest, () -> {
+        delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET, new Delay(turretServo::reachedRest, () -> {
             armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL);
-        }))));
+        }));
         clawServo.close();
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
     }
 

@@ -232,9 +232,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.b.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
                 hang.hangStage2();
-            } else {
-                intake.fullExtend();
-                intake.intakeWithoutDelay();
             }
         }
 
@@ -255,6 +252,13 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
+        telemetry.addData("alliance",robot.getAllianceColor().name());
+        telemetry.addData("vswitch",robot.vSwitch.isTouch());
+        telemetry.addData("hslides",robot.hslides.getPower());
+        telemetry.addData("hslideencoder",robot.hslides.getCurrentPosition());
+        telemetry.addData("hswitch",robot.hSwitch.isTouch());
+        telemetry.addData("depoArm",robot.depoArm.armStateToString());
+        telemetry.update();
     }
 
     @Override

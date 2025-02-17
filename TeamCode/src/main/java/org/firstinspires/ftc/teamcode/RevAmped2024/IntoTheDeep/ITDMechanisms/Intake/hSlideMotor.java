@@ -48,12 +48,12 @@ public class hSlideMotor extends HwSlide {
             } else {
                 return -1f;
             }
-        }, () -> {currentState = HslideState.IN; setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);});
+        }, () -> {currentState = HslideState.IN;});
     }
 
     public void retract(Runnable action) {
         currentState = HslideState.IN;
-        retract(-1, () -> {action.run(); currentState = HslideState.IN; setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);});
+        retract(-1, () -> {action.run(); currentState = HslideState.IN;});
     }
 
     public void runToPosition(int position) {
