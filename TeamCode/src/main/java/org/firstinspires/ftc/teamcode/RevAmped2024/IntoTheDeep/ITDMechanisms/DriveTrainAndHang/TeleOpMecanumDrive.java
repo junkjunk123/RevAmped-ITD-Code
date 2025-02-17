@@ -83,6 +83,8 @@ public class TeleOpMecanumDrive {
             motor.setMotorType(motorConfigurationType);
         }
 
+        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
         setPowers(0,0,0,0);
 
         if (numberMissing > 0) {

@@ -159,8 +159,8 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, op);
-        numberMissing = initSensors(hardwareMap, numberMissing, startPose);
+        numberMissing = autoInit(numberMissing, op, startPose);
+        numberMissing = initSensors(hardwareMap, numberMissing);
         numberMissing = initializeServos(op, numberMissing, delays);
         numberMissing = initMotors(numberMissing, hardwareMap, delays);
 
@@ -184,8 +184,8 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, op);
-        numberMissing = initSensors(hardwareMap, numberMissing, startPose);
+        numberMissing = autoInit(numberMissing, op, startPose);
+        numberMissing = initSensors(hardwareMap, numberMissing);
         numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
         numberMissing = initMotors(numberMissing, hardwareMap, op.scheduler.delays);
 
@@ -197,7 +197,17 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public int autoInit(int numberMissing, OpMode op) {
+    public int autoInit(int numberMissing, OpMode op, Pose startPose) {
+        PinpointGyro pinpoint = null;
+        try {
+            pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose, allianceColor);
+        } catch (Exception e) {
+            RobotLog.e("missing: pinpoint" + e.getMessage());
+            telemetry.addLine("missing: pinpoint");
+            numberMissing++;
+        }
+        this.pinpoint = pinpoint;
+
         if (isAuto()) {
             Constants.setConstants(fConstants, lConstants);
 
@@ -264,7 +274,7 @@ public class RobotRevampedITD {
         return numberMissing;
     }
 
-    public int initSensors(HardwareMap hardwareMap, int numberMissing, Pose startPose) {
+    public int initSensors(HardwareMap hardwareMap, int numberMissing) {
         HwSwitch vSwitch = null;
         try {
             vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
@@ -278,9 +288,9 @@ public class RobotRevampedITD {
         HwSwitch hSwitch = null;
         try {
             hSwitch = new HwSwitch(hardwareMap,
-                    "hSwitch", true, true);
+                    "hswitch", true, true);
         } catch (Exception e) {
-            RobotLog.e("missing: hSwitch" + e.getMessage());
+            RobotLog.e("missing: hswitch" + e.getMessage());
             telemetry.addLine("missing: hswitch");
             numberMissing++;
         }
@@ -306,16 +316,6 @@ public class RobotRevampedITD {
 
         colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
 
-        PinpointGyro pinpoint = null;
-        try {
-            pinpoint = new PinpointGyro(hardwareMap, "pinpoint", startPose, allianceColor);
-        } catch (Exception e) {
-            RobotLog.e("missing: pinpoint" + e.getMessage());
-            telemetry.addLine("missing: pinpoint");
-            numberMissing++;
-        }
-        this.pinpoint = pinpoint;
-
         return numberMissing;
     }
 
@@ -336,7 +336,7 @@ public class RobotRevampedITD {
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
             intakeTrapdoor.open();
-            depoClaw.close();
+            depoClaw.open();
             depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
@@ -352,15 +352,6 @@ public class RobotRevampedITD {
     public int initializeServos(OpMode op, int numberMissing, DelayManager delays) {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
-
-        HwVoltageSensor intakeFourbarArmVoltage = null;
-        try {
-            intakeFourbarArmVoltage = new HwVoltageSensor(hardwareMap, "intakeFourbarArmVoltage");
-        } catch (Exception e) {
-            RobotLog.e("missing: intakeFourbarArmVoltage" + e.getMessage());
-            telemetry.addLine("missing: intakeFourbarArmVoltage");
-            numberMissing++;
-        }
 
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
@@ -816,5 +807,9 @@ public class RobotRevampedITD {
 
     public void specIntakeClampIntoSpecDepo() {
 
+    }
+
+    public OpModeType getOpModeType() {
+        return opModeType;
     }
 }
