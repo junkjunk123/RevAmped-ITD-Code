@@ -19,8 +19,7 @@ import revAmped.components.Hardware.HwMotor;
 public class ServoCalibrateTest extends LinearOpMode {
     private Servo servo;
     private RevAmpedGamepad gamepad_1;
-    private DcMotor intake;
-    private DcMotor hslides;
+    public static int denominator = 255;
     private AnalogInput analog;
     public static int TICK_CHANGE = 1;
     private final static DecimalFormat numberFormatter = new DecimalFormat("#.###");
@@ -36,8 +35,6 @@ public class ServoCalibrateTest extends LinearOpMode {
             servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
         }
         prevPort = port;
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        hslides = hardwareMap.get(DcMotor.class, "hslides");
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
 
@@ -45,7 +42,7 @@ public class ServoCalibrateTest extends LinearOpMode {
         telemetry.update();
 
         waitForStart();
-        int posJoy1 = 128;
+        int posJoy1 = denominator/2;
         while(opModeIsActive()) {
             long timeStamp = System.currentTimeMillis();
 
@@ -55,7 +52,7 @@ public class ServoCalibrateTest extends LinearOpMode {
                 } else {
                     servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
                 }
-                posJoy1 = 128;
+                posJoy1 = denominator/2;
                 prevPort = port;
             }
 
@@ -71,8 +68,8 @@ public class ServoCalibrateTest extends LinearOpMode {
             } else if (gamepad1.right_stick_button && Button.BTN_MID.canPress(timeStamp)) {
                 posJoy1 = 128;
             }
-            posJoy1 = Range.clip(posJoy1, 0, 255);
-            servo.setPosition(posJoy1 / 255f);
+            posJoy1 = Range.clip(posJoy1, 0, denominator);
+            servo.setPosition((float) posJoy1 / denominator);
 
             if (gamepad_1.right_bumper.isPress()) {
                 TICK_CHANGE += 5;
@@ -82,12 +79,6 @@ public class ServoCalibrateTest extends LinearOpMode {
                 TICK_CHANGE = Range.clip(TICK_CHANGE, 1, 100);
             } else if (gamepad_1.right_stick_button.isPress()) {
                 TICK_CHANGE = 1;
-            }
-
-            if (gamepad_1.dpad_left.isPress()) {
-                intake.setPower(-1f);
-            } else if (gamepad_1.dpad_right.isPress()) {
-                intake.setPower(0);
             }
 
             telemetry.addData("Servo", "servo"+port);

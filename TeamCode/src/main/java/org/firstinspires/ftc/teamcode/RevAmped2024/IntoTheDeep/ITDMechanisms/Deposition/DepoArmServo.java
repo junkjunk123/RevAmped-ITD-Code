@@ -120,19 +120,19 @@ public class DepoArmServo extends HwServo {
         if (pastMGNS) {
             return true;
         } else {
-            pastMGNS = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+            pastMGNS = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
         }
 
         return pastMGNS;
     }
 
-    public boolean atBasketDepo() {
+    public boolean atBasketDepoForClawOpen() {
         if (currentState != ArmState.LOW_BASKET && currentState != ArmState.HIGH_BASKET) {
             return false;
         } else if (reached) {
             return true;
         } else {
-            reached = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
+            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
         }
 
         return reached;
@@ -147,13 +147,13 @@ public class DepoArmServo extends HwServo {
         return false;
     }
 
-    public boolean atSpecIntake() {
+    public boolean atSpecIntakeForTurret() {
         if (currentState != ArmState.SPECIMEN_INTAKE) {
             return false;
         } else if (reached) {
             return true;
         } else {
-            reached = depoArmVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;;
+            reached = depoArmVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
         }
 
         return reached;

@@ -13,6 +13,8 @@ public class MotorTest extends OpMode {
     private DcMotor motor;
     public static int port = 0;
     public static boolean isControlHub = false;
+    public static boolean isReversed;
+    public static boolean stopped = false;
 
     @Override
     public void init() {
@@ -25,7 +27,17 @@ public class MotorTest extends OpMode {
 
     @Override
     public void loop() {
-        motor.setPower(1f);
+        float power = 0;
+
+        if (!stopped) {
+            if (!isReversed) {
+                power = 1f;
+            } else {
+                power = -1f;
+            }
+        }
+
+        motor.setPower(power);
 
         telemetry.addData("power",motor.getPower());
     }

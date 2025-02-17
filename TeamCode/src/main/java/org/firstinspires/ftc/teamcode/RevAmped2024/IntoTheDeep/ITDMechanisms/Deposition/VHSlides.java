@@ -91,7 +91,7 @@ public class VHSlides extends HwServo {
         } else if (reached) {
             return true;
         } else {
-            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_SPEC_DEPO;
         }
 
         return reached;
