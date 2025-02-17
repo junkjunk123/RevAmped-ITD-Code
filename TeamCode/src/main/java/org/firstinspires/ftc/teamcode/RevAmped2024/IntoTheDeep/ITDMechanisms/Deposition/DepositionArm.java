@@ -63,7 +63,7 @@ public class DepositionArm {
         delays.add(new Delay(turretServo::reachedRest, () -> {
             if (useVHslides) {
                 VHServos.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-                delays.add(new Delay(VHServos::atSpecDepo, () -> gyro.start(GyroHandler.GyroState.RUNG_DOWN)));
+                delays.add(new Delay(VHServos::atSpecDepoForTurret, () -> gyro.start(GyroHandler.GyroState.RUNG_DOWN)));
             }
         }));
     }
@@ -75,7 +75,7 @@ public class DepositionArm {
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
         VHServos.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-        delays.add(new Delay(VHServos::atSpecIntake, () -> {
+        delays.add(new Delay(VHServos::atSpecIntakeForTurret, () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
             clawServo.specimenIntake();
             gyro.start(GyroHandler.GyroState.SPECIMEN_INTAKE);
@@ -88,7 +88,7 @@ public class DepositionArm {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         armServo.setCurrentState(DepoArmServo.ArmState.GIVE_TO_HUMAN_PLAYER);
-        delays.add(new Delay(() -> armServo.atSpecIntakeForTurret() && VHServos.atSpecIntake(), () -> {
+        delays.add(new Delay(() -> armServo.atSpecIntakeForTurret() && VHServos.atSpecIntakeForTurret(), () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.GIVE_TO_HUMAN_PLAYER);
             gyro.start(GyroHandler.GyroState.SPECIMEN_INTAKE);
         }));

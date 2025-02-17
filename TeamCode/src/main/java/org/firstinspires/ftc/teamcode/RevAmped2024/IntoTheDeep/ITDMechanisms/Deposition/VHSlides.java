@@ -20,6 +20,7 @@ public class VHSlides extends HwServo {
     private MGNState currentState = MGNState.NEUTRAL;
     private final HwVoltageSensor MGNVoltage;
     private boolean reached = true;
+    private boolean reached1 = true;
 
     public VHSlides(HardwareMap hardwareMap, String id, HwVoltageSensor mgnVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
@@ -64,6 +65,7 @@ public class VHSlides extends HwServo {
     public void setPosition(float position) {
         if (getPosition() != position) {
             reached = false;
+            reached1 = false;
         }
 
         super.setPosition(position);
@@ -85,28 +87,40 @@ public class VHSlides extends HwServo {
         return MGNStateToString(currentState);
     }
 
-    public boolean atSpecDepo() {
+    public boolean atSpecDepoForTurret() {
         if (currentState != MGNState.RUNG_DEPO) {
             return false;
         } else if (reached) {
             return true;
         } else {
-            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_SPEC_DEPO;
+            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_SPEC_DEPO;
         }
 
         return reached;
     }
 
-    public boolean atSpecIntake() {
+    public boolean atSpecIntakeForTurret() {
         if (currentState != MGNState.SPECIMEN_INTAKE) {
             return false;
         } else if (reached) {
             return true;
         } else {
-            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE;
+            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE_FOR_TURRET;
         }
 
         return reached;
+    }
+
+    public boolean atSpecIntakeForVslides() {
+        if (currentState != MGNState.SPECIMEN_INTAKE) {
+            return false;
+        } else if (reached1) {
+            return true;
+        } else {
+            reached1 = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_SPEC_INTAKE_FOR_VSLIDES;
+        }
+
+        return reached1;
     }
 
     public void specDepoDownFinal() {
@@ -119,7 +133,7 @@ public class VHSlides extends HwServo {
         } else if (reached) {
             return true;
         } else {
-            reached = MGNVoltage.getVoltage() > ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
+            reached = MGNVoltage.getVoltage() < ITDConstants.VOLTAGE_MGNS_AT_NEUTRAL;
         }
 
         return reached;

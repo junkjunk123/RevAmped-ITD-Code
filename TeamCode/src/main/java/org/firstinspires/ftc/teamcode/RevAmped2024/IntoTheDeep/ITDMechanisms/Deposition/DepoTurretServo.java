@@ -82,7 +82,7 @@ public class DepoTurretServo extends HwServo {
         } else if (currentlyAtNeutral) {
             return true;
         } else {
-            currentlyAtNeutral = turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST;
+            currentlyAtNeutral = turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && turretVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
         }
 
         return currentlyAtNeutral;

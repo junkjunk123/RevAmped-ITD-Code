@@ -66,7 +66,7 @@ public class SpecimenMethods {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.depoClaw.open();
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            delays.add(new Delay(robot.VHSlide::atSpecIntake, () -> {
+            delays.add(new Delay(robot.VHSlide::atSpecIntakeForVslides, () -> {
                 robot.depoClaw.close();
                 depositionArm.specimenIntake();
                 robot.vslides.retract();
