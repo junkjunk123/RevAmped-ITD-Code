@@ -42,8 +42,8 @@ public class SpecimenMethods {
         robot.depoTilt.specDepoDownFinal();
         robot.depoArm.specDepoDownFinal();
         robot.VHSlide.specDepoDownFinal();
-        robot.vslides.runToPosition(200);
-        delays.add(new Delay(200, robot.depoClaw::open));
+        delays.add(new Delay(250, robot.vslides::retractFullPower));
+        delays.add(new Delay(500, robot.depoClaw::open));
     }
 
     public void downClipToUpClip() {
@@ -59,21 +59,16 @@ public class SpecimenMethods {
     }
 
     public void specimenIntake() {
+        intakeFourbar.middlePosition();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.depoClaw.open();
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            delays.add(new Delay(robot.VHSlide::atSpecIntakeForVslides, () -> {
-                robot.depoClaw.close();
-                depositionArm.specimenIntake();
-                robot.vslides.retract();
-            }));
-        } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
-            robot.depoClaw.close();
             depositionArm.specimenIntake();
+        } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
+            delays.add(new Delay(200, depositionArm::specimenIntake));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             retractVSlides(true);
         }
@@ -100,6 +95,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
+        intakeFourbar.middlePosition();
         robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -134,7 +130,6 @@ public class SpecimenMethods {
         gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        intakeFourbar.middlePosition();
         robot.intakeTrapdoor.close();
         robot.depoClaw.close();
         robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);

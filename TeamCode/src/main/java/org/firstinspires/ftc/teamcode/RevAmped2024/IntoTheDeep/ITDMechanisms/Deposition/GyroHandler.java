@@ -135,7 +135,7 @@ public class GyroHandler {
 
     private void updateSpecimenIntake() {
         if (turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE, angleToServoPos(Math.PI/3, findAngleToTarget(pinpoint.getHeading(), Math.PI), ITDConstants.DEPO_TURRET_SPECIMENINTAKE_RIGHT, ITDConstants.DEPO_TURRET_SPECIMENINTAKE_LEFT, ITDConstants.DEPO_TURRET_SPECIMENINTAKE_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
+            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE, angleToServoPos(Math.PI/3,findAngleToTarget(pinpoint.getHeading(), 0), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
         }
     }
 

@@ -36,7 +36,6 @@ public class HwSlideRetract {
         if (retract) {
             if (limitSwitch.isTouch()) {
                 retract = false;
-                motor.setPower(0f);
                 action.run();
                 action = null;
             } else {

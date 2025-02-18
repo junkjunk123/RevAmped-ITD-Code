@@ -36,7 +36,7 @@ public class IntakeFourbar {
         } else if (fourbarState == FourbarState.EDGE_SAMPLES) {
             return IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES;
         } else {
-            return null;
+            return IntakeFourbarArmServo.IntakeArmState.MIDDLE;
         }
     }
 
@@ -56,7 +56,7 @@ public class IntakeFourbar {
         } else if (fourbarState == FourbarState.EDGE_SAMPLES) {
             return IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES;
         } else {
-            return null;
+            return IntakeFourbarTiltServo.IntakeTiltState.MIDDLE;
         }
     }
 
@@ -73,7 +73,7 @@ public class IntakeFourbar {
     public void transfer() {
         currentState = FourbarState.TRANSFER;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+        delays.add(new Delay(200, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
     }
 
     public void edgeSamples() {
@@ -95,6 +95,8 @@ public class IntakeFourbar {
             transfer();
         } else if (fourbarState == FourbarState.EDGE_SAMPLES) {
             edgeSamples();
+        } else if (fourbarState == FourbarState.MIDDLE) {
+            middlePosition();
         }
     }
 }

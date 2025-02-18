@@ -4,6 +4,7 @@ import java.util.function.BooleanSupplier;
 
 public class CancelableDelay extends Delay {
     public BooleanSupplier canceler;
+    private Runnable cancelationAction;
 
     /**
      * @param canceler Cancels the delay if this condition is true
@@ -30,12 +31,22 @@ public class CancelableDelay extends Delay {
         canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
     }
 
+    public void setCancelationAction(Runnable action) {
+        cancelationAction = action;
+    }
+
     @Override
     public void update() {
-        if (canceler.getAsBoolean()) {
-            completed = true;
-        }
+        if (!completed) {
+            if (canceler.getAsBoolean()) {
+                completed = true;
 
-        super.update();
+                if (cancelationAction != null) {
+                    cancelationAction.run();
+                }
+            }
+
+            super.update();
+        }
     }
 }

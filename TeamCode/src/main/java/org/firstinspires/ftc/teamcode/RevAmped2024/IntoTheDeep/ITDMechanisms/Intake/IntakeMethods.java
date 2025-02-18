@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -55,6 +57,7 @@ public class IntakeMethods {
     }
 
     public void transfer() {
+        robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
             depositionArm.transfer();
         }
@@ -71,11 +74,12 @@ public class IntakeMethods {
     }
 
     private void resetHslides() {
-        delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
         depositionArm.transfer();
         robot.depoClaw.looseClose();
         robot.intakeTrapdoor.open();
-        delays.addCancelableDelay(new CancelableDelay(robot.depoClaw::hasSample, () -> {gamepad_1.rumble(); gamepad_2.rumble();}, 250));
+        CancelableDelay cancelable = new CancelableDelay(robot.depoClaw::hasSample, () -> {gamepad_1.rumble(); gamepad_2.rumble(); robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); robot.intake.setPower(0f);}, 250);
+        cancelable.setCancelationAction(() -> {robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); robot.intake.setPower(0f);});
+        delays.addCancelableDelay(cancelable);
     }
 
     public void fullExtend() {
@@ -161,12 +165,15 @@ public class IntakeMethods {
 
     public void manualTransfer(float VHFinetune) {
         if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
+            robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             robot.depoClaw.open();
             robot.intake.setPower(0f);
             depositionArm.transfer(VHFinetune);
             robot.depoClaw.looseClose();
             robot.intakeTrapdoor.open();
-            delays.addCancelableDelay(new CancelableDelay(robot.depoClaw::hasSample, () -> {gamepad_1.rumble(); gamepad_2.rumble();}, 250));
+            CancelableDelay cancelable = new CancelableDelay(robot.depoClaw::hasSample, () -> {gamepad_1.rumble(); gamepad_2.rumble(); robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); robot.intake.setPower(0f);}, 250);
+            cancelable.setCancelationAction(() -> {robot.vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT); robot.intake.setPower(0f);});
+            delays.addCancelableDelay(cancelable);
         } else {
             transfer();
         }

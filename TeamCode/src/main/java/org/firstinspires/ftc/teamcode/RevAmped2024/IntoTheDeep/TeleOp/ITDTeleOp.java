@@ -96,7 +96,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Transfer
-        if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT)) {
+        if (gamepad_1.right_bumper.isPress()) {
             robot.hslides.retract();
         }
 
@@ -148,22 +148,18 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                 } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                    scheduler.delays.add(new Delay(300, () -> robot.vslides.runToPosition(150)));
+                    scheduler.delays.add(new Delay(250, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP); scheduler.delays.add(200, () -> specimenMethods.specimenRungDepo(true));}));
                 }
             }
         }
 
         //Specimen Intake
         if (gamepad_2.x.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO) {
-                sampleDepoMethods.basketGyro();
+            if (robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
+                specimenMethods.specimenIntake();
             } else {
-                if (robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
-                    specimenMethods.specimenIntake();
-                } else {
-                    robot.vslides.retract();
-                    robot.depoClaw.open();
-                }
+                robot.vslides.retract();
+                robot.depoClaw.open();
             }
         }
 
@@ -237,8 +233,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO) {
             sampleDepoMethods.joystickToWristPosition();
-        } else if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.right_stick_y * 20), intakeFourbar.getCurrentState());
+        } else if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
+            intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_stick_y * 20), intakeFourbar.getCurrentState());
         }
     }
 
@@ -252,13 +248,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("alliance",robot.getAllianceColor().name());
-        telemetry.addData("vswitch",robot.vSwitch.isTouch());
-        telemetry.addData("hslides",robot.hslides.getPower());
-        telemetry.addData("hslideencoder",robot.hslides.getCurrentPosition());
-        telemetry.addData("hswitch",robot.hSwitch.isTouch());
-        telemetry.addData("depoArm",robot.depoArm.armStateToString());
-        telemetry.update();
     }
 
     @Override

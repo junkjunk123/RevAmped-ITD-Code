@@ -43,6 +43,7 @@ public class SampleDepositionMethods {
     }
 
     public void highBasketDepo() {
+        delays.add(new Delay(200, intakeFourbar::middlePosition));
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
@@ -51,6 +52,7 @@ public class SampleDepositionMethods {
     }
 
     public void lowBasketDepo() {
+        delays.add(new Delay(200, intakeFourbar::middlePosition));
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
@@ -84,7 +86,7 @@ public class SampleDepositionMethods {
     }
 
     public void clawToggle() {
-        if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
+        if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN || robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN) {
             closeClaw();
         } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.open();

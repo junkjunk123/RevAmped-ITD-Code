@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -102,6 +103,13 @@ public class vSlideMotor {
         leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
     }
 
+    public void retractFullPower() {
+        currentState = VSlideState.RETRACTION;
+        startPos = getAveragedPosition();
+        rightMotor.retract(-1, () -> currentState = VSlideState.IN);
+        leftMotor.retract(-1);
+    }
+
     public int getAveragedPosition() {
         return (rightMotor.getCurrentPosition() + leftMotor.getCurrentPosition()) / 2;
     }
@@ -134,5 +142,10 @@ public class vSlideMotor {
 
     public VSlideState getCurrentState() {
         return currentState;
+    }
+
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
+        leftMotor.setZeroPowerBehavior(zeroPowerBehavior);
+        rightMotor.setZeroPowerBehavior(zeroPowerBehavior);
     }
 }

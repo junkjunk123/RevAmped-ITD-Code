@@ -66,7 +66,7 @@ public class hSlideMotor extends HwSlide {
             }
         } catch (Exception e) {}
 
-        delays.add(new Delay(delay, () -> runToPosition(position)));
+        delays.add(new Delay(delay, () -> super.runToPosition(position)));
     }
 
     public void hslideInit() {
