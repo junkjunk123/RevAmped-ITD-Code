@@ -39,7 +39,7 @@ public class HwServo implements HwDevice {
         this.id = id;
         this.servo = hardwareMap.get(ServoImplEx.class, id);
         initialPosition = (float) servo.getPosition();
-        position = initialPosition;
+        setPosition(initialPosition);
     }
 
     public float getPosition() {

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.pedropathing.util.CustomPIDFCoefficients;
+import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -17,6 +19,7 @@ public class vSlideMotor {
     public final HwSlide rightMotor;
     private int startPos = -1;
     private HwSwitch limitSwitch;
+    private PIDFController manualPID;
 
     public enum VSlideState {
         OUT,
@@ -79,6 +82,15 @@ public class vSlideMotor {
 
         if (position > 0) {
             currentState = VSlideState.OUT;
+        }
+    }
+
+    public void runToPosition(int position, boolean usePIDF) {
+        position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
+        if (position > 0) {
+            currentState = VSlideState.OUT;
+            leftMotor.runToPosition(position, usePIDF);
+            rightMotor.runToPosition(position, usePIDF);
         }
     }
 
