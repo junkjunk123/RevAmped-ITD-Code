@@ -35,6 +35,7 @@ public class HwSlide extends HwMotor {
         this.limitSwitch = limitSwitch;
         retraction = new HwSlideRetract(motor, limitSwitch);
         manualPIDF = new PIDFController(pidf);
+        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public HwSlide(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction) {

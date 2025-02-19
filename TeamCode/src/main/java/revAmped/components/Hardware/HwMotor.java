@@ -1,6 +1,7 @@
 package revAmped.components.Hardware;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
+import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -18,6 +19,8 @@ public class HwMotor implements HwDevice {
     protected int currentPos = -1;
     protected int encoderBase = 0;
     private final String id;
+    private DcMotor.RunMode currentMode = RUN_WITHOUT_ENCODER;
+    private DcMotor.ZeroPowerBehavior currentZPB = ZeroPowerBehavior.FLOAT;
 
     /**
      * initialize the motor
@@ -33,7 +36,7 @@ public class HwMotor implements HwDevice {
         this(hardwareMap,
              id,
              direction,
-             RUN_USING_ENCODER);
+             RUN_WITHOUT_ENCODER);
     }
 
     /**
@@ -52,8 +55,8 @@ public class HwMotor implements HwDevice {
         this.id = id;
         this.motor = hardwareMap.get(DcMotorEx.class, id);
         this.motor.setDirection(direction);
-        this.motor.setMode(runMode);
-        this.motor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+        setMode(runMode);
+        setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
     public void setPower(float power) {
@@ -82,11 +85,14 @@ public class HwMotor implements HwDevice {
     }
 
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
-        motor.setZeroPowerBehavior(behavior);
+        if (currentZPB != behavior) {
+            motor.setZeroPowerBehavior(behavior);
+            currentZPB = behavior;
+        }
     }
 
     public ZeroPowerBehavior getZeroPowerBehavior() {
-        return motor.getZeroPowerBehavior();
+        return currentZPB;
     }
 
     /**
@@ -112,7 +118,10 @@ public class HwMotor implements HwDevice {
      * @param runMode motor mode
      */
     public void setMode(DcMotor.RunMode runMode) {
-        motor.setMode(runMode);
+        if (currentMode != runMode) {
+            motor.setMode(runMode);
+            currentMode = runMode;
+        }
     }
 
     /**
@@ -120,7 +129,7 @@ public class HwMotor implements HwDevice {
      * @return run mode of motor
      */
     public DcMotor.RunMode getMode() {
-        return motor.getMode();
+        return currentMode;
     }
 
     public double getVelocity() {

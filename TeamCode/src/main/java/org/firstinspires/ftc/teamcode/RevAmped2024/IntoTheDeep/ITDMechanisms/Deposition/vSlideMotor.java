@@ -5,7 +5,6 @@ import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -19,7 +18,7 @@ public class vSlideMotor {
     public final HwSlide rightMotor;
     private int startPos = -1;
     private HwSwitch limitSwitch;
-    private PIDFController manualPID;
+    private PIDFController manualPIDF;
 
     public enum VSlideState {
         OUT,
@@ -75,14 +74,41 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
     }
 
+    public vSlideMotor(HwSlide leftMotor, HwSlide rightMotor, HwSwitch limitSwitch, CustomPIDFCoefficients manualPIDF) {
+        this.leftMotor = leftMotor;
+        this.rightMotor = rightMotor;
+        this.limitSwitch = limitSwitch;
+        this.manualPIDF = new PIDFController(manualPIDF);
+    }
+
     public void runToPosition(int position) {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
-        leftMotor.runToPosition(position);
-        rightMotor.runToPosition(position);
+
+        if (manualPIDF == null) {
+            leftMotor.runToPosition(position);
+            rightMotor.runToPosition(position);
+            return;
+        }
+
+        manualPIDF.reset();
+        manualPIDF.setTargetPosition(position);
+        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        manualPIDF.updatePosition(getAveragedPosition());
+        setPower(manualPIDF.runPIDF());
 
         if (position > 0) {
             currentState = VSlideState.OUT;
         }
+    }
+
+    public void setMode(DcMotor.RunMode runMode) {
+        leftMotor.setMode(runMode);
+        rightMotor.setMode(runMode);
+    }
+
+    public void setPower(double power) {
+        leftMotor.setPower(power);
+        rightMotor.setPower(power);
     }
 
     public void runToPosition(int position, boolean usePIDF) {
@@ -138,6 +164,11 @@ public class vSlideMotor {
     public void update() {
         leftMotor.update();
         rightMotor.update();
+
+        if (currentState == VSlideState.OUT && getTargetPosition() != 0) {
+            manualPIDF.updatePosition(getAveragedPosition());
+            setPower(manualPIDF.runPIDF());
+        }
     }
 
     public void resetPosition() {
