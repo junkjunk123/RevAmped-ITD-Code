@@ -2,11 +2,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.Hardware.HwSlide;
@@ -62,7 +60,7 @@ public class SlideCalibrate extends OpMode {
          */
 
         telemetry.addData("hslides",hslides.getCurrentPosition());
-        telemetry.addData("vslides",vslides.getAveragedPosition());
+        telemetry.addData("vslides",vslides.getCurrentPosition());
         telemetry.update();
     }
 }

@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -91,6 +92,15 @@ public class TeleOpMecanumDrive {
             op.telemetry.addData("drive number missing", numberMissing);
             op.telemetry.update();
         }
+    }
+
+    public TeleOpMecanumDrive(HardwareMap hardwareMap) {
+        pinpoint = null;
+        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
+        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
+        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
+        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
+        motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
     }
 
     public void setMode(DcMotor.RunMode runMode) {

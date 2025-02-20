@@ -185,7 +185,7 @@ public class BlueSamplePreloadAuto extends OpMode {
                 if (pathJustComplete()) {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
-                    delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
+                    delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getCurrentPosition()) < 20, () -> highBasketDeposition(() -> {
                         retract();
                         nextState(firstSampleIntake);
                     }, 1)));
@@ -293,7 +293,7 @@ public class BlueSamplePreloadAuto extends OpMode {
             case 11:
                 if (pathJustComplete()) {
                     robot.vslides.runToPosition(195);
-                    delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > 160, () -> {
+                    delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > 160, () -> {
                         robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
                         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
                         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
@@ -446,12 +446,12 @@ public class BlueSamplePreloadAuto extends OpMode {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
         }
 
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
             robot.depoClaw.close();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_HIGH_BASKET_AUTO);
-            delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 20, () -> {
+            delays.add(new Delay(() -> Math.abs(robot.vslides.getCurrentPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 20, () -> {
                 if (cycle == 1) {
                     delays.add(new Delay(475, () -> {
                         robot.depoClaw.open();

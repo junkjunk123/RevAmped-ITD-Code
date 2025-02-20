@@ -16,6 +16,7 @@ import revAmped.util.Range;
 @TeleOp(name = "PIDCalibrater", group = "Test")
 public class PIDCalibrater extends OpMode {
     private DcMotorEx slides;
+    private float prevP = 0, prevI = 0, prevD = 0, prevF = 0;
     public static float P = 0, I = 0, D = 0, F = 0;
     private PIDFController controller;
     public static int targetPosition = 400;
@@ -24,6 +25,10 @@ public class PIDCalibrater extends OpMode {
     public void init() {
         slides = hardwareMap.get(DcMotorEx.class, "slides");
         controller = new PIDFController(new CustomPIDFCoefficients(P, I, D, F));
+        prevP = P;
+        prevD = D;
+        prevI = I;
+        prevF = F;
         slides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -31,6 +36,15 @@ public class PIDCalibrater extends OpMode {
 
     @Override
     public void loop() {
+        if (prevP != P || prevI != I || prevD != D || prevF != F) {
+            prevP = P;
+            prevI = I;
+            prevD = D;
+            prevF = F;
+
+            controller.setCoefficients(new CustomPIDFCoefficients(P, I, D, F));
+        }
+
         double slidePos = slides.getCurrentPosition();
         controller.setTargetPosition(targetPosition);
         controller.updatePosition(slidePos);

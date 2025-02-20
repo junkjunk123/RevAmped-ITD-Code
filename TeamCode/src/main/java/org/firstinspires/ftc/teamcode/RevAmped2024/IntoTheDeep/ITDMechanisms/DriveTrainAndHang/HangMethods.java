@@ -17,7 +17,7 @@ public class HangMethods {
 
     public void hangStage1() {
         robot.vslides.runToPosition(ITDConstants.VSLIDES_HANG_POS);
-        delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDES_HANG_POS) < 10, () -> {
+        delays.add(new Delay(() -> Math.abs(robot.vslides.getCurrentPosition() - ITDConstants.VSLIDES_HANG_POS) < 10, () -> {
             robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.UNLATCHED);
             robot.slideHangServo.setCurrentState(SlideHangServo.SlideHangState.ACTIVE);
         }));

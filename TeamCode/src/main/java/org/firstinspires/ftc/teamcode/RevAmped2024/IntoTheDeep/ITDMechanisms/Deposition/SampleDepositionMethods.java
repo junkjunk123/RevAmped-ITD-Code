@@ -48,7 +48,7 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
     }
 
     public void lowBasketDepo() {
@@ -57,7 +57,7 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
     }
 
     public void closeClaw() {

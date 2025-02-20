@@ -135,7 +135,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Vslide Finetune
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            robot.vslides.finetune(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX));
+            robot.vslides.finetune(3*gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)/10);
         }
 
         //Toggle Claw
