@@ -6,6 +6,8 @@ public class Delay {
     private final Runnable action;
     protected boolean completed;
     private final BooleanSupplier condition;
+    public BooleanSupplier canceler;
+    private Runnable cancelationAction;
 
     public Delay(BooleanSupplier condition, Runnable action) {
         this.action = action;
@@ -19,6 +21,26 @@ public class Delay {
         long initialTime = System.currentTimeMillis();
         this.action = action;
         condition = () -> (System.currentTimeMillis() - initialTime) >= wait;
+    }
+
+    public void setCancelation(BooleanSupplier canceler) {
+        this.canceler = canceler;
+    }
+
+    public void setCancelation(double activePeriod) {
+        final long initialTime = System.currentTimeMillis();
+        canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
+    }
+
+    public void setCanceler(double activePeriod, Runnable cancelationAction) {
+        final long initialTime = System.currentTimeMillis();
+        canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
+        this.cancelationAction = cancelationAction;
+    }
+
+    public void setCanceler(BooleanSupplier canceler, Runnable cancelationAction) {
+        this.canceler = canceler;
+        this.cancelationAction = cancelationAction;
     }
 
     public BooleanSupplier getCondition() {
@@ -40,6 +62,16 @@ public class Delay {
 
     public void update() {
         if (!completed) {
+            if (canceler != null && canceler.getAsBoolean()) {
+                completed = true;
+
+                if (cancelationAction != null) {
+                    cancelationAction.run();
+                }
+
+                return;
+            }
+
             if (condition.getAsBoolean()) {
                 completed = true;
                 action.run();

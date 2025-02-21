@@ -69,9 +69,9 @@ public class DepositionArm {
         }));
     }
 
-    public void specimenIntake() {
+    public void specimenIntake(boolean forceClawOpen) {
         gyro.stop();
-        delays.addOptionalDelay(clawServo.getCurrentState() != DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() != DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN, new Delay(250, () -> {
+        delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);

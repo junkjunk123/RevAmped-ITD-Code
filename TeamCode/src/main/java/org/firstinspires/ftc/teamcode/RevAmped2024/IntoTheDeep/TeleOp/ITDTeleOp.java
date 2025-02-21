@@ -20,7 +20,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.Scheduler;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends ITDRevAmpedOpMode {
@@ -148,7 +147,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                 } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                    scheduler.delays.add(new Delay(250, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP); scheduler.delays.add(200, () -> specimenMethods.specimenRungDepo(true));}));
+                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP); scheduler.delays.add(200, () -> specimenMethods.specimenRungDepo(true));});
+                    clawDelay.setCanceler(250, robot.depoClaw::specimenIntake);
+                    scheduler.delays.add(clawDelay);
                 }
             }
         }
