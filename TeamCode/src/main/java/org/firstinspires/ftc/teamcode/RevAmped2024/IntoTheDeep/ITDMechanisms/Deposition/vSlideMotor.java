@@ -1,10 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
-import com.pedropathing.util.CustomPIDFCoefficients;
-import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -18,7 +17,6 @@ public class vSlideMotor {
     public final HwSlide rightMotor;
     private int startPos = -1;
     private HwSwitch limitSwitch;
-    private PIDFController manualPIDF;
 
     public enum VSlideState {
         OUT,
@@ -74,75 +72,50 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
     }
 
-    public vSlideMotor(HwSlide leftMotor, HwSlide rightMotor, HwSwitch limitSwitch, CustomPIDFCoefficients manualPIDF) {
-        this.leftMotor = leftMotor;
-        this.rightMotor = rightMotor;
-        this.limitSwitch = limitSwitch;
-        this.manualPIDF = new PIDFController(manualPIDF);
-    }
-
     public void runToPosition(int position) {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
-
-        if (manualPIDF == null) {
-            leftMotor.runToPosition(position);
-            rightMotor.runToPosition(position);
-            return;
-        }
-
-        manualPIDF.reset();
-        manualPIDF.setTargetPosition(position);
-        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        manualPIDF.updatePosition(getCurrentPosition());
-        setPower(manualPIDF.runPIDF());
+        leftMotor.runToPosition(position);
+        rightMotor.runToPosition(position);
 
         if (position > 0) {
             currentState = VSlideState.OUT;
         }
     }
 
-    public void setMode(DcMotor.RunMode runMode) {
-        leftMotor.setMode(runMode);
-        rightMotor.setMode(runMode);
-    }
-
-    public void setPower(double power) {
-        leftMotor.setPower(power);
-        rightMotor.setPower(power);
-    }
-
     public void finetune(int change) {
-        int newPos = getTargetPosition() + change;
+        change = change / 2;
+        change = 3 * change / 5;
+        int newPos = (rightMotor.getTargetPosition() + leftMotor.getTargetPosition()) / 2 + change;
         runToPosition(newPos);
     }
 
     public void retract() {
         currentState = VSlideState.RETRACTION;
         startPos = getCurrentPosition();
-        rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
-        leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
+        rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
+        leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
         startPos = getCurrentPosition();
         currentState = VSlideState.RETRACTION;
-        rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
-        leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
+        rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
+        leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
     }
 
     public void retractFullPower() {
         currentState = VSlideState.RETRACTION;
         startPos = getCurrentPosition();
-        rightMotor.retract(-1);
-        leftMotor.retract(-1, () -> currentState = VSlideState.IN);
+        rightMotor.retract(-1, () -> currentState = VSlideState.IN);
+        leftMotor.retract(-1);
     }
 
     public int getCurrentPosition() {
-        return leftMotor.getCurrentPosition();
+        return (rightMotor.getCurrentPosition() + leftMotor.getCurrentPosition()) / 2;
     }
 
     public int getTargetPosition() {
-        return leftMotor.getTargetPosition();
+        return (rightMotor.getTargetPosition() + leftMotor.getTargetPosition()) / 2;
     }
 
     public void stop() {
@@ -153,11 +126,6 @@ public class vSlideMotor {
     public void update() {
         leftMotor.update();
         rightMotor.update();
-
-        if (currentState == VSlideState.OUT && getTargetPosition() != 0) {
-            manualPIDF.updatePosition(getCurrentPosition());
-            setPower(manualPIDF.runPIDF());
-        }
     }
 
     public void resetPosition() {

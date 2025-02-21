@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
-import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -39,14 +38,7 @@ public class hSlideMotor extends HwSlide {
         this.delays = delays;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.cycleStateCallable = cycleStateCallable;
-    }
-
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, CustomPIDFCoefficients PIDF) {
-        super(hardwareMap, id, direction, limitSwitch, PIDF);
-        this.claw = claw;
-        this.delays = delays;
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        this.cycleStateCallable = cycleStateCallable;
+        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void retract() {
@@ -57,12 +49,12 @@ public class hSlideMotor extends HwSlide {
             } else {
                 return -1f;
             }
-        }, () -> {currentState = HslideState.IN;});
+        }, () -> {currentState = HslideState.IN; setPower(-0.1f);});
     }
 
     public void retract(Runnable action) {
-        currentState = HslideState.IN;
-        retract(-1, () -> {action.run(); currentState = HslideState.IN;});
+        currentState = HslideState.RETRACTION;
+        retract(-1, () -> {action.run(); currentState = HslideState.IN; setPower(-0.1f);});
     }
 
     public void runToPosition(int position) {
@@ -76,14 +68,6 @@ public class hSlideMotor extends HwSlide {
         } catch (Exception e) {}
 
         delays.add(new Delay(delay, () -> super.runToPosition(position)));
-    }
-
-    public void runToPosition(int position, boolean useCustomPIDF) {
-        if (!useCustomPIDF) {
-            runToPosition(position);
-        } else {
-            super.runToPosition(position, true);
-        }
     }
 
     public void hslideInit() {
