@@ -70,7 +70,7 @@ public class SpecimenMethods {
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
             delays.add(new Delay(200, () -> depositionArm.specimenIntake(true)));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
-            retractVSlides(true);
+            retractVSlides();
         }
 
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
@@ -79,13 +79,6 @@ public class SpecimenMethods {
 
     public void retractVSlides() {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        robot.vslides.retract();
-    }
-
-    public void retractVSlides(boolean transfer) {
-        if (transfer) {
-            intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
-        }
         robot.vslides.retract();
     }
 
@@ -131,10 +124,6 @@ public class SpecimenMethods {
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
-        robot.depoClaw.close();
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
-        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        depositionArm.resetDepoArm();
     }
 }

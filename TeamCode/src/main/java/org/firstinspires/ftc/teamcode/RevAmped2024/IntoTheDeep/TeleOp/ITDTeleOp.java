@@ -249,9 +249,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("hslides",robot.hslides.getCurrentPosition());
-        telemetry.addData("vslides",robot.vslides.getCurrentPosition());
-        telemetry.addData("hswitch",robot.vSwitch.isTouch());
+        telemetry.addData("wristServo",robot.depoWrist.getCurrentState().name());
         telemetry.update();
     }
 

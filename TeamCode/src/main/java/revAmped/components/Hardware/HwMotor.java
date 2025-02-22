@@ -19,7 +19,7 @@ public class HwMotor implements HwDevice {
     protected int currentPos = -1;
     protected int encoderBase = 0;
     private final String id;
-    private DcMotor.RunMode currentMode = RUN_WITHOUT_ENCODER;
+    private DcMotor.RunMode currentMode;
     private DcMotor.ZeroPowerBehavior currentZPB = ZeroPowerBehavior.FLOAT;
 
     /**

@@ -70,18 +70,13 @@ public class SampleDepositionMethods {
         }
     }
 
-    public void retractVSlides() {
-        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
-        robot.vslides.retract();
-    }
-
 
     public void collapseFromBasketDeposit() {
         gyro.stop();
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
-        retractVSlides();
+        robot.vslides.retract();
         depositionArm.resetDepoArm();
     }
 

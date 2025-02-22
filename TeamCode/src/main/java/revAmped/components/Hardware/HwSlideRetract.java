@@ -9,10 +9,10 @@ public class HwSlideRetract {
     private boolean retract = false;
     private Supplier<Float> power;
     private HwSwitch limitSwitch;
-    private DcMotorEx motor;
+    private HwMotor motor;
     private Runnable action;
 
-    public HwSlideRetract(DcMotorEx motor, HwSwitch limitSwitch) {
+    public HwSlideRetract(HwMotor motor, HwSwitch limitSwitch) {
         this.motor = motor;
         this.limitSwitch = limitSwitch;
     }

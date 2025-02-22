@@ -79,10 +79,9 @@ public class GyroHandler {
     }
 
     public void update() {
-        if (!(wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_RUNG_DOWN || wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_BASKET || wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_SPECIMEN_INTAKE)
-            && !(turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG)) {
+        if (!(wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_BASKET) && !(turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG)) {
             currentState = GyroState.UNACTIVATED;
-        } else if (currentState != GyroState.UNACTIVATED){
+        } else if (currentState != GyroState.UNACTIVATED) {
             if (currentState == GyroState.BASKET) {
                 updateBasket();
             } else if (currentState == GyroState.RUNG_DOWN) {

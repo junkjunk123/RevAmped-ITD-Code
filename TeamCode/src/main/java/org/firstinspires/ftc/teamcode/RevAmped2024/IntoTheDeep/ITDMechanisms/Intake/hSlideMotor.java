@@ -38,30 +38,23 @@ public class hSlideMotor extends HwSlide {
         this.delays = delays;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.cycleStateCallable = cycleStateCallable;
-        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void retract() {
         currentState = HslideState.RETRACTION;
-        retract(() -> {
-            if (getCurrentPosition() < 25) {
-                return -0.8f;
-            } else {
-                return -1f;
-            }
-        }, () -> {currentState = HslideState.IN; setPower(-0.1f);});
+        retract(-1f, () -> currentState = HslideState.IN);
     }
 
     public void retract(Runnable action) {
         currentState = HslideState.RETRACTION;
-        retract(-1, () -> {action.run(); currentState = HslideState.IN; setPower(-0.1f);});
+        retract(-1, () -> {action.run(); currentState = HslideState.IN;});
     }
 
     public void runToPosition(int position) {
         double delay = 0;
 
         try {
-            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER) {
+            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
                 delay = 150;
                 claw.open();
             }
@@ -83,5 +76,10 @@ public class hSlideMotor extends HwSlide {
 
     public HslideState getCurrentState() {
         return currentState;
+    }
+
+    public void stop() {
+        super.stop();
+        resetPosition();
     }
 }
