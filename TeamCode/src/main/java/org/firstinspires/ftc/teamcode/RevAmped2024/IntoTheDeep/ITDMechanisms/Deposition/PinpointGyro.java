@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import java.util.Objects;
 
 import revAmped.components.Hardware.HwDevice;
+import revAmped.components.MathUtil.MathUtil;
 import revAmped.util.Range;
 
 public class PinpointGyro implements HwDevice {
@@ -27,7 +28,7 @@ public class PinpointGyro implements HwDevice {
     private double deltaTime = 0;
     private double headingVelocity = 0;
 
-    public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose, RobotRevampedITD.AllianceColor alliance) {
+    public PinpointGyro(HardwareMap hardwareMap, String id, Pose startPose) {
         this.id = id;
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
@@ -54,7 +55,7 @@ public class PinpointGyro implements HwDevice {
         timer.resetTimer();
         pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
 
-        double pinpointHeadingEstimate = getHeadingEstimate(pinpoint.getHeading(), currentHeading, deltaTime);
+        double pinpointHeadingEstimate = getHeadingEstimate(MathUtil.normalizeAngle(pinpoint.getHeading()), currentHeading, deltaTime);
         headingVelocity = (pinpointHeadingEstimate - currentHeading)/deltaTime;
         currentHeading = pinpointHeadingEstimate;
     }

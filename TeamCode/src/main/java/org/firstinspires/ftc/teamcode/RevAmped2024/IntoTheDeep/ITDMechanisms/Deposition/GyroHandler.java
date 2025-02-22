@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.pathgen.Vector;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;

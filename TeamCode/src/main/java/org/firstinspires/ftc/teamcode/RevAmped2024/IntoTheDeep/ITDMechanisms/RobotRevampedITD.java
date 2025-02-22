@@ -200,7 +200,7 @@ public class RobotRevampedITD {
     public int autoInit(int numberMissing, OpMode op, Pose startPose) {
         PinpointGyro pinpoint = null;
         try {
-            pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose, allianceColor);
+            pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose);
         } catch (Exception e) {
             RobotLog.e("missing: pinpoint" + e.getMessage());
             telemetry.addLine("missing: pinpoint");

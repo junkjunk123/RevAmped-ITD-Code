@@ -92,8 +92,10 @@ public class vSlideMotor {
     public void retract() {
         currentState = VSlideState.RETRACTION;
         startPos = getCurrentPosition();
-        rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
-        leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
+        //rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
+        //leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
+        rightMotor.retract(-1f, () -> currentState = VSlideState.IN);
+        leftMotor.retract(-1f);
     }
 
     public void retract(Runnable action) {

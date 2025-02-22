@@ -10,7 +10,7 @@
             <Servo name="servo9" port="3" />
             <Servo name="servo10" port="4" />
             <Servo name="servo11" port="5" />
-            <AnalogInput name="servo0_analog" port="1" />
+            <AnalogInput name="servo0_analog" port="0" />
             <goBILDA5202SeriesMotor name="intake" port="2"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">

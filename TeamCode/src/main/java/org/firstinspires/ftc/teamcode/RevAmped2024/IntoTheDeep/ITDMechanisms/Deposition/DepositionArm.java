@@ -5,6 +5,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
+import revAmped.components.Hardware.HwSwitch;
 
 public class DepositionArm {
     private final DepoClawServo clawServo;
@@ -99,12 +100,13 @@ public class DepositionArm {
         VHServos.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
-    public void resetDepoArm() {
+    public void resetDepoArm(HwSwitch vswitch) {
         gyro.stop();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET, new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
             armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL);
+            delays.add(new Delay(() -> vswitch.isTouch() && armServo.belowMGNS(), clawServo::open));
         }));
         clawServo.close();
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);

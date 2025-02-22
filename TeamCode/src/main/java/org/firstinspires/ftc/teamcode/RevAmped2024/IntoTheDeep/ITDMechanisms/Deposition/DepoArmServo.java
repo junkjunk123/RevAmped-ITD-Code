@@ -22,6 +22,7 @@ public class DepoArmServo extends HwServo {
     private final HwVoltageSensor depoArmVoltage;
     private boolean reached = true;
     private boolean pastMGNS = false;
+    private boolean belowMGNS = false;
 
     /**
      * initialize servos
@@ -55,6 +56,10 @@ public class DepoArmServo extends HwServo {
             pastMGNS = false;
         }
 
+        if (getPosition() != set && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+            belowMGNS = false;
+        }
+
         this.currentState = currentState;
 
         if (set != -1f) {
@@ -81,6 +86,9 @@ public class DepoArmServo extends HwServo {
     public void setCurrentState(ArmState currentState, float position) {
         if (getPosition() != position && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
             pastMGNS = false;
+        }
+        if (getPosition() != position && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+            belowMGNS = false;
         }
 
         this.currentState = currentState;
@@ -157,6 +165,16 @@ public class DepoArmServo extends HwServo {
         }
 
         return reached;
+    }
+
+    public boolean belowMGNS() {
+        if (belowMGNS) {
+            return true;
+        } else {
+            pastMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
+        }
+
+        return pastMGNS;
     }
 
     @Override

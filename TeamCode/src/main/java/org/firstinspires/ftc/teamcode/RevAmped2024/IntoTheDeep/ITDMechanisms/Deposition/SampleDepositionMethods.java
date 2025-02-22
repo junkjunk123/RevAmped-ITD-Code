@@ -77,7 +77,7 @@ public class SampleDepositionMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
         robot.vslides.retract();
-        depositionArm.resetDepoArm();
+        depositionArm.resetDepoArm(robot.vSwitch);
     }
 
     public void clawToggle() {
