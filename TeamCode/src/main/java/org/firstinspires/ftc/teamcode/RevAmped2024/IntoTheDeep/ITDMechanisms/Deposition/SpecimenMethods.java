@@ -42,7 +42,7 @@ public class SpecimenMethods {
         robot.depoTilt.specDepoDownFinal();
         robot.depoArm.specDepoDownFinal();
         robot.VHSlide.specDepoDownFinal();
-        delays.add(new Delay(250, robot.vslides::retractFullPower));
+        delays.add(new Delay(250, robot.vslides::retract));
         delays.add(new Delay(500, robot.depoClaw::open));
     }
 
@@ -82,11 +82,6 @@ public class SpecimenMethods {
         robot.vslides.retract();
     }
 
-    public void retractVSlides(Runnable action) {
-        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
-        robot.vslides.retract(action);
-    }
-
     public void giveToHumanPlayer() {
         intakeFourbar.middlePosition();
         robot.depoClaw.superLooseClose();
@@ -111,7 +106,7 @@ public class SpecimenMethods {
         delays.addOptionalDelay(robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.CLOSED, new Delay(300, () -> {
             delays.addOptionalDelay(robot.depoWrist.getCurrentState() == DepoWristServo.WristState.TRANSFER, new Delay(200, () -> {
                 robot.depoClaw.close();
-                depositionArm.resetDepoArm(robot.vSwitch);
+                depositionArm.resetDepoArm(() -> robot.depoArm.belowMGNS() && robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN);
                 retractVSlides();
             }));
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
@@ -124,6 +119,6 @@ public class SpecimenMethods {
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
-        depositionArm.resetDepoArm(robot.vSwitch);
+        depositionArm.resetDepoArm(() -> robot.depoArm.belowMGNS() && robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN);
     }
 }

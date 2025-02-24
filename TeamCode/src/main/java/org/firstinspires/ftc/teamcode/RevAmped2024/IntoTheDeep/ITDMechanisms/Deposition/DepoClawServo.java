@@ -6,7 +6,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwVoltageSensor;
 
 public class DepoClawServo extends HwServo {
     public enum ClawState {

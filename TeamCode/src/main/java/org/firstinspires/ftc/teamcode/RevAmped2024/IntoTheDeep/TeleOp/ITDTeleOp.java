@@ -187,8 +187,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Outtake
-        if (gamepad_2.left_bumper.isTrue()) {
-            robot.intake.setPower(-0.3f);
+        if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
+            robot.intake.setPower(-0.4f);
         } else if (gamepad_2.left_bumper.isReleased() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
             robot.intake.setPower(0f);
         }
@@ -215,9 +215,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
             hang.hangStage1();
         } else if (gamepad_1.right_trigger_button.isPress()) {
-            intake.manualTransfer(7 / 255f);
-        } else if (gamepad_1.left_trigger_button.isPress()) {
-            intake.manualTransfer(0f);
+            intake.transfer();
         }
 
         if (gamepad_1.a.isPress()) {
@@ -235,7 +233,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO) {
             sampleDepoMethods.joystickToWristPosition();
         } else if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(gamepad_2.left_stick_y * 20), intakeFourbar.getCurrentState());
+            intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 20), intakeFourbar.getCurrentState());
         }
     }
 
@@ -249,7 +247,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("wristServo",robot.depoWrist.getCurrentState().name());
+        telemetry.addData("intake",robot.intake.getPower());
+        telemetry.addData("color",robot.colorSensor.getColor());
         telemetry.update();
     }
 

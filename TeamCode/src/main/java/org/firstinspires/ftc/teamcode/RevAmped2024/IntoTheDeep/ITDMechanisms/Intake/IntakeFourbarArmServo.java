@@ -1,12 +1,10 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
-import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwVoltageSensor;
 
 public class IntakeFourbarArmServo extends HwServo {
     public enum IntakeArmState {

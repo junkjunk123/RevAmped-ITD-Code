@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.Hardware.HwAnalogEncoder;
 
 public class DepoTurretServo extends HwServo {
     public enum TurretState {
@@ -17,10 +17,10 @@ public class DepoTurretServo extends HwServo {
         AUTO_BASKET,
     }
     private TurretState currentState;
-    private final HwVoltageSensor turretVoltage;
+    private final HwAnalogEncoder turretVoltage;
     private boolean currentlyAtNeutral = true;
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, HwVoltageSensor turretVoltage) {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, HwAnalogEncoder turretVoltage) {
         super(hardwareMap, id);
         this.turretVoltage = turretVoltage;
     }
@@ -34,12 +34,12 @@ public class DepoTurretServo extends HwServo {
      * @throws IllegalArgumentException exception
      */
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, HwVoltageSensor turretVoltage) {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, HwAnalogEncoder turretVoltage) {
         super(hardwareMap, id, initialPosition);
         this.turretVoltage = turretVoltage;
     }
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState, HwVoltageSensor turretVoltage) {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState, HwAnalogEncoder turretVoltage) {
         super(hardwareMap, id, initialPosition);
         this.currentState = turretState;
         this.turretVoltage = turretVoltage;

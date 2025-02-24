@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.Hardware.HwAnalogEncoder;
 
 public class DepoArmServo extends HwServo {
     public enum ArmState {
@@ -19,7 +19,7 @@ public class DepoArmServo extends HwServo {
     }
 
     private ArmState currentState = ArmState.NEUTRAL;
-    private final HwVoltageSensor depoArmVoltage;
+    private final HwAnalogEncoder depoArmVoltage;
     private boolean reached = true;
     private boolean pastMGNS = false;
     private boolean belowMGNS = false;
@@ -31,19 +31,19 @@ public class DepoArmServo extends HwServo {
      * @param id              name of servo
      * @throws IllegalArgumentException exception
      */
-    public DepoArmServo(HardwareMap hardwareMap, String id, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
         this.depoArmVoltage = depoArmVoltage;
     }
 
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
         this.depoArmVoltage = depoArmVoltage;
         setCurrentState(armState);
         setInitialPosition(armStateToPosition(armState));
     }
 
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition, HwVoltageSensor depoArmVoltage) throws IllegalArgumentException {
+    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
         super(hardwareMap, id, initialPosition);
         currentState = armState;
         this.depoArmVoltage = depoArmVoltage;

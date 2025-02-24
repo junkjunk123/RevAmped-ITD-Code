@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+import java.util.function.BooleanSupplier;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSwitch;
@@ -36,14 +38,14 @@ public class DepositionArm {
         this(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
-    public void basketDeposition() {
+    public void basketDeposition(BooleanSupplier useWrist) {
         gyro.stop();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         clawServo.close();
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
         VHServos.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
-        delays.add(new Delay(armServo::pastMGNs, () -> gyro.start(GyroHandler.GyroState.BASKET)));
+        delays.add(new Delay(useWrist, () -> gyro.start(GyroHandler.GyroState.BASKET)));
     }
 
     public void specimenDepositUpClip() {
@@ -100,13 +102,13 @@ public class DepositionArm {
         VHServos.setCurrentState(VHSlides.MGNState.GIVE_TO_HUMAN_PLAYER);
     }
 
-    public void resetDepoArm(HwSwitch vswitch) {
+    public void resetDepoArm(BooleanSupplier openClaw) {
         gyro.stop();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET, new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
             armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL);
-            delays.add(new Delay(() -> vswitch.isTouch() && armServo.belowMGNS(), clawServo::open));
+            delays.add(new Delay(openClaw, clawServo::open));
         }));
         clawServo.close();
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);

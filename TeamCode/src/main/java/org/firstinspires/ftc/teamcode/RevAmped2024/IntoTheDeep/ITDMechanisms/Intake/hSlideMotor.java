@@ -5,25 +5,25 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo.LockState;
 
 import java.util.concurrent.Callable;
-import java.util.concurrent.locks.Lock;
 
 public class hSlideMotor extends HwSlide {
     private final Callable<RobotRevampedITD.CycleState> cycleStateCallable;
     private final DepoClawServo claw;
     private final DelayManager delays;
+    private boolean useSquID;
+    private SquIDController controller;
 
     public enum HslideState {
         OUT,
@@ -33,25 +33,61 @@ public class hSlideMotor extends HwSlide {
     private HslideState currentState = HslideState.IN;
 
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays) {
+        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, claw, delays, false);
+    }
+
+
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID) {
         super(hardwareMap, id, direction, limitSwitch);
         this.claw = claw;
         this.delays = delays;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.cycleStateCallable = cycleStateCallable;
+        this.useSquID = useSquID;
+        controller = new SquIDController(0.06f, 0.2f, 0, 8, 0, () -> currentState == HslideState.IN);
+        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     public void retract() {
         currentState = HslideState.RETRACTION;
-        retract(-1f, () -> currentState = HslideState.IN);
+        if (!useSquID) {
+            retract(-1f, () -> currentState = HslideState.IN);
+        } else {
+            controller.runToPosition(-5, 5);
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN;}));
+        }
+    }
+
+    public void retract(boolean skipSquID) {
+        currentState = HslideState.RETRACTION;
+        if (!useSquID || skipSquID) {
+            retract(-1f, () -> currentState = HslideState.IN);
+        } else {
+            controller.runToPosition(-5, 5);
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN;}));
+        }
     }
 
     public void retract(Runnable action) {
         currentState = HslideState.RETRACTION;
-        retract(-1, () -> {action.run(); currentState = HslideState.IN;});
+        if (!useSquID) {
+            retract(-1, () -> {
+                action.run();
+                currentState = HslideState.IN;
+            });
+        } else {
+            controller.runToPosition(-5, 5);
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; action.run();}));
+        }
     }
 
     public void runToPosition(int position) {
+        final int positionFinal = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
         double delay = 0;
+
+        if (positionFinal > 0) {
+            currentState = HslideState.OUT;
+        }
 
         try {
             if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
@@ -60,12 +96,21 @@ public class hSlideMotor extends HwSlide {
             }
         } catch (Exception e) {}
 
-        delays.add(new Delay(delay, () -> super.runToPosition(position)));
+        if (!useSquID) {
+            delays.add(new Delay(delay, () -> super.runToPosition(positionFinal)));
+        } else {
+            delays.add(new Delay(delay, () -> controller.runToPosition(positionFinal, 2)));
+        }
     }
 
     public void hslideInit() {
         if (!limitSwitch.isTouch()) {
-            retract();
+            if (useSquID) {
+                useSquID = false;
+                retract(() -> useSquID = true);
+            } else {
+                retract();
+            }
         }
     }
 
@@ -81,5 +126,26 @@ public class hSlideMotor extends HwSlide {
     public void stop() {
         super.stop();
         resetPosition();
+    }
+
+    public boolean isUseSquID() {
+        return useSquID;
+    }
+
+    public void setUseSquID(boolean useSquID) {
+        this.useSquID = useSquID;
+    }
+
+    @Override
+    public void update() {
+        super.update();
+
+        if (useSquID) {
+            if (getMode() != DcMotor.RunMode.RUN_WITHOUT_ENCODER) {
+                setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
+
+            setPower(controller.run(getCurrentPosition()));
+        }
     }
 }

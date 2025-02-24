@@ -3,13 +3,16 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
 
 public class vSlideMotor {
@@ -24,6 +27,10 @@ public class vSlideMotor {
         IN
     }
     private VSlideState currentState = VSlideState.IN;
+    private SquIDController controller;
+    private boolean useSquID = false;
+    private DelayManager delays;
+    private boolean transfer = false;
 
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
@@ -66,20 +73,36 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
     }
 
-    public vSlideMotor(HwSlide leftMotor, HwSlide rightMotor, HwSwitch limitSwitch) {
+    public vSlideMotor(HwSlide leftMotor, HwSlide rightMotor, HwSwitch limitSwitch, boolean useSquID, DelayManager delays) {
         this.leftMotor = leftMotor;
         this.rightMotor = rightMotor;
         this.limitSwitch = limitSwitch;
+        this.useSquID = useSquID;
+        this.delays = delays;
+        controller = new SquIDController(ITDConstants.vslideBasketP, ITDConstants.vslideBasketL, ITDConstants.vslideBasketF, 15, 0, () -> currentState == VSlideState.IN && !transfer);
     }
 
     public void runToPosition(int position) {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
-        leftMotor.runToPosition(position);
-        rightMotor.runToPosition(position);
+
+        if (!useSquID) {
+            leftMotor.runToPosition(position);
+            rightMotor.runToPosition(position);
+        } else {
+            if (position > 500) {
+                controller.updateConstants(ITDConstants.vslideBasketP, ITDConstants.vslideBasketL, ITDConstants.vslideBasketF);
+            } else if (position > 30){
+                controller.updateConstants(ITDConstants.vslideRungP, ITDConstants.vslideRungL, ITDConstants.vslideRungF);
+            }
+
+            controller.runToPosition(position, 20);
+        }
 
         if (position > 0) {
             currentState = VSlideState.OUT;
         }
+
+        transfer = false;
     }
 
     public void finetune(int change) {
@@ -91,33 +114,43 @@ public class vSlideMotor {
 
     public void retract() {
         currentState = VSlideState.RETRACTION;
-        startPos = getCurrentPosition();
-        //rightMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
-        //leftMotor.retract(() -> -0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
-        rightMotor.retract(-1f, () -> currentState = VSlideState.IN);
-        leftMotor.retract(-1f);
+
+        if (!useSquID) {
+            startPos = getCurrentPosition();
+            rightMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
+            leftMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
+        } else {
+            controller.runToPosition(-20, 20);
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = VSlideState.IN;}));
+        }
+
+        transfer = false;
     }
 
     public void retract(Runnable action) {
         startPos = getCurrentPosition();
         currentState = VSlideState.RETRACTION;
-        rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = VSlideState.IN;});
-        leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
+        if (!useSquID) {
+            rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {
+                action.run();
+                currentState = VSlideState.IN;
+            });
+            leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
+        } else {
+            controller.runToPosition(-5, 5);
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); action.run(); currentState = VSlideState.IN;}));
+        }
+
+        transfer = false;
     }
 
-    public void retractFullPower() {
-        currentState = VSlideState.RETRACTION;
-        startPos = getCurrentPosition();
-        rightMotor.retract(-1, () -> currentState = VSlideState.IN);
-        leftMotor.retract(-1);
-    }
 
     public int getCurrentPosition() {
-        return (rightMotor.getCurrentPosition() + leftMotor.getCurrentPosition()) / 2;
+        return leftMotor.getCurrentPosition();
     }
 
     public int getTargetPosition() {
-        return (rightMotor.getTargetPosition() + leftMotor.getTargetPosition()) / 2;
+        return leftMotor.getTargetPosition();
     }
 
     public void stop() {
@@ -128,6 +161,18 @@ public class vSlideMotor {
     public void update() {
         leftMotor.update();
         rightMotor.update();
+
+        if (useSquID) {
+            if (leftMotor.getMode() != DcMotor.RunMode.RUN_WITHOUT_ENCODER) {
+                leftMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
+
+            if (rightMotor.getMode() != DcMotor.RunMode.RUN_USING_ENCODER) {
+                rightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            }
+
+            setPower(controller.run(getCurrentPosition(), true));
+        }
     }
 
     public void resetPosition() {
@@ -138,7 +183,12 @@ public class vSlideMotor {
 
     public void vslideInit() {
         if (!limitSwitch.isTouch()) {
-            retract();
+            if (useSquID) {
+                useSquID = false;
+                retract(() -> useSquID = true);
+            } else {
+                retract();
+            }
         }
     }
 
@@ -149,5 +199,20 @@ public class vSlideMotor {
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         leftMotor.setZeroPowerBehavior(zeroPowerBehavior);
         rightMotor.setZeroPowerBehavior(zeroPowerBehavior);
+    }
+
+    public void setMode(DcMotor.RunMode runMode) {
+        leftMotor.setMode(runMode);
+        rightMotor.setMode(runMode);
+    }
+
+    public void setPower(double power) {
+        leftMotor.setPower(power);
+        rightMotor.setPower(power);
+    }
+
+    public void startTransfer() {
+        controller.runToPosition(0, 10);
+        transfer = true;
     }
 }

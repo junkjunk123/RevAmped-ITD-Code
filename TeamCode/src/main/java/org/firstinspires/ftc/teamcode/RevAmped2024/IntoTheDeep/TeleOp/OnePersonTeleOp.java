@@ -168,7 +168,7 @@ public class OnePersonTeleOp extends OpMode {
         }
 
         if (gamepad_1.right_trigger_button.isPress()) {
-            intake.manualTransfer(0);
+            intake.transfer();
         }
     }
 

@@ -6,46 +6,43 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 
-import revAmped.components.MathUtil.PDLFController;
+import revAmped.components.Hardware.HwSlide;
+import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.SquIDController;
 
 @Config
-@TeleOp(name = "SquIDTuner", group = "Test")
-public class SquIDTuner extends OpMode {
-    private DcMotorEx slides;
-    private float prevP = 0, prevL = 0, prevF = 0;
-    public static float P = 0, L = 0, F = 0;
+@TeleOp(name = "HslideSquIDTuner", group = "Test")
+public class SquIDTunerHslides extends OpMode {
+    private HwSlide slides;
+    public static float P = 0.06f, L = 0.2f, F = 0;
     private SquIDController controller;
     public static int targetPosition = 400;
     public static boolean homed = false;
     private TeleOpMecanumDrive drive;
+    private HwVoltageSensor voltageSensor;
 
     @Override
     public void init() {
-        slides = hardwareMap.get(DcMotorEx.class, "hslides");
-        controller = new SquIDController(P, L, F, () -> homed, -0.1);
-        prevP = P;
-        prevL = L;
-        prevF = F;
+        slides = new HwSlide(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD);
+        voltageSensor = new HwVoltageSensor(hardwareMap);
+        controller = new SquIDController(P, L, F, 10);
         slides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         drive = new TeleOpMecanumDrive(hardwareMap);
+        controller.runToPosition(targetPosition, 2);
     }
 
     @Override
     public void loop() {
-        if (prevP != P || prevL != L || prevF != F) {
-            prevP = P;
-            prevL = L;
-            prevF = F;
+        slides.update();
+        voltageSensor.update();
 
-            controller.updateConstants(P, L, F);
-        }
+        controller.updateConstants(P, L, F);
 
         int currentPos = slides.getCurrentPosition();
         controller.setTargetPosition(targetPosition);
@@ -68,6 +65,22 @@ public class SquIDTuner extends OpMode {
 
         telemetry.addData("slidePos",currentPos);
         telemetry.addData("target",targetPosition);
+        telemetry.addData("power",slides.motor.getPower());
+        telemetry.addData("sqrt",controller.sqrt(targetPosition - currentPos));
+        telemetry.addData("lowerLim",controller.lowerLimit(targetPosition - currentPos));
+        telemetry.addData("deadzonetolerance",controller.getDeadzoneTolerance());
+        telemetry.addData("lowLim",lowerLimit(targetPosition - currentPos));
+        telemetry.addData("kl",controller.getkL());
+        telemetry.addData("kf",controller.getkF());
         telemetry.update();
+    }
+
+    private double lowerLimit(double error) {
+        double l = 0;
+        if (Math.abs(error) > 2){
+            l = Math.signum(error) * L;
+        }
+
+        return l;
     }
 }

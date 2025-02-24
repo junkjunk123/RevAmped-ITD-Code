@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 public interface ITDConstants {
     //Intake Flipper
     float INTAKE_ARM_UP = 249 / 255f, INTAKE_ARM_COLLECT = 139 / 255f, INTAKE_ARM_EDGE_SAMPLES = 162 / 255f, INTAKE_ARM_MIDDLE = 202/255f;
-    float INTAKE_TILT_UP = 49 / 255f, INTAKE_TILT_COLLECT = 157/255f, INTAKE_TILT_EDGE_SAMPLES = 80/255f, INTAKE_TILT_MIDDLE = 157/255f;
+    float INTAKE_TILT_UP = 19 / 255f, INTAKE_TILT_COLLECT = 184/255f, INTAKE_TILT_EDGE_SAMPLES = 33/255f, INTAKE_TILT_MIDDLE = 184/255f;
 
     //Intake Trapdoor
     float INTAKE_TRAPDOOR_CLOSED = 250/255f, INTAKE_TRAPDOOR_OPEN = 209/255f, INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER = 125/255f;
@@ -45,6 +45,8 @@ public interface ITDConstants {
     //Vslides
     int VSLIDE_MAX = 850, VSLIDE_HIGH_BASKET = 850, VSLIDE_SPECIMEN_HIGH_RUNG = 380, VSLIDE_DOWN_CLIP = 260, VSLIDE_LOW_BASKET = 470, VSLIDE_DOWN_CLIP_FINAL = 0; //DOWN_CLIP_FINAL = FULL RETRACTION
     int VSLIDE_MIN = 119;
+    double vslideBasketP = 0.1, vslideBasketL = 0, vslideBasketF = 0.1;
+    double vslideRungP = 0.06, vslideRungL = 0.15, vslideRungF = 0;
 
     //LIMELIGHT
     float MOUNT_ANGLE = 28.863f, HEIGHT_ABOVE_GROUND = 6.3f, HEIGHT_OF_SAMPLE = 1.157f;

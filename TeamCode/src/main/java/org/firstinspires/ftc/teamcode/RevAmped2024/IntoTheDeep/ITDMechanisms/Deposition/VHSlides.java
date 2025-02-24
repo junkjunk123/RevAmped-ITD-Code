@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.Hardware.HwAnalogEncoder;
 
 public class VHSlides extends HwServo {
     public enum MGNState {
@@ -18,11 +18,11 @@ public class VHSlides extends HwServo {
     }
 
     private MGNState currentState = MGNState.NEUTRAL;
-    private final HwVoltageSensor MGNVoltage;
+    private final HwAnalogEncoder MGNVoltage;
     private boolean reached = true;
     private boolean reached1 = true;
 
-    public VHSlides(HardwareMap hardwareMap, String id, HwVoltageSensor mgnVoltage) throws IllegalArgumentException {
+    public VHSlides(HardwareMap hardwareMap, String id, HwAnalogEncoder mgnVoltage) throws IllegalArgumentException {
         super(hardwareMap, id);
         MGNVoltage = mgnVoltage;
     }

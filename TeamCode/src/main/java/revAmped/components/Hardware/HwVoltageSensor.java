@@ -1,37 +1,44 @@
 package revAmped.components.Hardware;
 
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import com.qualcomm.robotcore.hardware.AnalogInput;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 public class HwVoltageSensor implements HwDevice {
-    private final AnalogInput voltageSensor;
-    private volatile Double voltage;
-    private final String id;
+    private final VoltageSensor voltageSensor;
+    private Float voltage;
 
-    public HwVoltageSensor(HardwareMap hardwareMap, String id) {
-        this.id = id;
-        this.voltageSensor = hardwareMap.get(AnalogInput.class,id);
-        voltage = (double) 0;
+    public HwVoltageSensor(HardwareMap hardwareMap) {
+        this.voltageSensor = hardwareMap.voltageSensor.iterator().next();
+        voltage = (float) 0;
     }
 
     @Override
     public String getId() {
-        return id;
+        return "";
     }
 
     public void update() {
         voltage = null;
     }
 
-    public double getVoltage() {
+    public float getVoltage() {
         if (voltage == null) {
-            voltage = voltageSensor.getVoltage();
+            voltage = (float) voltageSensor.getVoltage();
         }
+
         return voltage;
     }
 
-    public AnalogInput getVoltageSensor() {
+    public VoltageSensor getVoltageSensor() {
         return voltageSensor;
+    }
+
+    public float getVoltageNormalized(float nominalVoltage) {
+        return Math.min(nominalVoltage / getVoltage(), 1f);
+    }
+
+    public float getVoltageNormalized() {
+        return getVoltageNormalized(12.0f);
     }
 }

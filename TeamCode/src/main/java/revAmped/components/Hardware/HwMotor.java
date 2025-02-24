@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
+import revAmped.util.Range;
+
 /**
  * Created by zwang on 2/7/2016.
  */
@@ -67,6 +69,7 @@ public class HwMotor implements HwDevice {
     }
 
     public void setPower(double power) {
+        power = Range.clip(power, -1, 1);
         if (Math.abs(this.power - power) >= 0.01) {
             motor.setPower(power);
             this.power = (float) power;

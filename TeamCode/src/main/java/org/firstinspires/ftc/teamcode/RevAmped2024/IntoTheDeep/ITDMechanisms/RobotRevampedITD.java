@@ -9,6 +9,7 @@ import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -44,6 +45,7 @@ import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwVoltageSensor;
 
 public class RobotRevampedITD {
@@ -259,11 +261,11 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch);
+        vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, false, delays);
 
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -406,9 +408,9 @@ public class RobotRevampedITD {
         this.depoClaw = depoClaw;
         servos.add(this.depoClaw);
 
-        HwVoltageSensor armVoltage = null;
+        HwAnalogEncoder armVoltage = null;
         try {
-            armVoltage = new HwVoltageSensor(hardwareMap, "armVoltage");
+            armVoltage = new HwAnalogEncoder(hardwareMap, "armVoltage");
         } catch (Exception e) {
             RobotLog.e("missing: armVoltage" + e.getMessage());
             telemetry.addLine("missing: armVoltage");
@@ -426,9 +428,9 @@ public class RobotRevampedITD {
         this.depoArm = depoArm;
         servos.add(this.depoArm);
 
-        HwVoltageSensor turretVoltage = null;
+        HwAnalogEncoder turretVoltage = null;
         try {
-            turretVoltage = new HwVoltageSensor(hardwareMap, "turretVoltage");
+            turretVoltage = new HwAnalogEncoder(hardwareMap, "turretVoltage");
         } catch (Exception e) {
             RobotLog.e("missing: turretVoltage" + e.getMessage());
             telemetry.addLine("missing: turretVoltage");
@@ -468,9 +470,9 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwVoltageSensor MGNVoltage = null;
+        HwAnalogEncoder MGNVoltage = null;
         try {
-            MGNVoltage = new HwVoltageSensor(hardwareMap, "MGNVoltage");
+            MGNVoltage = new HwAnalogEncoder(hardwareMap, "MGNVoltage");
         } catch (Exception e) {
             RobotLog.e("missing: MGNVoltage" + e.getMessage());
             telemetry.addLine("missing : MGNVoltage");
