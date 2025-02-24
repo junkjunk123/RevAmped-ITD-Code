@@ -38,14 +38,14 @@ public class DepositionArm {
         this(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, delays);
     }
 
-    public void basketDeposition(BooleanSupplier useWrist) {
+    public void basketDeposition() {
         gyro.stop();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         clawServo.close();
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
         VHServos.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
-        delays.add(new Delay(useWrist, () -> gyro.start(GyroHandler.GyroState.BASKET)));
+        delays.add(new Delay(armServo::pastMGNsForWrist, () -> gyro.start(GyroHandler.GyroState.BASKET)));
     }
 
     public void specimenDepositUpClip() {
