@@ -31,7 +31,7 @@ public class hSlideLockServo extends HwServo {
         setPosition(position);
     }
 
-    private void setCurrentState(LockState currentState) {
+    public void setCurrentState(LockState currentState) {
         this.currentState = currentState;
         float set = lockStateToPosition(currentState);
 

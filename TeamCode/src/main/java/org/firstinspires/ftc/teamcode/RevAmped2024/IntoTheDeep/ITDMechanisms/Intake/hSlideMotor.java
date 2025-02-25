@@ -24,6 +24,7 @@ public class hSlideMotor extends HwSlide {
     private final DelayManager delays;
     private boolean useSquID;
     private SquIDController controller;
+    private hSlideLockServo slideLock;
 
     public enum HslideState {
         OUT,
@@ -54,7 +55,7 @@ public class hSlideMotor extends HwSlide {
             retract(-1f, () -> currentState = HslideState.IN);
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN;}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; if (slideLock != null) {slideLock.close();}}));
         }
     }
 
@@ -64,7 +65,7 @@ public class hSlideMotor extends HwSlide {
             retract(-1f, () -> currentState = HslideState.IN);
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN;}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; if (slideLock != null) {slideLock.close();}}));
         }
     }
 
@@ -77,7 +78,7 @@ public class hSlideMotor extends HwSlide {
             });
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; action.run();}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; action.run(); if (slideLock != null) {slideLock.close();}}));
         }
     }
 
@@ -90,6 +91,14 @@ public class hSlideMotor extends HwSlide {
         }
 
         try {
+            if (currentState != HslideState.OUT) {
+                delay = 75;
+
+                if (slideLock != null) {
+                    slideLock.open();
+                }
+            }
+
             if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
                 delay = 150;
                 claw.open();
@@ -97,9 +106,13 @@ public class hSlideMotor extends HwSlide {
         } catch (Exception e) {}
 
         if (!useSquID) {
-            delays.add(new Delay(delay, () -> super.runToPosition(positionFinal)));
+            delays.add(new Delay(delay, () -> {super.runToPosition(positionFinal); if (slideLock != null) {
+                delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));
+            }}));
         } else {
-            delays.add(new Delay(delay, () -> controller.runToPosition(positionFinal, 2)));
+            delays.add(new Delay(delay, () -> {controller.runToPosition(positionFinal, 2); if (slideLock != null) {
+                delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));
+            }}));
         }
     }
 
