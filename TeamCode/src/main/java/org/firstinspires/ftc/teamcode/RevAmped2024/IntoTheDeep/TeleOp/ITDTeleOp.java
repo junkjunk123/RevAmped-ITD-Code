@@ -247,8 +247,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("intake",robot.intake.getPower());
-        telemetry.addData("color",robot.colorSensor.getColor());
+        telemetry.addData("armVoltage",robot.depoArm.getVoltage());
+        telemetry.addData("colorSensor",robot.colorSensor.getColor());
+        telemetry.addData("wrist",robot.depoWrist.getCurrentState().name());
         telemetry.update();
     }
 

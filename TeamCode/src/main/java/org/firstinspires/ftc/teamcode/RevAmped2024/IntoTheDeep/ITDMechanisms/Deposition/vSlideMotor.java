@@ -212,7 +212,8 @@ public class vSlideMotor {
     }
 
     public void startTransfer() {
-        controller.runToPosition(0, 10);
         transfer = true;
+        controller.runToPosition(-5, 5);
+        delays.add(new Delay(limitSwitch::isTouch, () -> {controller.runToPosition(0, 10); currentState = VSlideState.IN;}));
     }
 }

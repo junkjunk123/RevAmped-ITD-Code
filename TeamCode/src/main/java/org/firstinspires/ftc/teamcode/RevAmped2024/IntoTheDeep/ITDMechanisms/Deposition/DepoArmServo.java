@@ -60,6 +60,10 @@ public class DepoArmServo extends HwServo {
             belowMGNS = false;
         }
 
+        if (currentState != this.currentState) {
+            reached = false;
+        }
+
         this.currentState = currentState;
 
         if (set != -1f) {
@@ -89,6 +93,10 @@ public class DepoArmServo extends HwServo {
         }
         if (getPosition() != position && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
             belowMGNS = false;
+        }
+
+        if (currentState != this.currentState) {
+            reached = false;
         }
 
         this.currentState = currentState;
@@ -128,19 +136,19 @@ public class DepoArmServo extends HwServo {
         if (pastMGNS) {
             return true;
         } else {
-            pastMGNS = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_PAST_MGNS;
+            pastMGNS = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
         }
 
         return pastMGNS;
     }
 
-    public boolean atBasketDepoForClawOpen() {
+    public boolean atBasketDepoForWrist() {
         if (currentState != ArmState.LOW_BASKET && currentState != ArmState.HIGH_BASKET) {
             return false;
         } else if (reached) {
             return true;
         } else {
-            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO;
+            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
         }
 
         return reached;
@@ -181,5 +189,9 @@ public class DepoArmServo extends HwServo {
     public void update() {
         depoArmVoltage.update();
         super.update();
+    }
+
+    public double getVoltage() {
+        return depoArmVoltage.getVoltage();
     }
 }

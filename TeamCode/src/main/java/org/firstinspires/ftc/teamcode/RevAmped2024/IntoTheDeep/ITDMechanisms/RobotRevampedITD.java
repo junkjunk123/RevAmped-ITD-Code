@@ -30,6 +30,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -69,6 +70,7 @@ public class RobotRevampedITD {
 
     public HwMotor intake;
     public hSlideMotor hslides;
+    public hSlideLockServo hslideLock;
     public vSlideMotor vslides;
 
     public HwSwitch hSwitch;
@@ -119,7 +121,7 @@ public class RobotRevampedITD {
         HANG
     }
 
-    private CycleState cycleState;
+    private CycleState cycleState = CycleState.NEUTRAL;
     private boolean allianceSpecificIntakeOnly = false;
 
     private ITDRevAmpedOpMode opMode;
@@ -261,7 +263,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, false, delays);
+        vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, true, delays);
 
         hSlideMotor hslides = null;
         try {
