@@ -152,6 +152,10 @@ public class vSlideMotor {
     }
 
     public int getTargetPosition() {
+        if (controller != null) {
+            return controller.getTargetPosition();
+        }
+
         return leftMotor.getTargetPosition();
     }
 
@@ -173,7 +177,11 @@ public class vSlideMotor {
                 rightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
 
-            setPower(controller.run(getCurrentPosition(), true));
+            if (currentState != VSlideState.IN || transfer) {
+                setPower(controller.run(getCurrentPosition(), true));
+            } else {
+                setPower(0f);
+            }
         }
     }
 
@@ -218,5 +226,13 @@ public class vSlideMotor {
         controller.updateConstants(rungSquIDConstants);
         controller.runToPosition(-5, 5);
         delays.add(new Delay(limitSwitch::isTouch, () -> {controller.runToPosition(0, 10); currentState = VSlideState.IN;}));
+    }
+
+    public boolean reachedDeadzone() {
+        return controller.isDeadZoned();
+    }
+
+    public boolean deadZonedOnBasket() {
+        return getCurrentPosition() >= 800;
     }
 }

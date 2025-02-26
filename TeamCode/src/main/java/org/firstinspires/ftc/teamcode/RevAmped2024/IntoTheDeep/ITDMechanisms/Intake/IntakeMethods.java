@@ -2,7 +2,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -65,10 +67,13 @@ public class IntakeMethods {
             }
         }));
 
+        /*
         //TODO: try without
         delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(this::clawGrabSample)));
 
-        /*
+         */
+
+
         if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
             double delay = 0;
 
@@ -87,9 +92,6 @@ public class IntakeMethods {
             delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(this::clawGrabSample)));
         }
 
-         */
-
-        robot.depoClaw.open();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
     }
 
@@ -156,7 +158,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) {
+        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) {
             checkSampleColor();
         }
     }

@@ -224,12 +224,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             }
         }
 
-        if (gamepad_1.b.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
-                hang.hangStage2();
-            }
-        }
-
         if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO) {
             sampleDepoMethods.joystickToWristPosition();
         } else if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {

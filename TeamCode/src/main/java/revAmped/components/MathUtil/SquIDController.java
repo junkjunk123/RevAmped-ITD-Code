@@ -11,6 +11,7 @@ public class SquIDController {
     private BooleanSupplier homedTrue;
     private int zeroThreshold = 10;
     private double homedConstant;
+    private boolean deadZoned = false;
 
     public SquIDController(double kP, double kL, double kF, int zeroThreshold) {
         this.kP = kP;
@@ -66,9 +67,11 @@ public class SquIDController {
         }
 
         if (Math.abs(error) < deadzoneTolerance) {
+            deadZoned = true;
             return 0;
         }
 
+        deadZoned = false;
         double p = sqrt(error);
         double f = kF;
         double l = lowerLimit(error);
@@ -94,9 +97,11 @@ public class SquIDController {
         double p = sqrt(error);
 
         if (Math.abs(error) < deadzoneTolerance && usePForDeadzone) {
+            deadZoned = true;
             return p;
         }
 
+        deadZoned = false;
         double f = kF;
         double l = lowerLimit(error);
 
@@ -140,5 +145,13 @@ public class SquIDController {
     public void setHomed() {
         homed = true;
         targetPosition = 0;
+    }
+
+    public boolean isDeadZoned() {
+        return deadZoned;
+    }
+
+    public int getTargetPosition() {
+        return targetPosition;
     }
 }

@@ -18,7 +18,7 @@ public class HangMethods {
     public void hangStage1() {
         robot.vslides.runToPosition(ITDConstants.VSLIDES_HANG_POS);
         delays.add(new Delay(() -> Math.abs(robot.vslides.getCurrentPosition() - ITDConstants.VSLIDES_HANG_POS) < 10, () -> {
-            robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.UNLATCHED);
+            //robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.UNLATCHED);
             robot.slideHangServo.setCurrentState(SlideHangServo.SlideHangState.ACTIVE);
         }));
 
@@ -26,12 +26,12 @@ public class HangMethods {
     }
 
     public void hangStage2() {
-        robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.FULLY_CLOSED);
+        //robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.FULLY_CLOSED);
         robot.ptoServo.activate();
     }
 
     public void resetStage1() {
-        robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.CLOSED);
+        //robot.dtHangServo.setCurrentState(DriveTrainHangServo.DTHangState.CLOSED);
         robot.slideHangServo.setCurrentState(SlideHangServo.SlideHangState.INACTIVE);
         delays.add(new Delay(500, robot.vslides::retract));
     }
