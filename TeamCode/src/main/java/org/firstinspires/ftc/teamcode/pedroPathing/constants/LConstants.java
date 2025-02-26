@@ -5,8 +5,10 @@ import com.pedropathing.localization.constants.*;
 
 public class LConstants {
     static {
-        PinpointConstants.forwardY = -2.815; //forward pod
-        PinpointConstants.strafeX = 0.125; //strafe pod
+        PinpointConstants.forwardY = 0.75; //forward pod
+        PinpointConstants.strafeX = -6.6; //strafe pod
+        PinpointConstants.forwardEncoderDirection = GoBildaPinpointDriver.EncoderDirection.FORWARD;
+        PinpointConstants.strafeEncoderDirection = GoBildaPinpointDriver.EncoderDirection.REVERSED;
     }
 }
 

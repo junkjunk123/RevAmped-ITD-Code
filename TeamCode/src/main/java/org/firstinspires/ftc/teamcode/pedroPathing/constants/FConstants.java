@@ -22,11 +22,11 @@ public class FConstants {
 
         FollowerConstants.mass = 16.091;
 
-        FollowerConstants.xMovement = 71.484709762972073333333333333333;
-        FollowerConstants.yMovement = 56.260143095897930333333333333333;
+        FollowerConstants.xMovement = 78.261926752421046666666666666667;
+        FollowerConstants.yMovement = 61.494551922189565;
 
-        FollowerConstants.forwardZeroPowerAcceleration = -25.098215913077163833333333333333;
-        FollowerConstants.lateralZeroPowerAcceleration = -70.550335051256134285714285714286;
+        FollowerConstants.forwardZeroPowerAcceleration = -25.9346931313679598;
+        FollowerConstants.lateralZeroPowerAcceleration = -67.342491844080064;
 
         FollowerConstants.translationalPIDFCoefficients = new CustomPIDFCoefficients(
                 0.039,
