@@ -24,7 +24,7 @@
             <goBILDA5202SeriesMotor name="motor_rf" port="1"/>
             <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
             <goBILDA5202SeriesMotor name="motor_rb" port="3"/>
-            <Servo name="dtHang" port="0"/>
+            <Servo name="hlock" port="0"/>
             <Servo name="intakeTilt" port="1"/>
             <Servo name="intakeTrapdoor" port="2"/>
             <Servo name="intakeArm" port="3"/>

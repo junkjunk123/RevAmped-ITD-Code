@@ -85,7 +85,6 @@ public class RobotRevampedITD {
     public DepoTurretServo depoTurret;
 
     public PTOServo ptoServo;
-    public DriveTrainHangServo dtHangServo;
     public SlideHangServo slideHangServo;
 
     public PinpointGyro pinpoint;
@@ -265,9 +264,20 @@ public class RobotRevampedITD {
 
         vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, true, delays);
 
+        hSlideLockServo slideLock = null;
+        try {
+            slideLock = new hSlideLockServo(hardwareMap, "hlock");
+        } catch (Exception e) {
+            RobotLog.e("missing: hlock" + e.getMessage());
+            telemetry.addLine("missing: hlock");
+            numberMissing++;
+        }
+        this.hslideLock = slideLock;
+        servos.add(hslideLock);
+
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, slideLock);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -336,6 +346,7 @@ public class RobotRevampedITD {
         vslides.vslideInit();
 
         if (opModeType == OpModeType.TELEOP) {
+            hslideLock.close();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
@@ -502,17 +513,6 @@ public class RobotRevampedITD {
         }
         this.ptoServo = ptoServo;
         servos.add(ptoServo);
-
-        DriveTrainHangServo dtHangServo = null;
-        try {
-            dtHangServo = new DriveTrainHangServo(hardwareMap, "dtHang");
-        } catch (Exception e) {
-            RobotLog.e("missing: dtHangServo" + e.getMessage());
-            telemetry.addLine("missing: dtHangServo");
-            numberMissing++;
-        }
-        this.dtHangServo = dtHangServo;
-        servos.add(dtHangServo);
 
         SlideHangServo slideHangServo = null;
         try {

@@ -29,10 +29,25 @@ public class SquIDController {
         this.homedTrue = homedTrue;
     }
 
+    public SquIDController(CustomSquIDConstants constants, int zeroThreshold, double homedConstant, BooleanSupplier homedTrue) {
+        this.kP = constants.getkP();
+        this.kF = constants.getkF();
+        this.kL = constants.getkL();
+        this.zeroThreshold = zeroThreshold;
+        this.homedConstant = homedConstant;
+        this.homedTrue = homedTrue;
+    }
+
     public void updateConstants(double kP, double kL, double kF) {
         this.kP = kP;
         this.kF = kF;
         this.kL = kL;
+    }
+
+    public void updateConstants(CustomSquIDConstants constants) {
+        this.kP = constants.getkP();
+        this.kF = constants.getkF();
+        this.kL = constants.getkL();
     }
 
     public double run(double currentPosition) {

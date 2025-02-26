@@ -156,7 +156,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
+        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) {
             checkSampleColor();
         }
     }

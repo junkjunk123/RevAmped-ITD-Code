@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -12,6 +13,7 @@ import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.MathUtil.CustomSquIDConstants;
 import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
 
@@ -31,6 +33,8 @@ public class vSlideMotor {
     private boolean useSquID = false;
     private DelayManager delays;
     private boolean transfer = false;
+    private CustomSquIDConstants basketSquIDConstants = new CustomSquIDConstants(0.1, 0, 0.1);
+    private CustomSquIDConstants rungSquIDConstants = new CustomSquIDConstants(0.06, 0.15, 0);
 
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
@@ -79,7 +83,7 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
         this.useSquID = useSquID;
         this.delays = delays;
-        controller = new SquIDController(ITDConstants.vslideBasketP, ITDConstants.vslideBasketL, ITDConstants.vslideBasketF, 15, 0, () -> currentState == VSlideState.IN && !transfer);
+        controller = new SquIDController(basketSquIDConstants, 15, 0, () -> currentState == VSlideState.IN && !transfer);
     }
 
     public void runToPosition(int position) {
@@ -90,9 +94,9 @@ public class vSlideMotor {
             rightMotor.runToPosition(position);
         } else {
             if (position > 500) {
-                controller.updateConstants(ITDConstants.vslideBasketP, ITDConstants.vslideBasketL, ITDConstants.vslideBasketF);
+                controller.updateConstants(basketSquIDConstants);
             } else if (position > 30){
-                controller.updateConstants(ITDConstants.vslideRungP, ITDConstants.vslideRungL, ITDConstants.vslideRungF);
+                controller.updateConstants(rungSquIDConstants);
             }
 
             controller.runToPosition(position, 20);
@@ -211,6 +215,7 @@ public class vSlideMotor {
 
     public void startTransfer() {
         transfer = true;
+        controller.updateConstants(rungSquIDConstants);
         controller.runToPosition(-5, 5);
         delays.add(new Delay(limitSwitch::isTouch, () -> {controller.runToPosition(0, 10); currentState = VSlideState.IN;}));
     }

@@ -148,7 +148,8 @@ public class DepoArmServo extends HwServo {
         } else if (reached) {
             return true;
         } else {
-            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
+            double voltage = depoArmVoltage.getVoltage();
+            reached = voltage <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST && voltage > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST_MIN;
         }
 
         return reached;

@@ -33,12 +33,12 @@ public class hSlideMotor extends HwSlide {
     }
     private HslideState currentState = HslideState.IN;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays) {
-        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, claw, delays, false);
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, hSlideLockServo hSlideLockServo) {
+        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, claw, delays, false,hSlideLockServo);
     }
 
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID) {
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID, hSlideLockServo slideLock) {
         super(hardwareMap, id, direction, limitSwitch);
         this.claw = claw;
         this.delays = delays;
@@ -47,6 +47,7 @@ public class hSlideMotor extends HwSlide {
         this.useSquID = useSquID;
         controller = new SquIDController(0.06f, 0.2f, 0, 8, 0, () -> currentState == HslideState.IN);
         setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        this.slideLock = slideLock;
     }
 
     public void retract() {
@@ -55,7 +56,7 @@ public class hSlideMotor extends HwSlide {
             retract(-1f, () -> currentState = HslideState.IN);
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; if (slideLock != null) {slideLock.close();}}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; slideLock.close();}));
         }
     }
 
@@ -65,7 +66,7 @@ public class hSlideMotor extends HwSlide {
             retract(-1f, () -> currentState = HslideState.IN);
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; if (slideLock != null) {slideLock.close();}}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; slideLock.close();}));
         }
     }
 
@@ -78,7 +79,7 @@ public class hSlideMotor extends HwSlide {
             });
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; action.run(); if (slideLock != null) {slideLock.close();}}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = HslideState.IN; action.run(); slideLock.close();}));
         }
     }
 
@@ -106,13 +107,9 @@ public class hSlideMotor extends HwSlide {
         } catch (Exception e) {}
 
         if (!useSquID) {
-            delays.add(new Delay(delay, () -> {super.runToPosition(positionFinal); if (slideLock != null) {
-                delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));
-            }}));
+            delays.add(new Delay(delay, () -> {super.runToPosition(positionFinal); delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));}));
         } else {
-            delays.add(new Delay(delay, () -> {controller.runToPosition(positionFinal, 2); if (slideLock != null) {
-                delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));
-            }}));
+            delays.add(new Delay(delay, () -> {controller.runToPosition(positionFinal, 2); delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));}));
         }
     }
 
