@@ -26,6 +26,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -60,7 +62,7 @@ public class BlueSpecimenAuto extends OpMode {
     public void init() {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
-        follower = new Follower(hardwareMap);
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
 
         robot.vslides.resetPosition();

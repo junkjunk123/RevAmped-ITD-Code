@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.pedroPathing.tuners_tests.pid;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.follower.FollowerConstants;
+import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -49,8 +51,7 @@ public class StraightBackAndForth extends OpMode {
      */
     @Override
     public void init() {
-        Constants.setConstants(FConstants.class, LConstants.class);
-        follower = new Follower(hardwareMap);
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
 
         forwards = new Path(new BezierLine(new Point(0,0, Point.CARTESIAN), new Point(DISTANCE,0, Point.CARTESIAN)));
         forwards.setConstantHeadingInterpolation(0);
@@ -72,6 +73,7 @@ public class StraightBackAndForth extends OpMode {
      */
     @Override
     public void loop() {
+        telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
         follower.update();
         if (!follower.isBusy()) {
             if (forward) {
@@ -81,6 +83,18 @@ public class StraightBackAndForth extends OpMode {
                 forward = true;
                 follower.followPath(forwards);
             }
+        }
+
+        if (follower.getTranslationalError().getMagnitude() < 1) {
+            Follower.useTranslational = false;
+        } else {
+            Follower.useTranslational = true;
+        }
+
+        if (MathFunctions.getTurnDirection(follower.getPose().getHeading(), 0) * MathFunctions.getSmallestAngleDifference(follower.getPose().getHeading(), 0) < FollowerConstants.headingPIDFSwitch/3) {
+            Follower.useHeading = false;
+        } else {
+            Follower.useHeading = true;
         }
 
         telemetryA.addData("going forward", forward);

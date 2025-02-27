@@ -17,6 +17,8 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -36,7 +38,7 @@ public class SubmersibleIntakeTest extends OpMode {
     public void init() {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Red, delays);
-        follower = new Follower(hardwareMap);
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         follower.setStartingPose(new Pose(0, 0, 0));
         initialMove = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(0,0,1), new Point(29, 0, 1)))

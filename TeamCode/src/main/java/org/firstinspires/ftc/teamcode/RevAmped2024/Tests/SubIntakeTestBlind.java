@@ -15,6 +15,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -31,7 +33,7 @@ public class SubIntakeTestBlind extends OpMode {
     public void init() {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST, RobotRevampedITD.AllianceColor.Blue, new Pose(), delays);
-        cameraIntake = new SubmersibleIntake(delays, new Follower(hardwareMap), robot);
+        cameraIntake = new SubmersibleIntake(delays, new Follower(hardwareMap, FConstants.class, LConstants.class), robot);
         robot.init();
     }
 

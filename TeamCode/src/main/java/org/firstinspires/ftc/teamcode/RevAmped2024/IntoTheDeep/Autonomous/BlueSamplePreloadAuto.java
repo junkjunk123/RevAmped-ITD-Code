@@ -24,6 +24,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -73,7 +75,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     public void init() {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_PRELOAD_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
-        follower = new Follower(hardwareMap);
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         cameraIntake = new SubmersibleIntake(delays,follower, robot);
 

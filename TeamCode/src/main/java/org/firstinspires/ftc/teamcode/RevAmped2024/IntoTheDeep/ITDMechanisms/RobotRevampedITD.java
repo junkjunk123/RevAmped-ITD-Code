@@ -212,8 +212,6 @@ public class RobotRevampedITD {
         this.pinpoint = pinpoint;
 
         if (isAuto()) {
-            Constants.setConstants(fConstants, lConstants);
-
             ITDWebcam limelight = null;
             try {
                 limelight = new ITDWebcam(op.hardwareMap, "webcam");
