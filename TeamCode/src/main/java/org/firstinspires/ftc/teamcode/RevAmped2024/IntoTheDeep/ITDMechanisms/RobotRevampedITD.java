@@ -348,13 +348,13 @@ public class RobotRevampedITD {
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            intakeTrapdoor.open();
+            intakeTrapdoor.close();
             depoClaw.open();
             depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
+            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         }
 
         if (limelight != null) {
@@ -523,7 +523,7 @@ public class RobotRevampedITD {
         this.slideHangServo = slideHangServo;
         servos.add(slideHangServo);
 
-        if (!(opModeType == OpModeType.TELEOP)) {
+        if (opModeType != OpModeType.TELEOP) {
             intakeFourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
             intakeFourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTrapdoor.close();

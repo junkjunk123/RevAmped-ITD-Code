@@ -124,7 +124,7 @@ public class VHSlides extends HwServo {
     }
 
     public void specDepoDownFinal() {
-        setCurrentState(MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
+        setCurrentState(MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_FINAL_RUNG_DEPO);
     }
 
     public boolean atBasketDepo() {

@@ -35,6 +35,7 @@ public class vSlideMotor {
     private boolean transfer = false;
     private CustomSquIDConstants basketSquIDConstants = new CustomSquIDConstants(0.1, 0, 0.1);
     private CustomSquIDConstants rungSquIDConstants = new CustomSquIDConstants(0.06, 0.15, 0);
+    private int targetPosition = 0;
 
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
@@ -107,6 +108,7 @@ public class vSlideMotor {
         }
 
         transfer = false;
+        targetPosition = position;
     }
 
     public void finetune(int change) {
@@ -119,14 +121,15 @@ public class vSlideMotor {
 
         if (!useSquID) {
             startPos = getCurrentPosition();
-            rightMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN);
-            leftMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos);
+            rightMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, () -> currentState = VSlideState.IN, false);
+            leftMotor.retract(() -> -0.5f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, false);
         } else {
             controller.runToPosition(-20, 20);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = VSlideState.IN;}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); currentState = VSlideState.IN; resetPosition();}));
         }
 
         transfer = false;
+        targetPosition = 0;
     }
 
     public void retract(Runnable action) {
@@ -136,14 +139,15 @@ public class vSlideMotor {
             rightMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {
                 action.run();
                 currentState = VSlideState.IN;
-            });
-            leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));
+            }, false);
+            leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), false);
         } else {
             controller.runToPosition(-5, 5);
-            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); action.run(); currentState = VSlideState.IN;}));
+            delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); action.run(); currentState = VSlideState.IN; resetPosition();}));
         }
 
         transfer = false;
+        targetPosition = 0;
     }
 
 
@@ -152,11 +156,7 @@ public class vSlideMotor {
     }
 
     public int getTargetPosition() {
-        if (controller != null) {
-            return controller.getTargetPosition();
-        }
-
-        return leftMotor.getTargetPosition();
+        return targetPosition;
     }
 
     public void stop() {

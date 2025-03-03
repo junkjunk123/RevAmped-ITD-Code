@@ -49,7 +49,7 @@ public class OnePersonTeleOp extends OpMode {
     public void start() {
         robot.init();
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, scheduler.delays);
+        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor,scheduler.delays);
         depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);

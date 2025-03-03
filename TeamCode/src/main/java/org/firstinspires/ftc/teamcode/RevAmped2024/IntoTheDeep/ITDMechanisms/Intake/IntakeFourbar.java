@@ -8,6 +8,7 @@ import revAmped.components.CommandScheduler.DelayManager;
 public class IntakeFourbar {
     private final IntakeFourbarArmServo fourbarArm;
     private final IntakeFourbarTiltServo fourbarTilt;
+    private final TrapdoorServo trapdoor;
     private final DelayManager delays;
 
     public enum FourbarState {
@@ -18,14 +19,15 @@ public class IntakeFourbar {
     }
     private FourbarState currentState = FourbarState.TRANSFER;
 
-    public IntakeFourbar(IntakeFourbarArmServo fourbarArm, IntakeFourbarTiltServo fourbarTilt, DelayManager delays) {
+    public IntakeFourbar(IntakeFourbarArmServo fourbarArm, IntakeFourbarTiltServo fourbarTilt, TrapdoorServo trapdoor, DelayManager delays) {
         this.fourbarArm = fourbarArm;
         this.fourbarTilt = fourbarTilt;
+        this.trapdoor = trapdoor;
         this.delays = delays;
     }
 
     public IntakeFourbar(RobotRevampedITD robot, DelayManager delays) {
-        this(robot.intakeArm, robot.intakeTilt, delays);
+        this(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, delays);
     }
 
     private IntakeFourbarArmServo.IntakeArmState fourbarStateToArmState(FourbarState fourbarState) {
@@ -68,21 +70,45 @@ public class IntakeFourbar {
         currentState = FourbarState.INTAKE;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
+        trapdoor.close();
+    }
+
+    public void intakeAuto() {
+        currentState = FourbarState.INTAKE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
+        trapdoor.open();
     }
 
     public void transfer() {
         currentState = FourbarState.TRANSFER;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         delays.add(new Delay(200, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
+        trapdoor.close();
     }
 
     public void edgeSamples() {
         currentState = FourbarState.EDGE_SAMPLES;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+        trapdoor.close();
+    }
+
+    public void edgeSamplesAuto() {
+        currentState = FourbarState.EDGE_SAMPLES;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+        trapdoor.open();
     }
 
     public void middlePosition() {
+        currentState = FourbarState.MIDDLE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
+        trapdoor.close();
+    }
+
+    public void middlePositionAuto() {
         currentState = FourbarState.MIDDLE;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);

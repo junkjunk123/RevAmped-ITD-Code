@@ -4,8 +4,16 @@ import android.graphics.Color;
 
 import androidx.annotation.NonNull;
 
+import com.qualcomm.robotcore.hardware.NormalizedRGBA;
+
 public class RGBValue {
     private double R=0,G=0,B=0;
+
+    public RGBValue(NormalizedRGBA rgba) {
+        this.R = rgba.red * 255.0;
+        this.G = rgba.green * 255.0;
+        this.B = rgba.blue * 255.0;
+    }
 
     public RGBValue (int R, int G, int B) {
         this.R=R;

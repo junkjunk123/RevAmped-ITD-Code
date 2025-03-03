@@ -55,6 +55,7 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
         VHServos.setCurrentState(VHSlides.MGNState.BASKET_DEPO);
+        delays.add(new Delay(armServo::atBasketDepoForWrist, () -> gyro.start(GyroHandler.GyroState.BASKET)));
     }
 
     public void specimenDepositUpClip() {
@@ -98,6 +99,23 @@ public class DepositionArm {
         clawServo.close();
     }
 
+    public void specimenIntake(boolean forceClawOpen, BooleanSupplier startTurret) {
+        gyro.stop();
+        delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
+            tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+            wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
+            VHServos.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+            delays.add(new Delay(startTurret, () -> {
+                tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
+                clawServo.specimenIntake();
+                gyro.start(GyroHandler.GyroState.SPECIMEN_INTAKE);
+            }));
+        }));
+        clawServo.close();
+    }
+
     public void giveToHumanPlayer() {
         gyro.stop();
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
@@ -113,10 +131,11 @@ public class DepositionArm {
 
     public void resetDepoArm() {
         gyro.stop();
+        VHServos.setCurrentState(VHSlides.MGNState.TRANSFER);
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET, new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
             armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-            VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL, VHServos.MGNStateToPosition(VHSlides.MGNState.TRANSFER) - 7/255f);
+            VHServos.setCurrentState(VHSlides.MGNState.NEUTRAL);
         }));
         clawServo.close();
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
@@ -126,10 +145,9 @@ public class DepositionArm {
     public void transfer() {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-        armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER, armServo.armStateToPosition(DepoArmServo.ArmState.TRANSFER) - 5/255f);
-        tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER, tiltServo.tiltStateToPosition(DepoTiltServo.TiltState.TRANSFER) - 15/255f);
-        delays.add(new Delay(250, () -> {tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER); armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);}));
-        VHServos.setCurrentState(VHSlides.MGNState.TRANSFER, VHServos.MGNStateToPosition(VHSlides.MGNState.TRANSFER) - 20/255f);
+        armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
+        VHServos.setCurrentState(VHSlides.MGNState.TRANSFER);
         clawServo.open();
         gyro.stop();
     }

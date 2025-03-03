@@ -48,7 +48,7 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> depositionArm.basketDeposition(robot.vslides::deadZonedOnBasket)));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
     }
 
     public void lowBasketDepo() {
@@ -57,7 +57,7 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> depositionArm.basketDeposition(robot.vslides::deadZonedOnBasket)));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
     }
 
     public void closeClaw() {
@@ -91,8 +91,8 @@ public class SampleDepositionMethods {
     }
 
     public void joystickToWristPosition() {
-        float x = gamepad1.left_stick_x;
-        float y = gamepad1.left_stick_y;
+        float x = gamepad2.left_stick_x;
+        float y = gamepad2.left_stick_y;
 
         if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
                 && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {

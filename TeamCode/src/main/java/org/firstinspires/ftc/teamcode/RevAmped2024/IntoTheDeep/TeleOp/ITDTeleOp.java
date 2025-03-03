@@ -49,7 +49,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
-        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, scheduler.delays);
+        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
@@ -100,7 +100,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Intake Goes Down
-        if (gamepad_2.b.isPress() && robot.intakeArm.getCurrentState() != IntakeFourbarArmServo.IntakeArmState.INTAKE && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
+        if (gamepad_2.b.isPress() && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             intake.intakeDown();
         }
 
@@ -134,7 +134,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Vslide Finetune
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            robot.vslides.finetune(3*gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)/10);
+            robot.vslides.runToPosition(3*gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)/10+robot.vslides.getTargetPosition());
         }
 
         //Toggle Claw
@@ -168,7 +168,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_2.y.isPress()) {
             sampleDepoMethods.stopGyro();
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
-                robot.intake.setPower(-0.3f);
                 intake.transfer();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
                 sampleDepoMethods.collapseFromBasketDeposit();
@@ -224,10 +223,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             }
         }
 
-        if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO) {
-            sampleDepoMethods.joystickToWristPosition();
-        } else if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 20), intakeFourbar.getCurrentState());
+        if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
+            intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 50), intakeFourbar.getCurrentState());
         }
     }
 
@@ -241,9 +238,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("armVoltage",robot.depoArm.getVoltage());
+        telemetry.addData("vslidetarget",robot.vslides.getTargetPosition());
         telemetry.addData("colorSensor",robot.colorSensor.getColor());
-        telemetry.addData("wrist",robot.depoWrist.getCurrentState().name());
+        telemetry.addData("claw",robot.depoClaw.getCurrentState().name());
+        telemetry.addData("hslides",robot.hslides.getCurrentState().name());
         telemetry.update();
     }
 

@@ -117,10 +117,35 @@ public class HwSlide extends HwMotor {
         }
     }
 
+    public void retract(Supplier<Float> power, Runnable action, boolean resetPosition) {
+        if (retraction != null) {
+            retraction.setRetract(power, () -> {
+                action.run();
+
+                if (resetPosition) {
+                    resetPosition();
+                }
+
+                setPower(0f);
+            });
+        }
+    }
+
     public void retract(Supplier<Float> power) {
         if (retraction != null) {
             retraction.setRetract(power, () -> {
                 resetPosition();
+                setPower(0f);
+            });
+        }
+    }
+
+    public void retract(Supplier<Float> power, boolean resetPosition) {
+        if (retraction != null) {
+            retraction.setRetract(power, () -> {
+                if (resetPosition) {
+                    resetPosition();
+                }
                 setPower(0f);
             });
         }
