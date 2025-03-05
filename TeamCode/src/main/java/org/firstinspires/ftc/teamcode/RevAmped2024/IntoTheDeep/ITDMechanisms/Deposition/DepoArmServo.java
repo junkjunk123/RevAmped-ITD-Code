@@ -185,7 +185,7 @@ public class DepoArmServo extends HwServo {
         } else if (reached) {
             return true;
         } else {
-            reached = depoArmVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
+            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
         }
 
         return reached;

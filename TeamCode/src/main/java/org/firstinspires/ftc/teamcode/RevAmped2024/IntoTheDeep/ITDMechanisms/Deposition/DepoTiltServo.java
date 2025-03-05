@@ -79,6 +79,14 @@ public class DepoTiltServo extends HwServo {
         setCurrentState(TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
     }
 
+    public void sampleDepoAutoDownFinal() {
+        setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL);
+    }
+    public void sampleDepoAutoDownInitial() {
+        setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
+    }
+
+
     public static String tiltStateToString(TiltState state) {
         return state.name();
     }
