@@ -1,9 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
+import com.pedropathing.pathgen.MathFunctions;
+import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -32,10 +35,10 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
     private boolean depo = true;
-    private Pose startPose = new Pose();
-    private Pose firstSampleIntake = new Pose();
-    private Pose secondSampleIntake = new Pose();
-    private Pose thirdSampleIntake = new Pose();
+    private Pose startPose = new Pose(7.5, 114, 0);
+    private Pose firstSampleIntake = pose(20,131.25, Math.toRadians(-23.5));
+    private Pose secondSampleIntake = pose(20, 134.5, Math.toRadians(-7));
+    private Pose thirdSampleIntake = pose(20, 136.5, Math.toRadians(11));
     private PathChain scorePreload, scoreFirstSample, scoreSecondSample, intakeFromSub1;
 
     @Override
@@ -58,18 +61,28 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStart() {
         overallTimer.reset();
-        follower.followPath(scorePreload);
+        follower.followPath(scorePreload, true);
     }
 
     @Override
     public void RevAmpedLoop() {
         autonomousPathUpdate();
+
+        telemetry.addData("translation",follower.getTranslationalError().getMagnitude());
+        telemetry.addData("getPose",follower.getPose());
+    }
+
+    @Override
+    public void RevAmpedInitLoop() {
+        telemetry.addData("pose",follower.getPose());
+        telemetry.update();
     }
 
     @Override
     public void update() {
         robot.update();
         follower.update();
+        telemetry.update();
     }
 
     @Override
@@ -99,23 +112,28 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     public void buildPaths() {
         scorePreload = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, firstSampleIntake))
-                .setConstantHeadingInterpolation(firstSampleIntake.getHeading())
-                .addParametricCallback(0.5, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
+                .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
+                .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.6)
+                .addParametricCallback(0.65, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreFirstSample = follower.pathBuilder()
-                .addPath(new BezierLine(firstSampleIntake, secondSampleIntake))
-                .setConstantHeadingInterpolation(secondSampleIntake.getHeading())
-                .addParametricCallback(0.5, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
+                .addPath(new Path(new BezierLine(firstSampleIntake, secondSampleIntake)))
+                .setLinearHeadingInterpolation(firstSampleIntake.getHeading(), secondSampleIntake.getHeading(), 0.6)
+                .addParametricCallback(0.65, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreSecondSample = follower.pathBuilder()
-                .addPath(new BezierLine(secondSampleIntake, thirdSampleIntake))
-                .setConstantHeadingInterpolation(thirdSampleIntake.getHeading())
-                .addParametricCallback(0.5, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
+                .addPath(new Path (new BezierLine(secondSampleIntake, thirdSampleIntake)))
+                .setLinearHeadingInterpolation(secondSampleIntake.getHeading(), thirdSampleIntake.getHeading(), 0.6)
+                .addParametricCallback(0.65, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX))
                 .setPathEndTimeoutConstraint(100)
                 .build();
+    }
+
+    public Pose pose(double x, double y, double heading) {
+        Pose temp = new Pose(x, y, heading);
+        return MathFunctions.subtractPoses(temp, startPose);
     }
 
     public void initialPreloadCycle(float turretPos, PathChain nextMovement, boolean intake) {
@@ -128,8 +146,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
 
         if (pathJustComplete()) {
-            scheduler.delays.add(new Delay(() -> firstTime1, () -> {
+            scheduler.delays.add(new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
+                    dropInBasket();
                     scheduler.add(new Delay(150, () -> {
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();
@@ -158,8 +177,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
 
         if (pathJustComplete()) {
-            scheduler.delays.add(new Delay(() -> firstTime1, () -> {
+            scheduler.delays.add(new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
+                    dropInBasket();
                     scheduler.add(new Delay(150, () -> {
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();
@@ -188,8 +208,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
 
         if (pathJustComplete()) {
-            scheduler.delays.add(new Delay(() -> firstTime1, () -> {
+            scheduler.delays.add(new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
+                    dropInBasket();
                     scheduler.add(new Delay(150, () -> {
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();

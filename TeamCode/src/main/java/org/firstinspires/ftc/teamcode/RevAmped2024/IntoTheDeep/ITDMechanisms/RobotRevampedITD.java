@@ -254,20 +254,9 @@ public class RobotRevampedITD {
 
         vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, true, delays);
 
-        hSlideLockServo slideLock = null;
-        try {
-            slideLock = new hSlideLockServo(hardwareMap, "hlock");
-        } catch (Exception e) {
-            RobotLog.e("missing: hlock" + e.getMessage());
-            telemetry.addLine("missing: hlock");
-            numberMissing++;
-        }
-        this.hslideLock = slideLock;
-        servos.add(hslideLock);
-
         hSlideMotor hslides = null;
         try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, slideLock);
+            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, hslideLock);
         } catch (Exception e) {
             RobotLog.e("missing: hslides" + e.getMessage());
             telemetry.addLine("missing: hslides");
@@ -358,6 +347,17 @@ public class RobotRevampedITD {
     public int initializeServos(OpMode op, int numberMissing, DelayManager delays) {
         HardwareMap hardwareMap = op.hardwareMap;
         this.telemetry = op.telemetry;
+
+        hSlideLockServo slideLock = null;
+        try {
+            slideLock = new hSlideLockServo(hardwareMap, "hlock");
+        } catch (Exception e) {
+            RobotLog.e("missing: hlock" + e.getMessage());
+            telemetry.addLine("missing: hlock");
+            numberMissing++;
+        }
+        this.hslideLock = slideLock;
+        servos.add(hslideLock);
 
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
@@ -517,10 +517,15 @@ public class RobotRevampedITD {
         servos.add(slideHangServo);
 
         if (opModeType != OpModeType.TELEOP) {
-            intakeFourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            intakeFourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            intakeTrapdoor.close();
+            hslideLock.close();
+            ptoServo.stop();
+            intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+            intakeTrapdoor.open();
             depoClaw.close();
+            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
 
             if (!isTest()) {
                 depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL, ITDConstants.DEPO_ARM_AUTO_START);
@@ -529,9 +534,6 @@ public class RobotRevampedITD {
                 depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                 depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             }
-
-            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
         }
 
          return numberMissing;

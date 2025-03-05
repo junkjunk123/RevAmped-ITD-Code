@@ -15,7 +15,7 @@ public class IntakeMethods {
     private final DelayManager delays;
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
-    private DepositionArm depositionArm;
+    private final DepositionArm depositionArm;
     private final IntakeFourbar intakeFourbar;
 
     public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2, IntakeFourbar intakeFourbar) {
@@ -30,6 +30,7 @@ public class IntakeMethods {
     public IntakeMethods(RobotRevampedITD robot, DelayManager delays) {
         this.robot = robot;
         this.delays = delays;
+        depositionArm = new DepositionArm(robot, delays);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, delays);
     }
 
@@ -143,7 +144,6 @@ public class IntakeMethods {
         if (robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             checkSampleColor();
         }
-
     }
 
     public void intakeDown() {
