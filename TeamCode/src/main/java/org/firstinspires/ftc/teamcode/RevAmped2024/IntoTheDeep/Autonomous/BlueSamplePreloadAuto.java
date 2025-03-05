@@ -74,7 +74,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     @Override
     public void init() {
         delays = new DelayManager();
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_PRELOAD_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         cameraIntake = new SubmersibleIntake(delays,follower, robot);

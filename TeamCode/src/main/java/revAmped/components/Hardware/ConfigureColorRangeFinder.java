@@ -10,7 +10,7 @@ import revAmped.util.ColorRangeFinder;
 @Config
 @TeleOp
 public class ConfigureColorRangeFinder extends LinearOpMode {
-    public static int brightness = 13;
+    public static int brightness = 18;
     public static boolean analog = false;
 
     @Override

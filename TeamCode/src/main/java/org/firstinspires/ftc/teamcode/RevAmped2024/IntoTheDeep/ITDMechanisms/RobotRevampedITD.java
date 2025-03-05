@@ -1,15 +1,10 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
-import static com.pedropathing.util.Constants.fConstants;
-import static com.pedropathing.util.Constants.lConstants;
-
 import com.pedropathing.localization.Pose;
-import com.pedropathing.util.Constants;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -21,7 +16,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.DriveTrainHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
@@ -47,14 +41,12 @@ import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Hardware.HwAnalogEncoder;
-import revAmped.components.Hardware.HwVoltageSensor;
 
 public class RobotRevampedITD {
     public enum OpModeType {
         TELEOP,
-        SAMPLE_PRELOAD_AUTO,
+        SAMPLE_AUTO,
         SPECIMEN_AUTO,
-        SPECIMEN_PRELOAD_SAMPLE_AUTO,
         TELEOP_TEST,
         AUTO_TEST
     }
@@ -332,7 +324,7 @@ public class RobotRevampedITD {
     }
 
     public boolean isAuto() {
-        return opModeType == OpModeType.SAMPLE_PRELOAD_AUTO || opModeType == OpModeType.SPECIMEN_AUTO || opModeType == OpModeType.SPECIMEN_PRELOAD_SAMPLE_AUTO || opModeType == OpModeType.AUTO_TEST;
+        return opModeType == OpModeType.SAMPLE_AUTO || opModeType == OpModeType.SPECIMEN_AUTO || opModeType == OpModeType.AUTO_TEST;
     }
 
     public boolean isTest() {
@@ -342,6 +334,7 @@ public class RobotRevampedITD {
     public void init() {
         hslides.hslideInit();
         vslides.vslideInit();
+        intake.stop();
 
         if (opModeType == OpModeType.TELEOP) {
             hslideLock.close();

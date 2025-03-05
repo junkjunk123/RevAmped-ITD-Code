@@ -1,12 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -79,7 +74,7 @@ public class IntakeMethods {
                 delay = 750;
             }
 
-            delays.add(new Delay(delay, this::clawGrabSample));
+            delays.add(new Delay(delay, () -> {clawGrabSample(); robot.intakeTrapdoor.open();}));
         } else {
             delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {delays.add(new Delay(400, this::clawGrabSample)); robot.intakeTrapdoor.open();})));
         }
@@ -116,7 +111,7 @@ public class IntakeMethods {
         ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
 
         if (!robot.isAllianceSpecificIntakeOnly()) {
-            if (robot.correctColor(sampleColor) || (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None)) {
+            if (robot.correctColor(sampleColor) && sampleColor != ITDColorSensor.DetectionColor.None) {
                 //delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
 
                 if (gamepad_1 != null && gamepad_2 != null) {
@@ -126,10 +121,10 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, this::transfer));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
             }
         } else {
-            if ((sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) || (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None)) {
+            if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) {
                 //delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
 
                 if (gamepad_1 != null && gamepad_2 != null) {
@@ -139,15 +134,16 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, this::transfer));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.intake);
             }
         }
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) {
+        if (robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             checkSampleColor();
         }
+
     }
 
     public void intakeDown() {

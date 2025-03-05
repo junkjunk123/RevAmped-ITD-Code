@@ -16,6 +16,7 @@ public class DepoArmServo extends HwServo {
         TRANSFER,
         SPECIMEN_INTAKE,
         GIVE_TO_HUMAN_PLAYER,
+        HIGH_BASKET_AUTO
     }
 
     private ArmState currentState = ArmState.NEUTRAL;
@@ -82,6 +83,8 @@ public class DepoArmServo extends HwServo {
             return ITDConstants.DEPO_ARM_NEUTRAL;
         } else if (currentState == ArmState.HIGH_RUNG){
             return ITDConstants.DEPO_ARM_HIGH_RUNG;
+        } else if (currentState == ArmState.HIGH_BASKET_AUTO) {
+            return ITDConstants.DEPO_ARM_BASKET_AUTO;
         } else {
             return -1f;
         }
@@ -166,6 +169,18 @@ public class DepoArmServo extends HwServo {
 
     public boolean atSpecIntakeForTurret() {
         if (currentState != ArmState.SPECIMEN_INTAKE) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = depoArmVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
+        }
+
+        return reached;
+    }
+
+    public boolean atBasketDepoForTurret() {
+        if (currentState != ArmState.HIGH_BASKET_AUTO) {
             return false;
         } else if (reached) {
             return true;
