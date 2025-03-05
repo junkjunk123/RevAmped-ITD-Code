@@ -575,6 +575,11 @@ public class RobotRevampedITD {
             limelight.pause();
         }
 
+        vslides.stop();
+        hslides.stop();
+        drive.setPowers(0,0,0,0);
+        intake.stop();
+
         RobotLog.vv("Close", "Stopped");
     }
 

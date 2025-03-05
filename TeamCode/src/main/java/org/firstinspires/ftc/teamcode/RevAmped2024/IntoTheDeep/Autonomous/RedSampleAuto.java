@@ -72,6 +72,15 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         follower.update();
     }
 
+    @Override
+    public void RevAmpedStop() {
+        try {
+            AllianceColorInstance.setStartPose(follower.getPose());
+            scheduler.clear();
+            robot.close();
+        } catch (Exception e) {}
+    }
+
     public void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
