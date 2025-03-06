@@ -4,6 +4,7 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.follower.FollowerConstants;
+import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -64,6 +65,7 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.addLine("This will run the robot in a straight line going " + DISTANCE
                             + " inches forward. The robot will go forward and backward continuously"
                             + " along the path. Make sure you have enough room.");
+        follower.poseUpdater.getLocalizer().setStartPose(new Pose(7.5, 114, 0));
         telemetryA.update();
     }
 
@@ -74,7 +76,8 @@ public class StraightBackAndForth extends OpMode {
     @Override
     public void loop() {
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
-        follower.update();
+        telemetry.addData("pose",follower.getPose());
+        //follower.update();
         if (!follower.isBusy()) {
             if (forward) {
                 forward = false;

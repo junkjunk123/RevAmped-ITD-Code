@@ -74,6 +74,24 @@ public class hSlideMotor extends HwSlide {
         }
     }
 
+    public void retract(Runnable action, boolean closeLock) {
+        currentState = HslideState.RETRACTION;
+
+        super.retract(-1, () -> {
+            currentState = HslideState.IN;
+
+            if (closeLock) {
+                slideLock.close();
+            }
+
+            action.run();
+        });
+
+        if (useSquID) {
+            controller.runToPosition(-5, 5);
+        }
+    }
+
     public void runToPosition(int position) {
         final int positionFinal = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
         double delay = 0;
@@ -88,7 +106,7 @@ public class hSlideMotor extends HwSlide {
                 slideLock.open();
             }
 
-            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
+            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL) && claw.hasSample()) {
                 delay = 150;
                 claw.open();
             }
@@ -99,6 +117,12 @@ public class hSlideMotor extends HwSlide {
         } else {
             delays.add(new Delay(delay, () -> {controller.runToPosition(positionFinal, 2); delays.add(new Delay(150, () -> slideLock.setCurrentState(hSlideLockServo.LockState.DOWN_SLIDES_OUT)));}));
         }
+    }
+
+    public void runToPositionAuto(int pos) {
+        currentState = HslideState.OUT;
+        slideLock.open();
+        delays.add(new Delay(200, () -> controller.runToPosition(pos, 2)));
     }
 
     public void hslideInit() {

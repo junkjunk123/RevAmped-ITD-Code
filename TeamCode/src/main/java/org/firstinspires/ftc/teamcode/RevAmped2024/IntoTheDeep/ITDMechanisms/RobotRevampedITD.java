@@ -517,7 +517,7 @@ public class RobotRevampedITD {
         servos.add(slideHangServo);
 
         if (opModeType != OpModeType.TELEOP) {
-            hslideLock.close();
+            hslideLock.open();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);

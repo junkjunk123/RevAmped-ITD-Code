@@ -90,20 +90,26 @@ public class RedSamplePreloadAuto extends OpMode {
 
     @Override
     public void init_loop() {
-        follower.followPath(presetScore, true);
-        firstTime = true;
+
     }
 
     public void start() {
+        follower.followPath(presetScore, true);
         overallTimer.reset();
     }
 
     @Override
     public void loop() {
-        robot.update();
+        //robot.update();
         follower.update();
         delays.update();
-        autonomousPathUpdate();
+        //autonomousPathUpdate();
+         telemetry.addData("translation",follower.getTranslationalError().getMagnitude());
+                telemetry.addData("headingError",follower.getHeadingVector().getMagnitude());
+                telemetry.addData("vel",follower.getVelocity().getMagnitude());
+                telemetry.addData("t",follower.getCurrentTValue());
+                telemetry.addData("getPose",follower.getPose());
+                telemetry.addData("busy",follower.isBusy());
     }
 
     @Override
