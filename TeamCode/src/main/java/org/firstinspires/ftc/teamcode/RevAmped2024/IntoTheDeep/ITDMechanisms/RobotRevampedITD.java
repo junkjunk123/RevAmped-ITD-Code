@@ -19,8 +19,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDBrushlandColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
@@ -81,7 +83,7 @@ public class RobotRevampedITD {
 
     public PinpointGyro pinpoint;
 
-    public ITDBrushlandColorSensor colorSensor;
+    public ITDDualRevColorSensor colorSensor;
 
     public ITDWebcam limelight;
 
@@ -289,6 +291,7 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
+        /*
         HwSwitch pin0 = null;
         try {
             pin0 = new HwSwitch(hardwareMap, "pin0",true, false);
@@ -307,28 +310,34 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
+        ITDBrushlandColorSensor primaryColor = new ITDBrushlandColorSensor(pin0, pin1);
 
         HwSwitch pin2 = null;
         try {
-            pin0 = new HwSwitch(hardwareMap, "pin2",true, false);
+            pin2 = new HwSwitch(hardwareMap, "pin2",true, false);
         } catch (Exception e) {
-            RobotLog.e("missing: colorpin0" + e.getMessage());
-            telemetry.addLine("missing: colorpin0");
+            RobotLog.e("missing: colorpin2" + e.getMessage());
+            telemetry.addLine("missing: colorpin2");
             numberMissing++;
         }
 
         HwSwitch pin3 = null;
         try {
-            pin1 = new HwSwitch(hardwareMap, "pin3",true, false);
+            pin3 = new HwSwitch(hardwareMap, "pin3",true, false);
         } catch (Exception e) {
-            RobotLog.e("missing: colorpin1" + e.getMessage());
-            telemetry.addLine("missing: colorpin1");
+            RobotLog.e("missing: colorpin3" + e.getMessage());
+            telemetry.addLine("missing: colorpin3");
             numberMissing++;
         }
 
-        colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
+        ITDBrushlandColorSensor secondaryColor = new ITDBrushlandColorSensor(pin2, pin3);
 
+         */
+
+        ITDColorSensor leftColorSensor = new ITDColorSensor(hardwareMap,"Color");
+        ITDColorSensor rightColorSensor = new ITDColorSensor(hardwareMap, "Color2");
+
+        colorSensor = new ITDDualRevColorSensor(leftColorSensor, rightColorSensor);
         return numberMissing;
     }
 
@@ -715,7 +724,7 @@ public class RobotRevampedITD {
             return true;
         } else if (detectionColor == ITDColorSensor.DetectionColor.None) {
             return false;
-        } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue || allianceColor == AllianceColor.Blue);
+        } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue && allianceColor == AllianceColor.Blue);
     }
 
     public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {

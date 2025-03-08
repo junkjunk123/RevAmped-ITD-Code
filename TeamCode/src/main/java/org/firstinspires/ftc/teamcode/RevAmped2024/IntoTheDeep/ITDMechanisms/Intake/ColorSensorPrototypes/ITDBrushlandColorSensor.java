@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
 import revAmped.components.Hardware.HwDevice;
 import revAmped.components.Hardware.HwSwitch;

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -122,7 +123,7 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, this::transfer));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.intake);
+                robot.intakeTrapdoor.dropSample();
             }
         } else {
             if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) {
@@ -135,7 +136,7 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, this::transfer));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.intake);
+                robot.intakeTrapdoor.dropSample();
             }
         }
     }
@@ -153,4 +154,6 @@ public class IntakeMethods {
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);
         robot.intake.setPower(1f);
     }
+
+
 }

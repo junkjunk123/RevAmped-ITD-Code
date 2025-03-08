@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
 import static revAmped.components.MathUtil.HSVValue.findDistanceHue;
 
@@ -15,6 +15,9 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     private DetectionColor detectionColor = DetectionColor.None;
+    public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
+    public static double yellowMin = 55, yellowMax = 110;
+    public static double blueMin = 185, blueMax = 210;
 
     public ITDColorSensor(HardwareMap hardwareMap, String id) {
         super(hardwareMap, id);
@@ -38,29 +41,16 @@ public class ITDColorSensor extends HwColorSensor {
         return HSVToDetectionColor((float) getHSVValues().getH());
     }
 
-    public static DetectionColor HSVToDetectionColor(float h) {
-        if (Math.abs(h) < 10) {
-            return DetectionColor.None;
-        }
-
-        if (Math.abs(h - 360) < 10) {
-            return DetectionColor.None;
-        }
-
-        float distanceToRed = Math.min(findDistanceHue(h, 320), findDistanceHue(h, 22f));
-        float distanceToYellow = findDistanceHue(h, 83f);
-        float distanceToBlue = findDistanceHue(h, 220f);
-        float distanceToNone = findDistanceHue(h, 177f);
-
-        if (distanceToRed <= distanceToYellow && distanceToRed <= distanceToBlue && distanceToRed <= distanceToNone) {
+    public static DetectionColor HSVToDetectionColor(float hue) {
+        if ((hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max)) {
             return DetectionColor.Red;
-        } else if (distanceToYellow <= distanceToRed && distanceToYellow <= distanceToBlue && distanceToYellow <= distanceToNone) {
-            return DetectionColor.Yellow;
-        } else if (distanceToBlue <= distanceToRed && distanceToBlue <= distanceToYellow && distanceToBlue <= distanceToNone) {
+        } else if (hue >= blueMin && hue <= blueMax) {
             return DetectionColor.Blue;
-        } else {
-            return DetectionColor.None;
+        } else if (hue >= yellowMin && hue <= yellowMax) {
+            return DetectionColor.Yellow;
         }
+
+        return DetectionColor.None;
     }
 
     public String detectionColorToString() {

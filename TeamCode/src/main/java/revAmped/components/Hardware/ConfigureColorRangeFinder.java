@@ -10,12 +10,18 @@ import revAmped.util.ColorRangeFinder;
 @Config
 @TeleOp
 public class ConfigureColorRangeFinder extends LinearOpMode {
-    public static int brightness = 25;
+    public static int brightness = 20;
     public static boolean analog = false;
+    public static boolean secondary = false;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        ColorRangeFinder crf = new ColorRangeFinder(hardwareMap.get(RevColorSensorV3.class, "Color"));
+        ColorRangeFinder crf;
+        if (secondary) {
+            crf = new ColorRangeFinder(hardwareMap.get(RevColorSensorV3.class, "Color2"));
+        } else {
+            crf = new ColorRangeFinder(hardwareMap.get(RevColorSensorV3.class, "Color"));
+        }
 
         /*
         Using this example configuration, you can detect all three sample colors based on which pin is reading true:
@@ -26,11 +32,11 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
          */
 
         if (!analog) {
-            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 210 / 360.0 * 255, 225 / 360.0 * 255); // blue
-            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 65 / 360.0 * 255, 80 / 360.0 * 255); // yellow
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 10 / 360.0 * 255, 25 / 360.0 * 255); //red
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 315 / 360.0 * 255, 350 / 360.0 * 255);
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 65 / 360.0 * 255, 80 / 360.0 * 255); //yellow
+            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 185 / 360.0 * 255, 210 / 360.0 * 255); // blue
+            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 110 / 360.0 * 255); // yellow
+            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 10 / 360.0 * 255, 40 / 360.0 * 255); //red
+            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 290 / 360.0 * 255, 340 / 360.0 * 255);
+            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 110 / 360.0 * 255); //yellow
             crf.setLedBrightness(brightness);
             crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
             crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);

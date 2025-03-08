@@ -10,7 +10,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
@@ -33,8 +32,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
-    private ITDColorSensor.DetectionColor color = ITDColorSensor.DetectionColor.None;
-    private int yellow = 0;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -196,12 +193,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Trapdoor
-        if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
-            robot.intakeTrapdoor.open();
-            gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
-            gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-        } if (gamepad_2.right_bumper.isReleased() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
-            robot.intakeTrapdoor.close();
+        if (gamepad_2.right_bumper.isTrue()) {
+            robot.intakeTrapdoor.toggleLock();
         }
 
         //Intake
@@ -241,6 +234,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
+        telemetry.addData("color",robot.colorSensor.getColor().name());
+        telemetry.addData("alliance",robot.getAllianceColor().name());
+        telemetry.update();
     }
 
     @Override

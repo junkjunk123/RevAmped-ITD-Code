@@ -72,17 +72,6 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, this::close));
     }
 
-    public void dropSample(HwMotor intake) {
-        float power = intake.getPower();
-        intake.setPower(-0.3f);
-        open();
-
-        delays.add(new Delay(500, () -> {
-            close();
-            intake.setPower(power);
-        }));
-    }
-
     public void unlockSample() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER);
         currentState = TrapdoorState.SAMPLE_UNLOCKED;
@@ -105,5 +94,13 @@ public class TrapdoorServo extends HwServo {
 
     public String trapdoorStateToString() {
         return trapdoorStateToString(currentState);
+    }
+
+    public void toggleLock() {
+        if (currentState == TrapdoorState.SAMPLE_UNLOCKED) {
+            close();
+        } else {
+            unlockSample();
+        }
     }
 }

@@ -2,16 +2,10 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DigitalChannel;
-import com.qualcomm.robotcore.hardware.Servo;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDBrushlandColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDColorStates;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
 
-import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Hardware.HwSwitch;
 
 @TeleOp(name = "SensorBrushlandColor", group = "Test")
@@ -34,8 +28,8 @@ public class BrunchlandColorSensorTest extends OpMode {
         colorSensor.update();
 
         telemetry.addData("color",colorSensor.getColor());
-        telemetry.addData("pin0",colorSensor.getColorSensor().getPin0State());
-        telemetry.addData("pin1",colorSensor.getColorSensor().getPin1State());
+        telemetry.addData("pin0",colorSensor.getPrimaryColorSensor().getPin0State());
+        telemetry.addData("pin1",colorSensor.getPrimaryColorSensor().getPin1State());
         telemetry.addData("pin2",colorSensor.getSecondaryColorSensor().getPin0State());
         telemetry.addData("pin3",colorSensor.getSecondaryColorSensor().getPin1State());
         telemetry.update();
