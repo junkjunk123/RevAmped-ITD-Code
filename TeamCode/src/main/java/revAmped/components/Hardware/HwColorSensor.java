@@ -5,24 +5,28 @@ import static android.graphics.Color.red;
 import android.graphics.Color;
 import android.graphics.ColorSpace;
 
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
 public class HwColorSensor implements HwDevice {
-    private ColorSensor colorSensor;
+    private RevColorSensorV3 colorSensor;
     private RGBValue rgbValues;
     private HSVValue hsvValues;
+    private double distance = -1;
     private Float alpha;
     private final String id;
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
         this.id = id;
-        colorSensor = hardwareMap.get(ColorSensor.class, id);
+        colorSensor = hardwareMap.get(RevColorSensorV3.class, id);
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
         alpha = 0f;
@@ -59,6 +63,7 @@ public class HwColorSensor implements HwDevice {
         rgbValues = null;
         hsvValues = null;
         alpha = null;
+        distance = -1;
     }
 
     public HSVValue getHSVValues() {
@@ -75,5 +80,17 @@ public class HwColorSensor implements HwDevice {
         }
 
         return rgbValues;
+    }
+
+    public double getDistanceMM() {
+        if (distance == -1) {
+            distance = colorSensor.getDistance(DistanceUnit.MM);
+        }
+
+        return distance;
+    }
+
+    public RevColorSensorV3 getColorSensor() {
+        return colorSensor;
     }
 }

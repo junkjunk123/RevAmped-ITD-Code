@@ -193,7 +193,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Trapdoor
-        if (gamepad_2.right_bumper.isTrue()) {
+        if (gamepad_2.right_bumper.isPress()) {
             robot.intakeTrapdoor.toggleLock();
         }
 

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
+import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch;
+
 public class ITDDualRevColorSensor {
     public final ITDColorSensor leftColorSensor;
     public final ITDColorSensor rightColorSensor;
@@ -8,6 +10,7 @@ public class ITDDualRevColorSensor {
     public ITDDualRevColorSensor(ITDColorSensor leftColorSensor, ITDColorSensor rightColorSensor) {
         this.leftColorSensor = leftColorSensor;
         this.rightColorSensor = rightColorSensor;
+        ((LynxI2cDeviceSynch) leftColorSensor.getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
     }
 
     public void update() {
