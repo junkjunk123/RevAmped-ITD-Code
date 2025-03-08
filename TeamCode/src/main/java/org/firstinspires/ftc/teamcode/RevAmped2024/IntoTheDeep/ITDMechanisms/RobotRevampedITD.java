@@ -309,6 +309,26 @@ public class RobotRevampedITD {
 
         colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
 
+        HwSwitch pin2 = null;
+        try {
+            pin0 = new HwSwitch(hardwareMap, "pin2",true, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: colorpin0" + e.getMessage());
+            telemetry.addLine("missing: colorpin0");
+            numberMissing++;
+        }
+
+        HwSwitch pin3 = null;
+        try {
+            pin1 = new HwSwitch(hardwareMap, "pin3",true, false);
+        } catch (Exception e) {
+            RobotLog.e("missing: colorpin1" + e.getMessage());
+            telemetry.addLine("missing: colorpin1");
+            numberMissing++;
+        }
+
+        colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
+
         return numberMissing;
     }
 

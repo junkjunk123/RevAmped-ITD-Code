@@ -77,7 +77,7 @@ public class IntakeMethods {
 
             delays.add(new Delay(delay, () -> {clawGrabSample(); robot.intakeTrapdoor.open();}));
         } else {
-            delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {delays.add(new Delay(400, this::clawGrabSample)); robot.intakeTrapdoor.open();})));
+            delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {delays.add(new Delay(150, this::clawGrabSample)); robot.intakeTrapdoor.open();})));
         }
 
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
@@ -85,7 +85,7 @@ public class IntakeMethods {
     }
 
     public void clawGrabSample() {
-        delays.add(new Delay(300, () -> {
+        delays.add(new Delay(450, () -> {
             robot.depoClaw.looseClose();
             Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
                 gamepad_1.rumble();

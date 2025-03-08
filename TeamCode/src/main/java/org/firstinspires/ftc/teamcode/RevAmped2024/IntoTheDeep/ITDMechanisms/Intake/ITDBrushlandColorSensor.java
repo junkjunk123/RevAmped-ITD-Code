@@ -13,6 +13,7 @@ public class ITDBrushlandColorSensor implements HwDevice {
         this.pin1 = pin1;
     }
 
+
     @Override
     public String getId() {
         return pin0.getId() + pin1.getId();

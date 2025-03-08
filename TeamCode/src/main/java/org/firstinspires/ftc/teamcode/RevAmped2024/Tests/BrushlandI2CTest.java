@@ -19,6 +19,7 @@ import revAmped.components.MathUtil.RGBValue;
 //@Disabled
 public class BrushlandI2CTest extends OpMode {
     private ColorSensor colorSensor;
+    private ColorSensor colorSensor2;
     public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
     public static double yellowMin = 60, yellowMax = 80;
     public static double blueMin = 200, blueMax = 240;
@@ -33,6 +34,15 @@ public class BrushlandI2CTest extends OpMode {
             telemetry.addLine("missing: color");
         }
         this.colorSensor = colorSensor;
+
+        ColorSensor colorSensor2 = null;
+        try {
+            colorSensor2 = hardwareMap.get(ColorSensor.class,"Color2");
+        } catch (Exception e) {
+            RobotLog.e("missing: color2" + e.getMessage());
+            telemetry.addLine("missing: color2");
+        }
+        this.colorSensor2 = colorSensor2;
     }
 
     @Override
@@ -42,10 +52,19 @@ public class BrushlandI2CTest extends OpMode {
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
 
+        double hue2 = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH();
+        boolean red2 = (hue2 >= redMin && hue2 <= redMax) || (hue2 >= red1Min && hue2 <= red1Max);
+        boolean blue2 = hue2 >= blueMin && hue2 <= blueMax;
+        boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
+
         telemetry.addData("hue",hue);
         telemetry.addData("red",red);
         telemetry.addData("blue",blue);
         telemetry.addData("yellow",yellow);
+        telemetry.addData("hue2",hue2);
+        telemetry.addData("red2",red2);
+        telemetry.addData("blue2",blue2);
+        telemetry.addData("yellow2",yellow2);
         telemetry.update();
     }
 }

@@ -34,7 +34,7 @@
             <DigitalDevice name="pin0" port="4"/>
             <DigitalDevice name="pin1" port="5"/>
             <!--AnalogInput name="pin0" port ="2"/-->
-            <!--<RevColorSensorV3 name="Color" port="0" bus="1"/-->
+            <RevColorSensorV3 name="Color" port="0" bus="1"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="0"/>
         </LynxModule>
     </LynxUsbDevice>

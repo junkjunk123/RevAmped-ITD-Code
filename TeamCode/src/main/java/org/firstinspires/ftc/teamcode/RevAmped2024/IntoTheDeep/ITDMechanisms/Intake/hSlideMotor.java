@@ -119,10 +119,10 @@ public class hSlideMotor extends HwSlide {
         }
     }
 
-    public void runToPositionAuto(int pos) {
+    public void runToPositionAuto(int pos, boolean delayForLock) {
         currentState = HslideState.OUT;
         slideLock.open();
-        delays.add(new Delay(200, () -> controller.runToPosition(pos, 2)));
+        delays.addOptionalDelay(!delayForLock, new Delay(200, () -> controller.runToPosition(pos, 2)));
     }
 
     public void hslideInit() {

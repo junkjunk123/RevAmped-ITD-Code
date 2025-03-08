@@ -62,7 +62,7 @@ public class RedSampleAutoTest extends OpMode {
     @Override
     public void start() {
         overallTimer.reset();
-        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX);
+        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
     }
 
     @Override
@@ -139,7 +139,7 @@ public class RedSampleAutoTest extends OpMode {
 
     public void initialPreloadCycle(float turretPos, PathChain nextMovement, boolean intake) {
         if (firstTime2) {
-            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX);
+            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
             intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
 
             if (!depo) {
@@ -179,7 +179,7 @@ public class RedSampleAutoTest extends OpMode {
 
     public void initialPreloadCycle(float turretPos, boolean intake) {
         if (firstTime2) {
-            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX);
+            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
             intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
 
             if (!depo) {
@@ -218,7 +218,7 @@ public class RedSampleAutoTest extends OpMode {
 
     public void initialPreloadCycle(float turretPos, Runnable action, Runnable failureAction, boolean intake) {
         if (firstTime2) {
-            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX);
+            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
             intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
 
             if (!depo) {
