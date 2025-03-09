@@ -187,17 +187,19 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Outtake
         if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
-            robot.intake.setPower(-0.4f);
-        } else if (gamepad_2.left_bumper.isReleased() && !(robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO)) {
+            robot.intakeTrapdoor.unlockSample();
+            robot.intake.setPower(-0.7f);
+        } else if (gamepad_2.left_bumper.isReleased()) {
             robot.intake.setPower(0f);
+            robot.intakeTrapdoor.close();
         }
 
         //Trapdoor
         if (gamepad_2.right_bumper.isPress()) {
-            robot.intakeTrapdoor.toggleLock();
+            intake.toggleAtSideOfSub();
         }
 
-        //Intake
+        //Intake-
 
         if (gamepad_2.left_trigger_button.isTrue()) {
             robot.intake.setPower(1f);
@@ -210,7 +212,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
             hang.hangStage1();
         } else if (gamepad_1.right_trigger_button.isPress()) {
-            intake.transfer();
+            intake.transfer(10/255f);
         }
 
         if (gamepad_1.a.isPress()) {
@@ -236,6 +238,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         gyro.update();
         telemetry.addData("color",robot.colorSensor.getColor().name());
         telemetry.addData("alliance",robot.getAllianceColor().name());
+        telemetry.addData("vhstate",robot.VHSlide.getCurrentState().name());
+        telemetry.addData("vhpos",robot.VHSlide.getPosition());
         telemetry.update();
     }
 

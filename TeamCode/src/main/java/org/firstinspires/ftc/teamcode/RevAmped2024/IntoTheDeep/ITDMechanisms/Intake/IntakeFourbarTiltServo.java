@@ -59,6 +59,10 @@ public class IntakeFourbarTiltServo extends HwServo {
         setPosition(position);
     }
 
+    public void autoPreloadIntake() {
+        setCurrentState(IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_AUTO_PRELOAD);
+    }
+
     public IntakeTiltState getCurrentState() {
         return currentState;
     }

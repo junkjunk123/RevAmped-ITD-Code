@@ -2,7 +2,11 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
+import java.util.function.BooleanSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -72,6 +76,11 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, this::close));
     }
 
+    public void dropSample(ITDDualRevColorSensor colorSensor) {
+        open();
+        delays.add(new Delay(() -> colorSensor.getColor() == ITDColorSensor.DetectionColor.None, () -> delays.add(new Delay(200, this::close))));
+    }
+
     public void unlockSample() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER);
         currentState = TrapdoorState.SAMPLE_UNLOCKED;
@@ -80,7 +89,10 @@ public class TrapdoorServo extends HwServo {
     public void spitSample(HwMotor intake) {
         unlockSample();
         intake.setPower(-0.5f);
-        delays.add(new Delay(500, this::open));
+        delays.add(new Delay(500, () -> {
+            open();
+            intake.stop();
+        }));
     }
 
     public void setCurrentState(TrapdoorState state, float position) {
