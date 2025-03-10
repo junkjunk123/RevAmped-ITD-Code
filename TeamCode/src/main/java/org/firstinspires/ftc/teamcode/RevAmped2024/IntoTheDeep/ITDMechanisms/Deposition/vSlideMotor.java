@@ -94,7 +94,7 @@ public class vSlideMotor {
             leftMotor.runToPosition(position);
             rightMotor.runToPosition(position);
         } else {
-            if (position > 500) {
+            if (position > 600) {
                 controller.updateConstants(basketSquIDConstants);
             } else if (position > 30){
                 controller.updateConstants(rungSquIDConstants);

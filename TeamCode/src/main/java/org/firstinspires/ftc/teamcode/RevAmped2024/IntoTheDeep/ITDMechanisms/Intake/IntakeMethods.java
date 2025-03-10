@@ -183,12 +183,8 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, () -> {transfer(); delays.add(new Delay(100, () -> robot.intake.setPower(-0.5f)));}));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-                    robot.intakeTrapdoor.dropSample(robot.colorSensor);
-                } else if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.MIDDLE) {
-                    intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
-                    robot.intakeTrapdoor.spitSample(robot.intake);
-                }
+                intakeFourbar.middlePosition();
+                robot.intakeTrapdoor.spitSample(robot.intake);
             }
         } else {
             if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) {
@@ -201,12 +197,8 @@ public class IntakeMethods {
 
                 delays.add(new Delay(250, () -> {transfer(); delays.add(new Delay(100, () -> robot.intake.setPower(-0.5f)));}));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-                    robot.intakeTrapdoor.dropSample();
-                } else if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.MIDDLE) {
-                    intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
-                    robot.intakeTrapdoor.spitSample(robot.intake);
-                }
+                intakeFourbar.middlePosition();
+                robot.intakeTrapdoor.spitSample(robot.intake);
             }
         }
     }

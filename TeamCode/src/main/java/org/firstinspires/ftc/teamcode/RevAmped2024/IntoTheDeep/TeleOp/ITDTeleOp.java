@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends ITDRevAmpedOpMode {
@@ -96,7 +98,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {
-            robot.hslides.retract();
+            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+                intake.extend(ITDConstants.HSLIDES_MAX/2);
+            } else {
+                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+            }
         }
 
         //Intake Goes Down
@@ -236,11 +242,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
-        telemetry.addData("color",robot.colorSensor.getColor().name());
-        telemetry.addData("alliance",robot.getAllianceColor().name());
-        telemetry.addData("vhstate",robot.VHSlide.getCurrentState().name());
-        telemetry.addData("vhpos",robot.VHSlide.getPosition());
-        telemetry.update();
     }
 
     @Override

@@ -727,6 +727,10 @@ public class RobotRevampedITD {
         } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue && allianceColor == AllianceColor.Blue);
     }
 
+    public boolean correctColor() {
+        return correctColor(colorSensor.getColor());
+    }
+
     public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {
         if (allianceColor == AllianceColor.Red) {
             return ITDColorSensor.DetectionColor.Red;

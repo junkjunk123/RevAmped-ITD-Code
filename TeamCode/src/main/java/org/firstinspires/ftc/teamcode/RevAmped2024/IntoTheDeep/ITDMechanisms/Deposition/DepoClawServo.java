@@ -96,11 +96,19 @@ public class DepoClawServo extends HwServo {
         if (set != -1f) {
             setPosition(set);
         }
+
+        if (isOpen()) {
+            hasSample = false;
+        }
     }
 
     public void setCurrentState(ClawState currentState, float position) {
         this.currentState = currentState;
         setPosition(position);
+
+        if (isOpen()) {
+            hasSample = false;
+        }
     }
 
     public ClawState getCurrentState() {
@@ -115,12 +123,12 @@ public class DepoClawServo extends HwServo {
         return clawStateToString(currentState);
     }
 
-    public boolean notOpen() {
-        return currentState == ClawState.LOOSE_CLOSED || currentState == ClawState.CLOSED || currentState == ClawState.SUPER_LOOSE_CLOSED;
+    public boolean isOpen() {
+        return currentState != ClawState.LOOSE_CLOSED && currentState != ClawState.CLOSED && currentState != ClawState.SUPER_LOOSE_CLOSED;
     }
 
     public boolean hasSample() {
-        if (!notOpen()) {
+        if (isOpen()) {
             return false;
         } else if (hasSample) {
             return true;
