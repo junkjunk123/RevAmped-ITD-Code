@@ -32,8 +32,8 @@ public class ITDDualRevColorSensor {
     }
 
     public ITDColorSensor.DetectionColor updateColor() {
-        ITDColorSensor.DetectionColor leftColor = leftColorSensor.getColor();
-        ITDColorSensor.DetectionColor rightColor = rightColorSensor.getColor();
+        ITDColorSensor.DetectionColor leftColor = leftColorSensor.getColor(11);
+        ITDColorSensor.DetectionColor rightColor = rightColorSensor.getColor(-11);
 
         if (leftColor == ITDColorSensor.DetectionColor.Red || rightColor == ITDColorSensor.DetectionColor.Red) {
             return ITDColorSensor.DetectionColor.Red;

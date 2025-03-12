@@ -178,7 +178,6 @@ public class TeleOpMecanumDrive {
 
             if (fieldCentric) {
                 robotHeading = pinpoint.getHeading();
-
                 double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
                 double roty = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
                 x = rotx;

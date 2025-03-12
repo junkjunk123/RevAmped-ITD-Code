@@ -23,8 +23,9 @@ public class Delay {
         condition = () -> (System.currentTimeMillis() - initialTime) >= wait;
     }
 
-    public void setCancelation(BooleanSupplier canceler) {
+    public Delay setCancelation(BooleanSupplier canceler) {
         this.canceler = canceler;
+        return this;
     }
 
     public void setCancelation(double activePeriod) {

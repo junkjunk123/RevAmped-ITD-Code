@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -83,8 +84,8 @@ public class IntakeFourbar {
     public void intakeAuto() {
         currentState = FourbarState.INTAKE;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
-        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
-        trapdoor.open();
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_AUTO_PRELOAD);
+        trapdoor.close();
     }
 
     public void transfer() {
@@ -106,6 +107,12 @@ public class IntakeFourbar {
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
         trapdoor.open();
+    }
+
+    public void edgeSampleClearing() {
+        currentState = FourbarState.EDGE_SAMPLES;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_CLEARING_AUTO);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_CLEARING_AUTO);
     }
 
     public void middlePosition() {

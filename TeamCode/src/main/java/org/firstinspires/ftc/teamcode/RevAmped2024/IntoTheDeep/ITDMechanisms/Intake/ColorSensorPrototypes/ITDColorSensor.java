@@ -29,19 +29,28 @@ public class ITDColorSensor extends HwColorSensor {
         detectionColor = null;
     }
 
-    public DetectionColor getColor() {
+    public DetectionColor getColor(float offset) {
         if (detectionColor == null) {
-            detectionColor = HSVToDetectionColor();
+            detectionColor = HSVToDetectionColor(offset);
         }
 
         return detectionColor;
     }
 
-    private DetectionColor HSVToDetectionColor() {
-        return HSVToDetectionColor((float) getHSVValues().getH());
+    public DetectionColor getColor() {
+        if (detectionColor == null) {
+            detectionColor = HSVToDetectionColor(0);
+        }
+
+        return detectionColor;
     }
 
-    public static DetectionColor HSVToDetectionColor(float hue) {
+    private DetectionColor HSVToDetectionColor(float offset) {
+        return HSVToDetectionColor((float) getHSVValues().getH(), offset);
+    }
+
+    public static DetectionColor HSVToDetectionColor(float hue, float offset) {
+        hue = hue + offset;
         if ((hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max)) {
             return DetectionColor.Red;
         } else if (hue >= blueMin && hue <= blueMax) {
@@ -54,7 +63,7 @@ public class ITDColorSensor extends HwColorSensor {
     }
 
     public String detectionColorToString() {
-        return detectionColorToString(getColor());
+        return detectionColorToString(getColor(0));
     }
 
     public static String detectionColorToString(DetectionColor detectionColor) {

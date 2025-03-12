@@ -25,6 +25,7 @@ public class hSlideMotor extends HwSlide {
     private boolean useSquID;
     private SquIDController controller;
     private hSlideLockServo slideLock;
+    private float mult = 1;
 
     public enum HslideState {
         OUT,
@@ -162,7 +163,19 @@ public class hSlideMotor extends HwSlide {
                 setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
             }
 
-            setPower(controller.run(getCurrentPosition()));
+            setPower(mult * controller.run(getCurrentPosition()));
         }
+    }
+
+    public float getMult() {
+        return mult;
+    }
+
+    public void setMult(float mult) {
+        this.mult = mult;
+    }
+
+    public void resetMult() {
+        mult = 1;
     }
 }

@@ -55,11 +55,11 @@ public class BrushlandI2CTest extends OpMode {
         boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
 
         telemetry.addData("color",updateColor());
-        telemetry.addData("hue",hue);
+        telemetry.addData("hue",hue + 11);
         telemetry.addData("red",red);
         telemetry.addData("blue",blue);
         telemetry.addData("yellow",yellow);
-        telemetry.addData("hue2",hue2);
+        telemetry.addData("hue2",hue2 -11);
         telemetry.addData("red2",red2);
         telemetry.addData("blue2",blue2);
         telemetry.addData("yellow2",yellow2);
@@ -67,7 +67,7 @@ public class BrushlandI2CTest extends OpMode {
     }
 
     public ITDColorSensor.DetectionColor getPrimaryColor() {
-        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() - 3.5; //scale to 163 at normal
+        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() + 11; //scale to 163 at normal
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
@@ -84,7 +84,7 @@ public class BrushlandI2CTest extends OpMode {
     }
 
     public ITDColorSensor.DetectionColor getSecondaryColor() {
-        double hue2 = new RGBValue(((NormalizedColorSensor) colorSensor2).getNormalizedColors()).toHSV().getH();
+        double hue2 = new RGBValue(((NormalizedColorSensor) colorSensor2).getNormalizedColors()).toHSV().getH() - 11;
         boolean red2 = (hue2 >= redMin && hue2 <= redMax) || (hue2 >= red1Min && hue2 <= red1Max);
         boolean blue2 = hue2 >= blueMin && hue2 <= blueMax;
         boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
