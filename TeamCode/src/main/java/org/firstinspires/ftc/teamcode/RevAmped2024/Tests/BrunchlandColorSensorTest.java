@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -9,6 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 
 import revAmped.components.Hardware.HwSwitch;
 
+@Disabled
 @TeleOp(name = "SensorBrushlandColor", group = "Test")
 public class BrunchlandColorSensorTest extends OpMode {
     ITDBrushlandColorSensor colorSensor;

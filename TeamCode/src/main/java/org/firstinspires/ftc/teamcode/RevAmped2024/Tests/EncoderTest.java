@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -13,6 +14,7 @@ import java.text.DecimalFormat;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.GamepadDevices.Button;
 
+@Disabled
 @TeleOp(name = "EncoderTester", group = "Test")
 public class EncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");

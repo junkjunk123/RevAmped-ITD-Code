@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -21,6 +22,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 
+@Disabled
 @Autonomous(name = "SubIntakeTestBlind", group = "Test")
 public class SubIntakeTestBlind extends OpMode {
     private RobotRevampedITD robot;

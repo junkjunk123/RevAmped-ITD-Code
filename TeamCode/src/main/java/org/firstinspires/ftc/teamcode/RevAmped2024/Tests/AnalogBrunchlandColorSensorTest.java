@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 
 import revAmped.components.MathUtil.RGBValue;
 
+@Disabled
 @TeleOp(name = "SensorBrushlandColorAnalog", group = "Test")
 public class AnalogBrunchlandColorSensorTest extends OpMode {
     private AnalogInput pin0;

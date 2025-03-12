@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.pedropathing.localization.PoseUpdater;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -17,6 +18,7 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwServo;
 import revAmped.config.CenterStageConstants;
 
+@Disabled
 @TeleOp(name = "IntoTheDeepTester", group = "Test")
 public class ITDTester extends LinearOpMode {
     private RobotRevampedITD robot;
