@@ -130,7 +130,7 @@ public class DepositionArm {
         clawServo.close();
     }
 
-    public void specimenIntake(boolean forceClawOpen, BooleanSupplier startTurret) {
+    public void specimenIntake(boolean forceClawOpen, BooleanSupplier startTurret, Runnable action) {
         stopGyro();
         delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
@@ -139,6 +139,7 @@ public class DepositionArm {
             armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
             VHServos.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
             delays.add(new Delay(startTurret, () -> {
+                action.run();
                 tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
                 clawServo.specimenIntake();
                 startGyro(GyroHandler.GyroState.SPECIMEN_INTAKE);

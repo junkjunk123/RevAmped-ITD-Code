@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.ser.std.NumberSerializers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
@@ -725,7 +727,9 @@ public class RedSampleAuto extends OpMode {
     }
 
     private void subIntakeRetrial() {
-        iterations.set(1);
+        if (iterations.get() == 0) {
+            iterations.set(1);
+        }
         turnNeeded.set(true);
         turnDeg = 270 + (int) Math.pow(-1,iterations.get() + 1)*10/iterations.get();
         turnDirection.set(1);
@@ -738,4 +742,6 @@ public class RedSampleAuto extends OpMode {
             scheduler.add(new Delay(300, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); scheduler.add(new Delay(500, this::subIntakeRetrial).setCancelation(() -> pathState1 != pathState));}).setCancelation(() -> pathState1 != pathState));
         }))));
     }
+
+
 }

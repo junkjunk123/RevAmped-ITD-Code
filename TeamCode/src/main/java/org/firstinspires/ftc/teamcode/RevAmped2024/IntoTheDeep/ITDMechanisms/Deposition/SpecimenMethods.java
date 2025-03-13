@@ -42,7 +42,7 @@ public class SpecimenMethods {
         robot.depoTilt.specDepoDownFinal();
         robot.depoArm.specDepoDownFinal();
         robot.VHSlide.specDepoDownFinal();
-        delays.add(new Delay(250, robot.vslides::retract));
+        delays.add(new Delay(250, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP_FINAL)));
         delays.add(new Delay(500, robot.depoClaw::open));
     }
 
@@ -68,7 +68,7 @@ public class SpecimenMethods {
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
             depositionArm.specimenIntake(true);
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
-            delays.add(new Delay(200, () -> depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret)));
+            delays.add(new Delay(200, () -> depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::retract)));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             retractVSlides();
         }
@@ -83,7 +83,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        intakeFourbar.middlePosition();
+        delays.add(new Delay(200, intakeFourbar::middlePosition));
         robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
