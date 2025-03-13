@@ -11,6 +11,7 @@ public class ITDDualRevColorSensor {
         this.leftColorSensor = leftColorSensor;
         this.rightColorSensor = rightColorSensor;
         ((LynxI2cDeviceSynch) leftColorSensor.getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
+        ((LynxI2cDeviceSynch) rightColorSensor.getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
     }
 
     public void update() {
