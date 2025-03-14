@@ -86,7 +86,7 @@ public class RobotRevampedITD {
 
     public ITDI2CBrushlandSensor colorSensor;
 
-    public ITDWebcam limelight;
+    public final ITDWebcam limelight = null;
 
     public TeleOpMecanumDrive drive;
 
@@ -213,19 +213,8 @@ public class RobotRevampedITD {
         }
 
         if (isAuto()) {
-            ITDWebcam limelight = null;
-            try {
-                limelight = new ITDWebcam(op.hardwareMap, "webcam");
-            } catch (Exception e) {
-                RobotLog.e("missing: webcam" + e.getMessage());
-                telemetry.addLine("missing: webcam");
-                numberMissing++;
-            }
-            this.limelight = limelight;
-
             drive = null;
         } else {
-            limelight = null;
             drive = new TeleOpMecanumDrive(op, pinpoint);
         }
 

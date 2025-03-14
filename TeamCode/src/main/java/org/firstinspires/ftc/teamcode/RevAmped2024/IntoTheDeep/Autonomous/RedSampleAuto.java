@@ -201,7 +201,7 @@ public class RedSampleAuto extends OpMode {
     public void buildPaths() {
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
-                .setConstantHeadingInterpolation(firstSampleIntake.getHeading())
+                .setLinearHeadingInterpolation(new Pose().getHeading(), firstSampleIntake.getHeading(), 0.6)
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreFirstSample = follower.pathBuilder()
@@ -283,7 +283,7 @@ public class RedSampleAuto extends OpMode {
 
     public void intakeFromSub(PathChain nextChain) {
         int pathState1 = pathState;
-        if ((follower.atParametricEnd() || follower.getPose().getY() <= firstSubIntake.getY()) && firstTime) {
+        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getTranslationalError().getMagnitude() < 1.5)) && firstTime) {
             turnDirection.set(0);
             robot.intakeTrapdoor.close();
             firstTime = false;
@@ -380,14 +380,25 @@ public class RedSampleAuto extends OpMode {
     public void dropping(PathChain next) {
         if (follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(follower.getPose())) < 1.5 && firstTime) {
             firstTime = false;
-            scheduler.add(new Delay(200, () -> {
-                dropInBasket();
+            if (pathState != 2) {
                 scheduler.add(new Delay(150, () -> {
-                    nextState(next);
-                    robot.vslides.retract();
-                    depositionArm.resetDepoArm();
+                    dropInBasket();
+                    scheduler.add(new Delay(100, () -> {
+                        nextState(next);
+                        robot.vslides.retract();
+                        depositionArm.resetDepoArm();
+                    }));
                 }));
-            }));
+            } else {
+                scheduler.add(new Delay(100, () -> {
+                    dropInBasket();
+                    scheduler.add(new Delay(100, () -> {
+                        nextState(next);
+                        robot.vslides.retract();
+                        depositionArm.resetDepoArm();
+                    }));
+                }));
+            }
         }
     }
 
@@ -428,7 +439,7 @@ public class RedSampleAuto extends OpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(250, () -> {
-                        robot.vslides.fullRetract();
+                        robot.vslides.startTransfer();
                         depositionArm.resetDepoArm();
                     }));
                 }
@@ -520,7 +531,7 @@ public class RedSampleAuto extends OpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(450, () -> {
-                        robot.vslides.fullRetract();
+                        robot.vslides.startTransfer();
                         depositionArm.resetDepoArm();
                     }));
                 }
@@ -576,7 +587,7 @@ public class RedSampleAuto extends OpMode {
                                 robot.intake.stop();
                                 scheduler.delays.add(new Delay(150, action));
                             });
-                            clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
+                            clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
                             scheduler.add(clawDelay);
                         } else {
                             scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -591,7 +602,7 @@ public class RedSampleAuto extends OpMode {
                     robot.intake.stop();
                     scheduler.delays.add(new Delay(150, action));
                 });
-                clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
+                clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
                 scheduler.add(clawDelay);
             } else {
                 scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -617,7 +628,7 @@ public class RedSampleAuto extends OpMode {
                                 robot.intake.stop();
                                 scheduler.delays.add(new Delay(150, action));
                             });
-                            clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));}));});
+                            clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
                             scheduler.add(clawDelay);
                         } else {
                             scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -633,7 +644,7 @@ public class RedSampleAuto extends OpMode {
                     robot.intake.stop();
                     scheduler.delays.add(new Delay(150, action));
                 });
-                clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));}));});
+                clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
                 scheduler.add(clawDelay);
             } else {
                 scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -668,38 +679,6 @@ public class RedSampleAuto extends OpMode {
             robot.intakeTrapdoor.open();
             robot.depoClaw.looseClose();
         }))); nextState(nextMovement);}));
-    }
-
-    public void transferFailsafe(Runnable action) {
-        robot.vslides.startTransfer();
-        robot.intakeTrapdoor.close();
-        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        scheduler.delays.add(new Delay(500, () -> {
-            if (robot.intake.getPower() != 0f) {
-                robot.intake.setPower(0.8f);
-            }
-        }));
-
-        double delay = 0;
-
-        if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-            delay = 250;
-        }
-
-        if (intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE) {
-            delay = 500;
-        } else if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-            delay = 750;
-        }
-
-        scheduler.delays.add(new Delay(delay, () -> {
-            scheduler.delays.add(new Delay(450, () -> {
-                Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {robot.intake.stop(); action.run();});
-                clawDelay.setCancelation(500, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);});
-                scheduler.add(clawDelay);
-            }));
-            robot.intakeTrapdoor.open();
-        }));
     }
 
     private void dropInBasket() {
