@@ -276,6 +276,7 @@ public class RedSampleAuto extends OpMode {
 
     public void intakeFromSub(PathChain nextChain) {
         if (follower.atParametricEnd() && firstTime) {
+            turnDirection.set(0);
             robot.intakeTrapdoor.close();
             firstTime = false;
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
@@ -297,7 +298,7 @@ public class RedSampleAuto extends OpMode {
                         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                         scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> {
                             intakeFourbar.middlePosition();
-                            scheduler.add(new Delay(250, () -> {intakeFourbar.intake(); turnDirection.set(1);}));
+                            scheduler.add(new Delay(250, () -> {intakeFourbar.intake(); turnDirection.set(1); turnNeeded.set(true);}));
                         }).setCancelation(() -> intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE));
                     }));
                 }));
@@ -341,6 +342,10 @@ public class RedSampleAuto extends OpMode {
                     }));
 
                      */
+
+                    if (turnDirection.get() == 0) {
+                        turnNeeded.set(false);
+                    }
 
                     boolean left = true;
 
