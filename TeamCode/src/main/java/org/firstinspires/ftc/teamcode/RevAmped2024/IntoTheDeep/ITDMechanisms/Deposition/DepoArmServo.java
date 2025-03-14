@@ -158,13 +158,17 @@ public class DepoArmServo extends HwServo {
         return reached;
     }
 
-    private boolean isExteriorState(ArmState state) {
+    public boolean isExteriorState(ArmState state) {
         if (state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
             || state == ArmState.GIVE_TO_HUMAN_PLAYER) {
             return true;
         }
 
         return false;
+    }
+
+    public boolean isExteriorState() {
+        return isExteriorState(currentState);
     }
 
     public boolean atSpecIntakeForTurret() {
@@ -192,7 +196,10 @@ public class DepoArmServo extends HwServo {
     }
 
     public boolean belowMGNS() {
-        if (belowMGNS) {
+        if (isExteriorState()) {
+            belowMGNS = false;
+            return false;
+        } else if (belowMGNS) {
             return true;
         } else {
             pastMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;

@@ -257,4 +257,12 @@ public class vSlideMotor {
         setPower(-1f);
         delays.add(new Delay(() -> getCurrentPosition() <= pos, () -> {controller.setTargetPosition(pos); useSquID = true;}));
     }
+
+    public void fullRetract() {
+        currentState = VSlideState.RETRACTION;
+        useSquID = false;
+        controller.runToPosition(-5, 5);
+        setPower(-1f);
+        delays.add(new Delay(limitSwitch::isTouch, () -> {useSquID = true; currentState = VSlideState.IN; resetPosition(); controller.setHomed();}));
+    }
 }
