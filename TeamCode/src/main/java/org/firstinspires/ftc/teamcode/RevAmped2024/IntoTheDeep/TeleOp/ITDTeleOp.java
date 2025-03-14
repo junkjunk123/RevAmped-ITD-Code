@@ -47,6 +47,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
+    }
+
+    @Override
+    public void RevAmpedStart() {
+        robot.init();
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
@@ -54,11 +59,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
-    }
-
-    @Override
-    public void RevAmpedStart() {
-        robot.init();
     }
 
     @Override
@@ -265,6 +265,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
         gyro.update();
+        telemetry.addData("hslides",robot.hslides.getPower());
+        telemetry.update();
     }
 
     @Override

@@ -23,6 +23,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDI2CBrushlandSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
@@ -83,7 +84,7 @@ public class RobotRevampedITD {
 
     public PinpointGyro pinpoint;
 
-    public ITDDualRevColorSensor colorSensor;
+    public ITDI2CBrushlandSensor colorSensor;
 
     public ITDWebcam limelight;
 
@@ -183,7 +184,11 @@ public class RobotRevampedITD {
 
         numberMissing = autoInit(numberMissing, op, startPose, true);
         numberMissing = initSensors(hardwareMap, numberMissing, true);
-        numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
+
+        if (opModeType != OpModeType.TELEOP) {
+            numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
+        }
+
         numberMissing = initMotors(numberMissing, hardwareMap, op.scheduler.delays);
 
         setBulkReadManual();
@@ -258,15 +263,17 @@ public class RobotRevampedITD {
 
         vslides = new vSlideMotor(leftMotor, rightMotor, vSwitch, true, delays);
 
-        hSlideMotor hslides = null;
-        try {
-            hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, hslideLock);
-        } catch (Exception e) {
-            RobotLog.e("missing: hslides" + e.getMessage());
-            telemetry.addLine("missing: hslides");
-            numberMissing++;
+        if (opModeType != OpModeType.TELEOP) {
+            hSlideMotor hslides = null;
+            try {
+                hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, hslideLock);
+            } catch (Exception e) {
+                RobotLog.e("missing: hslides" + e.getMessage());
+                telemetry.addLine("missing: hslides");
+                numberMissing++;
+            }
+            this.hslides = hslides;
         }
-        this.hslides = hslides;
 
         return numberMissing;
     }
@@ -371,11 +378,17 @@ public class RobotRevampedITD {
          */
 
         if (useI2C) {
-            ITDColorSensor leftColorSensor = new ITDColorSensor(hardwareMap, "Color");
-            ITDColorSensor rightColorSensor = new ITDColorSensor(hardwareMap, "Color2");
-
-            colorSensor = new ITDDualRevColorSensor(leftColorSensor, rightColorSensor);
+            ITDI2CBrushlandSensor rightColorSensor = null;
+            try {
+                rightColorSensor = new ITDI2CBrushlandSensor(hardwareMap, "Color2");
+            } catch (Exception e) {
+                RobotLog.e("missing: colorSensor2" + e.getMessage());
+                telemetry.addLine("missing: colorSensor2");
+                numberMissing++;
+            }
+            this.colorSensor = rightColorSensor;
         }
+
         return numberMissing;
     }
 
@@ -388,6 +401,23 @@ public class RobotRevampedITD {
     }
 
     public void init() {
+        if (opMode != null) {
+            HardwareMap hardwareMap = opMode.hardwareMap;
+
+            if (opModeType == OpModeType.TELEOP) {
+                initializeServos(opMode, 0, opMode.scheduler.delays);
+
+                hSlideMotor hslides = null;
+                try {
+                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
+                } catch (Exception e) {
+                    RobotLog.e("missing: hslides" + e.getMessage());
+                    telemetry.addLine("missing: hslides");
+                }
+                this.hslides = hslides;
+            }
+        }
+
         hslides.hslideInit();
         vslides.vslideInit();
         intake.stop();

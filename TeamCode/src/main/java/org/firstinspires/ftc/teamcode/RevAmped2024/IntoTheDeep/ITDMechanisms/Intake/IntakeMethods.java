@@ -164,7 +164,6 @@ public class IntakeMethods {
 
     public void intakeEdgeSamples() {
         robot.depoClaw.open();
-        robot.intakeTrapdoor.close();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
@@ -195,7 +194,7 @@ public class IntakeMethods {
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
-                delays.add(new Delay(250, () -> {transfer(); delays.add(new Delay(100, () -> robot.intake.setPower(-0.5f)));}));
+                delays.add(new Delay(250, () -> {transfer(); delays.add(new Delay(400, () -> robot.intake.setPower(-0.5f)));}));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
                 intakeFourbar.middlePosition();
                 robot.intakeTrapdoor.spitSample(robot.intake);
@@ -212,7 +211,6 @@ public class IntakeMethods {
     public void intakeDown() {
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         robot.depoClaw.open();
-        robot.intakeTrapdoor.open();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);
         robot.intake.setPower(1f);
     }

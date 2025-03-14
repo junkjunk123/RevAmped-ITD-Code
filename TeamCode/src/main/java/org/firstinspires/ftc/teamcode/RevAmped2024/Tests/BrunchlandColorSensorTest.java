@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 
 import revAmped.components.Hardware.HwSwitch;
 
-@Disabled
+//@Disabled
 @TeleOp(name = "SensorBrushlandColor", group = "Test")
 public class BrunchlandColorSensorTest extends OpMode {
     ITDBrushlandColorSensor colorSensor;
@@ -34,8 +34,8 @@ public class BrunchlandColorSensorTest extends OpMode {
         telemetry.addData("color",getColor(colorSensor.getColor(), secondaryColorSensor.getColor()));
         telemetry.addData("pin0",colorSensor.getPin0State());
         telemetry.addData("pin1",colorSensor.getPin1State());
-        telemetry.addData("pin2",colorSensor.getPin0State());
-        telemetry.addData("pin3",colorSensor.getPin1State());
+        telemetry.addData("pin2",secondaryColorSensor.getPin0State());
+        telemetry.addData("pin3",secondaryColorSensor.getPin1State());
         telemetry.update();
     }
 

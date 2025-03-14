@@ -105,6 +105,7 @@ public class RedSampleAuto extends OpMode {
         }
 
         telemetry.addData("pathstate",pathState);
+        telemetry.addData("heading",follower.getPose().getHeading());
         telemetry.addData("color",robot.colorSensor.getColor());
         telemetry.addData("correct",robot.correctColor());
     }
@@ -198,7 +199,7 @@ public class RedSampleAuto extends OpMode {
     public void buildPaths() {
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
-                .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.6)
+                .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.4)
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreFirstSample = follower.pathBuilder()
@@ -213,7 +214,7 @@ public class RedSampleAuto extends OpMode {
                 .build();
         scoreThirdSample = follower.pathBuilder()
                 .addPath(new BezierPoint(secondSampleIntake))
-                .setConstantHeadingInterpolation(secondSampleIntake.getHeading())
+                .setConstantHeadingInterpolation(Math.toRadians(-4))
                 .setPathEndTimeoutConstraint(0)
                 .build();
         intakeFromSub1 = follower.pathBuilder()
@@ -278,34 +279,40 @@ public class RedSampleAuto extends OpMode {
             robot.intakeTrapdoor.close();
             firstTime = false;
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-            if (pathState != 4) {
+
+            if (pathState == 4) {
                 intakeFourbar.edgeSampleClearing();
                 robot.intake.setPower(-0.7f);
             }
-            robot.hslides.setMult(1f);
-            robot.intake.stop();
-            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/8);
-            scheduler.add(new Delay(200, () -> {
-                intakeFourbar.intakeAuto();
+
+            scheduler.delays.addOptionalDelay(pathState != 4, new Delay(600, () -> {
+                robot.hslides.setMult(1f);
+                robot.intake.stop();
+                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/8);
                 scheduler.add(new Delay(200, () -> {
-                    robot.hslides.setMult(0.45f);
-                    robot.intake.setPower(1f);
-                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
-                    turnDirection.set(1);
-                    //int pathState1 = this.pathState;
-                    //scheduler.add(new Delay(1000, () -> scheduler.add(new Delay(500, this::subIntakeRetrial))).setCancelation(() -> pathState != pathState1 || !firstTime2));
+                    intakeFourbar.intakeAuto();
+                    scheduler.add(new Delay(200, () -> {
+                        robot.hslides.setMult(0.45f);
+                        robot.intake.setPower(1f);
+                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                        scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> {
+                            intakeFourbar.middlePosition();
+                            scheduler.add(new Delay(250, () -> {intakeFourbar.intake(); turnDirection.set(1);}));
+                        }).setCancelation(() -> intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE));
+                    }));
                 }));
             }));
         }
 
-        if (firstTime2) {
+        if (firstTime2 && !firstTime) {
+            int pathState1 = pathState;
             ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
             if (robot.correctColor(color)) {
                 turnNeeded.set(false);
                 firstTime2 = false;
                 scheduler.delays.addOptionalDelay(turnDeg == 0, new Delay(turnDeg*100, () -> scheduler.add(new Delay(300, () -> {
                     transferSub(nextChain);
-                    robot.intake.setPower(-0.5f);
+                    scheduler.add(new Delay(200, () -> robot.intake.setPower(-0.5f)));
                 }))));
 
                 if (turnDeg != 0) {
@@ -314,6 +321,12 @@ public class RedSampleAuto extends OpMode {
                 }
             } else {
                 if (color != ITDColorSensor.DetectionColor.None) {
+                    float hslideMult = robot.hslides.getMult();
+                    robot.hslides.setMult(0);
+                    intakeFourbar.middlePosition();
+                    robot.intakeTrapdoor.spitSample(robot.intake);
+                    scheduler.add(new Delay(300, () -> {intakeFourbar.middlePosition(); robot.hslides.setMult(hslideMult);}));
+                } else {
                     /*
                     boolean temp = turnNeeded.get();
                     turnNeeded.set(false);
@@ -341,11 +354,14 @@ public class RedSampleAuto extends OpMode {
 
                     turnNeeded.set(false);
                     int target = turnDeg + 5 * turnDirection.get();
+                    if (Math.abs(target) - 270 > 20) {
+                        target = 270;
+                    }
                     follower.turnTo(Math.toRadians(target));
                     scheduler.add(new Delay(200, () -> {
                         turnDirection.getAndUpdate(x -> -1 * x);
                         turnNeeded.set(true);
-                    }));
+                    }).setCancelation(() -> pathState != pathState1));
                 }
 
                 /*
@@ -414,7 +430,7 @@ public class RedSampleAuto extends OpMode {
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
                     dropInBasket();
-                    scheduler.add(new Delay(150, () -> {
+                    scheduler.add(new Delay(250, () -> {
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();
                     }));
@@ -506,7 +522,7 @@ public class RedSampleAuto extends OpMode {
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
                     dropInBasket();
-                    scheduler.add(new Delay(150, () -> {
+                    scheduler.add(new Delay(450, () -> {
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();
                     }));
@@ -601,8 +617,7 @@ public class RedSampleAuto extends OpMode {
             }
         }));
 
-        scheduler.delays.add(new Delay(200, () -> robot.hslides.retract(() -> scheduler.delays.add(new Delay(150, () -> {
-            nextState(nextMovement);
+        scheduler.delays.add(new Delay(200, () -> {robot.hslides.retract(() -> scheduler.delays.add(new Delay(150, () -> {
             Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
                 robot.intake.stop();
                 scheduler.delays.add(new Delay(200, () -> scheduler.delays.add(new Delay(() -> follower.getCurrentTValue() >= 0.5, () -> {
@@ -616,7 +631,7 @@ public class RedSampleAuto extends OpMode {
             scheduler.add(clawDelay);
             robot.intakeTrapdoor.open();
             robot.depoClaw.looseClose();
-        })))));
+        }))); nextState(nextMovement);}));
     }
 
     public void transferFailsafe(Runnable action) {
@@ -644,7 +659,7 @@ public class RedSampleAuto extends OpMode {
         scheduler.delays.add(new Delay(delay, () -> {
             scheduler.delays.add(new Delay(450, () -> {
                 Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {robot.intake.stop(); action.run();});
-                clawDelay.setCancelation(500, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
+                clawDelay.setCancelation(500, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);});
                 scheduler.add(clawDelay);
             }));
             robot.intakeTrapdoor.open();
@@ -727,6 +742,11 @@ public class RedSampleAuto extends OpMode {
         if (iterations.get() == 0) {
             iterations.set(1);
         }
+
+        if (iterations.get() > 3) {
+            return;
+        }
+
         turnNeeded.set(true);
         turnDeg = 270 + (int) Math.pow(-1,iterations.get() + 1)*10/iterations.get();
         turnDirection.set(1);
