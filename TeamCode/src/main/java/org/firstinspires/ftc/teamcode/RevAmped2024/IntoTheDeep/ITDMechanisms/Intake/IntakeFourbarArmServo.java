@@ -20,7 +20,7 @@ public class IntakeFourbarArmServo extends HwServo {
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state) throws IllegalArgumentException {
         super(hardwareMap, id);
         setCurrentState(state);
-        setInitialPosition(fourbarBarStateToPosition(state));
+        setInitialPosition(fourBarStateToPosition(state));
     }
 
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
@@ -34,14 +34,14 @@ public class IntakeFourbarArmServo extends HwServo {
 
     public void setCurrentState(IntakeArmState state) {
         this.currentState = state;
-        float set = fourbarBarStateToPosition(state);
+        float set = fourBarStateToPosition(state);
 
         if (set != -1f) {
             setPosition(set);
         }
     }
 
-    private float fourbarBarStateToPosition(IntakeArmState state) {
+    private float fourBarStateToPosition(IntakeArmState state) {
         if (state == IntakeArmState.TRANSFER) {
             return ITDConstants.INTAKE_ARM_UP;
         } else if (state == IntakeArmState.INTAKE) {

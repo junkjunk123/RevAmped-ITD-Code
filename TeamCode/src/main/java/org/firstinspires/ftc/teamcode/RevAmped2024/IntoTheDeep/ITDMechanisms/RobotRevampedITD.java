@@ -156,8 +156,8 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, op, startPose);
-        numberMissing = initSensors(hardwareMap, numberMissing);
+        numberMissing = autoInit(numberMissing, op, startPose, true);
+        numberMissing = initSensors(hardwareMap, numberMissing, true);
         numberMissing = initializeServos(op, numberMissing, delays);
         numberMissing = initMotors(numberMissing, hardwareMap, delays);
 
@@ -181,8 +181,8 @@ public class RobotRevampedITD {
 
         allHubs = hardwareMap.getAll(LynxModule.class);
 
-        numberMissing = autoInit(numberMissing, op, startPose);
-        numberMissing = initSensors(hardwareMap, numberMissing);
+        numberMissing = autoInit(numberMissing, op, startPose, true);
+        numberMissing = initSensors(hardwareMap, numberMissing, true);
         numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
         numberMissing = initMotors(numberMissing, hardwareMap, op.scheduler.delays);
 
@@ -194,16 +194,18 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public int autoInit(int numberMissing, OpMode op, Pose startPose) {
-        PinpointGyro pinpoint = null;
-        try {
-            pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose);
-        } catch (Exception e) {
-            RobotLog.e("missing: pinpoint" + e.getMessage());
-            telemetry.addLine("missing: pinpoint");
-            numberMissing++;
+    public int autoInit(int numberMissing, OpMode op, Pose startPose, boolean useI2C) {
+        if (useI2C) {
+            PinpointGyro pinpoint = null;
+            try {
+                pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose);
+            } catch (Exception e) {
+                RobotLog.e("missing: pinpoint" + e.getMessage());
+                telemetry.addLine("missing: pinpoint");
+                numberMissing++;
+            }
+            this.pinpoint = pinpoint;
         }
-        this.pinpoint = pinpoint;
 
         if (isAuto()) {
             ITDWebcam limelight = null;
@@ -269,7 +271,41 @@ public class RobotRevampedITD {
         return numberMissing;
     }
 
-    public int initSensors(HardwareMap hardwareMap, int numberMissing) {
+    public RobotRevampedITD(ITDRevAmpedOpMode op, boolean initMotors, boolean initServos, boolean initSensors, boolean autoInit) {
+        this.allianceColor = AllianceColor.None;
+        int numberMissing = 0;
+        HardwareMap hardwareMap = op.hardwareMap;
+        this.telemetry = op.telemetry;
+        opMode = op;
+        opModeType = opMode.getOpModeType();
+
+        hardwareMap.logDevices();
+
+        allHubs = hardwareMap.getAll(LynxModule.class);
+
+        if (autoInit) {
+            numberMissing = autoInit(numberMissing, op, new Pose(), initSensors);
+        }
+
+        numberMissing = initSensors(hardwareMap, numberMissing, initSensors);
+
+        if (initServos) {
+            numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
+        }
+
+        if (initMotors) {
+            numberMissing = initMotors(numberMissing, hardwareMap, op.scheduler.delays);
+        }
+
+        setBulkReadManual();
+
+        if (numberMissing > 0) {
+            telemetry.addData("Missing Devices", numberMissing);
+        }
+        telemetry.update();
+    }
+
+    public int initSensors(HardwareMap hardwareMap, int numberMissing, boolean useI2C) {
         HwSwitch vSwitch = null;
         try {
             vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
@@ -334,10 +370,12 @@ public class RobotRevampedITD {
 
          */
 
-        ITDColorSensor leftColorSensor = new ITDColorSensor(hardwareMap,"Color");
-        ITDColorSensor rightColorSensor = new ITDColorSensor(hardwareMap, "Color2");
+        if (useI2C) {
+            ITDColorSensor leftColorSensor = new ITDColorSensor(hardwareMap, "Color");
+            ITDColorSensor rightColorSensor = new ITDColorSensor(hardwareMap, "Color2");
 
-        colorSensor = new ITDDualRevColorSensor(leftColorSensor, rightColorSensor);
+            colorSensor = new ITDDualRevColorSensor(leftColorSensor, rightColorSensor);
+        }
         return numberMissing;
     }
 
@@ -421,6 +459,16 @@ public class RobotRevampedITD {
         this.intakeTrapdoor = intakeTrapdoor;
         servos.add(this.intakeTrapdoor);
 
+        DepoWristServo depoWrist = null;
+        try {
+            depoWrist = new DepoWristServo(hardwareMap, "depoWrist");
+        } catch (Exception e) {
+            RobotLog.e("missing: depoWrist" + e.getMessage());
+            telemetry.addLine("missing : depoWrist");
+        }
+        this.depoWrist = depoWrist;
+        servos.add(this.depoWrist);
+
         HwSwitch clawSwitch = null;
         try {
             clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, true);
@@ -491,17 +539,6 @@ public class RobotRevampedITD {
         }
         this.depoTilt = depoTilt;
         servos.add(this.depoTilt);
-
-        DepoWristServo depoWrist = null;
-        try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist");
-        } catch (Exception e) {
-            RobotLog.e("missing: depoWrist" + e.getMessage());
-            telemetry.addLine("missing : depoWrist");
-            numberMissing++;
-        }
-        this.depoWrist = depoWrist;
-        servos.add(this.depoWrist);
 
         HwAnalogEncoder MGNVoltage = null;
         try {
@@ -658,11 +695,37 @@ public class RobotRevampedITD {
     }
 
     public void update(boolean usePinpoint) {
+        clearBulkCache();
+        pinpoint.update();
+        hSwitch.update();
+        vSwitch.update();
+        colorSensor.update();
+        intake.update();
+        hslides.update();
+        vslides.update();
+
+        for (HwServo servo : servos) {
+            servo.update();
+        }
+    }
+
+    public void update(boolean usePinpoint, boolean useI2C) {
+        clearBulkCache();
         if (usePinpoint) {
             pinpoint.update();
         }
+        hSwitch.update();
+        vSwitch.update();
+        if (useI2C) {
+            colorSensor.update();
+        }
+        intake.update();
+        hslides.update();
+        vslides.update();
 
-        update();
+        for (HwServo servo : servos) {
+            servo.update();
+        }
     }
 
     public static String allianceColorToString(AllianceColor allianceColor) {
@@ -846,5 +909,25 @@ public class RobotRevampedITD {
 
     public OpModeType getOpModeType() {
         return opModeType;
+    }
+
+    public void clawToggle() {
+        if (depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN || depoClaw.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN) {
+            closeClaw();
+        } else if (getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
+            depoClaw.open();
+        } else {
+            depoClaw.specimenIntake();
+        }
+    }
+
+    public void closeClaw() {
+        if (getCycleState() != RobotRevampedITD.CycleState.NEUTRAL && getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+            if (getCycleState() != RobotRevampedITD.CycleState.TRANSFER) {
+                depoClaw.close();
+            } else {
+                depoClaw.looseClose();
+            }
+        }
     }
 }

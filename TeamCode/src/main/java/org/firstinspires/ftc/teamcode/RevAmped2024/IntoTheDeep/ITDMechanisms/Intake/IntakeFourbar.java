@@ -16,7 +16,7 @@ public class IntakeFourbar {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
-        MIDDLE
+        MIDDLE,
     }
     private FourbarState currentState = FourbarState.TRANSFER;
 
@@ -138,5 +138,12 @@ public class IntakeFourbar {
         } else if (fourbarState == FourbarState.MIDDLE) {
             middlePosition();
         }
+    }
+
+    public void teleopClearing() {
+        currentState = FourbarState.MIDDLE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE, ITDConstants.INTAKE_ARM_SUB_CLEARING);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
+        trapdoor.close();
     }
 }

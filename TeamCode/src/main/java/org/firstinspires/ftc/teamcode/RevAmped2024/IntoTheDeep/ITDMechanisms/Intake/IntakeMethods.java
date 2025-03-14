@@ -154,7 +154,7 @@ public class IntakeMethods {
             gamepad_2.rumble();
             robot.intake.setPower(0f);
         });
-        clawDelay.setCanceler(300, () -> robot.intake.setPower(0f));
+        clawDelay.setCancelation(300, () -> robot.intake.setPower(0f));
         delays.add(clawDelay);
     }
 

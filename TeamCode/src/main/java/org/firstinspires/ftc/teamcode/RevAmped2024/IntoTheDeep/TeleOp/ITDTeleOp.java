@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -21,7 +20,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.MathUtil.MovingAverage;
 
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends ITDRevAmpedOpMode {
@@ -107,7 +105,12 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Intake Goes Down
         if (gamepad_2.b.isPress() && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
-            intake.intakeDown();
+            if (intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE) {
+                intake.intakeDown();
+            } else {
+                intakeFourbar.teleopClearing();
+                robot.intake.setPower(-0.7f);
+            }
         }
 
         //High Basket Drop Depo
@@ -148,13 +151,16 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                 specimenMethods.downClip();
             } else {
-                sampleDepoMethods.clawToggle();
+                robot.clawToggle();
 
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                 } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP); scheduler.delays.add(200, () -> specimenMethods.specimenRungDepo(true));});
-                    clawDelay.setCanceler(250, robot.depoClaw::specimenIntake);
+                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                        specimenMethods.prepForSpecDepo();
+                        scheduler.delays.add(400, () -> specimenMethods.specimenRungDepo(true));
+                    });
+                    clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
                     scheduler.delays.add(clawDelay);
                 }
             }
@@ -224,6 +230,23 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.a.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
                 hang.resetStage1();
+            } else {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                    specimenMethods.downClip();
+                } else {
+                    robot.clawToggle();
+
+                    if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
+                        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
+                    } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
+                        Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                            specimenMethods.prepForSpecDepo();
+                            scheduler.delays.add(750, () -> specimenMethods.specimenRungDepo(true));
+                        });
+                        clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
+                        scheduler.delays.add(clawDelay);
+                    }
+                }
             }
         }
 

@@ -123,7 +123,7 @@ public class OnePersonTeleOp extends OpMode {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                 specimenMethods.downClip();
             } else {
-                sampleDepoMethods.clawToggle();
+                robot.clawToggle();
 
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);

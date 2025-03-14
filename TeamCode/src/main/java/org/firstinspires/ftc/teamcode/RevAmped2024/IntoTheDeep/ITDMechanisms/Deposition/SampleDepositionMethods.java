@@ -60,16 +60,6 @@ public class SampleDepositionMethods {
         delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
     }
 
-    public void closeClaw() {
-        if (robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL && robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
-            if (robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER) {
-                robot.depoClaw.close();
-            } else {
-                robot.depoClaw.looseClose();
-            }
-        }
-    }
-
 
     public void collapseFromBasketDeposit() {
         gyro.stop();
@@ -78,16 +68,6 @@ public class SampleDepositionMethods {
         robot.intakeTrapdoor.close();
         robot.vslides.retract();
         depositionArm.resetDepoArm();
-    }
-
-    public void clawToggle() {
-        if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN || robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN) {
-            closeClaw();
-        } else if (robot.getCycleState() != RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
-            robot.depoClaw.open();
-        } else {
-            robot.depoClaw.specimenIntake();
-        }
     }
 
     public void joystickToWristPosition() {

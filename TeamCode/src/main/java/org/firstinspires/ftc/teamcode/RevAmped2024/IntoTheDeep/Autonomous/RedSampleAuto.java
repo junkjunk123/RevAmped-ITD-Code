@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ser.std.NumberSerializers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
@@ -23,7 +21,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -427,7 +424,7 @@ public class RedSampleAuto extends OpMode {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(100, () -> {
                         intake(hslidePos);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(() -> nextState(nextMovement), false));
-                        colorSensorDelay.setCanceler(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(() -> nextState(nextMovement, false), false))));
+                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(() -> nextState(nextMovement, false), false))));
                         scheduler.add(colorSensorDelay);
                     }))));
                 }
@@ -474,7 +471,7 @@ public class RedSampleAuto extends OpMode {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(this::nextState));
-                        colorSensorDelay.setCanceler(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(this::nextState, false))));
+                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(this::nextState, false))));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -519,7 +516,7 @@ public class RedSampleAuto extends OpMode {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(action, true, true));
-                        colorSensorDelay.setCanceler(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
+                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -562,7 +559,7 @@ public class RedSampleAuto extends OpMode {
                     robot.intake.stop();
                     scheduler.delays.add(new Delay(150, action));
                 });
-                clawDelay.setCanceler(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
+                clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
                 scheduler.add(clawDelay);
             } else {
                 scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -584,7 +581,7 @@ public class RedSampleAuto extends OpMode {
                     robot.intake.stop();
                     scheduler.delays.add(new Delay(150, action));
                 });
-                clawDelay.setCanceler(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));}));});
+                clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));}));});
                 scheduler.add(clawDelay);
             } else {
                 scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -615,7 +612,7 @@ public class RedSampleAuto extends OpMode {
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = false);
                 }))));
             });
-            clawDelay.setCanceler(500, robot.intake::stop);
+            clawDelay.setCancelation(500, robot.intake::stop);
             scheduler.add(clawDelay);
             robot.intakeTrapdoor.open();
             robot.depoClaw.looseClose();
@@ -647,7 +644,7 @@ public class RedSampleAuto extends OpMode {
         scheduler.delays.add(new Delay(delay, () -> {
             scheduler.delays.add(new Delay(450, () -> {
                 Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {robot.intake.stop(); action.run();});
-                clawDelay.setCanceler(500, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
+                clawDelay.setCancelation(500, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> transferFailsafe(action)));});
                 scheduler.add(clawDelay);
             }));
             robot.intakeTrapdoor.open();

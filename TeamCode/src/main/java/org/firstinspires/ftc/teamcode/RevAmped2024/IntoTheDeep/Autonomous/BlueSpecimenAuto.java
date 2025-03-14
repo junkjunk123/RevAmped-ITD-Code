@@ -46,7 +46,6 @@ public class BlueSpecimenAuto extends OpMode {
     private final Pose secondSampleIntakePose = new Pose(21.75, 13, 0);
     private final Pose thirdSampleIntakePose = new Pose(21.75, 24, 0);
     private final Pose firstSampleIntakePose = new Pose(22, 13.5, Math.toRadians(-26));
-    //private Pose firstSampleIntakePose = new Pose(22,10.5,Math.toRadians(-12));
     private final Pose specimenIntakePose = new Pose(11.65, 34.5, 0);
     private final Pose firstSpecimenDepositPose = new Pose(30, 70, 0);
     private final Pose secondSpecimenDepositPose = new Pose(30.5, 68, 0);

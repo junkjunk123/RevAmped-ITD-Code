@@ -1,18 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
-
-import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.RobotLog;
-
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.CustomSquIDConstants;
 import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
@@ -87,8 +82,14 @@ public class vSlideMotor {
         controller = new SquIDController(basketSquIDConstants, 15, 0, () -> currentState == VSlideState.IN && !transfer);
     }
 
-    public void runToPosition(int position) {
-        position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
+    public void runToPosition(int position, boolean useSquID) {
+        int finalposition = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
+
+        boolean squid = this.useSquID;
+
+        if (useSquID != this.useSquID) {
+            delays.add(new Delay(() -> Math.abs(position - getCurrentPosition()) < 15, () -> this.useSquID = squid));
+        }
 
         if (!useSquID) {
             leftMotor.runToPosition(position);
@@ -109,6 +110,10 @@ public class vSlideMotor {
 
         transfer = false;
         targetPosition = position;
+    }
+
+    public void runToPosition(int position) {
+        runToPosition(position, useSquID);
     }
 
     public void finetune(int change) {
@@ -202,6 +207,17 @@ public class vSlideMotor {
         }
     }
 
+    public void vslideInit(Runnable action) {
+        if (!limitSwitch.isTouch()) {
+            if (useSquID) {
+                useSquID = false;
+                retract(() -> {useSquID = true; action.run();});
+            } else {
+                retract(action);
+            }
+        }
+    }
+
     public VSlideState getCurrentState() {
         return currentState;
     }
@@ -224,8 +240,7 @@ public class vSlideMotor {
     public void startTransfer() {
         transfer = true;
         controller.updateConstants(rungSquIDConstants);
-        controller.runToPosition(-5, 5);
-        delays.add(new Delay(limitSwitch::isTouch, () -> {controller.runToPosition(0, 10); currentState = VSlideState.IN;}));
+        vslideInit(() -> controller.runToPosition(-5, 5));
     }
 
     public boolean reachedDeadzone() {
@@ -234,5 +249,12 @@ public class vSlideMotor {
 
     public boolean deadZonedOnBasket() {
         return getCurrentPosition() >= 800;
+    }
+
+    public void retractToPos(int pos) {
+        currentState = VSlideState.RETRACTION;
+        useSquID = false;
+        setPower(-1f);
+        delays.add(new Delay(() -> getCurrentPosition() <= pos, () -> {controller.setTargetPosition(pos); useSquID = true;}));
     }
 }

@@ -1,77 +1,121 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.ColorSensor;
+import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 
-import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
-@Disabled
-@TeleOp(name = "ColorSensorTester", group = "Test")
+@Config
+@TeleOp(name = "ColorSensorTest", group = "Test")
 //@Disabled
 public class ColorSensorTest extends OpMode {
     private ColorSensor colorSensor;
-    private ITDColorSensor revampedColorSensor;
-    private RGBValue rawRGB;
-    private RGBValue filteredRGB;
-    private HSVValue rawHSV;
-    private HSVValue filteredHSV;
-    private ITDRevAmpedGamepad gamepad_1;
+    private ColorSensor colorSensor2;
+    public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
+    public static double yellowMin = 55, yellowMax = 110;
+    public static double blueMin = 185, blueMax = 210;
 
     @Override
     public void init() {
         ColorSensor colorSensor = null;
         try {
-            colorSensor = hardwareMap.get(ColorSensor.class,"colorSensor");
+            colorSensor = hardwareMap.get(ColorSensor.class,"Color");
         } catch (Exception e) {
-            RobotLog.e("missing: webcam" + e.getMessage());
-            telemetry.addLine("missing: webcam");
+            RobotLog.e("missing: color" + e.getMessage());
+            telemetry.addLine("missing: color");
         }
         this.colorSensor = colorSensor;
 
-        ITDColorSensor revampedColorSensor = null;
+        ColorSensor colorSensor2 = null;
         try {
-            revampedColorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
+            colorSensor2 = hardwareMap.get(ColorSensor.class,"Color2");
         } catch (Exception e) {
-            RobotLog.e("missing: webcam" + e.getMessage());
-            telemetry.addLine("missing: webcam");
+            RobotLog.e("missing: color2" + e.getMessage());
+            telemetry.addLine("missing: color2");
         }
-        this.revampedColorSensor = revampedColorSensor;
-
-        rawRGB = new RGBValue(0,0,0);
-        rawHSV = new HSVValue(0,0,0);
-        filteredHSV = new HSVValue(0,0,0);
-        filteredRGB = new RGBValue(0,0,0);
-
-        gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
+        this.colorSensor2 = colorSensor2;
     }
 
     @Override
     public void loop() {
-        revampedColorSensor.update();
-        gamepad_1.update();
+        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH();
+        boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
+        boolean blue = hue >= blueMin && hue <= blueMax;
+        boolean yellow = hue >= yellowMin && hue <= yellowMax;
 
-        rawRGB.setRGB(colorSensor.red(), colorSensor.green(), colorSensor.blue());
-        rawHSV = rawRGB.toHSV();
+        double hue2 = new RGBValue(((NormalizedColorSensor) colorSensor2).getNormalizedColors()).toHSV().getH();
+        boolean red2 = (hue2 >= redMin && hue2 <= redMax) || (hue2 >= red1Min && hue2 <= red1Max);
+        boolean blue2 = hue2 >= blueMin && hue2 <= blueMax;
+        boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
 
-        filteredRGB = revampedColorSensor.getRGBValues();
-        filteredHSV = revampedColorSensor.getHSVValues();
-
-        ITDColorSensor.DetectionColor color = revampedColorSensor.getColor();
-
-        gamepad_1.sendGamepadSignals(color);
-
-        telemetry.addData("Raw RGB",rawRGB.toString());
-        telemetry.addData("Filtered RGB",filteredRGB.toString());
-        //telemetry.addData("Raw HSV",rawHSV.toString());
-        telemetry.addData("Filtered HSV",filteredHSV.toString());
-        telemetry.addData("Color",color);
+        telemetry.addData("color",updateColor());
+        telemetry.addData("hue",hue);
+        telemetry.addData("red",red);
+        telemetry.addData("blue",blue);
+        telemetry.addData("yellow",yellow);
+        telemetry.addData("hue2",hue2);
+        telemetry.addData("red2",red2);
+        telemetry.addData("blue2",blue2);
+        telemetry.addData("yellow2",yellow2);
         telemetry.update();
+    }
+
+    public ITDColorSensor.DetectionColor getPrimaryColor() {
+        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() + 6; //scale to 163 at normal
+        boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
+        boolean blue = hue >= blueMin && hue <= blueMax;
+        boolean yellow = hue >= yellowMin && hue <= yellowMax;
+
+        if (red) {
+            return ITDColorSensor.DetectionColor.Red;
+        } else if (blue) {
+            return ITDColorSensor.DetectionColor.Blue;
+        } else if (yellow) {
+            return ITDColorSensor.DetectionColor.Yellow;
+        } else {
+            return ITDColorSensor.DetectionColor.None;
+        }
+    }
+
+    public ITDColorSensor.DetectionColor getSecondaryColor() {
+        double hue2 = new RGBValue(((NormalizedColorSensor) colorSensor2).getNormalizedColors()).toHSV().getH() - 2;
+        boolean red2 = (hue2 >= redMin && hue2 <= redMax) || (hue2 >= red1Min && hue2 <= red1Max);
+        boolean blue2 = hue2 >= blueMin && hue2 <= blueMax;
+        boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
+
+        if (red2) {
+            return ITDColorSensor.DetectionColor.Red;
+        } else if (blue2) {
+            return ITDColorSensor.DetectionColor.Blue;
+        } else if (yellow2) {
+            return ITDColorSensor.DetectionColor.Yellow;
+        } else {
+            return ITDColorSensor.DetectionColor.None;
+        }
+    }
+
+    public ITDColorSensor.DetectionColor updateColor() {
+        ITDColorSensor.DetectionColor primaryColor = getPrimaryColor();
+        ITDColorSensor.DetectionColor secondaryColor = getSecondaryColor();
+
+        if (primaryColor == ITDColorSensor.DetectionColor.Red || secondaryColor == ITDColorSensor.DetectionColor.Red) {
+            return ITDColorSensor.DetectionColor.Red;
+        }
+
+        if (primaryColor == ITDColorSensor.DetectionColor.Blue || secondaryColor == ITDColorSensor.DetectionColor.Blue) {
+            return ITDColorSensor.DetectionColor.Blue;
+        }
+
+        if (primaryColor == ITDColorSensor.DetectionColor.Yellow && secondaryColor == ITDColorSensor.DetectionColor.Yellow) {
+            return ITDColorSensor.DetectionColor.Yellow;
+        }
+
+        return ITDColorSensor.DetectionColor.None;
     }
 }

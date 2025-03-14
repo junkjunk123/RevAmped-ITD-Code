@@ -17,7 +17,7 @@ public class DepoTiltServo extends HwServo {
         HIGH_RUNG
     }
 
-    private TiltState currentState = TiltState.NEUTRAL;
+    private TiltState currentState = TiltState.TRANSFER;
 
     /**
      * initialize servos
@@ -86,6 +86,9 @@ public class DepoTiltServo extends HwServo {
         setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
     }
 
+    public void prepForSpecDepo() {
+        setCurrentState(TiltState.SPECIMEN_INTAKE, ITDConstants.DEPO_TILT_PREP_FOR_SPEC_DEPO);
+    }
 
     public static String tiltStateToString(TiltState state) {
         return state.name();

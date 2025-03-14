@@ -11,8 +11,8 @@ import revAmped.util.ColorRangeFinder;
 @TeleOp
 public class ConfigureColorRangeFinder extends LinearOpMode {
     public static int brightness = 20;
-    public static boolean analog = false;
     public static boolean secondary = false;
+    public static int offset = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -31,21 +31,13 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
         neither   --> no object
          */
 
-        if (!analog) {
-            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 185 / 360.0 * 255, 210 / 360.0 * 255); // blue
-            crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 110 / 360.0 * 255); // yellow
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 10 / 360.0 * 255, 40 / 360.0 * 255); //red
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 290 / 360.0 * 255, 340 / 360.0 * 255);
-            crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 110 / 360.0 * 255); //yellow
-            crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
-            crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
-        }
-
-        if (analog) {
-            crf.setPin0Analog(ColorRangeFinder.AnalogMode.HSV);
-            crf.setPin0InvertHue();
-            crf.setLedBrightness(brightness);
-        }
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 185 / 360.0 * 255, 210 + offset / 360.0 * 255); // blue
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 + offset / 360.0 * 255, 110 + offset / 360.0 * 255); // yellow
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 10 / 360.0 * 255, 40 / 360.0 * 255); //red
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 290 / 360.0 * 255, 340 / 360.0 * 255);
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 55 / 360.0 * 255, 110 / 360.0 * 255); //yellow
+        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
+        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
 
         waitForStart();
         stop();

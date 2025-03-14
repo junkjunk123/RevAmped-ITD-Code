@@ -19,7 +19,7 @@ public class DepoArmServo extends HwServo {
         HIGH_BASKET_AUTO
     }
 
-    private ArmState currentState = ArmState.NEUTRAL;
+    private ArmState currentState = ArmState.TRANSFER;
     private final HwAnalogEncoder depoArmVoltage;
     private boolean reached = true;
     private boolean pastMGNS = false;

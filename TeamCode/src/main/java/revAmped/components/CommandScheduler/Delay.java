@@ -28,20 +28,23 @@ public class Delay {
         return this;
     }
 
-    public void setCancelation(double activePeriod) {
+    public Delay setCancelation(double activePeriod) {
         final long initialTime = System.currentTimeMillis();
         canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
+        return this;
     }
 
-    public void setCanceler(double activePeriod, Runnable cancelationAction) {
+    public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
         final long initialTime = System.currentTimeMillis();
         canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
         this.cancelationAction = cancelationAction;
+        return this;
     }
 
-    public void setCanceler(BooleanSupplier canceler, Runnable cancelationAction) {
+    public Delay setCancelation(BooleanSupplier canceler, Runnable cancelationAction) {
         this.canceler = canceler;
         this.cancelationAction = cancelationAction;
+        return this;
     }
 
     public BooleanSupplier getCondition() {
