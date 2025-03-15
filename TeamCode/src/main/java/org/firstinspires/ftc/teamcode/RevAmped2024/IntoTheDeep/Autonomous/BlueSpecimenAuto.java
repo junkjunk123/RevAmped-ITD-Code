@@ -46,11 +46,11 @@ public class BlueSpecimenAuto extends OpMode {
     private Pose thirdSampleIntakePose = new Pose(21.75, 24,0);
     private Pose firstSampleIntakePose = new Pose(22,13.5,Math.toRadians(-26));
     //private Pose firstSampleIntakePose = new Pose(22,10.5,Math.toRadians(-12));
-    private Pose specimenIntakePose = new Pose(11.65,34.5,0);
-    private Pose secondSpecimenIntakePose = new Pose(12.5,34.5,0);
-    private Pose firstSpecimenDepositPose = new Pose(30, 69.5, 0);
-    private Pose secondSpecimenDepositPose = new Pose(31,68,0);
-    private Pose thirdSpecimenDepositPose = new Pose(30.5, 66, 0);
+    private Pose specimenIntakePose = new Pose(13.15,34.5,0);
+    private Pose secondSpecimenIntakePose = new Pose(13,34.5,0);
+    private Pose firstSpecimenDepositPose = new Pose(31, 69.5, 0);
+    private Pose secondSpecimenDepositPose = new Pose(32,68,0);
+    private Pose thirdSpecimenDepositPose = new Pose(31.5, 66, 0);
     private Pose fourthSpecimenDepositPose = new Pose(27.8,64,0);
     private Pose parkPose = new Pose(15.75,50,Math.toRadians(250));
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
@@ -197,7 +197,7 @@ public class BlueSpecimenAuto extends OpMode {
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-                    robot.vslides.runToPosition(200);
+                    robot.vslides.runToPosition(215);
                     delays.add(new Delay(300, () -> {
                         robot.depoClaw.open();
                         nextState(firstSampleIntake);
@@ -267,7 +267,7 @@ public class BlueSpecimenAuto extends OpMode {
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-                    robot.vslides.runToPosition(200);
+                    robot.vslides.runToPosition(215);
                     delays.add(new Delay(300, () -> {
                         robot.depoClaw.open();
                         nextState(secondSpecimenIntake);
@@ -294,7 +294,7 @@ public class BlueSpecimenAuto extends OpMode {
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-                    robot.vslides.runToPosition(200);
+                    robot.vslides.runToPosition(215);
                     delays.add(new Delay(300, () -> {robot.depoClaw.open();}));
                     delays.add(new Delay(300, () -> {
                         nextState(thirdSpecimenIntake);
@@ -321,7 +321,7 @@ public class BlueSpecimenAuto extends OpMode {
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-                    robot.vslides.runToPosition(200);
+                    robot.vslides.runToPosition(215);
                     delays.add(new Delay(300, () -> {
                         robot.depoClaw.open();
                         nextState(fourthSpecimenIntake);
