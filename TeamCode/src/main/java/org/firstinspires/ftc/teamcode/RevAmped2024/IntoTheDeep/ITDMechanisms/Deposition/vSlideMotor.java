@@ -240,7 +240,7 @@ public class vSlideMotor {
     public void startTransfer() {
         transfer = true;
         controller.updateConstants(rungSquIDConstants);
-        vslideInit(() -> controller.runToPosition(-5, 5));
+        fullRetract(() -> controller.runToPosition(-5, 5));
     }
 
     public boolean reachedDeadzone() {
@@ -258,11 +258,15 @@ public class vSlideMotor {
         delays.add(new Delay(() -> getCurrentPosition() <= pos, () -> {controller.setTargetPosition(pos); useSquID = true;}));
     }
 
-    public void fullRetract() {
+    public void fullRetract(Runnable action) {
         currentState = VSlideState.RETRACTION;
         useSquID = false;
         controller.runToPosition(-5, 5);
         setPower(-1f);
-        delays.add(new Delay(limitSwitch::isTouch, () -> {useSquID = true; currentState = VSlideState.IN; resetPosition(); controller.setHomed();}));
+        delays.add(new Delay(limitSwitch::isTouch, () -> {useSquID = true; currentState = VSlideState.IN; resetPosition(); controller.setHomed(); action.run();}));
+    }
+
+    public HwSwitch getLimitSwitch() {
+        return limitSwitch;
     }
 }

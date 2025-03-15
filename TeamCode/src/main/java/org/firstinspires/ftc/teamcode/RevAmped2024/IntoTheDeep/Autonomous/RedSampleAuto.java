@@ -51,7 +51,7 @@ public class RedSampleAuto extends OpMode {
     private Pose firstSampleIntake = pose(23,143.25, Math.toRadians(-23.5));
     private Pose secondSampleIntake = pose(20, 136.5, Math.toRadians(-7));
     private Pose thirdSampleIntake = pose(20, 136.5, Math.toRadians(11));
-    private Pose firstSubIntake = pose(57, 95, Math.toRadians(270));
+    private Pose firstSubIntake = pose(57, 94, Math.toRadians(270));
     private Pose firstSubIntakeControlPoint = pose(56.3, 134.4, Math.toRadians(270));
     private Pose firstSubDepo = pose(19, 134.5, Math.toRadians(0));
     private AtomicInteger turnDirection = new AtomicInteger(0);
@@ -107,9 +107,10 @@ public class RedSampleAuto extends OpMode {
         }
 
         telemetry.addData("pathstate",pathState);
-        telemetry.addData("heading",follower.getPose().getHeading());
         telemetry.addData("color",robot.colorSensor.getColor());
-        telemetry.addData("correct",robot.correctColor());
+        telemetry.addData("vslidesleft",robot.vslides.leftMotor.motor.getPower());
+        telemetry.addData("vslidesright",robot.vslides.rightMotor.motor.getPower());
+        telemetry.addData("heading",follower.getPose().getHeading());
     }
 
     @Override
@@ -201,7 +202,7 @@ public class RedSampleAuto extends OpMode {
     public void buildPaths() {
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
-                .setLinearHeadingInterpolation(new Pose().getHeading(), firstSampleIntake.getHeading(), 0.6)
+                .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.6)
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreFirstSample = follower.pathBuilder()
@@ -283,7 +284,7 @@ public class RedSampleAuto extends OpMode {
 
     public void intakeFromSub(PathChain nextChain) {
         int pathState1 = pathState;
-        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getTranslationalError().getMagnitude() < 1.5)) && firstTime) {
+        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime) {
             turnDirection.set(0);
             robot.intakeTrapdoor.close();
             firstTime = false;
@@ -381,9 +382,9 @@ public class RedSampleAuto extends OpMode {
         if (follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(follower.getPose())) < 1.5 && firstTime) {
             firstTime = false;
             if (pathState != 2) {
-                scheduler.add(new Delay(150, () -> {
+                scheduler.add(new Delay(200, () -> {
                     dropInBasket();
-                    scheduler.add(new Delay(100, () -> {
+                    scheduler.add(new Delay(150, () -> {
                         nextState(next);
                         robot.vslides.retract();
                         depositionArm.resetDepoArm();
@@ -439,7 +440,7 @@ public class RedSampleAuto extends OpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(250, () -> {
-                        robot.vslides.startTransfer();
+                        robot.vslides.retract();
                         depositionArm.resetDepoArm();
                     }));
                 }
