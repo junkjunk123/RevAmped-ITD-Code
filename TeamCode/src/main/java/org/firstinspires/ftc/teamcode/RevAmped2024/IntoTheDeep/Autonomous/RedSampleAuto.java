@@ -456,53 +456,6 @@ public class RedSampleAuto extends OpMode {
         }
     }
 
-    public void initialPreloadCycle(float turretPos, boolean intake) {
-        if (firstTime2) {
-            if (intake) {
-                scheduler.delays.add(new Delay(200, () -> {
-                    if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
-                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
-                    }
-
-                    intakeFourbar.intakePreloadAuto();
-                }));
-            }
-
-            if (!depo) {
-                firstTime2 = false;
-            }
-        }
-
-        if (firstTime2) {
-            robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-            depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
-            firstTime2 = false;
-        }
-
-        if (firstTime) {
-            firstTime = false;
-            scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
-                if (depo) {
-                    dropInBasket();
-                    scheduler.add(new Delay(150, () -> {
-                        robot.vslides.retract();
-                        depositionArm.resetDepoArm();
-                    }));
-                }
-
-                if (intake) {
-                    scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
-                        intake(ITDConstants.HSLIDES_MAX);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(this::nextState));
-                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(this::nextState, false))));
-                        scheduler.add(colorSensorDelay);
-                    }));
-                }
-            }));
-        }
-    }
-
     public void initialPreloadCycle(float turretPos, Runnable action, Runnable failureAction, boolean intake) {
         if (firstTime2) {
             scheduler.add(new Delay(200, () -> {
@@ -594,18 +547,29 @@ public class RedSampleAuto extends OpMode {
                         }
                     }));
                 }));
-            }
-            robot.intakeTrapdoor.open();
-            robot.depoClaw.looseClose();
-            if (useClawSwitch) {
-                Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                    robot.intake.stop();
-                    scheduler.delays.add(new Delay(150, action));
-                });
-                clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
-                scheduler.add(clawDelay);
             } else {
-                scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
+                robot.intakeTrapdoor.open();
+                robot.depoClaw.looseClose();
+                if (useClawSwitch) {
+                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                        robot.intake.stop();
+                        scheduler.delays.add(new Delay(150, action));
+                    });
+                    clawDelay.setCancelation(500, () -> {
+                        intakeFourbar.intake();
+                        robot.depoClaw.open();
+                        scheduler.add(new Delay(150, () -> {
+                            action.run();
+                            robot.intakeTrapdoor.spitSample(robot.intake);
+                        }));
+                    });
+                    scheduler.add(clawDelay);
+                } else {
+                    scheduler.add(new Delay(250, () -> {
+                        robot.intake.stop();
+                        action.run();
+                    }));
+                }
             }
         })), false);
     }
@@ -635,19 +599,33 @@ public class RedSampleAuto extends OpMode {
                         }
                     }));
                 }));
-            }
-
-            robot.intakeTrapdoor.open();
-            robot.depoClaw.looseClose();
-            if (useClawSwitch) {
-                Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                    robot.intake.stop();
-                    scheduler.delays.add(new Delay(150, action));
-                });
-                clawDelay.setCancelation(500, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.intake.stop(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
-                scheduler.add(clawDelay);
             } else {
-                scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
+                robot.intakeTrapdoor.open();
+                robot.depoClaw.looseClose();
+                if (useClawSwitch) {
+                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                        robot.intake.stop();
+                        scheduler.delays.add(new Delay(150, action));
+                    });
+                    clawDelay.setCancelation(500, () -> {
+                        intakeFourbar.middlePosition();
+                        robot.intake.setPower(-0.5f);
+                        scheduler.add(new Delay(200, () -> {
+                            robot.intake.stop();
+                            robot.depoClaw.open();
+                            scheduler.add(new Delay(150, () -> {
+                                action.run();
+                                robot.intakeTrapdoor.spitSample(robot.intake);
+                            }));
+                        }));
+                    });
+                    scheduler.add(clawDelay);
+                } else {
+                    scheduler.add(new Delay(250, () -> {
+                        robot.intake.stop();
+                        action.run();
+                    }));
+                }
             }
         })), closeLock);
     }
@@ -781,6 +759,4 @@ public class RedSampleAuto extends OpMode {
             scheduler.add(new Delay(300, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); scheduler.add(new Delay(500, this::subIntakeRetrial).setCancelation(() -> pathState1 != pathState));}).setCancelation(() -> pathState1 != pathState));
         }))));
     }
-
-
 }
