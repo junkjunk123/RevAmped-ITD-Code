@@ -19,7 +19,8 @@ public class vSlideMotor {
 
     public enum SlideState {
         UP,
-        DOWN
+        DOWN,
+        RETRACT
     }
     private SlideState currentState = SlideState.DOWN;
 
@@ -67,12 +68,14 @@ public class vSlideMotor {
     }
 
     public void retract() {
+        currentState = SlideState.RETRACT;
         startPos = getAveragedPosition();
         topMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, () -> currentState = SlideState.DOWN);
         bottomMotor.retract(() -> - 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos);
     }
 
     public void retract(Runnable action) {
+        currentState = SlideState.RETRACT;
         startPos = getAveragedPosition();
         topMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), () -> {action.run(); currentState = SlideState.DOWN;});
         bottomMotor.retract(() -> Range.clip(- 0.4f - (float) (Math.abs(startPos-getAveragedPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f));

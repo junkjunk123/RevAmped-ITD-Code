@@ -47,6 +47,7 @@ public class BlueSpecimenAuto extends OpMode {
     private Pose firstSampleIntakePose = new Pose(22,13.5,Math.toRadians(-26));
     //private Pose firstSampleIntakePose = new Pose(22,10.5,Math.toRadians(-12));
     private Pose specimenIntakePose = new Pose(13.15,34.5,0);
+    private Pose firstSpecimenIntakePose = new Pose(12.65,34.5,0);
     private Pose secondSpecimenIntakePose = new Pose(13,34.5,0);
     private Pose firstSpecimenDepositPose = new Pose(31, 69.5, 0);
     private Pose secondSpecimenDepositPose = new Pose(32,68,0);
@@ -113,12 +114,12 @@ public class BlueSpecimenAuto extends OpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         firstSpecimenIntake = follower.pathBuilder()
-                .addPath(new BezierLine(new Point(thirdSampleIntakePose.getX() - 5, thirdSampleIntakePose.getY(), 1),new Point(specimenIntakePose)))
+                .addPath(new BezierLine(new Point(thirdSampleIntakePose.getX() - 5, thirdSampleIntakePose.getY(), 1),new Point(firstSpecimenIntakePose)))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(200)
                 .build();
         firstSpecimenDeposit = follower.pathBuilder()
-                .addPath(new BezierCurve(new Point(specimenIntakePose), new Point(firstSpecimenDepositPose.getX() - 15, firstSpecimenDepositPose.getY() - 5, 1), new Point(firstSpecimenDepositPose)))
+                .addPath(new BezierCurve(new Point(firstSpecimenIntakePose), new Point(firstSpecimenDepositPose.getX() - 15, firstSpecimenDepositPose.getY() - 5, 1), new Point(firstSpecimenDepositPose)))
                 .setConstantHeadingInterpolation(0)
                 .setPathEndTimeoutConstraint(0)
                 .setPathEndTranslationalConstraint(2)

@@ -1,6 +1,7 @@
 package revAmped.components.Hardware;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
+import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -34,7 +35,7 @@ public class HwMotor
         this(hardwareMap,
              id,
              direction,
-             RUN_USING_ENCODER);
+             RUN_WITHOUT_ENCODER);
     }
 
     /**
