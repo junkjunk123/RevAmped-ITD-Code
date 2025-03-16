@@ -206,15 +206,6 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
         HwServo VH_MGN_Right = null;
         try {
             VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
@@ -226,7 +217,6 @@ public class RobotRevampedITD {
 
         VHSlide = new VHSlides(VH_MGN_Right, VHSlides.MGNState.NEUTRAL);
 
-        servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
 
         HwMotor intake = null;
@@ -413,15 +403,6 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
         HwServo VH_MGN_Right = null;
         try {
             VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
@@ -432,8 +413,6 @@ public class RobotRevampedITD {
         }
 
         VHSlide = new VHSlides(VH_MGN_Right);
-
-        servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
 
         HwMotor intake = null;
@@ -630,15 +609,6 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-
         HwServo VH_MGN_Right = null;
         try {
             VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
@@ -649,8 +619,6 @@ public class RobotRevampedITD {
         }
 
         VHSlide = new VHSlides(VH_MGN_Right);
-
-        servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
 
         HwMotor intake = null;
@@ -926,14 +894,6 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwServo VH_MGN_Left = null;
-        try {
-            VH_MGN_Left = new HwServo(hardwareMap, "VH_MGN_Left", ITDConstants.VH_MGN_LEFT_NEUTRAL);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-        }
-
         HwServo VH_MGN_Right = null;
         try {
             VH_MGN_Right = new HwServo(hardwareMap, "VH_MGN_Right", ITDConstants.VH_MGN_RIGHT_NEUTRAL);
@@ -944,7 +904,6 @@ public class RobotRevampedITD {
 
         VHSlide = new VHSlides(VH_MGN_Right);
 
-        servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
     }
 

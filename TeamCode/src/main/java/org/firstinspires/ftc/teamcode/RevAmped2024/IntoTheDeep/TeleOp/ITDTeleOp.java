@@ -1,14 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
-
-import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.robotcontroller.internal.FtcRobotControllerActivity;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
@@ -19,7 +14,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
@@ -54,6 +48,8 @@ public class ITDTeleOp extends OpMode {
         intake = new IntakeMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
+        robot.hslides.hslideInit();
+        robot.vslides.vslideInit();
     }
 
     @Override
@@ -100,9 +96,12 @@ public class ITDTeleOp extends OpMode {
         }
 
         //Transfer
-        if (gamepad_1.right_bumper.isPress() && (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT)) {
-            robot.intake.setPower(-0.3f);
-            intake.transfer();
+        if (gamepad_1.right_bumper.isPress()) {
+            if (robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN) {
+                intake.extend(ITDConstants.HSLIDES_MAX/2);
+            } else {
+                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+            }
         }
 
         //Intake Goes Down
