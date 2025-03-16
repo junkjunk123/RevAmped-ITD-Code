@@ -58,7 +58,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     private Pose secondSampleDepoPosition = new Pose(17.25, 128.25, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
     private Pose thirdSampleDepoPose = new Pose(17, 128.25, Math.toRadians(-42));
-    private Pose scorePos = new Pose(17, 124.75, Math.toRadians(-42));
+    private Pose scorePos = new Pose(19.5, 127.25, Math.toRadians(-42));
     private Pose finalParkPose = new Pose(58.5, 100, Math.toRadians(270));
     private Pose victoryLapPose = new Pose(57.5, 100, Math.toRadians(270));
     private boolean firstTime = true;

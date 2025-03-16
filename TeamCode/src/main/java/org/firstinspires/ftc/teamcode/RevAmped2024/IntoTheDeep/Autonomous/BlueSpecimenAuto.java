@@ -49,10 +49,10 @@ public class BlueSpecimenAuto extends OpMode {
     private Pose specimenIntakePose = new Pose(13.15,34.5,0);
     private Pose firstSpecimenIntakePose = new Pose(12.65,34.5,0);
     private Pose secondSpecimenIntakePose = new Pose(13,34.5,0);
-    private Pose firstSpecimenDepositPose = new Pose(31, 69.5, 0);
-    private Pose secondSpecimenDepositPose = new Pose(32,68,0);
-    private Pose thirdSpecimenDepositPose = new Pose(31.5, 66, 0);
-    private Pose fourthSpecimenDepositPose = new Pose(27.8,64,0);
+    private Pose firstSpecimenDepositPose = new Pose(30.25, 69.5, 0);
+    private Pose secondSpecimenDepositPose = new Pose(30.75,68,0);
+    private Pose thirdSpecimenDepositPose = new Pose(30.5, 66, 0);
+    private Pose fourthSpecimenDepositPose = new Pose(27.55,64,0);
     private Pose parkPose = new Pose(15.75,50,Math.toRadians(250));
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
     private PathChain goBack1, goBack2, goBack3, park;
