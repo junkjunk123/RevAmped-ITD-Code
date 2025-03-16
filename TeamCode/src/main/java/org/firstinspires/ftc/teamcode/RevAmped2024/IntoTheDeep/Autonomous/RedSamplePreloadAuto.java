@@ -190,7 +190,7 @@ public class RedSamplePreloadAuto extends OpMode {
         switch (pathState) {
             case 0:
                 if (pathJustComplete()) {
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
                     delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
                         retract();
@@ -219,7 +219,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 break;
             case 2:
                 if (firstTime1) {
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
                     firstTime1 = false;
                 }
@@ -229,7 +229,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 break;
             case 3:
                 if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime2) {
-                    transferPreset(() -> delays.add(new Delay(200, () -> {nextState(secondSampleDepo); robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);})));
+                    transferPreset(() -> delays.add(new Delay(200, () -> {nextState(secondSampleDepo); robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);})));
                     firstTime2 = false;
                 } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
                     firstTime2 = false;
@@ -245,7 +245,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 break;
             case 4:
                 if (firstTime1) {
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
                     firstTime1 = false;
                 }
@@ -272,7 +272,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 deposit(park, 4);
 
                 if (firstTime1) {
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
                     firstTime1 = false;
                 }
                 break;
@@ -489,7 +489,7 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
 
         if (robot.vslides.getTargetPosition() == 0) {
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
+            robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
         }
 
         delays.add(new Delay(() -> robot.vslides.getAveragedPosition() > ITDConstants.VSLIDE_MIN - 100, () -> {
@@ -497,7 +497,7 @@ public class RedSamplePreloadAuto extends OpMode {
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_RIGHT_HIGH_BASKET_AUTO);
-            delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 20, () -> {
+            delays.add(new Delay(() -> Math.abs(robot.vslides.getAveragedPosition() - 940) < 20, () -> {
                 if (cycle == 1) {
                     delays.add(new Delay(475, () -> {
                         robot.depoClaw.open();
@@ -534,7 +534,7 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
 
         if (robot.vslides.getTargetPosition() == 0) {
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
+            robot.vslides.runToPosition(ITDConstants.VSLIDES_MAX_AUTO);
         }
 
         robot.depoClaw.close();
