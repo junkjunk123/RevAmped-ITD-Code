@@ -25,28 +25,42 @@ public class hSlideMotor extends HwSlide {
     }
     private LockState currentState = LockState.DOWN;
 
+    public enum HslideState {
+        IN,
+        OUT,
+        RETRACTION
+    }
+    private HslideState currentSlideState = HslideState.IN;
+
     public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, HwServo hslideLock) {
         super(hardwareMap, id, direction, limitSwitch);
         this.hslideLock = hslideLock;
     }
 
     public void retract() {
+        currentSlideState = HslideState.RETRACTION;
         retract(() -> {
             if (getCurrentPosition() < 25) {
                 return -0.8f;
             } else {
                 return -1f;
             }
-        }, () -> currentState = LockState.DOWN);
+        }, () -> {currentState = LockState.DOWN; currentSlideState = HslideState.IN;});
     }
 
     public void retract(Runnable action) {
+        currentSlideState = HslideState.RETRACTION;
         retract(-1, () -> {
-            currentState = LockState.DOWN; action.run();});
+            currentState = LockState.DOWN; action.run(); currentSlideState = HslideState.IN;});
     }
 
     public void runToPosition(int position, DelayManager delays, DepoClawServo clawServo) {
         int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+
+        if (position1 > 0) {
+            currentSlideState = HslideState.OUT;
+        }
+
         double delay = 0;
         boolean waitForLock = false;
 
@@ -75,6 +89,10 @@ public class hSlideMotor extends HwSlide {
 
     public void runToPosition(int position, DelayManager delays) {
         int position1 = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+
+        if (position1 > 0) {
+            currentSlideState = HslideState.OUT;
+        }
 
         if (currentState == LockState.DOWN) {
             delays.add(new Delay(100, () -> {
@@ -125,5 +143,9 @@ public class hSlideMotor extends HwSlide {
     public void runToInches(double inches, DelayManager delays, DepoClawServo clawServo) {
         int ticks = (int) (inches * ITDConstants.TICKS_PER_INCH);
         runToPosition(ticks, delays, clawServo);
+    }
+
+    public HslideState getCurrentSlideState() {
+        return currentSlideState;
     }
 }
