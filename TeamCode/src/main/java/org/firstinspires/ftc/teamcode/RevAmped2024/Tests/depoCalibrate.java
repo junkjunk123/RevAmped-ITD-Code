@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.Range;
@@ -7,6 +8,7 @@ import com.qualcomm.robotcore.util.Range;
 import revAmped.components.GamepadDevices.Button;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
+@Disabled
 @TeleOp(name = "depoCalibrater", group = "Test")
 public class depoCalibrate extends OpMode {
     private RobotRevampedITD robot;

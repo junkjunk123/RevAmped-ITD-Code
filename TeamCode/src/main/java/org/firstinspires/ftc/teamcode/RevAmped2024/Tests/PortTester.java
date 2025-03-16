@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -13,6 +14,7 @@ import java.util.List;
 import revAmped.components.GamepadDevices.Button;
 import revAmped.linear.util.SelectLinear;
 
+@Disabled
 @TeleOp(name = "PortTester", group = "Test")
 public class PortTester extends LinearOpMode {
     private Servo servo;

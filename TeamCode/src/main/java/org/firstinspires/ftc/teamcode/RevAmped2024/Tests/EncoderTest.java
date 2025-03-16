@@ -12,6 +12,7 @@ import java.text.DecimalFormat;
 import revAmped.components.GamepadDevices.Button;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
+@Disabled
 @TeleOp(name = "EncoderTester", group = "Test")
 public class EncoderTest extends LinearOpMode {
     private final static DecimalFormat integerFormatter = new DecimalFormat("######");

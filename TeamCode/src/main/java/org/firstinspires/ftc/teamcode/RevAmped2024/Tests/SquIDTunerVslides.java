@@ -3,33 +3,32 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import revAmped.components.Hardware.HwSlide;
-import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.SquIDController;
 
-@Disabled
 @Config
 @TeleOp(name = "SquIDTunerVslides", group = "Test")
 public class SquIDTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static float P = 0.045f, L = 0.19f, F = 0;
     private SquIDController controller;
     public static int targetPosition = 500;
     public static boolean homed = false;
     public static int deadZoneTolerance = 850;
+    public static double proportional = 0.045;
+    public static double lowerlim = 0.19;
+    public static double feedforward = 0;
 
     @Override
     public void init() {
-        left = new HwSlide(hardwareMap, "vslideMotorLeft", DcMotorSimple.Direction.REVERSE);
-        right = new HwSlide(hardwareMap, "vslideMotorRight", DcMotorSimple.Direction.FORWARD);
-        controller = new SquIDController(P, L, F, 20);
+        left = new HwSlide(hardwareMap, "vslideMotorBottom", DcMotorSimple.Direction.REVERSE);
+        right = new HwSlide(hardwareMap, "vslideMotorTop", DcMotorSimple.Direction.FORWARD);
+        controller = new SquIDController(proportional, lowerlim, feedforward, 20);
         left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -43,7 +42,7 @@ public class SquIDTunerVslides extends OpMode {
         left.update();
         right.update();
 
-        controller.updateConstants(P, L, F);
+        controller.updateConstants(proportional, lowerlim, feedforward);
 
         int currentPos = left.getCurrentPosition();
         controller.runToPosition(targetPosition, deadZoneTolerance);
@@ -67,7 +66,7 @@ public class SquIDTunerVslides extends OpMode {
     private double lowerLimit(double error) {
         double l = 0;
         if (Math.abs(error) > 2){
-            l = Math.signum(error) * L;
+            l = Math.signum(error) * lowerlim;
         }
 
         return l;

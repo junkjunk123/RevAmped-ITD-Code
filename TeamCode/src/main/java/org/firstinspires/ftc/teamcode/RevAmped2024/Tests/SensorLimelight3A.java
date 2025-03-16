@@ -67,6 +67,7 @@ import java.util.List;
  *   below the name of the Limelight on the top level configuration screen.
  */
 
+@Disabled
 @TeleOp(name = "Sensor: Limelight3A", group = "Sensor")
 public class SensorLimelight3A extends LinearOpMode {
 

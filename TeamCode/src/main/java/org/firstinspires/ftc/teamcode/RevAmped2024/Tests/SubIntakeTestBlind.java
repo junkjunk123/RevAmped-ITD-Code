@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -19,6 +20,7 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.CommandScheduler.Scheduler;
 
+@Disabled
 @Autonomous(name = "SubIntakeTestBlind", group = "Test")
 public class SubIntakeTestBlind extends OpMode {
     private RobotRevampedITD robot;

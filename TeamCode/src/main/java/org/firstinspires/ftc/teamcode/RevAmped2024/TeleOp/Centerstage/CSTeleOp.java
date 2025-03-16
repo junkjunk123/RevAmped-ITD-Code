@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.TeleOp.Centerstage;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.Range;
@@ -10,6 +11,7 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.CenterStageRobot.Mechanisms.RobotRevAmpedCS;
 import revAmped.config.CenterStageConstants;
 
+@Disabled
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "CS TeleOp", group = "Game")
 public class CSTeleOp extends OpMode {
 

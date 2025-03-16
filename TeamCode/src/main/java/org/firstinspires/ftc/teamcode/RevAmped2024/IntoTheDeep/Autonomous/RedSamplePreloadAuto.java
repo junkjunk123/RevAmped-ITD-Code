@@ -183,8 +183,12 @@ public class RedSamplePreloadAuto extends OpMode {
     public void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                if (pathJustComplete()) {
+                if (firstTime1) {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
+                    firstTime1 = false;
+                }
+
+                if (pathJustComplete()) {
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
                     delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
                         retract();
