@@ -45,7 +45,7 @@ public class SpecimenMethods {
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.AUTO_RUNG_TILT_INITIAL);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
         robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_AUTO_RUNG_DEPO);
-        robot.vslides.runToPosition(200);
+        robot.vslides.retract();
         delays.add(new Delay(200, robot.depoClaw::open));
     }
 

@@ -347,7 +347,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 cameraIntake.update();
             }
 
-            if (cameraIntake.getFlipperRetryCount() == 3) {
+            if (cameraIntake.getFlipperRetryCount() >= 3) {
                 if (pathState == 7) {
                     transfer(() -> nextState(intakeRetrial, 12));
                 } else if (pathState == 9) {
@@ -504,7 +504,7 @@ public class RedSamplePreloadAuto extends OpMode {
                         delays.add(new Delay(250, action));
                     }));
                 } else if (cycle == 2) {
-                    delays.add(new Delay(200, () -> {
+                    delays.add(new Delay(500, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));
@@ -514,7 +514,7 @@ public class RedSamplePreloadAuto extends OpMode {
                         delays.add(new Delay(100, action));
                     }));
                 } else if (cycle == 4) {
-                    delays.add(new Delay(250, () -> {
+                    delays.add(new Delay(550, () -> {
                         robot.depoClaw.open();
                         delays.add(new Delay(100, action));
                     }));
