@@ -48,7 +48,7 @@ public class RedSamplePreloadAuto extends OpMode {
     private DelayManager delays;
     private int pathState = 0;
     private Pose presetScorePose = new Pose(14.75, 123.75, Math.toRadians(-42));
-    private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark, victoryLap;
+    private PathChain presetScore, firstSampleIntake, firstSampleDepo, secondSampleIntake, secondSampleDepo, thirdSampleIntake, thirdSampleDepo, park, score, finalpark, victoryLap, intakeRetrial;
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(RedSampleAutoCoordinates.startPoseX, RedSampleAutoCoordinates.startPoseY, RedSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(RedSampleAutoCoordinates.firstSampleX - 2.5, RedSampleAutoCoordinates.firstSampleY + 3.5, RedSampleAutoCoordinates.firstSampleHeading);
@@ -61,6 +61,7 @@ public class RedSamplePreloadAuto extends OpMode {
     private Pose scorePos = new Pose(18.5, 126.25, Math.toRadians(-42));
     private Pose finalParkPose = new Pose(58.5, 100, Math.toRadians(270));
     private Pose victoryLapPose = new Pose(57.5, 100, Math.toRadians(270));
+    private Pose intakeRetrialPose = new Pose(62.5, 100, Math.toRadians(270));
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
@@ -178,17 +179,18 @@ public class RedSamplePreloadAuto extends OpMode {
                 .setConstantHeadingInterpolation(victoryLapPose.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
+        intakeRetrial = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(new Point(parkPose), new Point(intakeRetrialPose))))
+                .setConstantHeadingInterpolation(intakeRetrialPose.getHeading())
+                .setPathEndTimeoutConstraint(0)
+                .build();
     }
 
     public void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                if (firstTime1) {
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
-                    firstTime1 = false;
-                }
-
                 if (pathJustComplete()) {
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);
                     delays.add(new Delay(100,() -> intakeSpikeMark(ITDConstants.HSLIDES_MAX*3/4)));
                     delays.add(new Delay(() -> Math.abs(robot.vslides.getTargetPosition() - robot.vslides.getAveragedPosition()) < 20, () -> highBasketDeposition(() -> {
                         retract();
@@ -307,6 +309,14 @@ public class RedSamplePreloadAuto extends OpMode {
                 }
 
                 break;
+            case 12: //intakeRetrialFrom7
+                intakeAtSubmersibleFailsafe(1000, 8);
+
+                break;
+            case 13: //intakeRetrialFrom9
+                intakeAtSubmersibleFailsafe(1000, 9);
+
+                break;
         }
     }
 
@@ -326,8 +336,45 @@ public class RedSamplePreloadAuto extends OpMode {
                 robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.6f)));
                 transfer(() -> {
-                    if (overallTimer.milliseconds() < 28000) {
+                    if (overallTimer.milliseconds() < 29000) {
                         nextState(score);
+                    }
+                });
+            } else if (color != ITDColorSensor.DetectionColor.None) {
+                robot.intakeTrapdoor.dropSample(delays, robot.intake);
+                intakeTimer.reset();
+            } else {
+                cameraIntake.update();
+            }
+
+            if (cameraIntake.getFlipperRetryCount() == 3) {
+                if (pathState == 7) {
+                    transfer(() -> nextState(intakeRetrial, 12));
+                } else if (pathState == 9) {
+                    transfer(() -> nextState(intakeRetrial, 13));
+                }
+            }
+        }
+    }
+
+    private void intakeAtSubmersibleFailsafe(double millis, int nextState) {
+        if (pathJustComplete() && overallTimer.milliseconds() < 29000) {
+            cameraIntake.blindIntake(millis);
+        }
+
+        if (firstTime1) {
+            ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
+            if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
+                firstTime1 = false;
+                if (overallTimer.milliseconds() > 29000) {
+                    robot.intake.setPower(-0.3f);
+                    transfer(() -> {});
+                }
+                robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                delays.add(new Delay(400, () -> robot.intake.setPower(-0.6f)));
+                transfer(() -> {
+                    if (overallTimer.milliseconds() < 29000) {
+                        nextState(score, nextState);
                     }
                 });
             } else if (color != ITDColorSensor.DetectionColor.None) {

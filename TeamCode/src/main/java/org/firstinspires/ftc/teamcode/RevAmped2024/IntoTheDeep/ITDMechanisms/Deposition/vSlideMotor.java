@@ -26,7 +26,7 @@ public class vSlideMotor {
     }
     private SlideState currentState = SlideState.DOWN;
     private boolean useSquID = false;
-    private CustomSquIDConstants constants = new CustomSquIDConstants(0,0,0);
+    private CustomSquIDConstants constants = new CustomSquIDConstants(0.1,0,0.115);
     private SquIDController controller = new SquIDController(constants, 15, 0, () -> currentState == SlideState.DOWN);
     private int targetPosition = 0;
     private boolean squIDNeeded = false;
@@ -59,19 +59,6 @@ public class vSlideMotor {
 
     public void runToPosition(int position) {
         position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
-        bottomMotor.runToPosition(position);
-        topMotor.runToPosition(position);
-
-        if (position != 0) {
-            currentState = SlideState.UP;
-        }
-
-        targetPosition = position;
-        squIDNeeded = false;
-    }
-
-    public void runToPosition(int position, boolean useSquID) {
-        position = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
 
         if (position != 0) {
             currentState = SlideState.UP;
@@ -98,6 +85,7 @@ public class vSlideMotor {
 
     public void retract() {
         currentState = SlideState.RETRACT;
+        controller.runToPosition(-5, 5);
         squIDNeeded = false;
         targetPosition = 0;
         startPos = getAveragedPosition();
@@ -107,6 +95,7 @@ public class vSlideMotor {
 
     public void retract(Runnable action) {
         currentState = SlideState.RETRACT;
+        controller.runToPosition(-5, 5);
         squIDNeeded = false;
         targetPosition = 0;
         startPos = getAveragedPosition();

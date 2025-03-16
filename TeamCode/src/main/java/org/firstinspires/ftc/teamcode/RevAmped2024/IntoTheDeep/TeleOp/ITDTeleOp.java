@@ -49,7 +49,7 @@ public class ITDTeleOp extends OpMode {
         sampleDepoMethods = new SampleDepositionMethods(robot,scheduler.delays,gamepad_1,gamepad_2);
         specimenMethods = new SpecimenMethods(robot, scheduler.delays,gamepad_1,gamepad_2);
         robot.hslides.hslideInit();
-        robot.vslides.vslideInit();
+        robot.vslides.vslideInit(true);
     }
 
     @Override

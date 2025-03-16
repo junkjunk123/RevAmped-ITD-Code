@@ -30,6 +30,7 @@ public class SubmersibleIntake {
     private boolean blindIntake = false;
     private boolean restart = false;
     private boolean firstTime3 = false;
+    private int flipperRetryCount = 0;
 
     public SubmersibleIntake(DelayManager delays, Follower follower, RobotRevampedITD robot) {
         this.delays = delays;
@@ -39,6 +40,7 @@ public class SubmersibleIntake {
     }
 
     public void start(ITDWebcam.DetectionTarget detectionTarget, boolean avoidTurningIntoOpposingAlliance, boolean turnLeft) {
+        flipperRetryCount = 0;
         blindIntake = false;
         firstTime3 = false;
         restart = false;
@@ -127,6 +129,7 @@ public class SubmersibleIntake {
                     firstTime2 = false;
                     delays.add(new Delay(400, () -> {
                         robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.TRANSFER);
+                        flipperRetryCount = flipperRetryCount + 1;
                         delays.add(new Delay(400, () -> {
                             if (!stop) {
                                 robot.intakeFlipper.setCurrentState(IntakeFlipperServo.IntakeFlipperState.INTAKE);
@@ -180,6 +183,7 @@ public class SubmersibleIntake {
     }
 
     private void reset() {
+        flipperRetryCount = 0;
         blindIntake = false;
         detectionVector = new Vector();
         intakeTimer.reset();
@@ -220,5 +224,9 @@ public class SubmersibleIntake {
     public void kill() {
         stop();
         robot.limelight.webcam.close();
+    }
+
+    public int getFlipperRetryCount() {
+        return flipperRetryCount;
     }
 }
