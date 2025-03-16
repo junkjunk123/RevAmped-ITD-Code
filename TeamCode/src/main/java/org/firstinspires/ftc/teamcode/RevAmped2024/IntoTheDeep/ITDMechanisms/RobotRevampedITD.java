@@ -224,7 +224,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left, VHSlides.MGNState.NEUTRAL);
+        VHSlide = new VHSlides(VH_MGN_Right, VHSlides.MGNState.NEUTRAL);
 
         servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
@@ -431,7 +431,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
+        VHSlide = new VHSlides(VH_MGN_Right);
 
         servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
@@ -648,7 +648,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
+        VHSlide = new VHSlides(VH_MGN_Right);
 
         servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);
@@ -942,7 +942,7 @@ public class RobotRevampedITD {
             telemetry.addLine("missing : VH_MGN_Right");
         }
 
-        VHSlide = new VHSlides(VH_MGN_Right, VH_MGN_Left);
+        VHSlide = new VHSlides(VH_MGN_Right);
 
         servos.add(VH_MGN_Left);
         servos.add(VH_MGN_Right);

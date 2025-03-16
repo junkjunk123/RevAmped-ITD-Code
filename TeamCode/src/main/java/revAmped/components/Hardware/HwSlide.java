@@ -43,6 +43,13 @@ public class HwSlide extends HwDevice {
             this.power = power;
         }
     }
+    public void setPower(double power) {
+        if (Math.abs(this.power - power) >= 0.01) {
+            slides.setPower(power);
+            this.power = (float) power;
+        }
+    }
+
 
     public void stop() {
         setPower(0f);

@@ -51,7 +51,6 @@ public class depoCalibrate extends OpMode {
         posJoy2 = Range.clip(posJoy2, 0, 255);
         posJoy3 = Range.clip(posJoy3, 0, 255);
         posJoy4 = Range.clip(posJoy4, 0, 255);
-        robot.VHSlide.VH_MGN_LEFT.setPosition(posJoy1 / 255f);
         robot.VHSlide.VH_MGN_RIGHT.setPosition(posJoy2 / 255f);
         robot.depoArm.setPosition(posJoy3 / 255f);
         robot.depoWrist.setPosition(posJoy4 / 255f);

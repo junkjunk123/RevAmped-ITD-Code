@@ -35,7 +35,6 @@
             <Servo name="depoWrist" port="5"/>
             <Servo name="VH_MGN_Right" port="0"/>
             <Servo name="depoClaw" port="4"/>
-            <Servo name="VH_MGN_Left" port="2"/>
 
             <!--This is a REV 2m Distance Sensor. Since this is an I^2C device, we require the type of device in the configuration as well.-->
             <REV_VL53L0X_RANGE_SENSOR name="clawDistance" port="0" bus="3" />
