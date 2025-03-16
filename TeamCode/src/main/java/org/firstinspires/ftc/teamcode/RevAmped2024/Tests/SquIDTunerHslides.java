@@ -22,7 +22,6 @@ public class SquIDTunerHslides extends OpMode {
     private SquIDController controller;
     public static int targetPosition = 400;
     public static boolean homed = false;
-    private HwVoltageSensor voltageSensor;
 
     @Override
     public void init() {
@@ -37,7 +36,6 @@ public class SquIDTunerHslides extends OpMode {
     @Override
     public void loop() {
         slides.update();
-        voltageSensor.update();
 
         controller.updateConstants(P, L, F);
 
