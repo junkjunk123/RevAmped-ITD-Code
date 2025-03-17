@@ -201,12 +201,14 @@ public class ITDTeleOp extends OpMode {
         //Trapdoor
         if (gamepad_2.right_bumper.isTrue() && robot.hslides.getCurrentState() == hSlideMotor.LockState.DOWN_SLIDES_OUT) {
             robot.intakeTrapdoor.open();
+            robot.intake.setPower(-0.3f);
             gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
             gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         }
 
         if (gamepad_2.right_bumper.isReleased()) {
             robot.intakeTrapdoor.close();
+            robot.intake.setPower(1f);
         }
 
         //Intake

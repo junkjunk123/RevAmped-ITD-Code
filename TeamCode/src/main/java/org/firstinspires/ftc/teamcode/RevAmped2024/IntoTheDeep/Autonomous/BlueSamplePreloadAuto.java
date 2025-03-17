@@ -52,12 +52,12 @@ public class BlueSamplePreloadAuto extends OpMode {
     private RobotRevampedITD robot;
     private Pose startPose = new Pose(BlueSampleAutoCoordinates.startPoseX, BlueSampleAutoCoordinates.startPoseY, BlueSampleAutoCoordinates.startHeading);
     private Pose firstSample = new Pose(BlueSampleAutoCoordinates.firstSampleX - 2.5, BlueSampleAutoCoordinates.firstSampleY + 3.5, BlueSampleAutoCoordinates.firstSampleHeading);
-    private Pose firstSampleDepoPosition = new Pose(18.25, 128, Math.toRadians(-42));
+    private Pose firstSampleDepoPosition = new Pose(16.75, 129.5, Math.toRadians(-42));
     private Pose secondSampleIntakePosition = new Pose(18.25, 128.25, Math.toRadians(-2));
     private Pose thirdSampleIntakePosition = new Pose(20, 130.5, Math.toRadians(20));
     private Pose secondSampleDepoPosition = new Pose(17.25, 128.25, Math.toRadians(-42));
     private Pose parkPose = new Pose(59.5, 100, Math.toRadians(270));
-    private Pose thirdSampleDepoPose = new Pose(17, 128.25, Math.toRadians(-42));
+    private Pose thirdSampleDepoPose = new Pose(20, 131.25, Math.toRadians(-42));
     private Pose scorePos = new Pose(18.5, 126.25, Math.toRadians(-42));
     private Pose finalParkPose = new Pose(58.5, 100, Math.toRadians(270));
     private Pose victoryLapPose = new Pose(57.5, 100, Math.toRadians(270));
