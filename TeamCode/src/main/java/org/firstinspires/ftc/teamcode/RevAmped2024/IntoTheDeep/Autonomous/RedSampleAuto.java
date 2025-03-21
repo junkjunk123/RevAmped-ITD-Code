@@ -72,8 +72,11 @@ public class RedSampleAuto extends OpMode {
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
+
+        robot.vslides.resetPosition();
+        robot.hslides.resetPosition();
+
         follower.setStartingPose(new Pose());
-        //follower.setStartingPose(startPose);
         robot.init();
     }
 
@@ -434,7 +437,6 @@ public class RedSampleAuto extends OpMode {
         }
 
         if (pathJustComplete()) {
-            follower.breakFollowing();
             firstTime = false;
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
@@ -448,8 +450,8 @@ public class RedSampleAuto extends OpMode {
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(100, () -> {
                         intake(hslidePos);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> {follower.breakFollowing(); transfer(() -> nextState(nextMovement), false);});
-                        colorSensorDelay.setCancelation(2000, () -> {follower.breakFollowing(); transfer(() -> nextState(nextMovement, false), false);});
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> {transfer(() -> nextState(nextMovement), false);});
+                        colorSensorDelay.setCancelation(2000, () -> {transfer(() -> nextState(nextMovement, false), false);});
                         scheduler.add(colorSensorDelay);
                     }))));
                 }
@@ -490,13 +492,11 @@ public class RedSampleAuto extends OpMode {
                     }));
                 }
 
-                follower.breakFollowing();
-
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> {transfer(action, true, true); follower.breakFollowing();});
-                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () ->{follower.breakFollowing(); transfer(failureAction, false, true);})));
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(action, true, true));
+                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -668,7 +668,7 @@ public class RedSampleAuto extends OpMode {
     }
 
     private void nextState(PathChain pathChain) {
-        nextState(pathChain, true);
+        nextState(pathChain, false);
     }
 
     private void nextState() {
@@ -687,7 +687,7 @@ public class RedSampleAuto extends OpMode {
 
     private void nextState(PathChain pathChain, boolean depo) {
         firstTime1 = true;
-        follower.followPath(pathChain, true);
+        follower.followPath(pathChain, false);
         pathState++;
         firstTime = true;
         firstTime2 = true;
