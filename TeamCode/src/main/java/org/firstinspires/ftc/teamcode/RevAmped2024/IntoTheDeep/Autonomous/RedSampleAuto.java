@@ -80,6 +80,7 @@ public class RedSampleAuto extends OpMode {
     @Override
     public void start() {
         overallTimer.reset();
+        follower.followPath(scorePreload, true);
         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
     }
 
@@ -95,6 +96,7 @@ public class RedSampleAuto extends OpMode {
 
         if (!stop && overallTimer.milliseconds() >= 30000) {
             if (pathState >= 4 && pathState % 2 == 0) {
+                stop = true;
                 scheduler.add(new Delay(200, () -> robot.hslides.retract()));
                 intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
                 robot.vslides.runToPosition(162);
@@ -107,15 +109,16 @@ public class RedSampleAuto extends OpMode {
         }
 
         telemetry.addData("pathstate",pathState);
+        telemetry.addData("target",follower.getClosestPose().getHeading());
+        telemetry.addData("targetPose",follower.getCurrentPath().getHeadingGoal(1));
         telemetry.addData("color",robot.colorSensor.getColor());
         telemetry.addData("vslidesleft",robot.vslides.leftMotor.motor.getPower());
         telemetry.addData("vslidesright",robot.vslides.rightMotor.motor.getPower());
-        telemetry.addData("heading",follower.getPose().getHeading());
+        telemetry.addData("heading",convertBack(follower.getPose()).getHeading());
     }
 
     @Override
     public void init_loop() {
-        follower.followPath(scorePreload, true);
         telemetry.update();
     }
 
@@ -422,19 +425,16 @@ public class RedSampleAuto extends OpMode {
                 intakeFourbar.intakePreloadAuto();
             }));
 
-            if (!depo) {
+            if (depo) {
+                robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
                 firstTime2 = false;
             }
         }
 
-        if (firstTime2 && depo) {
-            robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-            depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
-            firstTime2 = false;
-        }
-
         if (pathJustComplete()) {
+            follower.breakFollowing();
             firstTime = false;
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
@@ -448,8 +448,8 @@ public class RedSampleAuto extends OpMode {
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(100, () -> {
                         intake(hslidePos);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(() -> nextState(nextMovement), false));
-                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(() -> nextState(nextMovement, false), false))));
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> {follower.breakFollowing(); transfer(() -> nextState(nextMovement), false);});
+                        colorSensorDelay.setCancelation(2000, () -> {follower.breakFollowing(); transfer(() -> nextState(nextMovement, false), false);});
                         scheduler.add(colorSensorDelay);
                     }))));
                 }
@@ -490,11 +490,13 @@ public class RedSampleAuto extends OpMode {
                     }));
                 }
 
+                follower.breakFollowing();
+
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(action, true, true));
-                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> {transfer(action, true, true); follower.breakFollowing();});
+                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () ->{follower.breakFollowing(); transfer(failureAction, false, true);})));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -692,7 +694,7 @@ public class RedSampleAuto extends OpMode {
         this.depo = depo;
         turnDirection = new AtomicInteger(0);
         turnNeeded = new AtomicBoolean(false);
-        iterations = new AtomicInteger();
+        iterations = new AtomicInteger(0);
         turnDeg = 0;
         turnAllowed = false;
         largeTurnLeft.set(false);
@@ -707,7 +709,7 @@ public class RedSampleAuto extends OpMode {
         firstTime2 = true;
         turnDirection = new AtomicInteger(0);
         turnNeeded = new AtomicBoolean(false);
-        iterations = new AtomicInteger();
+        iterations = new AtomicInteger(0);
         depo = true;
         turnAllowed = false;
         largeTurnLeft.set(false);

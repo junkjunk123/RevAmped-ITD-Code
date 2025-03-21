@@ -221,9 +221,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             robot.intake.setPower(0f);
         }
 
-        if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
-            hang.hangStage1();
-        } else if (gamepad_1.right_trigger_button.isPress()) {
+        if (gamepad_1.left_trigger_button.isPress()) {
+            robot.ptoServo.activate();
+        }
+
+        if (gamepad_1.right_trigger_button.isPress()) {
             intake.transfer(10/255f);
         }
 

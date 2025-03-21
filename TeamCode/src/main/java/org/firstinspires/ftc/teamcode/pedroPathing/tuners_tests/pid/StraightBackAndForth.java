@@ -67,8 +67,10 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.addLine("This will run the robot in a straight line going " + DISTANCE
                             + " inches forward. The robot will go forward and backward continuously"
                             + " along the path. Make sure you have enough room.");
-        follower.poseUpdater.getLocalizer().setStartPose(new Pose(7.5, 114, 0));
+        follower.poseUpdater.getLocalizer().setStartPose(new Pose(0, 0, 0));
         telemetryA.update();
+
+        Follower.useDrive = false;
     }
 
     /**
@@ -79,7 +81,7 @@ public class StraightBackAndForth extends OpMode {
     public void loop() {
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
         telemetry.addData("pose",follower.getPose());
-        //follower.update();
+        follower.update();
         if (!follower.isBusy()) {
             if (forward) {
                 forward = false;
@@ -104,12 +106,6 @@ public class StraightBackAndForth extends OpMode {
         }
 
          */
-
-        Follower.useTranslational = true;
-        Follower.useHeading = true;
-        Follower.useCentripetal = false;
-        Follower.useDrive = false;
-        Follower.drawOnDashboard = false;
 
         telemetryA.addData("going forward", forward);
         follower.telemetryDebug(telemetryA);
