@@ -109,14 +109,6 @@ public class RedSampleAuto extends OpMode {
                 }));
             }
         }
-
-        telemetry.addData("pathstate",pathState);
-        telemetry.addData("target",follower.getClosestPose().getHeading());
-        telemetry.addData("targetPose",follower.getCurrentPath().getHeadingGoal(1));
-        telemetry.addData("color",robot.colorSensor.getColor());
-        telemetry.addData("vslidesleft",robot.vslides.leftMotor.motor.getPower());
-        telemetry.addData("vslidesright",robot.vslides.rightMotor.motor.getPower());
-        telemetry.addData("heading",convertBack(follower.getPose()).getHeading());
     }
 
     @Override

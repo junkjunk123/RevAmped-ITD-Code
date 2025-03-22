@@ -271,7 +271,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
             gyro.update();
         }
-        telemetry.addData("hslides",robot.hslides.getPower());
         telemetry.update();
     }
 

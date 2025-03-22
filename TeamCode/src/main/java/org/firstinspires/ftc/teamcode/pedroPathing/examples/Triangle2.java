@@ -8,6 +8,7 @@ import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.AutoMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
@@ -26,6 +27,7 @@ public class Triangle2 extends ITDRevAmpedOpMode {
     private Follower follower;
     private IntakeFourbar intakeFourbar;
     private DepositionArm depositionArm;
+    private AutoMethods autoMethods;
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
@@ -48,6 +50,7 @@ public class Triangle2 extends ITDRevAmpedOpMode {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
+        autoMethods = new AutoMethods(robot, scheduler.delays, intakeFourbar, depositionArm);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
 
@@ -61,33 +64,49 @@ public class Triangle2 extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedStart() {
-        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/2, false);
-        //robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-        //depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+        depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1 = false);
     }
 
     @Override
     public void RevAmpedLoop() {
-        if (pathJustComplete()) {
-            if (pathState == 0) {
-                completeIntake(second);
-            } else if (pathState == 1) {
-                completeIntake(third);
-            } else if (pathState == 2) {
-                completeIntake(follower.pathBuilder().addPath(new BezierPoint(follower.getPose())).build());
-            }
+        switch (pathState) {
+            case 0:
+                scheduler.run("path1",() -> scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25 && !firstTime1, () -> {
+                    scheduler.add(new Delay(50, robot.depoClaw::open));
+                    robot.depoTilt.sampleDepoAutoDownFinal();
+                    intakeFourbar.intakePreloadAuto();
+                    scheduler.add(new Delay(200, () -> {
+                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
+                        robot.intake.setPower(1f);
+                        scheduler.add(new Delay(50, () -> {
+                            robot.vslides.retract(() -> firstTime2 = false);
+                            depositionArm.resetDepoArm();
+                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(second))));
+                        }));
+                    }));
+                })));
+                break;
+            case 1:
+                scheduler.run("path2",() -> {
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1 = false);
+                    scheduler.add(new Delay(follower::atParametricEnd, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25 && !firstTime1, () -> {
+                        scheduler.add(new Delay(50, robot.depoClaw::open));
+                        robot.depoTilt.sampleDepoAutoDownFinal();
+                        intakeFourbar.intakePreloadAuto();
+                        scheduler.add(new Delay(200, () -> {
+                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
+                            robot.intake.setPower(1f);
+                            scheduler.add(new Delay(50, () -> {
+                                robot.vslides.retract();
+                                depositionArm.resetDepoArm();
+                                scheduler.add(new Delay(() -> robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(third))));
+                            }));
+                        }));
+                    }))));
+                });
         }
-    }
-
-    public void completeIntake(PathChain nextPath) {
-        firstTime = false;
-        robot.intake(ITDConstants.HSLIDES_MAX);
-        scheduler.add(new Delay(() -> robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None, () -> {
-            robot.depoClaw.open();
-            intakeFourbar.middlePosition();
-            robot.intakeTrapdoor.spitSample(robot.intake);
-            scheduler.add(new Delay(600, () -> {robot.hslides.retract(() -> {nextState(nextPath); robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/2, false);}); robot.intake.setPower(0); intakeFourbar.transfer();}));
-        }));
     }
 
     private void buildPaths() {
@@ -108,6 +127,8 @@ public class Triangle2 extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         follower.update();
+        telemetry.addData("vswitch",!firstTime2);
+        telemetry.update();
         robot.update();
     }
 

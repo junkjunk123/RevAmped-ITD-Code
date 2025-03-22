@@ -172,7 +172,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
         switch (pathState) {
             case 0:
                 //FIRST PRELOAD INTAKE + INITIAL PRELOAD SCORE
-                if (firstTime2) {
+                scheduler.run("case0", () -> {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
                     intakeFourbar.intakePreloadAuto();
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
@@ -202,19 +202,30 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             }));
                         }));
                     }));
+                });
+
+
+                if (pathJustComplete()) {
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
+                                    .setCancelation(2500, () -> {
+                                        autoMethods.retractIntakePreload();
+                                        scheduler.add(new Delay(400, () -> {
+                                            nextState(scoreFirstSample, 2);
+                                            scheduler.clear();
+                                        }));
+                                    }));
                 }
 
                 break;
             case 1:
                 //SECOND PRELOAD INTAKE + FIRST PRELOAD SCORE
-                if (firstTime2) {
+                scheduler.run("case1",() -> {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
                     intakeFourbar.intakePreloadAuto();
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1 = false);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    firstTime2 = false;
-                }
+                });
 
                 if (pathJustComplete()) {
                     scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25 && !firstTime1, () -> {
@@ -227,7 +238,6 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             /*
                             scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample, 3)))
                                     .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreSecondSample, 4); scheduler.clear();}));}));
-
                              */
                             scheduler.add(new Delay(50, () -> {
                                 robot.vslides.retract(() -> nextState(scoreSecondSample, 3));
@@ -240,11 +250,10 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                 break;
             case 2:
                 //FIRST PRELOAD INTAKE FAILURE
-                if (firstTime2) {
+                scheduler.run("case2Initial",() -> {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
                     intakeFourbar.intakePreloadAuto();
-                    firstTime2 = false;
-                }
+                });
 
                 if (pathJustComplete()) {
                     robot.intake.setPower(1f);
@@ -264,7 +273,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                 break;
             case 3:
                 //SECOND SAMPLE SCORE + THIRD SAMPLE INTAKE
-                if (firstTime2) {
+                scheduler.run("case3Initial",() -> {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
                     intakeFourbar.intakePreloadAuto();
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
@@ -288,18 +297,15 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             }));
                         }));
                     }));
-
-                    firstTime2 = false;
-                }
+                });
 
                 break;
             case 4:
                 //SECOND PRELOAD INTAKE FAILURE
-                if (firstTime2) {
+                scheduler.run("case4Initial",() -> {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
                     intakeFourbar.intakePreloadAuto();
-                    firstTime2 = false;
-                }
+                });
 
                 if (pathJustComplete()) {
                     robot.intake.setPower(1f);
@@ -319,7 +325,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                 break;
             case 5:
                 //SCORE THIRD SAMPLE
-                if (firstTime2) {
+                scheduler.run("case5Initial",() -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1 = false);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
@@ -332,9 +338,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             nextState(intakeFromSub1);
                         }));
                     }));
-
-                    firstTime2 = false;
-                }
+                });
 
                 break;
             case 6:
