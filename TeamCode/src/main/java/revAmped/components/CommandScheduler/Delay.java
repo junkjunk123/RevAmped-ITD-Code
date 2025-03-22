@@ -47,6 +47,10 @@ public class Delay {
         return this;
     }
 
+    public Delay setMaxTimeToRun(BooleanSupplier canceler) {
+        return setCancelation(canceler, action);
+    }
+
     public BooleanSupplier getCondition() {
         return condition;
     }

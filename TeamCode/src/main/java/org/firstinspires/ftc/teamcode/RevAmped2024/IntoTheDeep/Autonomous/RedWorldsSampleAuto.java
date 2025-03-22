@@ -7,6 +7,7 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
+import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -26,7 +27,6 @@ import revAmped.components.CommandScheduler.Scheduler;
 @Autonomous(name = "RedWorldsSampleAuto",group = "Game")
 public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
-    private Scheduler scheduler;
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     private Follower follower;
@@ -52,7 +52,6 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        scheduler = new Scheduler();
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, startPose);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
@@ -164,8 +163,17 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
+        telemetry.addData("headingError",follower.getCurrentPath().getHeadingGoal(1) - follower.getPose().getHeading());
+        telemetry.addData("translationalError",follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(follower.getPose())));
+        telemetry.addData("t-value",follower.getCurrentTValue());
+        telemetry.addData("busy",follower.isBusy());
+        telemetry.addData("firstTime",firstTime);
+        telemetry.addData("firstTime1",firstTime1);
+        telemetry.addData("vslidesPosition",robot.vslides.getCurrentPosition());
+        telemetry.update();
         robot.update();
         follower.update();
+        telemetry.update();
     }
 
     public void autonomousPathUpdate() {
@@ -179,27 +187,28 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> firstTime1 = false);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                     firstTime2 = false;
-                }
-
-                if (pathJustComplete()) {
                     scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25 && !firstTime1, () -> {
-                        scheduler.add(new Delay(50, robot.depoClaw::open));
-                        robot.depoTilt.sampleDepoAutoDownFinal();
                         scheduler.add(new Delay(200, () -> {
-                            robot.intake.setPower(1f);
-                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
-                            robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
-                                    .setCancelation(2500, () -> {
-                                        autoMethods.retractIntakePreload();
-                                        scheduler.add(new Delay(400, () -> {
-                                            nextState(scoreFirstSample, 2);
-                                            scheduler.clear();
-                                        }));
+                            scheduler.add(new Delay(50, robot.depoClaw::open));
+                            robot.depoTilt.sampleDepoAutoDownFinal();
+                            scheduler.add(new Delay(200, () -> {
+                                robot.intake.setPower(1f);
+                                robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
+                                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                                scheduler.add(new Delay(this::pathJustComplete, () -> {
+                                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
+                                            .setCancelation(2500, () -> {
+                                                autoMethods.retractIntakePreload();
+                                                scheduler.add(new Delay(400, () -> {
+                                                    nextState(scoreFirstSample, 2);
+                                                    scheduler.clear();
+                                                }));
+                                            }));
+                                    scheduler.add(new Delay(50, () -> {
+                                        robot.vslides.startTransfer();
+                                        depositionArm.resetDepoArm();
                                     }));
-                            scheduler.add(new Delay(50, () -> {
-                                robot.vslides.startTransfer();
-                                depositionArm.resetDepoArm();
+                                }));
                             }));
                         }));
                     }));
