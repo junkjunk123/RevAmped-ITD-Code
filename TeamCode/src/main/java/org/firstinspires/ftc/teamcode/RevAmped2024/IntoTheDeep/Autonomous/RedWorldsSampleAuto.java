@@ -36,8 +36,8 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = true;
-    private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(20,130.25, Math.toRadians(-22));
+    private Pose startPose = new Pose(7.5, 114, Math.toRadians(0));
+    private Pose firstSampleIntake = new Pose(20,123.25, Math.toRadians(-8));
     private Pose secondSampleIntake = new Pose(20, 136.5, Math.toRadians(-7));
     private Pose thirdSampleIntake = new Pose(20, 136.5, Math.toRadians(11));
     private Pose firstSubIntake = new Pose(57, 94, Math.toRadians(270));
@@ -76,12 +76,12 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
     private void buildPaths() {
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
-                .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.8)
+                .setConstantHeadingInterpolation(firstSampleIntake.getHeading())
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreFirstSample = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(firstSampleIntake, secondSampleIntake)))
-                .setLinearHeadingInterpolation(firstSampleIntake.getHeading(), secondSampleIntake.getHeading(), 0.6)
+                .setConstantHeadingInterpolation(secondSampleIntake.getHeading())
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreSecondSample = follower.pathBuilder()
@@ -163,16 +163,8 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
-        telemetry.addData("headingError",follower.getCurrentPath().getHeadingGoal(1) - follower.getPose().getHeading());
-        telemetry.addData("translationalError",follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(follower.getPose())));
-        telemetry.addData("t-value",follower.getCurrentTValue());
-        telemetry.addData("busy",follower.isBusy());
-        telemetry.addData("firstTime",firstTime);
-        telemetry.addData("firstTime1",firstTime1);
-        telemetry.addData("vslidesPosition",robot.vslides.getCurrentPosition());
-        telemetry.update();
-        robot.update();
         follower.update();
+        robot.update();
         telemetry.update();
     }
 
@@ -188,27 +180,25 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                     firstTime2 = false;
                     scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25 && !firstTime1, () -> {
+                        scheduler.add(new Delay(50, robot.depoClaw::open));
+                        robot.depoTilt.sampleDepoAutoDownFinal();
                         scheduler.add(new Delay(200, () -> {
-                            scheduler.add(new Delay(50, robot.depoClaw::open));
-                            robot.depoTilt.sampleDepoAutoDownFinal();
-                            scheduler.add(new Delay(200, () -> {
-                                robot.intake.setPower(1f);
-                                robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
-                                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                                scheduler.add(new Delay(this::pathJustComplete, () -> {
-                                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
-                                            .setCancelation(2500, () -> {
-                                                autoMethods.retractIntakePreload();
-                                                scheduler.add(new Delay(400, () -> {
-                                                    nextState(scoreFirstSample, 2);
-                                                    scheduler.clear();
-                                                }));
-                                            }));
-                                    scheduler.add(new Delay(50, () -> {
-                                        robot.vslides.startTransfer();
-                                        depositionArm.resetDepoArm();
-                                    }));
-                                }));
+                            robot.intake.setPower(1f);
+                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
+                            robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                            /*
+                            scheduler.add(new Delay(this::pathJustComplete, () -> scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
+                                    .setCancelation(2500, () -> {
+                                        autoMethods.retractIntakePreload();
+                                        scheduler.add(new Delay(400, () -> {
+                                            nextState(scoreFirstSample, 2);
+                                            scheduler.clear();
+                                        }));
+                                    }))));
+                             */
+                            scheduler.add(new Delay(50, () -> {
+                                robot.vslides.retract(() -> nextState(scoreFirstSample));
+                                depositionArm.resetDepoArm();
                             }));
                         }));
                     }));
@@ -234,10 +224,13 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             robot.intake.setPower(1f);
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                            /*
                             scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample, 3)))
                                     .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreSecondSample, 4); scheduler.clear();}));}));
+
+                             */
                             scheduler.add(new Delay(50, () -> {
-                                robot.vslides.startTransfer();
+                                robot.vslides.retract(() -> nextState(scoreSecondSample, 3));
                                 depositionArm.resetDepoArm();
                             }));
                         }));
@@ -257,10 +250,13 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    /*
                     scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample)))
                             .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreSecondSample, 4); scheduler.clear();}));}));
+
+                     */
                     scheduler.add(new Delay(50, () -> {
-                        robot.vslides.startTransfer();
+                        robot.vslides.retract(() -> nextState(scoreSecondSample));
                         depositionArm.resetDepoArm();
                     }));
                 }
@@ -281,10 +277,13 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             robot.intake.setPower(1f);
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                            /*
                             scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample, 5)))
                                     .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreThirdSample); scheduler.clear();}));}));
+
+                             */
                             scheduler.add(new Delay(50, () -> {
-                                robot.vslides.startTransfer();
+                                robot.vslides.retract(() -> nextState(scoreThirdSample, 5));
                                 depositionArm.resetDepoArm();
                             }));
                         }));
@@ -306,10 +305,13 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     robot.intake.setPower(1f);
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    /*
                     scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample)))
                             .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(intakeFromSub1, 6); scheduler.clear();}));}));
+
+                     */
                     scheduler.add(new Delay(50, () -> {
-                        robot.vslides.startTransfer();
+                        robot.vslides.retract(() -> nextState(scoreThirdSample));
                         depositionArm.resetDepoArm();
                     }));
                 }

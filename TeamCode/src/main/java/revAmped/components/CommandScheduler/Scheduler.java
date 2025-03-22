@@ -26,6 +26,10 @@ public class Scheduler {
         actions.run(identifier, action, count);
     }
 
+    public void run(Action action) {
+        actions.run(action);
+    }
+
     public void run(String identifier, Runnable action) {
         actions.run(identifier, action);
     }

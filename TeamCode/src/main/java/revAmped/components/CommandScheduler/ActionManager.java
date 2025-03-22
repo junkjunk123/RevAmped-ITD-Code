@@ -26,6 +26,10 @@ public class ActionManager {
         });
     }
 
+    public void run(Action action) {
+        run(action.getIdentifier(), action.getAction(), action.getCount());
+    }
+
     public void run(String identifier, Runnable action) {
         run(identifier, action, 1);
     }

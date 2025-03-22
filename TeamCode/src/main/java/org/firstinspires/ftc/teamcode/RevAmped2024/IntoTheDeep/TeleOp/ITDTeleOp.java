@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
@@ -223,6 +224,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         if (gamepad_1.left_trigger_button.isPress()) {
             robot.ptoServo.activate();
+            gyro.stop();
         }
 
         if (gamepad_1.right_trigger_button.isPress()) {
@@ -266,7 +268,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
-        gyro.update();
+        if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
+            gyro.update();
+        }
         telemetry.addData("hslides",robot.hslides.getPower());
         telemetry.update();
     }

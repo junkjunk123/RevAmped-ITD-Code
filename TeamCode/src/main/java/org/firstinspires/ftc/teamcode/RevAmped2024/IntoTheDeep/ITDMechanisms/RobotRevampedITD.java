@@ -200,7 +200,7 @@ public class RobotRevampedITD {
     }
 
     public int autoInit(int numberMissing, OpMode op, Pose startPose, boolean useI2C) {
-        if (useI2C) {
+        if (useI2C && opModeType != OpModeType.SAMPLE_AUTO && opModeType != OpModeType.SPECIMEN_AUTO) {
             PinpointGyro pinpoint = null;
             try {
                 pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose);
@@ -840,7 +840,7 @@ public class RobotRevampedITD {
     }
 
     public void intake() {
-        intakeTrapdoor.open();
+        intakeTrapdoor.close();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);
@@ -849,7 +849,7 @@ public class RobotRevampedITD {
 
     public void intake(int hslidePos) {
         hslides.runToPosition(hslidePos);
-        intakeTrapdoor.open();
+        intakeTrapdoor.close();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);
