@@ -83,7 +83,6 @@ public class RedSampleAuto extends OpMode {
     @Override
     public void start() {
         overallTimer.reset();
-        follower.followPath(scorePreload, true);
         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
     }
 
@@ -122,6 +121,7 @@ public class RedSampleAuto extends OpMode {
 
     @Override
     public void init_loop() {
+        follower.followPath(scorePreload, true);
         telemetry.update();
     }
 
