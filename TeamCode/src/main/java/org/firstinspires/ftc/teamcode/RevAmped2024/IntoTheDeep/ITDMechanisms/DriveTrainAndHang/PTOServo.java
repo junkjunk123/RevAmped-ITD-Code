@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -65,5 +67,11 @@ public class PTOServo extends HwServo {
         } else if (currentState == PTOState.INACTIVE) {
             setCurrentState(PTOState.ACTIVE);
         }
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "PTOServo";
     }
 }

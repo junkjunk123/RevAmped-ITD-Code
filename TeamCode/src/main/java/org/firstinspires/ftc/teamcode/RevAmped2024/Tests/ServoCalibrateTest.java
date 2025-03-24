@@ -1,18 +1,28 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
+import com.sun.tools.javac.util.List;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 import java.text.DecimalFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwServo;
+import revAmped.linear.util.SelectLinear;
 
 @Config
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
@@ -27,6 +37,9 @@ public class ServoCalibrateTest extends LinearOpMode {
     private int prevPort = 0;
     public static boolean isControlHub = true;
     private DcMotor intake;
+    private Telemetry telemetryA;
+    private SelectLinear portSelection;
+    private int selectedPort = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -39,13 +52,21 @@ public class ServoCalibrateTest extends LinearOpMode {
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         intake = hardwareMap.get(DcMotor.class, "intake");
+        portSelection = new SelectLinear(this);
+        selectedPort = selectServo();
+
+        if (selectedPort != 0) {
+            port = selectedPort - 1;
+        }
+
+        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
 
         waitForStart();
         int posJoy1 = denominator/2;
-        while(opModeIsActive()) {
+        while (opModeIsActive()) {
             gamepad_1.update();
             long timeStamp = System.currentTimeMillis();
 
@@ -90,16 +111,27 @@ public class ServoCalibrateTest extends LinearOpMode {
                 intake.setPower(0f);
             }
 
-            telemetry.addData("Servo", "servo"+port);
-            telemetry.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
-            telemetry.addData("Position", Integer.toString(posJoy1));
-            telemetry.addData("TICK_CHANGE",TICK_CHANGE);
+            telemetryA.addData("Servo", "servo"+port);
+            telemetryA.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
+            telemetryA.addData("Position", Integer.toString(posJoy1));
+            telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
             //telemetry.addData("PWM",
             //        Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
-            telemetry.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
-
-            telemetry.update();
+            telemetryA.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
+            telemetryA.update();
             idle();
         }
+    }
+
+    private int selectServo() throws InterruptedException {
+        String[] servoTypes = Arrays.copyOf(RobotRevampedITD.servoTypes,RobotRevampedITD.servoTypes.length+1);
+
+        for (int i = 0; i < servoTypes.length - 1; i++) {
+            servoTypes[i+1] = servoTypes[i];
+        }
+
+        servoTypes[0] = "none";
+
+        return portSelection.select(servoTypes, "servoType");
     }
 }

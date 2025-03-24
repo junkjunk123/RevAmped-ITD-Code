@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -216,5 +218,11 @@ public class DepoArmServo extends HwServo {
 
     public double getVoltage() {
         return depoArmVoltage.getVoltage();
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "depoArm";
     }
 }

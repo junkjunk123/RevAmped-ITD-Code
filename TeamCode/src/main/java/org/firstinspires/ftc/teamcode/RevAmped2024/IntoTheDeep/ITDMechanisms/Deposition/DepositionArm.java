@@ -237,6 +237,17 @@ public class DepositionArm {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
     }
 
+    public void resetDepoArmAuto() {
+        stopGyro();
+        MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER);
+        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+        MGNServo.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        clawServo.close();
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+    }
+
     public void transfer() {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);

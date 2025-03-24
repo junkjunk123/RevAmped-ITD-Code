@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -72,5 +74,11 @@ public class hSlideLockServo extends HwServo {
 
     public String lockStateToString() {
         return lockStateToString(currentState);
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "HslideLock";
     }
 }

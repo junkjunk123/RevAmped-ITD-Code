@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -46,5 +48,11 @@ public class DriveTrainHangServo extends HwServo {
     public void setCurrentState(DTHangState currentState, float pos) {
         this.currentState = currentState;
         setPosition(pos);
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "DriveTrainHangServo";
     }
 }

@@ -72,7 +72,7 @@ public class FConstants {
                 0,
                 0.0004,
                 0.6,
-                0);; // Not being used, @see useSecondaryDrivePID
+                0); // Not being used, @see useSecondaryDrivePID
         FollowerConstants.secondaryDrivePIDFFeedForward = 0.01;
         FollowerConstants.zeroPowerAccelerationMultiplier = 4;
         FollowerConstants.centripetalScaling = 0.0005;

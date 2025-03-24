@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -71,4 +73,11 @@ public class IntakeFourbarArmServo extends HwServo {
     public String intakeTwobarStateToString() {
         return intakeTwobarStateToString(currentState);
     }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "IntakeArm";
+    }
+
 }

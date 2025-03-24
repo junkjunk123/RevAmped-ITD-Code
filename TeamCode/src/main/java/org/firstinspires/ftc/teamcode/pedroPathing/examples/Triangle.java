@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
@@ -30,6 +32,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 @Autonomous(name = "Triangle", group = "Examples")
 public class Triangle extends OpMode {
     private Follower follower;
+    private RobotRevampedITD robot;
 
     private final Pose startPose = new Pose(0,0, Math.toRadians(0));
     private final Pose interPose = new Pose(24, -24, Math.toRadians(90));
@@ -61,13 +64,16 @@ public class Triangle extends OpMode {
     @Override
     public void init() {
         follower = new Follower(hardwareMap,FConstants.class, LConstants.class);
+        robot = new RobotRevampedITD(this);
         follower.setStartingPose(startPose);
 
         triangle = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(startPose), new Point(interPose)))
                 .setLinearHeadingInterpolation(startPose.getHeading(), interPose.getHeading())
+                .addParametricCallback(0, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX))
                 .addPath(new BezierLine(new Point(interPose), new Point(endPose)))
                 .setLinearHeadingInterpolation(interPose.getHeading(), endPose.getHeading())
+                .addParametricCallback(0, () -> robot.vslides.retract())
                 .addPath(new BezierLine(new Point(endPose), new Point(startPose)))
                 .setLinearHeadingInterpolation(endPose.getHeading(), startPose.getHeading())
                 .build();

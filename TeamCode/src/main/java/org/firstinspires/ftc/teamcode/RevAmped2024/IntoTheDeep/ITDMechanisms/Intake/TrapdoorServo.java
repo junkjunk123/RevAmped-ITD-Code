@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
@@ -114,5 +116,11 @@ public class TrapdoorServo extends HwServo {
         } else {
             unlockSample();
         }
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "Trapdoor";
     }
 }

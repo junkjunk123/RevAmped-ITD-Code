@@ -118,6 +118,8 @@ public class RobotRevampedITD {
     private CycleState cycleState = CycleState.NEUTRAL;
     private boolean allianceSpecificIntakeOnly = false;
 
+    public static String[] servoTypes = new String[] {"hlock","intakeTilt","intakeTrapdoor","intakeArm","VHSlide","depoClaw","PTO","slideHang","depoArm","depoWrist","depoTilt","depoTurret"};
+
     private ITDRevAmpedOpMode opMode;
     private OpModeType opModeType;
 

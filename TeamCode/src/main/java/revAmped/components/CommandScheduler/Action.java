@@ -18,6 +18,10 @@ public class Action {
         this.count = count;
     }
 
+    public Action(Runnable action) {
+        this(action.toString(), action);
+    }
+
     public void run() {
         if (timesPerformed < count) {
             action.run();
