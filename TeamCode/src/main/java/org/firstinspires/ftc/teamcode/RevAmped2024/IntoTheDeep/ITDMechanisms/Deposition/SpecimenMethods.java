@@ -33,9 +33,9 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.looseClose();
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
-            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-            depositionArm.specimenDepositDownClip(useVHSlides);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
+            depositionArm.specDepoStraightClip(useVHSlides);
         }
     }
 
@@ -44,13 +44,13 @@ public class SpecimenMethods {
         delays.add(new Delay(100, () -> robot.vslides.retractToPos(ITDConstants.VSLIDE_DOWN_CLIP_FINAL)));
     }
 
-    public void downClipToUpClip() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP);
+    public void downClipToStraightClip() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG + 50);
-        depositionArm.specimenDepositUpClip();
+        depositionArm.specimenDepositStraightClip();
     }
 
-    public void upClipToDownClip() {
+    public void straightClipToDownClip() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
         depositionArm.specimenDepositDownClip(false);
@@ -61,7 +61,7 @@ public class SpecimenMethods {
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
 
-        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
+        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);

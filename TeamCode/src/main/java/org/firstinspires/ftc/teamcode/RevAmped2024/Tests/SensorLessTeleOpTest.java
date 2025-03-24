@@ -123,9 +123,9 @@ public class SensorLessTeleOpTest extends ITDRevAmpedOpMode {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
                 specimenMethods.specimenRungDepo(true);
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-                specimenMethods.downClipToUpClip();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
-                specimenMethods.upClipToDownClip();
+                specimenMethods.downClipToStraightClip();
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
+                specimenMethods.straightClipToDownClip();
             }
         } else if (gamepad_2.dpad_down.isPress()) {
             specimenMethods.giveToHumanPlayer();
@@ -175,7 +175,7 @@ public class SensorLessTeleOpTest extends ITDRevAmpedOpMode {
                 intake.transfer();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
                 sampleDepoMethods.collapseFromBasketDeposit();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
                 specimenMethods.collapseFromRungDeposit();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
                 specimenMethods.giveToHumanPlayerToNeutral();

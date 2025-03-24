@@ -49,7 +49,6 @@ public class IntakeMethods {
     public void edgeSampleIntake() {
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.EDGE_SAMPLES);
-        robot.hslides.retract();
         clawOpenForIntake();
         robot.intakeTrapdoor.close();
         robot.intake.setPower(1f);

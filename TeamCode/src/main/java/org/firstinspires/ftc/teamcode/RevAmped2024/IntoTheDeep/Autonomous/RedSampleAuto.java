@@ -48,7 +48,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17,126.25, Math.toRadians(-11));
+    private Pose firstSampleIntake = new Pose(17,126.25, Math.toRadians(-10));
     private Pose secondSampleIntake = new Pose(20, 133, Math.toRadians(-7));
     private Pose thirdSampleIntake = new Pose(17.5, 143.5, Math.toRadians(14));
     private Pose firstSubIntake = new Pose(57, 94.5, Math.toRadians(270));
@@ -499,7 +499,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 }
 
                 if (intake) {
-                    scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> {
+                    scheduler.delays.addOptionalDelay(!depo, new Delay(500, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(action, true, true));
                         colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));

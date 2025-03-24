@@ -16,13 +16,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.DriveTrainHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDI2CBrushlandSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
@@ -80,7 +77,7 @@ public class RobotRevampedITD {
     public DepoTurretServo depoTurret;
 
     public PTOServo ptoServo;
-    public SlideHangServo slideHangServo;
+    //public DriveTrainHangServo hang;
 
     public PinpointGyro pinpoint;
 
@@ -111,7 +108,7 @@ public class RobotRevampedITD {
         GIVE_TO_HUMAN_PLAYER,
         SPECIMEN_INTAKE,
         SPECIMEN_DEPO_DOWN_CLIP,
-        SPECIMEN_DEPO_UP_CLIP,
+        SPECIMEN_DEPO_STRAIGHT_CLIP,
         HANG
     }
 
@@ -592,16 +589,18 @@ public class RobotRevampedITD {
         this.ptoServo = ptoServo;
         servos.add(ptoServo);
 
-        SlideHangServo slideHangServo = null;
+        /*
+        DriveTrainHangServo driveTrainHangServo = null;
         try {
-            slideHangServo = new SlideHangServo(hardwareMap, "slideHang");
+            driveTrainHangServo = new DriveTrainHangServo(hardwareMap, "dtHang");
         } catch (Exception e) {
-            RobotLog.e("missing: slideHangServo" + e.getMessage());
-            telemetry.addLine("missing: slideHangServo");
+            RobotLog.e("missing: hangServo" + e.getMessage());
+            telemetry.addLine("missing: hangServo");
             numberMissing++;
         }
-        this.slideHangServo = slideHangServo;
-        servos.add(slideHangServo);
+        this.hang = driveTrainHangServo;
+
+         */
 
         if (opModeType != OpModeType.TELEOP) {
             hslideLock.open();

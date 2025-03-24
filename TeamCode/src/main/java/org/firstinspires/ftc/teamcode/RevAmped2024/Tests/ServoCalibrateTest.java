@@ -52,8 +52,8 @@ public class ServoCalibrateTest extends LinearOpMode {
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         intake = hardwareMap.get(DcMotor.class, "intake");
-        portSelection = new SelectLinear(this);
-        selectedPort = selectServo();
+        //portSelection = new SelectLinear(this);
+        //selectedPort = selectServo();
 
         if (selectedPort != 0) {
             port = selectedPort - 1;

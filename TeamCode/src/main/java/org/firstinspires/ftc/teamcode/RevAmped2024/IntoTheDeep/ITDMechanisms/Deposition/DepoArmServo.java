@@ -26,6 +26,7 @@ public class DepoArmServo extends HwServo {
     private boolean reached = true;
     private boolean pastMGNS = false;
     private boolean belowMGNS = false;
+    private boolean bucketFull = false;
 
     /**
      * initialize servos
@@ -76,7 +77,11 @@ public class DepoArmServo extends HwServo {
 
     public float armStateToPosition(ArmState currentState) {
         if (currentState == ArmState.LOW_BASKET || currentState == ArmState.HIGH_BASKET) {
-            return ITDConstants.DEPO_ARM_HIGH_BASKET;
+            if (!bucketFull) {
+                return ITDConstants.DEPO_ARM_HIGH_BASKET;
+            } else {
+                return ITDConstants.DEPO_ARM_BASKET_FULL;
+            }
         } else if (currentState == ArmState.SPECIMEN_INTAKE || currentState == ArmState.GIVE_TO_HUMAN_PLAYER) {
             return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
         } else if (currentState == ArmState.TRANSFER) {
@@ -218,6 +223,18 @@ public class DepoArmServo extends HwServo {
 
     public double getVoltage() {
         return depoArmVoltage.getVoltage();
+    }
+
+    public void setBucketFull(boolean bucketFull) {
+        this.bucketFull = bucketFull;
+    }
+
+    public void toggleBucketFull() {
+        bucketFull = !bucketFull;
+    }
+
+    public boolean isBucketFull() {
+        return bucketFull;
     }
 
     @NonNull
