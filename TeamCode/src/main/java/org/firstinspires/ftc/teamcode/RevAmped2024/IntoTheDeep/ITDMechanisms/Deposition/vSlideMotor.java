@@ -82,13 +82,13 @@ public class vSlideMotor {
         controller = new SquIDController(basketSquIDConstants, 15, 0, () -> currentState == VSlideState.IN && !transfer);
     }
 
-    public void runToPosition(int position, boolean useSquID) {
+    public void runToPosition(int position, boolean useSquID, int tolerance) {
         int finalposition = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
 
         boolean squid = this.useSquID;
 
         if (useSquID != this.useSquID) {
-            delays.add(new Delay(() -> Math.abs(position - getCurrentPosition()) < 15, () -> this.useSquID = squid));
+            delays.add(new Delay(() -> Math.abs(position - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
         }
 
         if (!useSquID) {
@@ -101,7 +101,7 @@ public class vSlideMotor {
                 controller.updateConstants(rungSquIDConstants);
             }
 
-            controller.runToPosition(position, 20);
+            controller.runToPosition(position, tolerance);
         }
 
         if (position > 0) {
@@ -110,6 +110,10 @@ public class vSlideMotor {
 
         transfer = false;
         targetPosition = position;
+    }
+
+    public void runToPosition(int position, boolean useSquID) {
+        runToPosition(position, useSquID, 20);
     }
 
     public void runToPosition(int position) {
