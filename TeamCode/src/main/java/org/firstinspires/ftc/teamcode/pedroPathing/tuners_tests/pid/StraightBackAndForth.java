@@ -93,7 +93,7 @@ public class StraightBackAndForth extends OpMode {
         }
 
         /*
-        if (follower.getTranslationalError().getMagnitude() < 1) {
+        if (follower.getTranslationalError().getMagnitude() < 1/2) {
             Follower.useTranslational = false;
         } else {
             Follower.useTranslational = true;

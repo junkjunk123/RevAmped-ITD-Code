@@ -82,7 +82,7 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        delays.add(new Delay(200, intakeFourbar::middlePosition));
+        delays.add(new Delay(500, intakeFourbar::middlePosition));
         robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
@@ -122,7 +122,7 @@ public class SpecimenMethods {
     }
 
     public void prepForSpecDepo() {
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
         robot.depoTilt.prepForSpecDepo();
         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
     }

@@ -163,8 +163,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                 } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
                     Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                        specimenMethods.prepForSpecDepo();
-                        scheduler.delays.add(400, () -> specimenMethods.specimenRungDepo(true));
+                        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
+                        scheduler.add(new Delay(200, () -> specimenMethods.specimenRungDepo(true)));
                     });
                     clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
                     scheduler.delays.add(clawDelay);
@@ -249,8 +249,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                     } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
                         Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                            specimenMethods.prepForSpecDepo();
-                            scheduler.delays.add(750, () -> specimenMethods.specimenRungDepo(true));
+                            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
+                            scheduler.add(new Delay(200, () -> specimenMethods.specimenRungDepo(true)));
                         });
                         clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
                         scheduler.delays.add(clawDelay);

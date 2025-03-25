@@ -160,7 +160,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         dropInBasket();
                         scheduler.add(new Delay(150, () -> {
                             nextState(intakeFromSub1);
-                            robot.vslides.retract();
+                            robot.vslides.retractAuto(follower);
                             depositionArm.resetDepoArmAuto();
                         }));
                     }));
@@ -397,7 +397,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     dropInBasket();
                     scheduler.add(new Delay(150, () -> {
                         nextState(next);
-                        robot.vslides.retract();
+                        robot.vslides.retractAuto(follower);
                         depositionArm.resetDepoArmAuto();
                     }));
                 }));
@@ -406,7 +406,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     dropInBasket();
                     scheduler.add(new Delay(100, () -> {
                         nextState(next);
-                        robot.vslides.retract();
+                        robot.vslides.retractAuto(follower);
                         depositionArm.resetDepoArmAuto();
                     }));
                 }));
@@ -448,7 +448,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(250, () -> {
-                        robot.vslides.retract();
+                        robot.vslides.retractAuto(follower);
                         depositionArm.resetDepoArmAuto();
                     }));
                 }

@@ -106,6 +106,10 @@ public class GyroHandler {
     }
 
     private float angleToServoPos(double rangeRadius, double targetPosition, float right, float left, float rightLimit, float leftLimit) {
+        if (targetPosition >= 0) {
+            return ITDConstants.DEPO_TURRET_NEUTRAL;
+        }
+
         double target = right + 2 * (targetPosition + rangeRadius) * (left - right) / (4*rangeRadius);
 
         if (leftLimit >= rightLimit) {

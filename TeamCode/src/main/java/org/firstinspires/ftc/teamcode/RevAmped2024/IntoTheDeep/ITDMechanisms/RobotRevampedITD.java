@@ -407,7 +407,7 @@ public class RobotRevampedITD {
         }
 
         hslides.hslideInit();
-        vslides.vslideInit();
+        //vslides.vslideInit();
         intake.stop();
 
         if (opModeType == OpModeType.TELEOP) {

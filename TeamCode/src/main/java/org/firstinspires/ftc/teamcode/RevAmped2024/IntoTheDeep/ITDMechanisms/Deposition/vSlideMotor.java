@@ -1,4 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
+import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -159,6 +160,12 @@ public class vSlideMotor {
         targetPosition = 0;
     }
 
+    public void retractAuto(Follower follower) {
+        delays.add(new Delay(() -> getCurrentPosition() < 450, () -> follower.setGuardAgainstFlying(true)));
+        retract(() -> follower.setGuardAgainstFlying(false));
+    }
+
+    public void retractTeleOp()
 
     public int getCurrentPosition() {
         return leftMotor.getCurrentPosition();
