@@ -30,6 +30,9 @@ import com.pedropathing.util.Drawing;
 import java.util.Arrays;
 import java.util.List;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.RedSampleAuto;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.*;
 
 /**
@@ -53,12 +56,14 @@ public class LocalizationTest extends OpMode {
     private DcMotorEx rightFront;
     private DcMotorEx rightRear;
     private List<DcMotorEx> motors;
+    private ITDRevAmpedGamepad gamepad_1;
 
     /**
      * This initializes the PoseUpdater, the mecanum drive motors, and the FTC Dashboard telemetry.
      */
     @Override
     public void init() {
+        gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
         Constants.setConstants(FConstants.class, LConstants.class);
         poseUpdater = new PoseUpdater(hardwareMap);
 
@@ -100,7 +105,11 @@ public class LocalizationTest extends OpMode {
      */
     @Override
     public void loop() {
-        poseUpdater.update();
+        gamepad_1.update();
+        if (gamepad_1.a.isPress()) {
+            poseUpdater.update();
+        }
+
         dashboardPoseTracker.update();
 
         double y = -gamepad1.left_stick_y; // Remember, this is reversed!
