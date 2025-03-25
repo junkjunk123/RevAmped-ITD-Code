@@ -165,7 +165,9 @@ public class vSlideMotor {
         retract(() -> follower.setGuardAgainstFlying(false));
     }
 
-    public void retractTeleOp()
+    public void retractTeleOp() {
+        
+    }
 
     public int getCurrentPosition() {
         return leftMotor.getCurrentPosition();

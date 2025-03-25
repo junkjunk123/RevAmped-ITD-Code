@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -267,16 +268,21 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        robot.update(true);
+        robot.update(false);
+
+        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED) {
+            robot.pinpoint.update();
+        }
+
         gamepad_1.update();
         gamepad_2.update();
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
+        telemetry.update();
         if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
             gyro.update();
         }
-        telemetry.update();
     }
 
     @Override
