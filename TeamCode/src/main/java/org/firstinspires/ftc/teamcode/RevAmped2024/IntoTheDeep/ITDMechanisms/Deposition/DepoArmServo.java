@@ -119,7 +119,7 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     @Override
     public ServoState getInitialState() {
-        return null;
+        return ArmState.NEUTRAL;
     }
 
     public void specDepoDownInitial() {
