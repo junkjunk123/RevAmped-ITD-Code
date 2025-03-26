@@ -8,7 +8,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     private final HwAnalogEncoder voltageSensor;
     protected HashMap<ServoVoltageState, Boolean> reachedMap = new HashMap<>();
 
-    public interface ServoVoltageState {
+    protected interface ServoVoltageState {
         default boolean usesVoltage() {
             return true;
         }
@@ -25,7 +25,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         return voltageSensor.getVoltage();
     }
 
-    public boolean reached(ServoVoltageState servoVoltageState) {
+    protected boolean reached(ServoVoltageState servoVoltageState) {
         boolean correctState = false;
 
         for (ServoState state : servoVoltageState.getState()) {

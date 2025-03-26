@@ -91,11 +91,11 @@ public class DepoArmServo extends HwServoWithVoltage {
     private static boolean bucketFull = false;
 
     public void setCurrentState(ArmState currentState) {
-        if (currentState != this.currentState && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
+        if (currentState != this.currentState && !(isExteriorState((ArmState) this.currentState) && isExteriorState(currentState))) {
             pastMGNS = false;
         }
 
-        if (currentState != this.currentState && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+        if (currentState != this.currentState && isExteriorState((ArmState) this.currentState) && !isExteriorState(currentState)) {
             belowMGNS = false;
         }
 
@@ -103,10 +103,10 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public void setCurrentState(ArmState currentState, float position) {
-        if (getPosition() != position && !isExteriorState(this.currentState) && isExteriorState(currentState)) {
+        if (getPosition() != position && !isExteriorState((ArmState) this.currentState) && isExteriorState(currentState)) {
             pastMGNS = false;
         }
-        if (getPosition() != position && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+        if (getPosition() != position && isExteriorState((ArmState) this.currentState) && !isExteriorState(currentState)) {
             belowMGNS = false;
         }
 
@@ -118,7 +118,7 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     @Override
-    public ServoState getInitialState() {
+    public ArmState getInitialState() {
         return ArmState.NEUTRAL;
     }
 
@@ -140,13 +140,13 @@ public class DepoArmServo extends HwServoWithVoltage {
         return pastMGNS;
     }
 
-    public boolean isExteriorState(ServoState state) {
+    public boolean isExteriorState(ArmState state) {
         return state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
                 || state == ArmState.GIVE_TO_HUMAN_PLAYER;
     }
 
     public boolean isExteriorState() {
-        return isExteriorState(currentState);
+        return isExteriorState((ArmState) currentState);
     }
 
     public boolean belowMGNS() {
@@ -183,6 +183,10 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public boolean reached(ArmVoltageState state) {
         return super.reached(state);
+    }
+
+    public float servoStateToPos(ArmState armState) {
+        return super.stateToPos(armState);
     }
 
     @NonNull

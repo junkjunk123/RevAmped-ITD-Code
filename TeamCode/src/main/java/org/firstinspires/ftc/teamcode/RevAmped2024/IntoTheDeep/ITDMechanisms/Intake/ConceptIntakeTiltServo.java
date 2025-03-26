@@ -39,7 +39,7 @@ public class ConceptIntakeTiltServo extends HwServo2 {
     }
 
     @Override
-    public ServoState getInitialState() {
+    public IntakeTiltState getInitialState() {
         return IntakeTiltState.TRANSFER;
     }
 
@@ -58,6 +58,10 @@ public class ConceptIntakeTiltServo extends HwServo2 {
     @Override
     public IntakeTiltState getCurrentState() {
         return (IntakeTiltState) super.getCurrentState();
+    }
+
+    public float stateToPos(IntakeTiltState state) {
+        return super.stateToPos(state);
     }
 
     @NonNull
