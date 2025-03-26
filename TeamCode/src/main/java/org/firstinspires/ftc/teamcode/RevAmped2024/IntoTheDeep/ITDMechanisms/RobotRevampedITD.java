@@ -518,14 +518,14 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", armVoltage);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", true, armVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
             numberMissing++;
         }
         this.depoArm = depoArm;
-        servos.add(this.depoArm);
+        //servos.add(this.depoArm);
 
         HwAnalogEncoder turretVoltage = null;
         try {

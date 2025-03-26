@@ -45,7 +45,7 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
-    public ServoState getCurrentState() {
+    protected ServoState getCurrentState() {
         return currentState;
     }
 
