@@ -48,9 +48,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17,126.25, Math.toRadians(-10));
-    private Pose secondSampleIntake = new Pose(20, 133, Math.toRadians(-7));
-    private Pose thirdSampleIntake = new Pose(17.5, 143.5, Math.toRadians(14));
+    private Pose firstSampleIntake = new Pose(17,125.25, Math.toRadians(-10));
+    private Pose secondSampleIntake = new Pose(20, 133, Math.toRadians(-6));
+    private Pose thirdSampleIntake = new Pose(20, 141.5, Math.toRadians(11));
     private Pose firstSubIntake = new Pose(57, 94.5, Math.toRadians(270));
     private Pose firstSubIntakeControlPoint = new Pose(56.3, 134.4, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19, 134.5, Math.toRadians(0));
@@ -92,10 +92,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("depo",depo);
-        telemetry.addData("firstTime2",firstTime2);
-        telemetry.addData("clawSwitch",robot.depoClaw.hasSample());
-
+        telemetry.addData("pose",follower.getPose());
+        telemetry.update();
         if (!stop && overallTimer.milliseconds() >= 30000) {
             if (pathState >= 4 && pathState % 2 == 0) {
                 stop = true;
@@ -160,7 +158,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         dropInBasket();
                         scheduler.add(new Delay(150, () -> {
                             nextState(intakeFromSub1);
-                            robot.vslides.retractAuto(follower);
+                            robot.vslides.retract();
                             depositionArm.resetDepoArmAuto();
                         }));
                     }));
@@ -227,7 +225,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 .setPathEndTimeoutConstraint(0)
                 .build();
         scoreThirdSample = follower.pathBuilder()
-                .addPath(new BezierPoint(secondSampleIntake))
+                .addPath(new BezierPoint(thirdSampleIntake))
                 .setConstantHeadingInterpolation(Math.toRadians(-4))
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -397,7 +395,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     dropInBasket();
                     scheduler.add(new Delay(150, () -> {
                         nextState(next);
-                        robot.vslides.retractAuto(follower);
+                        robot.vslides.retract();
                         depositionArm.resetDepoArmAuto();
                     }));
                 }));
@@ -406,7 +404,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     dropInBasket();
                     scheduler.add(new Delay(100, () -> {
                         nextState(next);
-                        robot.vslides.retractAuto(follower);
+                        robot.vslides.retract
+                                ();
                         depositionArm.resetDepoArmAuto();
                     }));
                 }));
