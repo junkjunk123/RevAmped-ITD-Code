@@ -46,9 +46,14 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
+    public ServoState getCurrentState() {
+        return currentState;
+    }
+
     protected void setCurrentState(ServoState state) {
         currentState = state;
-        setPosition(state.getPosition());
+        float set = state.getPosition();
+        if (set != -1f) setPosition(state.getPosition());
     }
 
     protected void setCurrentState(ServoState state, float position) {
