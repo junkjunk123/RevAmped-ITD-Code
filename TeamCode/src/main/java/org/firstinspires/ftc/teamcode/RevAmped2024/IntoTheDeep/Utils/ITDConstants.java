@@ -1,5 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 public interface ITDConstants {
     //Intake Flipper
     float INTAKE_ARM_UP = 159 / 255f, INTAKE_ARM_COLLECT = 45 / 255f, INTAKE_ARM_EDGE_SAMPLES = 65 / 255f, INTAKE_ARM_MIDDLE = 105/255f, INTAKE_ARM_CLEARING_AUTO = 65/255f, INTAKE_ARM_SUB_CLEARING = 57/255f;
@@ -64,4 +70,10 @@ public interface ITDConstants {
     float VOLTAGE_DEPO_ARM_PAST_MGNS = 2.00f, VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST = 0.8f, VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST_MIN = 0.5f, VOLTAGE_DEPO_ARM_SPEC_INTAKE = 1.4f, VOLTAGE_DEPO_ARM_BELOW_MGNS = 2.84f, VOLTAGE_DEPO_ARM_AUTO_TURRET = 1.384f;
     float VOLTAGE_DEPO_TURRET_REST_MAX = 1.54f, VOLTAGE_DEPO_TURRET_REST_MIN = 1.565f;
     float VOLTAGE_MGNS_AT_SPEC_DEPO = 2.44f, VOLTAGE_MGNS_AT_SPEC_INTAKE_FOR_TURRET = 3.05f, VOLTAGE_MGNS_BASKET_DEPO = 1.96f, VOLTAGE_MGNS_AT_SPEC_INTAKE_FOR_VSLIDES = 0.8f;
+
+    DcMotorSimple.Direction lfDir = DcMotorSimple.Direction.REVERSE;
+    DcMotorSimple.Direction lrDir = DcMotorSimple.Direction.REVERSE;
+    DcMotorSimple.Direction rrDir = DcMotorSimple.Direction.FORWARD;
+    DcMotorSimple.Direction rfDir = DcMotorSimple.Direction.FORWARD;
+    List<DcMotorSimple.Direction> DIRECTIONS = Arrays.asList(lfDir, lrDir, rrDir, rfDir);
 }

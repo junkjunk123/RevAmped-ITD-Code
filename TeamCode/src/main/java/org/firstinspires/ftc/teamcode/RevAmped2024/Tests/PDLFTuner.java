@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.MathUtil.PDLFController;
 
@@ -38,7 +39,7 @@ public class PDLFTuner extends OpMode {
         slides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        drive = new TeleOpMecanumDrive(hardwareMap);
+        drive = new TeleOpMecanumDrive(this, ITDConstants.DIRECTIONS);
     }
 
     @Override

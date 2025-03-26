@@ -51,7 +51,7 @@ public class RobotRevampedITD {
         AUTO_TEST
     }
 
-    protected Telemetry telemetry;
+    public static Telemetry telemetry;
 
     public List<LynxModule> allHubs;
 
@@ -148,7 +148,7 @@ public class RobotRevampedITD {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
-        this.telemetry = op.telemetry;
+        RobotRevampedITD.telemetry = op.telemetry;
         opMode = null;
         this.opModeType = opModeType;
 
@@ -173,7 +173,7 @@ public class RobotRevampedITD {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
-        this.telemetry = op.telemetry;
+        RobotRevampedITD.telemetry = op.telemetry;
         opMode = op;
         opModeType = opMode.getOpModeType();
 
@@ -214,7 +214,7 @@ public class RobotRevampedITD {
         if (isAuto()) {
             drive = null;
         } else {
-            drive = new TeleOpMecanumDrive(op, pinpoint);
+            drive = new TeleOpMecanumDrive(op, pinpoint, ITDConstants.DIRECTIONS);
         }
 
         return numberMissing;

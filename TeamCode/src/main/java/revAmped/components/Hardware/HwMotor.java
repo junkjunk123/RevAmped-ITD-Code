@@ -7,6 +7,7 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -57,6 +58,9 @@ public class HwMotor implements HwDevice {
         this.id = id;
         this.motor = hardwareMap.get(DcMotorEx.class, id);
         this.motor.setDirection(direction);
+        MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
+        motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
+        motor.setMotorType(motorConfigurationType);
         setMode(runMode);
         setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }

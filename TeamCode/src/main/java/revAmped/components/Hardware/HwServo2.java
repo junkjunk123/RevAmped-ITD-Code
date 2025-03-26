@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import java.util.ArrayList;
 
-
 public abstract class HwServo2 implements HwDevice {
     public interface ServoState {
         String getName();
