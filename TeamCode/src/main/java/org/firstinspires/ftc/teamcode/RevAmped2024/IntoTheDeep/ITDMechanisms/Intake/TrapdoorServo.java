@@ -14,50 +14,41 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class TrapdoorServo extends HwServo {
-    public enum TrapdoorState {
+public class TrapdoorServo extends HwServo2 {
+    public enum TrapdoorState implements ServoState {
         OPEN,
         CLOSE,
-        SAMPLE_UNLOCKED
-    }
+        SAMPLE_UNLOCKED;
+
+        @Override
+        public String getName() {
+            return this.name();
+        }
+        @Override
+        public float getPosition() {
+            if (this == OPEN) {
+                return ITDConstants.INTAKE_TRAPDOOR_OPEN;
+            } else if (this == CLOSE) {
+                return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
+            } else if (this == SAMPLE_UNLOCKED) {
+                return ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER;
+            } else {
+                return -1f;
+            }
+        }
+        }
 
     private TrapdoorState currentState = TrapdoorState.CLOSE;
     private final DelayManager delays;
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, DelayManager delays) {
-        super(hardwareMap, id);
-        this.delays = delays;
-
-        if (trapdoorState == TrapdoorState.OPEN) {
-            open();
-        } else {
-            close();
-        }
-
-        setInitialPosition(trapdoorStateToPosition(trapdoorState));
-    }
-
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, float initialPosition, DelayManager delays) {
-        super(hardwareMap, id, initialPosition);
-        currentState = trapdoorState;
-        this.delays = delays;
-    }
 
     public TrapdoorServo(HardwareMap hardwareMap, String id, DelayManager delays) {
-        super(hardwareMap, id);
+        super(hardwareMap, id, true);
         this.delays = delays;
     }
 
-    public float trapdoorStateToPosition(TrapdoorState state) {
-        if (state == TrapdoorState.OPEN) {
-            return ITDConstants.INTAKE_TRAPDOOR_OPEN;
-        } else if (state == TrapdoorState.CLOSE){
-            return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
-        } else {
-            return ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER;
-        }
-    }
 
     public void close() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
@@ -70,7 +61,7 @@ public class TrapdoorServo extends HwServo {
     }
 
     public TrapdoorState getCurrentState() {
-        return currentState;
+        return (TrapdoorState)super.getCurrentState();
     }
 
     public void dropSample() {
@@ -98,8 +89,7 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void setCurrentState(TrapdoorState state, float position) {
-        this.currentState = state;
-        setPosition(position);
+        super.setCurrentState(state, position);
     }
 
     public String trapdoorStateToString(TrapdoorState state) {
@@ -123,4 +113,7 @@ public class TrapdoorServo extends HwServo {
     public String toString() {
         return "Trapdoor";
     }
+
+    @Override
+    public TrapdoorState getInitialState() { return TrapdoorState.CLOSE; }
 }
