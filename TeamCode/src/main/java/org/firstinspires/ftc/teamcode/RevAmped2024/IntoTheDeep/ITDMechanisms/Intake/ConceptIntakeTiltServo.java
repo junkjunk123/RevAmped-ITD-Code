@@ -56,8 +56,8 @@ public class ConceptIntakeTiltServo extends HwServo2 {
     }
 
     @Override
-    public DepoArmServo.ArmState getCurrentState() {
-        return (DepoArmServo.ArmState) super.getCurrentState();
+    public IntakeTiltState getCurrentState() {
+        return (IntakeTiltState) super.getCurrentState();
     }
 
     @NonNull
