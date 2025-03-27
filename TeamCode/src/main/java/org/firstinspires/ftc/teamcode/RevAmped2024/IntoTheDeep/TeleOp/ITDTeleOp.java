@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -49,6 +50,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
+        RobotLog.ww("stuff","stuff");
     }
 
     @Override

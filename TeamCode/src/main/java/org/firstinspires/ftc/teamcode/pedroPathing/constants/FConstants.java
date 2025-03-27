@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.pedroPathing.constants;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Localizers;
 import com.pedropathing.follower.FollowerConstants;
@@ -7,9 +8,10 @@ import com.pedropathing.util.CustomFilteredPIDFCoefficients;
 import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+@Config
 public class FConstants {
     static {
-        FollowerConstants.localizers = Localizers.PINPOINT;
+        FollowerConstants.localizers = Localizers.TWO_WHEEL;
 
         FollowerConstants.leftFrontMotorName = "motor_lf";
         FollowerConstants.leftRearMotorName = "motor_lb";
@@ -39,11 +41,11 @@ public class FConstants {
         FollowerConstants.translationalPIDFSwitch = 4;
 
         FollowerConstants.secondaryTranslationalPIDFCoefficients = new CustomPIDFCoefficients(
-                0.25,
+                0.4,
                 0,
                 0.03,
                 0); // Not being used, @see useSecondaryTranslationalPID
-        FollowerConstants.secondaryTranslationalPIDFFeedForward = 0.0005;
+        FollowerConstants.secondaryTranslationalPIDFFeedForward = 0.0006;
 
         FollowerConstants.headingPIDFCoefficients = new CustomPIDFCoefficients(
                 0.8,

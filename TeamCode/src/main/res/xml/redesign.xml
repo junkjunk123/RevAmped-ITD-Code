@@ -21,10 +21,10 @@
             <RevColorSensorV3 name="Color2" port="0" bus="1"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
-            <goBILDA5202SeriesMotor name="motor_lb" port="0"/>
+            <goBILDA5202SeriesMotor name="motor_lb" port="0"/> <!--y-encoder-->
             <goBILDA5202SeriesMotor name="motor_rf" port="1"/>
             <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
-            <goBILDA5202SeriesMotor name="motor_rb" port="3"/>
+            <goBILDA5202SeriesMotor name="motor_rb" port="3"/> <!--x-encoder-->
             <Servo name="hlock" port="0"/>
             <Servo name="intakeTilt" port="1"/>
             <Servo name="intakeTrapdoor" port="2"/>
