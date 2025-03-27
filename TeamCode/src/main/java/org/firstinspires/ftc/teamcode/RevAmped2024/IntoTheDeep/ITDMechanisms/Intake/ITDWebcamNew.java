@@ -8,7 +8,13 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.apache.commons.math3.geometry.euclidean.threed.Vector3D;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.DoubleStream;
+import java.util.stream.IntStream;
+
+import revAmped.components.MathUtil.Vector3;
 
 import revAmped.components.Hardware.HwDevice;
 
@@ -50,19 +56,53 @@ public class ITDWebcamNew implements HwDevice {
 
     @Override
     public void update() {
+        targetSample = null;
+    }
+
+    private void updateTargetSample() {
+        ArrayList<Point> coordinates = computeDetection();
+        int minElementIndex = IntStream.range(0, coordinates.size())
+                .reduce((i, j) -> coordinates.get(i).getX() < coordinates.get(j).getX() ? i : j)
+                .orElse(0);
+        targetSample = coordinates.get(minElementIndex);
+    }
+
+    public ArrayList<Point> computeDetection() {
+        ArrayList<Point> coordinates = new ArrayList<>();
+
         if (targetColor != DetectionTarget.NONE) {
             results = webcam.getLatestResult();
 
             if (results != null && results.isValid()) {
                 for (LLResultTypes.DetectorResult sample : results.getDetectorResults()) {
                     Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
+                    sampleCoordinates = llPointToPedroPoint(sampleCoordinates);
 
+                    if (valid(sampleCoordinates)) {
+                        coordinates.add(sampleCoordinates);
+                    }
                 }
             }
         }
+
+        return coordinates;
+    }
+
+    public boolean valid(Point targetSample) {
+        return true;
     }
 
     public Point llPointToPedroPoint(Point llPoint) {
-        Vector coordinates = new Vector(llPoint.getX(), llPoint.getY(), 1.0);
+        Vector3 coordinates = new Vector3(llPoint.getX(), llPoint.getY(), 1.0);
+        coordinates = coordinates.multiplyByMatrix(inverseHomographyMatrix);
+        return new Point(coordinates.x/coordinates.z, coordinates.y/coordinates.z);
+    }
+
+    public Point getTargetSample() {
+        if (targetSample == null) {
+            updateTargetSample();
+        }
+
+        return targetSample;
     }
 }

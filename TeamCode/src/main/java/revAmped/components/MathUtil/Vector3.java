@@ -97,13 +97,17 @@ public class Vector3 implements Cloneable {
 
     public Vector3 multiplyByMatrix(Matrix matrix) {
         Vector3 result = new Vector3();
-        double[][]
-        for (int i = 0; i < matrix.getMatrix().length <) {
+        double[][] transformation = matrix.getMatrix();
+
+        for (int i = 0; i < transformation.length; i++) {
             double sum = 0;
-            for (double j : i) {
-                sum += i[j]*
+            for (int j = 0; j < 3; j++) {
+                sum += transformation[i][j]*get(j);
             }
+            result.set(i, sum);
         }
+
+        return result;
     }
 
     public double get(int j) {
@@ -113,6 +117,28 @@ public class Vector3 implements Cloneable {
             return getY();
         } else {
             return getZ();
+        }
+    }
+
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    public void setZ(double z) {
+        this.z = z;
+    }
+
+    public void set(int j, double set) {
+        if (j == 0) {
+            setX(set);
+        } else if (j == 1) {
+            setY(set);
+        } else {
+            setZ(set);
         }
     }
 
