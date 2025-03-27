@@ -49,11 +49,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17,125.25, Math.toRadians(-10));
+    private Pose firstSampleIntake = new Pose(17,128.25, Math.toRadians(-11));
     private Pose secondSampleIntake = new Pose(20, 133, Math.toRadians(-6));
-    private Pose thirdSampleIntake = new Pose(20, 141.5, Math.toRadians(11));
-    private Pose firstSubIntake = new Pose(57, 94.5, Math.toRadians(270));
-    private Pose firstSubIntakeControlPoint = new Pose(56.3, 134.4, Math.toRadians(270));
+    private Pose thirdSampleIntake = new Pose(20, 141.5, Math.toRadians(12));
+    private Pose firstSubIntake = new Pose(65, 94.5, Math.toRadians(270));
+    private Pose firstSubIntakeControlPoint = new Pose(65.3, 134.4, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19, 134.5, Math.toRadians(0));
     private AtomicInteger turnDirection = new AtomicInteger(0);
     private AtomicBoolean turnNeeded = new AtomicBoolean(false);
@@ -111,6 +111,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
+        telemetry.addData("Pose",follower.getPose());
         if (!stop) {
             robot.update();
             follower.update();
@@ -437,8 +438,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                 telemetry.addData("depo","activated");
                 depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
-                firstTime2 = false;
             }
+
+            firstTime2 = false;
         }
 
         if (pathJustComplete()) {
@@ -492,7 +494,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(450, () -> {
-                        robot.vslides.startTransfer();
+                        robot.vslides.retractAuto(follower);
                         depositionArm.resetDepoArmAuto();
                     }));
                 }

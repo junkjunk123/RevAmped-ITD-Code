@@ -89,12 +89,12 @@ public class vSlideMotor {
         boolean squid = this.useSquID;
 
         if (useSquID != this.useSquID) {
-            delays.add(new Delay(() -> Math.abs(position - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
+            delays.add(new Delay(() -> Math.abs(finalposition - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
         }
 
         if (!useSquID) {
-            leftMotor.runToPosition(position);
-            rightMotor.runToPosition(position);
+            leftMotor.runToPosition(finalposition);
+            rightMotor.runToPosition(finalposition);
         } else {
             if (position > 600) {
                 controller.updateConstants(basketSquIDConstants);
@@ -102,7 +102,7 @@ public class vSlideMotor {
                 controller.updateConstants(rungSquIDConstants);
             }
 
-            controller.runToPosition(position, tolerance);
+            controller.runToPosition(finalposition, tolerance);
         }
 
         if (position > 0) {
@@ -110,7 +110,7 @@ public class vSlideMotor {
         }
 
         transfer = false;
-        targetPosition = position;
+        targetPosition = finalposition;
     }
 
     public void runToPosition(int position, boolean useSquID) {
@@ -152,6 +152,9 @@ public class vSlideMotor {
             }, false);
             leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), false);
         } else {
+            //useSquID = false;
+            //rightMotor.retract(-0.3f, action);
+            //leftMotor.retract(-0.3f);
             controller.runToPosition(-5, 5);
             delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); action.run(); currentState = VSlideState.IN; resetPosition();}));
         }
@@ -163,10 +166,6 @@ public class vSlideMotor {
     public void retractAuto(Follower follower) {
         delays.add(new Delay(() -> getCurrentPosition() < 450, () -> follower.setGuardAgainstFlying(true)));
         retract(() -> follower.setGuardAgainstFlying(false));
-    }
-
-    public void retractTeleOp() {
-        
     }
 
     public int getCurrentPosition() {

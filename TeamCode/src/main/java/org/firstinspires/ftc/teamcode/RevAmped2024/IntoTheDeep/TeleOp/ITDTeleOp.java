@@ -105,7 +105,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {
-            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT || robot.hslides.isDeadzoned()) {
                 intake.extend(ITDConstants.HSLIDES_MAX/2);
             } else {
                 robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
@@ -270,12 +270,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        robot.update(false);
-
-        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED) {
-            robot.pinpoint.update();
-        }
-
+        robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();
         intake.update();

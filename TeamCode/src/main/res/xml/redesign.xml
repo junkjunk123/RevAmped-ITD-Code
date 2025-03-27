@@ -36,7 +36,7 @@
             <DigitalDevice name="pin1" port="5"/>
             <DigitalDevice name="pin2" port="0"/>
             <DigitalDevice name="pin3" port="1"/>
-            <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
+            <goBILDAPinpoint name="pinpoint" port="0" bus="2"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>
