@@ -86,22 +86,32 @@ public class ITDTester extends LinearOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
 
         servoTestInfos = new ServoTestInfo[]{
+
                 new ServoTestInfo(robot.intakeArm, ITDConstants.INTAKE_ARM_COLLECT,
                         ITDConstants.INTAKE_ARM_UP),
+
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
+
                 new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
                         ITDConstants.DEPO_CLAW_OPEN),
+
                 new ServoTestInfo(robot.depoArm, ITDConstants.DEPO_ARM_HIGH_BASKET,
                         ITDConstants.DEPO_ARM_TRANSFER,
                         ITDConstants.DEPO_ARM_HIGH_RUNG,
                         ITDConstants.DEPO_ARM_TRANSFER),
+
                 new ServoTestInfo(robot.depoTilt, ITDConstants.DEPO_TILT_HIGH_BASKET,
                         ITDConstants.DEPO_TILT_LOW_BASKET,
                         ITDConstants.DEPO_TILT_TRANSFER),
+
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
+
+                new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
+                        ITDConstants.VH_MGN_TRANSFER)
+
                 new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
                         ITDConstants.VH_MGN_TRANSFER)
         };

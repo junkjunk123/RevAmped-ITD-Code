@@ -112,7 +112,7 @@ public class DepositionArm {
             if (useVHslides) {
                 MGNServo.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 if (useGyro) {
-                delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
+                    delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
                 }
             }
         }));
