@@ -6,6 +6,8 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
@@ -16,6 +18,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 import revAmped.components.CommandScheduler.Delay;
 
+@Autonomous(name = "WebcamIntakeTest",group = "Test")
 public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     private ITDWebcamNew limelight;
     private RobotRevampedITD robot;
@@ -125,6 +128,8 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
                             robot.intakeTrapdoor.close();
                             robot.hslides.retract();
                             scheduler.add(new Delay(500, () -> robot.intake.setPower(-0.4f)));
+                            pathState++;
+                            stop();
                         }));
                     }, () -> pathState != 1);
                 }

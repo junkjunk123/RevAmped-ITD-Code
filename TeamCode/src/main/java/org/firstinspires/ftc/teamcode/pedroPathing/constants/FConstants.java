@@ -88,5 +88,6 @@ public class FConstants {
         Follower.useDrive = true;
         Follower.useHeading = true;
         Follower.useTranslational = true;
+        FollowerConstants.decelerationStartMultiplier = 0.4;
     }
 }
