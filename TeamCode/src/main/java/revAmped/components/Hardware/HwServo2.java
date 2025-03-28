@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
 import java.util.ArrayList;
 
 public abstract class HwServo2 implements HwDevice {
-    public interface ServoState {
+    protected interface ServoState {
         String getName();
         float getPosition();
     }
@@ -26,7 +26,7 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
-    public float stateToPos(ServoState state) {
+    protected float stateToPos(ServoState state) {
         return state.getPosition();
     }
 
@@ -36,16 +36,16 @@ public abstract class HwServo2 implements HwDevice {
 
     /**
      * IMPORTANT: USE ONLY FOR TESTERS
-     * @param position
+     * @param position to go to
      */
-    public void setPosition(float position) {
+    protected void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
             servo.setPosition(position);
             this.position = position;
         }
     }
 
-    public ServoState getCurrentState() {
+    protected ServoState getCurrentState() {
         return currentState;
     }
 
@@ -60,7 +60,7 @@ public abstract class HwServo2 implements HwDevice {
         setPosition(position);
     }
 
-    public abstract ServoState getInitialState();
+    protected abstract ServoState getInitialState();
 
     /**
      * @param range the number of degrees the servo can spin - 355 for a dongled axon, 180 for gobilda

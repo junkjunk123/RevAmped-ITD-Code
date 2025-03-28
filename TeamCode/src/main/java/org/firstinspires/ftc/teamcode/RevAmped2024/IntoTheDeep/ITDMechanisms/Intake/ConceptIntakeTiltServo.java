@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 import androidx.annotation.NonNull;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import revAmped.components.Hardware.HwServo2;
 
@@ -37,7 +39,7 @@ public class ConceptIntakeTiltServo extends HwServo2 {
     }
 
     @Override
-    public ServoState getInitialState() {
+    public IntakeTiltState getInitialState() {
         return IntakeTiltState.TRANSFER;
     }
 
@@ -51,6 +53,15 @@ public class ConceptIntakeTiltServo extends HwServo2 {
 
     public void autoPreloadIntake() {
         setCurrentState(IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_AUTO_PRELOAD);
+    }
+
+    @Override
+    public IntakeTiltState getCurrentState() {
+        return (IntakeTiltState) super.getCurrentState();
+    }
+
+    public float stateToPos(IntakeTiltState state) {
+        return super.stateToPos(state);
     }
 
     @NonNull

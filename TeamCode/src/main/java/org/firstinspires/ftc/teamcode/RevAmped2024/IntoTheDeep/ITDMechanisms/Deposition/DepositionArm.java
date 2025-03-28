@@ -60,7 +60,7 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
         delays.add(new Delay(200, () -> MGNServo.setCurrentState(VHSlides.MGNState.BASKET_DEPO)));
-        delays.add(new Delay(armServo::atBasketDepoForWrist, () -> startGyro(GyroHandler.GyroState.BASKET)));
+        delays.add(new Delay(() -> armServo.reached(DepoArmServo.ArmVoltageState.AT_BASKET_DEPO_FOR_WRIST), () -> startGyro(GyroHandler.GyroState.BASKET)));
     }
 
     public void autoBasketDepo(float turretPos) {
@@ -73,7 +73,7 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         tiltServo.sampleDepoAutoDownInitial();
         delays.add(new Delay(200, () -> MGNServo.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_SPECIMEN_INTAKE)));
-        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos); action.run();}));
+        delays.add(new Delay(() -> armServo.reached(DepoArmServo.ArmVoltageState.AT_BASKET_DEPO_FOR_TURRET), () -> {turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos); action.run();}));
     }
 
     public void startGyro(GyroHandler.GyroState state) {

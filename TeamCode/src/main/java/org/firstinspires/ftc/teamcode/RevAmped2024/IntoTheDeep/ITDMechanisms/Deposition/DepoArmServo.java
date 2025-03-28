@@ -6,11 +6,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.HwServo2;
+import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class DepoArmServo extends HwServo {
-    public enum ArmState {
+public class DepoArmServo extends HwServoWithVoltage {
+    public DepoArmServo(HardwareMap hardwareMap, String id, boolean setPosition, HwAnalogEncoder voltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, voltage);
+    }
+
+    public enum ArmState implements HwServo2.ServoState {
         LOW_BASKET,
         HIGH_BASKET,
         HIGH_RUNG,
@@ -18,120 +23,103 @@ public class DepoArmServo extends HwServo {
         TRANSFER,
         SPECIMEN_INTAKE,
         GIVE_TO_HUMAN_PLAYER,
-        HIGH_BASKET_AUTO
+        HIGH_BASKET_AUTO;
+
+        @Override
+        public String getName() {
+            return this.name();
+        }
+
+        @Override
+        public float getPosition() {
+            if (this == ArmState.LOW_BASKET || this == ArmState.HIGH_BASKET) {
+                if (!bucketFull) {
+                    return ITDConstants.DEPO_ARM_HIGH_BASKET;
+                } else {
+                    return ITDConstants.DEPO_ARM_BASKET_FULL;
+                }
+            } else if (this == ArmState.SPECIMEN_INTAKE || this == ArmState.GIVE_TO_HUMAN_PLAYER) {
+                return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
+            } else if (this == ArmState.TRANSFER) {
+                return ITDConstants.DEPO_ARM_TRANSFER;
+            } else if (this == ArmState.NEUTRAL) {
+                return ITDConstants.DEPO_ARM_NEUTRAL;
+            } else if (this == ArmState.HIGH_RUNG){
+                return ITDConstants.DEPO_ARM_HIGH_RUNG;
+            } else if (this == ArmState.HIGH_BASKET_AUTO) {
+                return ITDConstants.DEPO_ARM_BASKET_AUTO;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    private ArmState currentState = ArmState.TRANSFER;
-    private final HwAnalogEncoder depoArmVoltage;
-    private boolean reached = true;
+    public enum ArmVoltageState implements HwServoWithVoltage.ServoVoltageState {
+        AT_BASKET_DEPO_FOR_WRIST,
+        AT_SPEC_INTAKE_FOR_TURRET,
+        AT_BASKET_DEPO_FOR_TURRET;
+
+        @Override
+        public boolean reached(double voltage) {
+            if (this == AT_BASKET_DEPO_FOR_WRIST) {
+                return voltage <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST && voltage > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST_MIN;
+            } else if (this == AT_SPEC_INTAKE_FOR_TURRET) {
+                return voltage < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
+            } else if (this == AT_BASKET_DEPO_FOR_TURRET) {
+                return voltage <= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
+            }
+
+            return true;
+        }
+
+        @Override
+        public ArmState[] getState() {
+            if (this == AT_BASKET_DEPO_FOR_WRIST) {
+                return new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET};
+            } else if (this == AT_SPEC_INTAKE_FOR_TURRET) {
+                return new ArmState[] {ArmState.SPECIMEN_INTAKE};
+            } else if (this == AT_BASKET_DEPO_FOR_TURRET) {
+                return new ArmState[] {ArmState.HIGH_BASKET_AUTO};
+            }
+
+            return null;
+        }
+    }
+
     private boolean pastMGNS = false;
     private boolean belowMGNS = false;
-    private boolean bucketFull = false;
-
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @throws IllegalArgumentException exception
-     */
-    public DepoArmServo(HardwareMap hardwareMap, String id, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        this.depoArmVoltage = depoArmVoltage;
-    }
-
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        this.depoArmVoltage = depoArmVoltage;
-        setCurrentState(armState);
-        setInitialPosition(armStateToPosition(armState));
-    }
-
-    public DepoArmServo(HardwareMap hardwareMap, String id, ArmState armState, float initialPosition, HwAnalogEncoder depoArmVoltage) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
-        currentState = armState;
-        this.depoArmVoltage = depoArmVoltage;
-    }
+    private static boolean bucketFull = false;
 
     public void setCurrentState(ArmState currentState) {
-        float set = armStateToPosition(currentState);
-
-        if (getPosition() != set && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
+        if (currentState != this.currentState && !(isExteriorState((ArmState) this.currentState) && isExteriorState(currentState))) {
             pastMGNS = false;
         }
 
-        if (getPosition() != set && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+        if (currentState != this.currentState && isExteriorState((ArmState) this.currentState) && !isExteriorState(currentState)) {
             belowMGNS = false;
         }
 
-        if (currentState != this.currentState) {
-            reached = false;
-        }
-
-        this.currentState = currentState;
-
-        if (set != -1f) {
-            setPosition(set);
-        }
-    }
-
-    public float armStateToPosition(ArmState currentState) {
-        if (currentState == ArmState.LOW_BASKET || currentState == ArmState.HIGH_BASKET) {
-            if (!bucketFull) {
-                return ITDConstants.DEPO_ARM_HIGH_BASKET;
-            } else {
-                return ITDConstants.DEPO_ARM_BASKET_FULL;
-            }
-        } else if (currentState == ArmState.SPECIMEN_INTAKE || currentState == ArmState.GIVE_TO_HUMAN_PLAYER) {
-            return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
-        } else if (currentState == ArmState.TRANSFER) {
-            return ITDConstants.DEPO_ARM_TRANSFER;
-        } else if (currentState == ArmState.NEUTRAL) {
-            return ITDConstants.DEPO_ARM_NEUTRAL;
-        } else if (currentState == ArmState.HIGH_RUNG){
-            return ITDConstants.DEPO_ARM_HIGH_RUNG;
-        } else if (currentState == ArmState.HIGH_BASKET_AUTO) {
-            return ITDConstants.DEPO_ARM_BASKET_AUTO;
-        } else {
-            return -1f;
-        }
+        super.setCurrentState(currentState);
     }
 
     public void setCurrentState(ArmState currentState, float position) {
-        if (getPosition() != position && !(isExteriorState(this.currentState) && isExteriorState(currentState))) {
+        if (getPosition() != position && !isExteriorState((ArmState) this.currentState) && isExteriorState(currentState)) {
             pastMGNS = false;
         }
-        if (getPosition() != position && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+        if (getPosition() != position && isExteriorState((ArmState) this.currentState) && !isExteriorState(currentState)) {
             belowMGNS = false;
         }
 
-        if (currentState != this.currentState) {
-            reached = false;
-        }
-
-        this.currentState = currentState;
-        setPosition(position);
+        super.setCurrentState(currentState, position);
     }
 
     public ArmState getCurrentState() {
-        return currentState;
+        return (ArmState) currentState;
     }
 
     @Override
-    public void setPosition(float position) {
-        if (getPosition() != position) {
-            reached = false;
-        }
-
-        super.setPosition(position);
-    }
-
-    public static String armStateToString(ArmState armState) {
-        return armState.name();
-    }
-
-    public String armStateToString() {
-        return armStateToString(currentState);
+    public ArmState getInitialState() {
+        return ArmState.NEUTRAL;
     }
 
     public void specDepoDownInitial() {
@@ -146,60 +134,19 @@ public class DepoArmServo extends HwServo {
         if (pastMGNS) {
             return true;
         } else {
-            pastMGNS = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
+            pastMGNS = getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
         }
 
         return pastMGNS;
     }
 
-    public boolean atBasketDepoForWrist() {
-        if (currentState != ArmState.LOW_BASKET && currentState != ArmState.HIGH_BASKET) {
-            return false;
-        } else if (reached) {
-            return true;
-        } else {
-            double voltage = depoArmVoltage.getVoltage();
-            reached = voltage <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST && voltage > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST_MIN;
-        }
-
-        return reached;
-    }
-
     public boolean isExteriorState(ArmState state) {
-        if (state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
-            || state == ArmState.GIVE_TO_HUMAN_PLAYER) {
-            return true;
-        }
-
-        return false;
+        return state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
+                || state == ArmState.GIVE_TO_HUMAN_PLAYER;
     }
 
     public boolean isExteriorState() {
-        return isExteriorState(currentState);
-    }
-
-    public boolean atSpecIntakeForTurret() {
-        if (currentState != ArmState.SPECIMEN_INTAKE) {
-            return false;
-        } else if (reached) {
-            return true;
-        } else {
-            reached = depoArmVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
-        }
-
-        return reached;
-    }
-
-    public boolean atBasketDepoForTurret() {
-        if (currentState != ArmState.HIGH_BASKET_AUTO) {
-            return false;
-        } else if (reached) {
-            return true;
-        } else {
-            reached = depoArmVoltage.getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
-        }
-
-        return reached;
+        return isExteriorState((ArmState) currentState);
     }
 
     public boolean belowMGNS() {
@@ -209,24 +156,21 @@ public class DepoArmServo extends HwServo {
         } else if (belowMGNS) {
             return true;
         } else {
-            pastMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
+            pastMGNS = getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
         }
 
         return pastMGNS;
     }
 
     @Override
-    public void update() {
-        depoArmVoltage.update();
-        super.update();
-    }
-
-    public double getVoltage() {
-        return depoArmVoltage.getVoltage();
+    protected void initHashMap() {
+        reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_WRIST, false);
+        reachedMap.put(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET, false);
+        reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_TURRET, false);
     }
 
     public void setBucketFull(boolean bucketFull) {
-        this.bucketFull = bucketFull;
+        DepoArmServo.bucketFull = bucketFull;
     }
 
     public void toggleBucketFull() {
@@ -235,6 +179,14 @@ public class DepoArmServo extends HwServo {
 
     public boolean isBucketFull() {
         return bucketFull;
+    }
+
+    public boolean reached(ArmVoltageState state) {
+        return super.reached(state);
+    }
+
+    public float servoStateToPos(ArmState armState) {
+        return super.stateToPos(armState);
     }
 
     @NonNull
