@@ -8,6 +8,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.List;
 
+import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.CommandScheduler.Scheduler;
 
 public abstract class Robot {
@@ -31,13 +32,13 @@ public abstract class Robot {
 
     protected final OpModeType opModeType;
     public static Telemetry telemetry;
-    public static Scheduler scheduler;
+    public static DelayManager delays;
     public List<LynxModule> allHubs;
 
-    public Robot(OpMode opMode, OpModeType opModeType, Scheduler scheduler, AllianceColor allianceColor) {
+    public Robot(OpMode opMode, OpModeType opModeType, DelayManager delays, AllianceColor allianceColor) {
         this.opModeType = opModeType;
         Robot.telemetry = opMode.telemetry;
-        Robot.scheduler = scheduler;
+        Robot.delays = delays;
         this.allianceColor = allianceColor;
     }
 
@@ -49,7 +50,7 @@ public abstract class Robot {
         return allianceColor;
     }
 
-    public abstract String getServoTypes();
+    public abstract String[] getServoTypes();
 
     public void initialize(OpMode op) {
         HardwareMap hardwareMap = op.hardwareMap;

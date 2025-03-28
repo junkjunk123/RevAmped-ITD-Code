@@ -41,14 +41,30 @@ import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.Robot;
 
-public class RobotRevampedITD {
-    public enum OpModeType {
+public class RobotRevampedITD extends Robot {
+    public enum OpModeType implements Robot.OpModeType {
         TELEOP,
         SAMPLE_AUTO,
         SPECIMEN_AUTO,
         TELEOP_TEST,
-        AUTO_TEST
+        AUTO_TEST;
+
+        @Override
+        public boolean isTeleOp() {
+            return this == TELEOP || this == TELEOP_TEST;
+        }
+
+        @Override
+        public boolean isAuto() {
+            return this == SAMPLE_AUTO || this == SPECIMEN_AUTO || this == AUTO_TEST;
+        }
+
+        @Override
+        public boolean isTest() {
+            return this == TELEOP_TEST || this == AUTO_TEST;
+        }
     }
 
     public static Telemetry telemetry;
@@ -87,11 +103,7 @@ public class RobotRevampedITD {
 
     public TeleOpMecanumDrive drive;
 
-    public enum AllianceColor {
-        None,
-        Blue,
-        Red
-    }
+
 
     private AllianceColor allianceColor;
 
@@ -145,6 +157,7 @@ public class RobotRevampedITD {
     }
 
     public RobotRevampedITD(OpMode op, OpModeType opModeType, AllianceColor allianceColor, Pose startPose, DelayManager delays) {
+        super(op,opModeType, delays, allianceColor);
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
@@ -170,6 +183,7 @@ public class RobotRevampedITD {
     }
 
     public RobotRevampedITD(ITDRevAmpedOpMode op, AllianceColor allianceColor, Pose startPose) {
+        super(op,op.getOpModeType(),op.scheduler.delays,allianceColor);
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
@@ -267,6 +281,7 @@ public class RobotRevampedITD {
     }
 
     public RobotRevampedITD(ITDRevAmpedOpMode op, boolean initMotors, boolean initServos, boolean initSensors, boolean autoInit) {
+        super(op,op.getOpModeType(),op.scheduler.delays,AllianceColor.None);
         this.allianceColor = AllianceColor.None;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
@@ -622,7 +637,7 @@ public class RobotRevampedITD {
             }
         }
 
-         return numberMissing;
+        return numberMissing;
     }
 
     /**
@@ -688,6 +703,30 @@ public class RobotRevampedITD {
         return allianceColor;
     }
 
+    @Override
+    public String[] getServoTypes() {
+        return new String[] {"hlock","intakeTilt","intakeTrapdoor","intakeArm","VHSlide","depoClaw","PTO","slideHang","depoArm","depoWrist","depoTilt","depoTurret"};
+    }
+
+    @Override
+    public void start() {
+        if (opMode != null) {
+            HardwareMap hardwareMap = opMode.hardwareMap;
+
+            if (opModeType == OpModeType.TELEOP) {
+                initializeServos(opMode, 0, opMode.scheduler.delays);
+
+                hSlideMotor hslides = null;
+                try {
+                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
+                } catch (Exception e) {
+                    RobotLog.e("missing: hslides" + e.getMessage());
+                    telemetry.addLine("missing: hslides");
+                }
+                this.hslides = hslides;
+            }
+        }
+}
     public boolean isRed() {
         return allianceColor == AllianceColor.Red;
     }
@@ -712,6 +751,26 @@ public class RobotRevampedITD {
         for (HwServo servo : servos) {
             servo.update();
         }
+    }
+
+    @Override
+    public int initServos(OpMode op, int numberMissing) {
+        return 0;
+    }
+
+    @Override
+    public int initMotors(OpMode op, int numberMissing) {
+        return 0;
+    }
+
+    @Override
+    public int initSensors(OpMode op, int numberMissing) {
+        return 0;
+    }
+
+    @Override
+    public int autoInit(OpMode op, int numberMissing) {
+        return 0;
     }
 
     public void update(boolean usePinpoint) {
@@ -856,7 +915,7 @@ public class RobotRevampedITD {
         setCycleState(CycleState.SAMPLE_INTAKE);
         intake.setPower(1f);
     }
-    
+
     public void transfer(Runnable action) {
         depoClaw.open();
         depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
