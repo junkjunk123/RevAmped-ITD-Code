@@ -78,7 +78,7 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, this::close));
     }
 
-    public void dropSample(ITDDualRevColorSensor colorSensor) {
+    public void dropSample(ITDColorSensor colorSensor) {
         open();
         delays.add(new Delay(() -> colorSensor.getColor() == ITDColorSensor.DetectionColor.None, () -> delays.add(new Delay(200, this::close))));
     }
