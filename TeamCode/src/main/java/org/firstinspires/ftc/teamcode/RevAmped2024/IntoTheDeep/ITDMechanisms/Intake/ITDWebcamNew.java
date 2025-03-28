@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
 import com.pedropathing.localization.Matrix;
+import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.pathgen.Vector;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -8,14 +9,12 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
+
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.DoubleStream;
 import java.util.stream.IntStream;
-
 import revAmped.components.MathUtil.Vector3;
-
 import revAmped.components.Hardware.HwDevice;
 
 public class ITDWebcamNew implements HwDevice {
@@ -26,12 +25,16 @@ public class ITDWebcamNew implements HwDevice {
         NONE
     }
 
+    private boolean specimen = false;
     private DetectionTarget targetColor = DetectionTarget.NONE;
     private Point targetSample = new Point(0,0,1);
     private LLResult results = null;
     private String id;
     private Limelight3A webcam;
+    private Pose currentRobotPose = null;
     public static final Matrix inverseHomographyMatrix = new Matrix();
+    private double lowerXLim;
+    private double higherXLim;
 
     public ITDWebcamNew(HardwareMap hardwareMap, String name) {
         id = name;
@@ -49,7 +52,9 @@ public class ITDWebcamNew implements HwDevice {
         return id;
     }
 
-    public void start(DetectionTarget detectionTarget) {
+    public void start(DetectionTarget detectionTarget, boolean specimen) {
+        this.specimen = specimen;
+        currentRobotPose = null;
         this.targetColor = detectionTarget;
         webcam.start();
     }
@@ -59,8 +64,18 @@ public class ITDWebcamNew implements HwDevice {
         targetSample = null;
     }
 
-    private void updateTargetSample() {
+    public void updateTargetSample(Pose currentRobotPose, double lowerXLim, double higherXLim) {
+        this.currentRobotPose = currentRobotPose;
+        this.lowerXLim = lowerXLim;
+        this.higherXLim = higherXLim;
+
         ArrayList<Point> coordinates = computeDetection();
+
+        if (coordinates.isEmpty()) {
+            targetSample = null;
+            return;
+        }
+
         int minElementIndex = IntStream.range(0, coordinates.size())
                 .reduce((i, j) -> coordinates.get(i).getX() < coordinates.get(j).getX() ? i : j)
                 .orElse(0);
@@ -89,6 +104,20 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     public boolean valid(Point targetSample) {
+        if (targetSample.getY() > 22) {
+            return false;
+        }
+
+        if (specimen) {
+            if (!(currentRobotPose.getY() - lowerXLim <= targetSample.getX() && higherXLim - currentRobotPose.getY() >= targetSample.getY())) {
+                return false;
+            }
+        } else {
+            if (!(currentRobotPose.getX() - lowerXLim <= targetSample.getX() && higherXLim - currentRobotPose.getX() >= targetSample.getX())) {
+                return false;
+            }
+        }
+
         return true;
     }
 
@@ -99,10 +128,34 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     public Point getTargetSample() {
-        if (targetSample == null) {
-            updateTargetSample();
+        return targetSample;
+    }
+
+    public boolean isActive() {
+        return targetColor == DetectionTarget.NONE;
+    }
+
+    public void pause() {
+        webcam.pause();
+        targetColor = DetectionTarget.NONE;
+        currentRobotPose = null;
+        results = null;
+        targetSample = null;
+    }
+
+    public static ITDColorSensor.DetectionColor targetColorToDetectionColor(DetectionTarget targetColor) {
+        if (targetColor == DetectionTarget.RED) {
+            return ITDColorSensor.DetectionColor.Red;
+        } else if (targetColor == DetectionTarget.BLUE) {
+            return ITDColorSensor.DetectionColor.Blue;
+        } else if (targetColor == DetectionTarget.YELLOW) {
+            return ITDColorSensor.DetectionColor.Yellow;
         }
 
-        return targetSample;
+        return ITDColorSensor.DetectionColor.None;
+    }
+
+    public ITDColorSensor.DetectionColor targetColorToDetectionColor() {
+        return ITDWebcamNew.targetColorToDetectionColor(targetColor);
     }
 }

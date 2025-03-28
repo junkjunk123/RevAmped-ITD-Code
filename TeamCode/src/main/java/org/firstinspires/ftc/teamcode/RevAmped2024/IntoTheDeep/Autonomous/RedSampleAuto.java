@@ -49,11 +49,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17,128.25, Math.toRadians(-11));
-    private Pose secondSampleIntake = new Pose(20, 133, Math.toRadians(-6));
-    private Pose thirdSampleIntake = new Pose(20, 141.5, Math.toRadians(12));
-    private Pose firstSubIntake = new Pose(65, 94.5, Math.toRadians(270));
-    private Pose firstSubIntakeControlPoint = new Pose(65.3, 134.4, Math.toRadians(270));
+    private Pose firstSampleIntake = new Pose(15.25,126, Math.toRadians(-13));
+    private Pose secondSampleIntake = new Pose(20, 132.5, Math.toRadians(-6.5));
+    private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(11));
+    private Pose firstSubIntake = new Pose(57, 95.5, Math.toRadians(270));
+    private Pose firstSubIntakeControlPoint = new Pose(56.3, 134.4, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19, 134.5, Math.toRadians(0));
     private AtomicInteger turnDirection = new AtomicInteger(0);
     private AtomicBoolean turnNeeded = new AtomicBoolean(false);
@@ -221,7 +221,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 .setPathEndTimeoutConstraint(100)
                 .build();
         scoreSecondSample = follower.pathBuilder()
-                .addPath(new BezierPoint(secondSampleIntake))
+                .addPath(new BezierPoint(thirdSampleIntake))
                 .setConstantHeadingInterpolation(thirdSampleIntake.getHeading())
                 .setPathEndTimeoutConstraint(0)
                 .build();
@@ -430,7 +430,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     robot.hslides.runToPositionAuto(hslidePos / 2, false);
                 }
 
-                intakeFourbar.intakePreloadAuto();
+                intakeFourbar.middlePosition();
             }));
 
             if (depo) {

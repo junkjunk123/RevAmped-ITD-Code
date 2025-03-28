@@ -152,9 +152,6 @@ public class vSlideMotor {
             }, false);
             leftMotor.retract(() -> Range.clip(-0.4f - (float) (Math.abs(startPos - getCurrentPosition())) * 0.25f / (float) startPos, -0.6f, -0.4f), false);
         } else {
-            //useSquID = false;
-            //rightMotor.retract(-0.3f, action);
-            //leftMotor.retract(-0.3f);
             controller.runToPosition(-5, 5);
             delays.add(new Delay(limitSwitch::isTouch, () -> {controller.setHomed(); setPower(0f); action.run(); currentState = VSlideState.IN; resetPosition();}));
         }
@@ -165,7 +162,7 @@ public class vSlideMotor {
 
     public void retractAuto(Follower follower) {
         delays.add(new Delay(() -> getCurrentPosition() < 450, () -> follower.setGuardAgainstFlying(true)));
-        retract(() -> follower.setGuardAgainstFlying(false));
+        vslideInit(() -> follower.setGuardAgainstFlying(false));
     }
 
     public int getCurrentPosition() {
