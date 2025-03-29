@@ -71,6 +71,7 @@ public class BlueSamplePreloadAuto extends OpMode {
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
     public SubmersibleIntake cameraIntake;
+    private boolean useColorSensor = true;
 
     @Override
     public void init() {
@@ -313,7 +314,7 @@ public class BlueSamplePreloadAuto extends OpMode {
             cameraIntake.blindIntake(millis);
         }
 
-        if (firstTime1) {
+        if (firstTime1 && useColorSensor) {
             DetectionColor color = robot.colorSensor.getColor();
             if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime1 = false;
@@ -330,7 +331,8 @@ public class BlueSamplePreloadAuto extends OpMode {
                     }
                 });
             } else if (color != DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                useColorSensor = false;
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> useColorSensor = true);
                 intakeTimer.reset();
             } else {
                 cameraIntake.update();

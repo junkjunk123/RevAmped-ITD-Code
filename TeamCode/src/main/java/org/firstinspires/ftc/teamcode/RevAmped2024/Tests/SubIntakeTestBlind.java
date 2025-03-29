@@ -30,6 +30,7 @@ public class SubIntakeTestBlind extends OpMode {
     private DelayManager delays;
     private boolean firstTime = true;
     private ElapsedTime overallTimer = new ElapsedTime();
+    private boolean colorSensorEnabled = true;
 
     @Override
     public void init() {
@@ -47,7 +48,7 @@ public class SubIntakeTestBlind extends OpMode {
 
     @Override
     public void loop() {
-        if (firstTime) {
+        if (firstTime && colorSensorEnabled) {
             DetectionColor color = robot.colorSensor.getColor();
             if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime = false;
@@ -60,7 +61,7 @@ public class SubIntakeTestBlind extends OpMode {
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.55f)));
                 transfer();
             } else if (color != DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensorEnabled = true);
             } else {
                 cameraIntake.update();
             }

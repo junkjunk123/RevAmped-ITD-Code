@@ -21,8 +21,8 @@ public interface ITDConstants {
     float SPEC_OPEN = 78/255f, DEPO_CLAW_OPEN = 102/255f, DEPO_CLAW_CLOSED = 154/255f, DEPO_CLAW_LOOSE_CLOSED = 147/255f, DEPO_CLAW_SUPER_LOOSE = 131/255f;
 
     //Depo Arm/Tilt/Wrist Motion
-    float DEPO_ARM_NEUTRAL = 43/255f;
-    float DEPO_ARM_TRANSFER = 43/255f;
+    float DEPO_ARM_NEUTRAL = 57/255f;
+    float DEPO_ARM_TRANSFER = 57/255f;
     float DEPO_ARM_HIGH_RUNG = 102/255f;
     float DEPO_ARM_HIGH_BASKET = 214/255f;
     float DEPO_ARM_BASKET_AUTO = 168/255f;
@@ -32,8 +32,8 @@ public interface ITDConstants {
     float DOWN_RUNG_ARM_FINAL = 83/255f;
     float DEPO_ARM_BASKET_FULL = 187/255f;
     float DEPO_TILT_AUTO_START = 146/255f;
-    float DEPO_TILT_NEUTRAL = 171/255f;
-    float DEPO_TILT_TRANSFER = 171/255f;
+    float DEPO_TILT_NEUTRAL = 156/255f;
+    float DEPO_TILT_TRANSFER = 156/255f;
     float DEPO_TILT_HIGH_RUNG = 170/255f;
     float DEPO_TILT_HIGH_BASKET = 189/255f;
     float DEPO_TILT_LOW_BASKET = 189/255f;

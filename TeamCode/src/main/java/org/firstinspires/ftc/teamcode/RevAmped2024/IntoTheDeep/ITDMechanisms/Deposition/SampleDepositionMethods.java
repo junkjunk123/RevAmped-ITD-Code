@@ -43,7 +43,7 @@ public class SampleDepositionMethods {
     }
 
     public void highBasketDepo() {
-        robot.intake.setPower(0.5f);
+        robot.intake.setPower(0.25f);
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
@@ -52,7 +52,7 @@ public class SampleDepositionMethods {
     }
 
     public void lowBasketDepo() {
-        robot.intake.setPower(0.5f);
+        robot.intake.setPower(0.25f);
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);

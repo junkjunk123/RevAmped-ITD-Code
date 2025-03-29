@@ -9,6 +9,7 @@ import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -57,6 +58,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private AtomicInteger iterations = new AtomicInteger();
     private AtomicBoolean largeTurnLeft = new AtomicBoolean();
     private boolean turnAllowed = false;
+    private boolean colorSensorEnabled = true;
     private PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromSub1, depoFromSub1, intakeFromSub2, depoFromSub2, intakeFromSub3, depoFromSub3, intakeFromSub4, depoFromSub4, intakeFromSub5, depoFromSub5;
     private int turnDeg;
     private boolean stop = false;
@@ -303,6 +305,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSub(PathChain nextChain) {
+        colorSensorEnabled = true;
         int pathState1 = pathState;
         if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime) {
             robot.depoClaw.open();
@@ -348,7 +351,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             }));
         }
 
-        if (firstTime2 && !firstTime) {
+        if (firstTime2 && !firstTime && colorSensorEnabled) {
             DetectionColor color = robot.colorSensor.getColor();
             if (robot.correctColor(color)) {
                 turnNeeded.set(false);
@@ -364,10 +367,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 }
             } else {
                 if (color != DetectionColor.None) {
+                    colorSensorEnabled = false;
                     float hslideMult = robot.hslides.getMult();
                     robot.hslides.setMult(0);
                     intakeFourbar.middlePosition();
-                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensorEnabled = true);
                     scheduler.add(new Delay(300, () -> {intakeFourbar.middlePosition(); robot.hslides.setMult(hslideMult);}));
                 } else if (turnAllowed) {
                     if (turnDirection.get() == 0) {
@@ -780,7 +784,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void raiseVSlides(boolean lowerIntake) {
-        robot.intake.setPower(0.5f);
+        robot.intake.setPower(0.25f);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
         scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
             if (lowerIntake) {
