@@ -14,6 +14,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -351,7 +353,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
 
         if (firstTime2 && !firstTime) {
-            ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
+            DetectionColor color = robot.colorSensor.getColor();
             if (robot.correctColor(color)) {
                 turnNeeded.set(false);
                 firstTime2 = false;
@@ -365,7 +367,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     follower.turnTo(Math.toRadians(270));
                 }
             } else {
-                if (color != ITDColorSensor.DetectionColor.None) {
+                if (color != DetectionColor.None) {
                     float hslideMult = robot.hslides.getMult();
                     robot.hslides.setMult(0);
                     intakeFourbar.middlePosition();
@@ -469,7 +471,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(100, () -> {
                         intake(hslidePos);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(() -> nextState(nextMovement), false));
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> transfer(() -> nextState(nextMovement), false));
                         colorSensorDelay.setCancelation(2000, () -> transfer(() -> nextState(nextMovement, false), false));
                         scheduler.add(colorSensorDelay);
                     }))));
@@ -514,7 +516,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(500, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> transfer(action, true, true));
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> transfer(action, true, true));
                         colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
                         scheduler.add(colorSensorDelay);
                     }));

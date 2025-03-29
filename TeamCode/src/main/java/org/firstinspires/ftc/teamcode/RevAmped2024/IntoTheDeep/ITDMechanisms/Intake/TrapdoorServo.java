@@ -4,9 +4,12 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import java.util.function.BooleanSupplier;
 
@@ -78,9 +81,11 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, this::close));
     }
 
-    public void dropSample(ITDColorSensor colorSensor) {
+    public void dropSample(ITDColor colorSensor, HwMotor intake) {
+        intake.stop();
+        delays.add(new Delay(200, () -> intake.setPower(1f)));
         open();
-        delays.add(new Delay(() -> colorSensor.getColor() == ITDColorSensor.DetectionColor.None, () -> delays.add(new Delay(200, this::close))));
+        delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, this::close));
     }
 
     public void unlockSample() {

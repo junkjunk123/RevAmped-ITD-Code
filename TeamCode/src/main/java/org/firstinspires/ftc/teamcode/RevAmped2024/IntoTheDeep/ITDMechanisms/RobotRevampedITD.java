@@ -31,6 +31,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Web
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -772,25 +773,25 @@ public class RobotRevampedITD {
         return cycleStateToString(cycleState);
     }
 
-    public boolean correctColor(ITDColorSensor.DetectionColor detectionColor) {
-        if (detectionColor == ITDColorSensor.DetectionColor.Yellow) {
+    public boolean correctColor(DetectionColor detectionColor) {
+        if (detectionColor == DetectionColor.Yellow) {
             return true;
-        } else if (detectionColor == ITDColorSensor.DetectionColor.None) {
+        } else if (detectionColor == DetectionColor.None) {
             return false;
-        } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue && allianceColor == AllianceColor.Blue);
+        } else return (detectionColor == DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == DetectionColor.Blue && allianceColor == AllianceColor.Blue);
     }
 
     public boolean correctColor() {
         return correctColor(colorSensor.getColor());
     }
 
-    public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {
+    public DetectionColor allianceColorToDetectionColor() {
         if (allianceColor == AllianceColor.Red) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (allianceColor == AllianceColor.Blue) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 

@@ -1,12 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
 import revAmped.components.Hardware.HwDevice;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import revAmped.components.Hardware.HwSwitch;
 
-public class ITDBrushlandColorSensor implements HwDevice {
+public class ITDBrushlandColorSensor implements HwDevice, ITDColor {
     private final HwSwitch pin0;
     private final HwSwitch pin1;
-    private ITDColorSensor.DetectionColor color = ITDColorSensor.DetectionColor.None;
+    private DetectionColor color = DetectionColor.None;
 
     public ITDBrushlandColorSensor(HwSwitch pin0, HwSwitch pin1) {
         this.pin0 = pin0;
@@ -25,7 +26,7 @@ public class ITDBrushlandColorSensor implements HwDevice {
         color = null;
     }
 
-    public ITDColorSensor.DetectionColor getColor() {
+    public DetectionColor getColor() {
         if (color == null) {
             updateColor();
         }
@@ -33,15 +34,27 @@ public class ITDBrushlandColorSensor implements HwDevice {
         return color;
     }
 
+    public static DetectionColor HSVToDetectionColor(float hue) {
+        if (hue > 10 && hue < 40) {
+            return DetectionColor.Red;
+        } else if (hue > 50 && hue < 75) {
+            return DetectionColor.Yellow;
+        } else if (hue > 155 && hue < 185) {
+            return DetectionColor.Blue;
+        }
+
+        return DetectionColor.None;
+    }
+
     private void updateColor() {
         if (pin1.isTouch() && pin0.isTouch()) {
-            color = ITDColorSensor.DetectionColor.Yellow;
+            color = DetectionColor.Yellow;
         } else if (pin1.isTouch() && !pin0.isTouch()) {
-            color = ITDColorSensor.DetectionColor.Red;
+            color = DetectionColor.Red;
         } else if (!pin1.isTouch() && pin0.isTouch()) {
-            color = ITDColorSensor.DetectionColor.Blue;
+            color = DetectionColor.Blue;
         } else {
-            color = ITDColorSensor.DetectionColor.None;
+            color = DetectionColor.None;
         }
     }
 

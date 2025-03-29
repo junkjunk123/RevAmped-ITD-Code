@@ -5,9 +5,9 @@ import static revAmped.components.MathUtil.HSVValue.findDistanceHue;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.Hardware.HwColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor.DetectionColor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
-public class ITDI2CBrushlandSensor extends HwColorSensor {
+public class ITDI2CBrushlandSensor extends HwColorSensor implements ITDColor {
     private DetectionColor detectionColor = DetectionColor.None;
     public static double redMin = 235, redMax = 243, red1Min = 10, red1Max = 40;
     public static double yellowMin = 55, yellowMax = 110;

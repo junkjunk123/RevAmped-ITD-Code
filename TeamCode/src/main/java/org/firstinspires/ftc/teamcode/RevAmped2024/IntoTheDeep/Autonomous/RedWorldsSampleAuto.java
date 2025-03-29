@@ -11,6 +11,7 @@ import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
@@ -187,7 +188,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                             /*
-                            scheduler.add(new Delay(this::pathJustComplete, () -> scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
+                            scheduler.add(new Delay(this::pathJustComplete, () -> scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
                                     .setCancelation(2500, () -> {
                                         autoMethods.retractIntakePreload();
                                         scheduler.add(new Delay(400, () -> {
@@ -206,7 +207,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
 
 
                 if (pathJustComplete()) {
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreFirstSample)))
                                     .setCancelation(2500, () -> {
                                         autoMethods.retractIntakePreload();
                                         scheduler.add(new Delay(400, () -> {
@@ -236,7 +237,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                             /*
-                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample, 3)))
+                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample, 3)))
                                     .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreSecondSample, 4); scheduler.clear();}));}));
                              */
                             scheduler.add(new Delay(50, () -> {
@@ -260,7 +261,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     /*
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample)))
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreSecondSample)))
                             .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreSecondSample, 4); scheduler.clear();}));}));
 
                      */
@@ -287,7 +288,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                             /*
-                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample, 5)))
+                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample, 5)))
                                     .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(scoreThirdSample); scheduler.clear();}));}));
 
                              */
@@ -312,7 +313,7 @@ public class RedWorldsSampleAuto extends ITDRevAmpedOpMode {
                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, false);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     /*
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample)))
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> autoMethods.transferPreload(() -> nextState(scoreThirdSample)))
                             .setCancelation(2500, () -> {autoMethods.retractIntakePreload(); scheduler.add(new Delay(400, () -> {nextState(intakeFromSub1, 6); scheduler.clear();}));}));
 
                      */

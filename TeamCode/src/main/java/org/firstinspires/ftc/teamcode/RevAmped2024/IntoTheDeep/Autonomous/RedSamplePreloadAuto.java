@@ -14,6 +14,7 @@ import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
@@ -211,7 +212,7 @@ public class RedSamplePreloadAuto extends OpMode {
                     intakeTimer.reset();
                 }
 
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE))) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE))) {
                     transferPreset(() -> delays.add(new Delay(200, () -> nextState(firstSampleDepo))));
                     firstTime1 = false;
                 } else if (firstTime1 && intakeTimer.milliseconds() > 3500 && !firstTime) {
@@ -231,7 +232,7 @@ public class RedSamplePreloadAuto extends OpMode {
 
                 break;
             case 3:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime2) {
+                if (robot.colorSensor.getColor() != DetectionColor.None && firstTime2) {
                     transferPreset(() -> delays.add(new Delay(200, () -> {nextState(secondSampleDepo); robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX);})));
                     firstTime2 = false;
                 } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
@@ -256,7 +257,7 @@ public class RedSamplePreloadAuto extends OpMode {
                 deposit(thirdSampleIntake, 3);
                 break;
             case 5:
-                if (robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && firstTime2) {
+                if (robot.colorSensor.getColor() != DetectionColor.None && firstTime2) {
                     transferPreset(() -> delays.add(new Delay(200, () -> nextState(thirdSampleDepo))));
                     firstTime2 = false;
                 } else if (firstTime2 && intakeTimer.milliseconds() > 3500 && !firstTime1) {
@@ -321,8 +322,8 @@ public class RedSamplePreloadAuto extends OpMode {
         }
 
         if (firstTime1) {
-            ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-            if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
+            DetectionColor color = robot.colorSensor.getColor();
+            if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime1 = false;
                 if (overallTimer.milliseconds() > 29000) {
                     robot.intake.setPower(-0.3f);
@@ -336,8 +337,8 @@ public class RedSamplePreloadAuto extends OpMode {
                         nextState(score);
                     }
                 });
-            } else if (color != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample();
+            } else if (color != DetectionColor.None) {
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
                 intakeTimer.reset();
             } else {
                 cameraIntake.update();

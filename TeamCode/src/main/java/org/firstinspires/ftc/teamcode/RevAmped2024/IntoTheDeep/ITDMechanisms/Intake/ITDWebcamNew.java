@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import com.pedropathing.localization.Matrix;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.Point;
@@ -143,19 +144,19 @@ public class ITDWebcamNew implements HwDevice {
         targetSample = null;
     }
 
-    public static ITDColorSensor.DetectionColor targetColorToDetectionColor(DetectionTarget targetColor) {
+    public static DetectionColor targetColorToDetectionColor(DetectionTarget targetColor) {
         if (targetColor == DetectionTarget.RED) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (targetColor == DetectionTarget.BLUE) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else if (targetColor == DetectionTarget.YELLOW) {
-            return ITDColorSensor.DetectionColor.Yellow;
+            return DetectionColor.Yellow;
         }
 
-        return ITDColorSensor.DetectionColor.None;
+        return DetectionColor.None;
     }
 
-    public ITDColorSensor.DetectionColor targetColorToDetectionColor() {
+    public DetectionColor targetColorToDetectionColor() {
         return ITDWebcamNew.targetColorToDetectionColor(targetColor);
     }
 }

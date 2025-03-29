@@ -8,6 +8,8 @@ import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
+
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 
@@ -50,20 +52,20 @@ public class BrushlandI2CTest extends OpMode {
         telemetry.update();
     }
 
-    public ITDColorSensor.DetectionColor getPrimaryColor() {
+    public DetectionColor getPrimaryColor() {
         double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() + 11; //scale to 163 at normal
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
 
         if (red) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (blue) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else if (yellow) {
-            return ITDColorSensor.DetectionColor.Yellow;
+            return DetectionColor.Yellow;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 }

@@ -11,6 +11,8 @@ import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
@@ -240,7 +242,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     firstTime = false;
                     outtake();
                     Runnable nextState = () -> {nextState(secondSampleIntake); robot.intake.setPower(0);};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
                 }
 
                 break;
@@ -259,7 +261,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     outtake();
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4*3);
                     Runnable nextState = () -> {nextState(thirdSampleIntake); robot.intake.setPower(0f); scheduler.add(new Delay(200, () -> intakeFourbar.intake()));};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
                 }
 
                 break;
@@ -277,7 +279,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     firstTime = false;
                     outtake();
                     Runnable nextState = () -> {nextState(firstSpecimenIntake); robot.intake.setPower(0f); intakeFourbar.transfer(); robot.hslides.retract();};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColorSensor.DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
                 }
 
                 break;

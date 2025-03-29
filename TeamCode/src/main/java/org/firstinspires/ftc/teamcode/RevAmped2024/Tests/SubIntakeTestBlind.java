@@ -19,6 +19,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Web
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 
@@ -48,8 +50,8 @@ public class SubIntakeTestBlind extends OpMode {
     @Override
     public void loop() {
         if (firstTime) {
-            ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-            if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
+            DetectionColor color = robot.colorSensor.getColor();
+            if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime = false;
                 if (overallTimer.milliseconds() > 29000) {
                     robot.intake.setPower(-0.3f);
@@ -59,8 +61,8 @@ public class SubIntakeTestBlind extends OpMode {
                 robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.55f)));
                 transfer();
-            } else if (color != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample();
+            } else if (color != DetectionColor.None) {
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
             } else {
                 cameraIntake.update();
             }
