@@ -17,7 +17,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -240,7 +239,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     firstTime = false;
                     outtake();
                     Runnable nextState = () -> {nextState(secondSampleIntake); robot.intake.setPower(0);};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
                 }
 
                 break;
@@ -259,7 +258,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     outtake();
                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4*3);
                     Runnable nextState = () -> {nextState(thirdSampleIntake); robot.intake.setPower(0f); scheduler.add(new Delay(200, () -> intakeFourbar.intake()));};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
                 }
 
                 break;
@@ -277,7 +276,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     firstTime = false;
                     outtake();
                     Runnable nextState = () -> {nextState(firstSpecimenIntake); robot.intake.setPower(0f); intakeFourbar.transfer(); robot.hslides.retract();};
-                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.None, nextState).setCancelation(1500, nextState));
+                    scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
                 }
 
                 break;
@@ -445,7 +444,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     public void outtake() {
         intakeFourbar.middlePosition();
-        robot.intakeTrapdoor.unlockSample();
+        robot.intakeTrapdoor.open();
         robot.intake.setPower(-1f);
     }
 

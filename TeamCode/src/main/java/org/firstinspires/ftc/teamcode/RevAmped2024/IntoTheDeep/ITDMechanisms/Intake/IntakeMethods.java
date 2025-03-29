@@ -104,7 +104,7 @@ public class IntakeMethods {
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
                     delays.add(new Delay(150, this::clawGrabSample));
-                    robot.intakeTrapdoor.open();
+                    robot.intakeTrapdoor.passThrough();
                 })));
             }
 
@@ -127,7 +127,7 @@ public class IntakeMethods {
 
         delays.add(new Delay(delay, () -> {
             delays.add(new Delay(450, this::clawGrabSample));
-            robot.intakeTrapdoor.open();
+            robot.intakeTrapdoor.passThrough();
         }));
     }
 
@@ -181,7 +181,11 @@ public class IntakeMethods {
                 transfer();
                 delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                } else {
+                    robot.intakeTrapdoor.spitSample(robot.intake);
+                }
             }
         } else {
             if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != DetectionColor.None) {
@@ -193,7 +197,11 @@ public class IntakeMethods {
                 transfer();
                 delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
+                } else {
+                    robot.intakeTrapdoor.spitSample(robot.intake);
+                }
             }
         }
     }

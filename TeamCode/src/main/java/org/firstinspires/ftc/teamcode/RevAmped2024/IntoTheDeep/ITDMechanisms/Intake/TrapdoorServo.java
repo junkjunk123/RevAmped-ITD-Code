@@ -53,7 +53,7 @@ public class TrapdoorServo extends HwServo {
         } else if (state == TrapdoorState.CLOSE){
             return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
         } else {
-            return ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER;
+            return ITDConstants.INTAKE_TRAPDOOR_PASS_THROUGH;
         }
     }
 
@@ -63,6 +63,11 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void open() {
+        setPosition(ITDConstants.INTAKE_TRAPDOOR_PASS_THROUGH);
+        currentState = TrapdoorState.SAMPLE_UNLOCKED;
+    }
+
+    public void passThrough() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
         currentState = TrapdoorState.OPEN;
     }
@@ -72,27 +77,22 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void dropSample() {
-        open();
+        passThrough();
         delays.add(new Delay(500, this::close));
     }
 
     public void dropSample(ITDColor colorSensor, HwMotor intake) {
         intake.stop();
         delays.add(new Delay(200, () -> intake.setPower(1f)));
-        open();
+        passThrough();
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, this::close));
     }
 
-    public void unlockSample() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER);
-        currentState = TrapdoorState.SAMPLE_UNLOCKED;
-    }
-
     public void spitSample(HwMotor intake) {
-        unlockSample();
+        open();
         intake.setPower(-0.5f);
         delays.add(new Delay(500, () -> {
-            open();
+            close();
             intake.stop();
         }));
     }
@@ -114,7 +114,7 @@ public class TrapdoorServo extends HwServo {
         if (currentState == TrapdoorState.SAMPLE_UNLOCKED) {
             close();
         } else {
-            unlockSample();
+            open();
         }
     }
 

@@ -863,8 +863,10 @@ public class RobotRevampedITD {
     }
 
     public void spitToHumanPlayer() {
-        intakeTrapdoor.unlockSample();
+        intakeTrapdoor.open();
         intake.setPower(-0.5f);
+        intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+        intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
     }
 
     public void giveToHumanPlayer() {

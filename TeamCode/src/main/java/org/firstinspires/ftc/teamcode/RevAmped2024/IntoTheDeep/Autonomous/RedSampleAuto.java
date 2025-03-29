@@ -154,6 +154,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                             nextState(intakeFromSub1);
                             robot.vslides.retract();
                             depositionArm.resetDepoArmAuto();
+                            intakeFourbar.edgeSampleClearing();
                         }));
                     }));
                 }
@@ -366,7 +367,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     float hslideMult = robot.hslides.getMult();
                     robot.hslides.setMult(0);
                     intakeFourbar.middlePosition();
-                    robot.intakeTrapdoor.spitSample(robot.intake);
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake);
                     scheduler.add(new Delay(300, () -> {intakeFourbar.middlePosition(); robot.hslides.setMult(hslideMult);}));
                 } else if (turnAllowed) {
                     if (turnDirection.get() == 0) {
@@ -784,7 +785,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
             if (lowerIntake) {
                 robot.intake.stop();
-                intakeFourbar.middlePosition();
+                intakeFourbar.edgeSampleClearing();
             }
         }));
     }
