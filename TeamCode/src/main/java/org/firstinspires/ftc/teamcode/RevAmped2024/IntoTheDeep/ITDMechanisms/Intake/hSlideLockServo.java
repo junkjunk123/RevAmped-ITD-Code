@@ -22,21 +22,18 @@ public class hSlideLockServo extends HwServo2 {
         public String getName() {
             return this.name();
         }
+
         @Override
         public float getPosition() {
-            if (this == DOWN) {
+            if (this == DOWN || this == DOWN_SLIDES_OUT) {
                 return ITDConstants.HSLIDE_LOCK_DOWN;
             } else if (this == UP) {
                 return ITDConstants.HSLIDE_LOCK_UP;
-            } else if (this == DOWN_SLIDES_OUT) {
-                return ITDConstants.HSLIDES_MAX;
             } else {
                 return -1f;
             }
         }
     }
-
-    private LockState currentState = LockState.DOWN;
 
     public hSlideLockServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
         super(hardwareMap, id, true);
@@ -62,32 +59,16 @@ public class hSlideLockServo extends HwServo2 {
         setCurrentState(LockState.DOWN_SLIDES_OUT);
     }
 
-    public float lockStateToPosition(LockState currentState) {
-        if (currentState == LockState.UP) {
-            return ITDConstants.HSLIDE_LOCK_UP;
-        } else if (currentState == LockState.DOWN || currentState == LockState.DOWN_SLIDES_OUT) {
-            return ITDConstants.HSLIDE_LOCK_DOWN;
-        } else {
-            return -1f;
-        }
-    }
-
     public LockState getCurrentState() {
-        return (hSlideLockServo.LockState) super.getCurrentState(); }
-
-    public static String lockStateToString(LockState state) {
-        return state.name();
-    }
-
-    public String lockStateToString() {
-        return lockStateToString(currentState);
+        return (hSlideLockServo.LockState) super.getCurrentState();
     }
 
     @NonNull
     @Override
     public String toString() {
-        return "HslideLock"; }
+        return "HslideLock";
+    }
 
     @Override
-    public LockState getInitialState() { return LockState.DOWN; }
+    public LockState getInitialState() {return LockState.DOWN;}
 }

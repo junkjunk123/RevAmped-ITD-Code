@@ -26,6 +26,7 @@ public class TrapdoorServo extends HwServo2 {
         public String getName() {
             return this.name();
         }
+
         @Override
         public float getPosition() {
             if (this == OPEN) {
@@ -38,9 +39,8 @@ public class TrapdoorServo extends HwServo2 {
                 return -1f;
             }
         }
-        }
+    }
 
-    private TrapdoorState currentState = TrapdoorState.CLOSE;
     private final DelayManager delays;
 
 
@@ -51,13 +51,11 @@ public class TrapdoorServo extends HwServo2 {
 
 
     public void close() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        currentState = TrapdoorState.CLOSE;
+        setCurrentState(TrapdoorState.CLOSE);
     }
 
     public void open() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-        currentState = TrapdoorState.OPEN;
+        setCurrentState(TrapdoorState.OPEN);
     }
 
     public TrapdoorState getCurrentState() {
@@ -75,8 +73,7 @@ public class TrapdoorServo extends HwServo2 {
     }
 
     public void unlockSample() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_SPIT_TO_HUMAN_PLAYER);
-        currentState = TrapdoorState.SAMPLE_UNLOCKED;
+        setCurrentState(TrapdoorState.SAMPLE_UNLOCKED);
     }
 
     public void spitSample(HwMotor intake) {
@@ -90,14 +87,6 @@ public class TrapdoorServo extends HwServo2 {
 
     public void setCurrentState(TrapdoorState state, float position) {
         super.setCurrentState(state, position);
-    }
-
-    public String trapdoorStateToString(TrapdoorState state) {
-        return state.name();
-    }
-
-    public String trapdoorStateToString() {
-        return trapdoorStateToString(currentState);
     }
 
     public void toggleLock() {
@@ -115,5 +104,5 @@ public class TrapdoorServo extends HwServo2 {
     }
 
     @Override
-    public TrapdoorState getInitialState() { return TrapdoorState.CLOSE; }
+    public TrapdoorState getInitialState() {return TrapdoorState.CLOSE;}
 }
