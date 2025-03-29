@@ -93,7 +93,6 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.update();
         if (!stop && overallTimer.milliseconds() >= 30000) {
             if (pathState >= 4 && pathState % 2 == 0) {
                 stop = true;
@@ -115,7 +114,6 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             robot.update();
             follower.update();
             scheduler.update();
-            telemetry.update();
             autonomousPathUpdate();
         } else {
             scheduler.clear();
@@ -125,7 +123,6 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedInitLoop() {
         follower.followPath(scorePreload, true);
-        telemetry.update();
     }
 
     @Override
@@ -152,7 +149,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 if (firstTime2) {
                     firstTime2 = false;
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    raiseVSlides(false);
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = true);
                     scheduler.delays.add(new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                         dropInBasket();
@@ -451,8 +448,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
             if (depo) {
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                telemetry.addData("depo","activated");
+                raiseVSlides(false);
                 depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
             }
 
@@ -499,7 +495,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
         if (firstTime2) {
             robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+            raiseVSlides(false);
             depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
             firstTime2 = false;
         }
@@ -673,8 +669,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 robot.intake.stop();
                 scheduler.delays.add(new Delay(200, () -> scheduler.delays.add(new Delay(() -> follower.getCurrentTValue() >= 0.5, () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(200, () -> intakeFourbar.middlePositionAuto()));
+                    raiseVSlides(true);
                     depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> firstTime1 = false);
                 }))));
             });
@@ -784,5 +779,16 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             int pathState1 = pathState/2;
             scheduler.add(new Delay(300, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); scheduler.add(new Delay(500, this::subIntakeRetrial).setCancelation(() -> pathState1 != pathState));}).setCancelation(() -> pathState1 != pathState));
         }))));
+    }
+
+    public void raiseVSlides(boolean lowerIntake) {
+        robot.intake.setPower(0.5f);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
+            if (lowerIntake) {
+                robot.intake.stop();
+                intakeFourbar.middlePosition();
+            }
+        }));
     }
 }

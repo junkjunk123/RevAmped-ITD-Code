@@ -43,21 +43,21 @@ public class SampleDepositionMethods {
     }
 
     public void highBasketDepo() {
-        delays.add(new Delay(200, intakeFourbar::middlePosition));
+        robot.intake.setPower(0.5f);
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.basketDeposition(); intakeFourbar.middlePosition(); robot.intake.stop();}));
     }
 
     public void lowBasketDepo() {
-        delays.add(new Delay(200, intakeFourbar::middlePosition));
+        robot.intake.setPower(0.5f);
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, depositionArm::basketDeposition));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.basketDeposition(); intakeFourbar.middlePosition(); robot.intake.stop();}));
     }
 
 

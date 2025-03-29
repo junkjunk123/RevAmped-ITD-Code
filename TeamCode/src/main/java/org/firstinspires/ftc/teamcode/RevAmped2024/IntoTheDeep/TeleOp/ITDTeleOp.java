@@ -50,7 +50,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-        RobotLog.ww("stuff","stuff");
     }
 
     @Override
@@ -67,7 +66,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("basketFull",robot.depoArm.isBucketFull());
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -105,10 +103,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {
-            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT || robot.hslides.isDeadzoned()) {
+            if (robot.hslides.getExtentionState() != hSlideMotor.ExtensionState.HALF || robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
                 intake.extend(ITDConstants.HSLIDES_MAX/2);
             } else {
-                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
             }
         }
 

@@ -33,6 +33,12 @@ public class vSlideMotor {
     private CustomSquIDConstants rungSquIDConstants = new CustomSquIDConstants(0.06, 0.15, 0);
     private int targetPosition = 0;
 
+    public static final int STRAIGHT_CLIP = ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG;
+    public static final int HIGH_BASKET = ITDConstants.VSLIDE_HIGH_BASKET;
+    public static final int LOW_BASKET = ITDConstants.VSLIDE_LOW_BASKET;
+    public static final int DOWN_CLIP_INITAL = ITDConstants.VSLIDE_DOWN_CLIP;
+    public static final int DOWN_CLIP_FINAL = ITDConstants.VSLIDE_DOWN_CLIP_FINAL;
+
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
         try {

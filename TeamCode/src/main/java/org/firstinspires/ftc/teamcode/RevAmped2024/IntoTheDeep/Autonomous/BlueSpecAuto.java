@@ -198,6 +198,8 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                         depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = false);
                         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                        robot.intake.setPower(0.5f);
+                        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> robot.intake.stop()));
                     })
                     .build();
         } else {
@@ -209,6 +211,8 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                         depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = false);
                         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                        robot.intake.setPower(0.5f);
+                        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> robot.intake.stop()));
                     })
                     .build();
         }
