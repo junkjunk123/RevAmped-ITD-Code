@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
 import revAmped.components.Hardware.HwDevice;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import revAmped.components.Hardware.HwSwitch;
 
 public class ITDBrushlandColorSensor implements HwDevice, ITDColor {

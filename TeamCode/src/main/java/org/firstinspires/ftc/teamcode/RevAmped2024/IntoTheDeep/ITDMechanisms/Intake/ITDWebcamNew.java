@@ -1,22 +1,20 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import com.pedropathing.localization.Matrix;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.Point;
-import com.pedropathing.pathgen.Vector;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import java.util.ArrayList;
 import java.util.stream.IntStream;
-import revAmped.components.MathUtil.Vector3;
+
 import revAmped.components.Hardware.HwDevice;
+import revAmped.components.MathUtil.Vector3;
 
 public class ITDWebcamNew implements HwDevice {
     public enum DetectionTarget {

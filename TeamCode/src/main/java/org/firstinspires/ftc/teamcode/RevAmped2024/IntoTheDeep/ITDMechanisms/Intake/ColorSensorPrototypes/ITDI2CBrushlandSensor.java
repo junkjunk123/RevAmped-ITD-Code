@@ -1,11 +1,8 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
-import static revAmped.components.MathUtil.HSVValue.findDistanceHue;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.Hardware.HwColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 public class ITDI2CBrushlandSensor extends HwColorSensor implements ITDColor {
     private DetectionColor detectionColor = DetectionColor.None;

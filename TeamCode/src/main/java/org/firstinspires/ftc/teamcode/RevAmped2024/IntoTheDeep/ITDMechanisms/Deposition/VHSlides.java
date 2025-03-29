@@ -6,8 +6,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.HwServo;
 
 public class VHSlides extends HwServo {
     public enum MGNState {

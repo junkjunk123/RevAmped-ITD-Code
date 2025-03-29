@@ -8,16 +8,15 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+import java.util.concurrent.Callable;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.CustomSquIDConstants;
 import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
-
-import java.util.concurrent.Callable;
 
 public class hSlideMotor extends HwSlide {
     private final Callable<RobotRevampedITD.CycleState> cycleStateCallable;

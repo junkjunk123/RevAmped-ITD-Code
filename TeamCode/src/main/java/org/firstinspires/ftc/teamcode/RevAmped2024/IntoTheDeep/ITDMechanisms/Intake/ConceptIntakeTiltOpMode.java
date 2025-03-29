@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-import revAmped.components.Hardware.HwServo2;
-
 public class ConceptIntakeTiltOpMode extends OpMode {
     private ConceptIntakeTiltServo intakeTilt;
 

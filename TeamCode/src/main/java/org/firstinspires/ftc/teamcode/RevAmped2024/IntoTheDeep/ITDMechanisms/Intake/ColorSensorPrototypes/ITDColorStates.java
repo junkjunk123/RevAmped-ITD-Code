@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
-
 public class ITDColorStates implements ITDColor {
     private final ITDBrushlandColorSensor primaryColorSensor; //LEFT
     private final ITDBrushlandColorSensor secondaryColorSensor; //RIGHT

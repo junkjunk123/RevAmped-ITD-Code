@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
 import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 public class ITDDualRevColorSensor implements ITDColor {
     public final ITDColorSensor leftColorSensor;
