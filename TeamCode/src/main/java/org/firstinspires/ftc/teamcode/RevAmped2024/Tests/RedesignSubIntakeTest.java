@@ -24,7 +24,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private Follower follower;
     private PathChain initialDriveForward;
-    private final Pose startPose = new Pose(0, 23.5, Math.toRadians(0));
+    private final Pose startPose = new Pose(-23.5, 0, Math.toRadians(0));
     private int pathState = 0;
     private ITDWebcamNew.DetectionTarget detectionTarget = ITDWebcamNew.DetectionTarget.YELLOW;
     private ITDRevAmpedGamepad gamepad_1;

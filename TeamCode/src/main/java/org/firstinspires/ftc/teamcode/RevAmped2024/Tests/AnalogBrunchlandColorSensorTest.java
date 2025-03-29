@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 
 import revAmped.components.MathUtil.RGBValue;
 
-@Disabled
 @TeleOp(name = "SensorBrushlandColorAnalog", group = "Test")
 public class AnalogBrunchlandColorSensorTest extends OpMode {
     private AnalogInput pin0;
@@ -19,17 +18,18 @@ public class AnalogBrunchlandColorSensorTest extends OpMode {
 
     @Override
     public void init() {
-        pin0 = hardwareMap.get(AnalogInput.class, "pin0");
-        pin1 = hardwareMap.get(AnalogInput.class, "pin1");
+        pin0 = hardwareMap.get(AnalogInput.class, "pin0Analog");
+        pin1 = hardwareMap.get(AnalogInput.class, "pin1Analog");
     }
 
     @Override
     public void loop() {
-        double hue = pin1.getVoltage() * 3.3 / 360;
+        double hue = pin0.getVoltage() * 3.3 / 360;
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
 
+        telemetry.addData("Hue",pin0.getVoltage() / 3.3 * 360);
         telemetry.addData("Hue1",pin1.getVoltage() / 3.3 * 360);
         telemetry.addData("red",red);
         telemetry.addData("blue",blue);

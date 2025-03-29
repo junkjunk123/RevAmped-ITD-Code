@@ -32,7 +32,7 @@ public class ITDWebcamNew implements HwDevice {
     private String id;
     private Limelight3A webcam;
     private Pose currentRobotPose = null;
-    public static final Matrix inverseHomographyMatrix = new Matrix();
+    public static final Matrix inverseHomographyMatrix = new Matrix(3,3);
     private double lowerXLim;
     private double higherXLim;
 
@@ -42,9 +42,9 @@ public class ITDWebcamNew implements HwDevice {
         webcam.setPollRateHz(100);
         webcam.pipelineSwitch(9);
         webcam.pause();
-        inverseHomographyMatrix.set(1, new double[] {1.79717418e-02, -4.68828047e-03, -2.15348350e+00});
-        inverseHomographyMatrix.set(2, new double[] {4.39926259e-04,  2.11105055e-02,  4.17250324e+00});
-        inverseHomographyMatrix.set(3, new double[] {6.55800496e-06, -7.11519873e-04,  8.57915708e-01});
+        inverseHomographyMatrix.set(0, new double[] {1.79717418e-02, -4.68828047e-03, -2.15348350e+00});
+        inverseHomographyMatrix.set(1, new double[] {4.39926259e-04,  2.11105055e-02,  4.17250324e+00});
+        inverseHomographyMatrix.set(2, new double[] {6.55800496e-06, -7.11519873e-04,  8.57915708e-01});
     }
 
     @Override
