@@ -835,8 +835,8 @@ public class RobotRevampedITD {
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(150, () -> hslides.retract(() -> {
-            opMode.scheduler.add(new Delay(50, () -> intake.setPower(0f)));
-            opMode.scheduler.add(new Delay(200, () -> {
+            delays.add(new Delay(50, () -> intake.setPower(0f)));
+            delays.add(new Delay(200, () -> {
                 depoClaw.looseClose();
                 setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 action.run();
@@ -854,8 +854,8 @@ public class RobotRevampedITD {
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(150, () -> hslides.retract(() -> {
-            opMode.scheduler.add(new Delay(50, () -> intake.setPower(0f)));
-            opMode.scheduler.add(new Delay(200, () -> {
+            delays.add(new Delay(50, () -> intake.setPower(0f)));
+            delays.add(new Delay(200, () -> {
                 depoClaw.looseClose();
                 setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
             }));

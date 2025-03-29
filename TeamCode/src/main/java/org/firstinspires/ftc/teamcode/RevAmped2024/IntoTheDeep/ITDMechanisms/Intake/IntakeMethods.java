@@ -61,19 +61,14 @@ public class IntakeMethods {
         robot.vslides.startTransfer();
 
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        delays.add(new Delay(500, () -> {
-            if (robot.intake.getPower() != 0f) {
-                robot.intake.setPower(0.8f);
-            }
-        }));
 
         if (atSideOfSub) {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
                 transferWithoutHslides();
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
+                    robot.intake.stop();
                     delays.add(new Delay(150, this::clawGrabSample));
-                    robot.intakeTrapdoor.open();
                 })));
             }
 
@@ -107,7 +102,7 @@ public class IntakeMethods {
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
                     delays.add(new Delay(150, this::clawGrabSample));
-                    robot.intakeTrapdoor.passThrough();
+                    //robot.intakeTrapdoor.passThrough();
                 })));
             }
 
@@ -126,11 +121,12 @@ public class IntakeMethods {
     }
 
     private void transferWithoutHslides() {
+        delays.add(new Delay(200, robot.intake::stop));
         double delay = getTransferDelay();
 
         delays.add(new Delay(delay, () -> {
             delays.add(new Delay(450, this::clawGrabSample));
-            robot.intakeTrapdoor.passThrough();
+            //robot.intakeTrapdoor.passThrough();
         }));
     }
 
@@ -215,7 +211,7 @@ public class IntakeMethods {
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+        if (colorSensor && robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             checkSampleColor();
         }
     }

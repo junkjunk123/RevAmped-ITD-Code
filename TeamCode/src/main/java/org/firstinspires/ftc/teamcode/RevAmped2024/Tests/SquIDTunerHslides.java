@@ -21,7 +21,7 @@ public class SquIDTunerHslides extends OpMode {
     private HwSlide slides;
     public static float P = 0.06f, L = 0.2f, F = 0;
     private SquIDController controller;
-    public static int targetPosition = 400;
+    public static int targetPosition = ITDConstants.HSLIDES_MAX;
     public static boolean homed = false;
     private TeleOpMecanumDrive drive;
     private HwVoltageSensor voltageSensor;

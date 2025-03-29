@@ -83,7 +83,7 @@ public class TrapdoorServo extends HwServo {
 
     public void dropSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
         intake.stop();
-        delays.add(new Delay(200, () -> intake.setPower(1f)));
+        delays.add(new Delay(100, () -> intake.setPower(1f)));
         passThrough();
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {close(); action.run();}));
     }
