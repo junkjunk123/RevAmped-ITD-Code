@@ -28,8 +28,8 @@ public abstract class Robot {
         Blue,
         Red
     }
-    private AllianceColor allianceColor;
 
+    protected AllianceColor allianceColor;
     protected final OpModeType opModeType;
     public static Telemetry telemetry;
     public static DelayManager delays;

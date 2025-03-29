@@ -67,8 +67,6 @@ public class RobotRevampedITD extends Robot {
         }
     }
 
-    public static Telemetry telemetry;
-
     public List<LynxModule> allHubs;
 
     public IntakeFourbarArmServo intakeArm;
@@ -103,10 +101,6 @@ public class RobotRevampedITD extends Robot {
 
     public TeleOpMecanumDrive drive;
 
-
-
-    private AllianceColor allianceColor;
-
     private boolean specimen = false;
 
     public List<HwServo> servos = new ArrayList<>();
@@ -130,7 +124,6 @@ public class RobotRevampedITD extends Robot {
     public static String[] servoTypes = new String[] {"hlock","intakeTilt","intakeTrapdoor","intakeArm","VHSlide","depoClaw","PTO","slideHang","depoArm","depoWrist","depoTilt","depoTurret"};
 
     private ITDRevAmpedOpMode opMode;
-    private OpModeType opModeType;
 
     public RobotRevampedITD(OpMode op) {
         this(op, new DelayManager());
@@ -158,12 +151,9 @@ public class RobotRevampedITD extends Robot {
 
     public RobotRevampedITD(OpMode op, OpModeType opModeType, AllianceColor allianceColor, Pose startPose, DelayManager delays) {
         super(op,opModeType, delays, allianceColor);
-        this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
-        RobotRevampedITD.telemetry = op.telemetry;
         opMode = null;
-        this.opModeType = opModeType;
 
         hardwareMap.logDevices();
 
@@ -184,12 +174,9 @@ public class RobotRevampedITD extends Robot {
 
     public RobotRevampedITD(ITDRevAmpedOpMode op, AllianceColor allianceColor, Pose startPose) {
         super(op,op.getOpModeType(),op.scheduler.delays,allianceColor);
-        this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
-        RobotRevampedITD.telemetry = op.telemetry;
         opMode = op;
-        opModeType = opMode.getOpModeType();
 
         hardwareMap.logDevices();
 
@@ -282,12 +269,9 @@ public class RobotRevampedITD extends Robot {
 
     public RobotRevampedITD(ITDRevAmpedOpMode op, boolean initMotors, boolean initServos, boolean initSensors, boolean autoInit) {
         super(op,op.getOpModeType(),op.scheduler.delays,AllianceColor.None);
-        this.allianceColor = AllianceColor.None;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
-        this.telemetry = op.telemetry;
         opMode = op;
-        opModeType = opMode.getOpModeType();
 
         hardwareMap.logDevices();
 
