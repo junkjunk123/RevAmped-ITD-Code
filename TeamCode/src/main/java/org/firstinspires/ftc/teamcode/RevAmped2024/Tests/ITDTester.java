@@ -44,6 +44,7 @@ public class ITDTester extends LinearOpMode {
     public static int posJoy1 = 0;
 
     public enum ETest {
+        VOLTAGE_SENSOR,
         NONE,
         SERVO,
         SERVO_CALIBRATE,
@@ -51,6 +52,7 @@ public class ITDTester extends LinearOpMode {
         LOCALIZATION,
         SLIDE,
         SENSOR;
+
 
         private static int numberTests = 0;
 
@@ -86,24 +88,41 @@ public class ITDTester extends LinearOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
 
         servoTestInfos = new ServoTestInfo[]{
+
                 new ServoTestInfo(robot.intakeArm, ITDConstants.INTAKE_ARM_COLLECT,
                         ITDConstants.INTAKE_ARM_UP),
+
                 new ServoTestInfo(robot.intakeTrapdoor, ITDConstants.INTAKE_TRAPDOOR_OPEN,
                         ITDConstants.INTAKE_TRAPDOOR_CLOSED),
+
                 new ServoTestInfo(robot.depoClaw, ITDConstants.DEPO_CLAW_CLOSED,
                         ITDConstants.DEPO_CLAW_OPEN),
+
                 new ServoTestInfo(robot.depoArm, ITDConstants.DEPO_ARM_HIGH_BASKET,
                         ITDConstants.DEPO_ARM_TRANSFER,
                         ITDConstants.DEPO_ARM_HIGH_RUNG,
                         ITDConstants.DEPO_ARM_TRANSFER),
+
                 new ServoTestInfo(robot.depoTilt, ITDConstants.DEPO_TILT_HIGH_BASKET,
                         ITDConstants.DEPO_TILT_LOW_BASKET,
                         ITDConstants.DEPO_TILT_TRANSFER),
+
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
+
+
                 new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_TRANSFER)
+                        ITDConstants.VH_MGN_TRANSFER),
+
+                new ServoTestInfo(robot.depoTurret, ITDConstants.DEPO_TURRET_AUTO_BASKET_SCORE,
+                        ITDConstants.DEPO_TURRET_NEUTRAL),
+
+                new ServoTestInfo(robot.intakeTilt, ITDConstants.INTAKE_TILT_UP,
+                        ITDConstants.INTAKE_TILT_COLLECT),
+
+                new ServoTestInfo(robot.ptoServo, ITDConstants.PTO_INACTIVE,
+                        ITDConstants.PTO_ACTIVE)
         };
 
         int testCounter = 0;
@@ -158,6 +177,8 @@ public class ITDTester extends LinearOpMode {
                     case SENSOR:
                         sensorTest();
                         break;
+                    case VOLTAGE_SENSOR:
+                        VoltageTest();
                     case NONE:
                     default:
                         break;
@@ -166,6 +187,12 @@ public class ITDTester extends LinearOpMode {
             telemetry.update();
             idle();
         }
+    }
+
+    private void VoltageTest(){
+        double voltage = robot.depoArm.getVoltage();
+        telemetry.addData("Voltage",voltage);
+
     }
 
     private void driveTest()
