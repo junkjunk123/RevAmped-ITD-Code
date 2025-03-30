@@ -57,6 +57,6 @@ public class IntakeFourbarArmServo extends HwServo2 {
 
     @Override
     public IntakeArmState getInitialState() {
-        return IntakeArmState.TRANSFER;
+        return (IntakeArmState) super.getInitialState();
     }
 }
