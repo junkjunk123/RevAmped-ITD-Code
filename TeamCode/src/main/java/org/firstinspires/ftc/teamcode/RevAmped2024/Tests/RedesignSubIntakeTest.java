@@ -6,6 +6,7 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -42,15 +43,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
         limelight = new ITDWebcamNew(hardwareMap, "limelight");
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1);
-        follower.setStartingPose(startPose);
-
-        initialDriveForward = follower.pathBuilder()
-                .addPath(new BezierLine(startPose, new Pose()))
-                .setConstantHeadingInterpolation(0)
-                .setPathEndTimeoutConstraint(100)
-                .build();
-
-        follower.followPath(initialDriveForward);
+        follower.setStartingPose(new Pose());
     }
 
     @Override
@@ -80,19 +73,33 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
+        telemetry.addData("active",limelight.isActive());
+        telemetry.addData("translationalError",follower.getTranslationalError().getMagnitude());
+        telemetry.addData("hslidesTarget",robot.hslides.getTargetPosition());
+        telemetry.addData("hslidesPos",robot.hslides.getCurrentPosition());
         switch (pathState) {
             case 0:
-                scheduler.run(() -> scheduler.add(new Delay(follower::atParametricEnd, () -> {
-                    limelight.start(ITDWebcamNew.DetectionTarget.YELLOW, specimen);
-                    telemetry.addData("llState", "started");
-                })), () -> pathState != 0);
-
                 if (limelight.isActive()) {
                     Pose currentPose = follower.getPose();
                     limelight.updateTargetSample(currentPose, currentPose.getX() - 6.25, currentPose.getX() + 6.25);
                     Point correctivePoint = limelight.getTargetSample();
 
+                    for (Point p : limelight.computeDetection()) {
+                        telemetry.addData("point" + p.getX(), p);
+                    }
+
+                    for (LLResultTypes.DetectorResult sample : limelight.getResults().getDetectorResults()) {
+                        Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
+                        telemetry.addData("pointll" + sampleCoordinates.getX(), sampleCoordinates);
+
+                        sampleCoordinates = limelight.llPointToPedroPoint(sampleCoordinates);
+                        telemetry.addData("pointPedro" + sampleCoordinates.getX(), sampleCoordinates);
+
+                        telemetry.addData("valid" + sampleCoordinates.getX(), limelight.valid(sampleCoordinates));
+                    }
+
                     if (correctivePoint != null) {
+                        telemetry.addData("sample","found");
                         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
                         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
                         robot.hslides.runToInches(correctivePoint.getY() - 1);
@@ -122,7 +129,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
                 if (robot.hslides.getCurrentPosition() - robot.hslides.getTargetPosition() < 5 && follower.getTranslationalError().getMagnitude() < 1) {
                     scheduler.run(() -> {
                         robot.intake.setPower(1f);
-                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
                         scheduler.add(new Delay(() -> robot.colorSensor.getColor() == limelight.targetColorToDetectionColor(), () -> {
                             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
                             robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
@@ -145,5 +152,10 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
         limelight.update();
         follower.update();
         telemetry.update();
+    }
+
+    public void RevAmpedStart() {
+        limelight.start(ITDWebcamNew.DetectionTarget.YELLOW, specimen);
+        telemetry.addData("llState", "started");
     }
 }

@@ -107,6 +107,7 @@ public class ITDWebcamNew implements HwDevice {
             return false;
         }
 
+        /*
         if (specimen) {
             if (!(currentRobotPose.getY() - lowerXLim <= targetSample.getX() && higherXLim - currentRobotPose.getY() >= targetSample.getY())) {
                 return false;
@@ -116,6 +117,8 @@ public class ITDWebcamNew implements HwDevice {
                 return false;
             }
         }
+
+         */
 
         return true;
     }
@@ -131,7 +134,7 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     public boolean isActive() {
-        return targetColor == DetectionTarget.NONE;
+        return targetColor != DetectionTarget.NONE;
     }
 
     public void pause() {
@@ -156,5 +159,9 @@ public class ITDWebcamNew implements HwDevice {
 
     public DetectionColor targetColorToDetectionColor() {
         return ITDWebcamNew.targetColorToDetectionColor(targetColor);
+    }
+
+    public LLResult getResults() {
+        return results;
     }
 }
