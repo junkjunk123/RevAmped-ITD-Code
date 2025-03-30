@@ -1,13 +1,14 @@
+
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 import java.util.ArrayList;
 
 public abstract class HwServo2 implements HwDevice {
-    public interface ServoState {
-        String getName();
+    protected interface ServoState {
         float getPosition();
     }
 
@@ -15,10 +16,12 @@ public abstract class HwServo2 implements HwDevice {
     protected ServoState currentState;
     private final String id;
     protected float position;
+    private final ServoState initialState;
 
-    protected HwServo2(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
+    protected HwServo2(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState) throws IllegalArgumentException {
         this.id = id;
-        currentState = getInitialState();
+        currentState = initialState;
+        this.initialState = initialState;
         this.servo = hardwareMap.get(ServoImplEx.class, id);
 
         if (setPosition) {
@@ -26,7 +29,7 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
-    public float stateToPos(ServoState state) {
+    protected float stateToPos(ServoState state) {
         return state.getPosition();
     }
 
@@ -36,16 +39,16 @@ public abstract class HwServo2 implements HwDevice {
 
     /**
      * IMPORTANT: USE ONLY FOR TESTERS
-     * @param position
+     * @param position to go to
      */
-    public void setPosition(float position) {
+    protected void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
             servo.setPosition(position);
             this.position = position;
         }
     }
 
-    public ServoState getCurrentState() {
+    protected ServoState getCurrentState() {
         return currentState;
     }
 
@@ -60,7 +63,9 @@ public abstract class HwServo2 implements HwDevice {
         setPosition(position);
     }
 
-    public abstract ServoState getInitialState();
+    protected ServoState getInitialState() {
+        return initialState;
+    }
 
     /**
      * @param range the number of degrees the servo can spin - 355 for a dongled axon, 180 for gobilda

@@ -38,6 +38,7 @@ import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 
@@ -96,7 +97,7 @@ public class RobotRevampedITD {
 
     private boolean specimen = false;
 
-    public List<HwServo> servos = new ArrayList<>();
+    public List<HwServo2> servos = new ArrayList<>();
 
     public enum CycleState {
         NEUTRAL,
@@ -378,20 +379,6 @@ public class RobotRevampedITD {
         //vslides.vslideInit();
         intake.stop();
 
-        if (opModeType == OpModeType.TELEOP) {
-            hslideLock.close();
-            ptoServo.stop();
-            intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            intakeTrapdoor.close();
-            depoClaw.open();
-            depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-            depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        }
-
         if (limelight != null) {
             limelight.webcam.pause();
         }
@@ -403,7 +390,7 @@ public class RobotRevampedITD {
 
         hSlideLockServo slideLock = null;
         try {
-            slideLock = new hSlideLockServo(hardwareMap, "hlock");
+            slideLock = new hSlideLockServo(hardwareMap, "hlock",true,);
         } catch (Exception e) {
             RobotLog.e("missing: hlock" + e.getMessage());
             telemetry.addLine("missing: hlock");

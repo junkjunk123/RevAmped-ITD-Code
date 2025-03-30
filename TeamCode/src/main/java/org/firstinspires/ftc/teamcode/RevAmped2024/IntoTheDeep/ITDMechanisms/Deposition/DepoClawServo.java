@@ -1,103 +1,75 @@
+
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSwitch;
 
-public class DepoClawServo extends HwServo {
-    public enum ClawState {
+public class DepoClawServo extends HwServo2 {
+    public enum ClawState implements ServoState {
         OPEN,
         CLOSED,
         LOOSE_CLOSED,
         SUPER_LOOSE_CLOSED,
-        SPECIMEN_INTAKE_OPEN
-    }
+        SPECIMEN_INTAKE_OPEN;
 
-    private ClawState currentState = ClawState.OPEN;
-    private final HwSwitch clawSwitch;
-    private boolean hasSample = false;
-
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @param initialPosition starting servo position
-     * @throws IllegalArgumentException exception
-     */
-    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState, float initialPosition, HwSwitch clawSwitch) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
-        currentState = clawState;
-        this.clawSwitch = clawSwitch;
-    }
-
-    public DepoClawServo(HardwareMap hardwareMap, String id, ClawState clawState, HwSwitch clawSwitch) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        this.clawSwitch = clawSwitch;
-        setCurrentState(clawState);
-        setInitialPosition(clawStateToPosition(clawState));
-    }
-
-    public DepoClawServo(HardwareMap hardwareMap, String id, HwSwitch clawSwitch) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        this.clawSwitch = clawSwitch;
-    }
-
-    public float clawStateToPosition(ClawState currentState) {
-        if (currentState == ClawState.OPEN) {
-            return ITDConstants.DEPO_CLAW_OPEN;
-        } else if (currentState == ClawState.CLOSED) {
-            return ITDConstants.DEPO_CLAW_CLOSED;
-        } else if (currentState == ClawState.LOOSE_CLOSED) {
-            return ITDConstants.DEPO_CLAW_LOOSE_CLOSED;
-        } else if (currentState == ClawState.SPECIMEN_INTAKE_OPEN) {
-            return ITDConstants.SPEC_OPEN;
-        } else if (currentState == ClawState.SUPER_LOOSE_CLOSED) {
-            return ITDConstants.DEPO_CLAW_SUPER_LOOSE;
-        } else {
-            return -1f;
+        @Override
+        public float getPosition() {
+            if (this == OPEN) {
+                return ITDConstants.DEPO_CLAW_OPEN;
+            } else if (this == CLOSED) {
+                return ITDConstants.DEPO_CLAW_CLOSED;
+            } else if (this == LOOSE_CLOSED) {
+                return ITDConstants.DEPO_CLAW_LOOSE_CLOSED;
+            } else if (this == SUPER_LOOSE_CLOSED) {
+                return ITDConstants.DEPO_CLAW_SUPER_LOOSE;
+            }else if (this == SPECIMEN_INTAKE_OPEN) {
+                return ITDConstants.SPEC_OPEN;
+            } else {
+                return -1f;
+            }
         }
     }
 
+    private final HwSwitch clawSwitch;
+    private boolean hasSample = false;
+
+    public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition, HwSwitch clawSwitch, ClawState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
+        this.clawSwitch = clawSwitch;
+    }
+
     public void open() {
-        currentState = ClawState.OPEN;
-        setPosition(ITDConstants.DEPO_CLAW_OPEN);
+        setCurrentState(ClawState.OPEN);
         hasSample = false;
     }
 
     public void close() {
-        currentState = ClawState.CLOSED;
-        setPosition(ITDConstants.DEPO_CLAW_CLOSED);
+        setCurrentState(ClawState.CLOSED);
     }
 
     public void looseClose() {
-        currentState = ClawState.LOOSE_CLOSED;
-        setPosition(ITDConstants.DEPO_CLAW_LOOSE_CLOSED);
+        setCurrentState(ClawState.LOOSE_CLOSED);
     }
 
     public void specimenIntake() {
-        currentState = ClawState.SPECIMEN_INTAKE_OPEN;
-        setPosition(ITDConstants.SPEC_OPEN);
+        setCurrentState(ClawState.SPECIMEN_INTAKE_OPEN);
         hasSample = false;
     }
 
     public void superLooseClose() {
-        currentState = ClawState.SUPER_LOOSE_CLOSED;
-        setPosition(ITDConstants.DEPO_CLAW_SUPER_LOOSE);
+        setCurrentState(ClawState.SUPER_LOOSE_CLOSED);
     }
 
     public void setCurrentState(ClawState currentState) {
-        this.currentState = currentState;
-        float set = clawStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
+        super.setCurrentState(currentState);
 
         if (isOpen()) {
             hasSample = false;
@@ -105,8 +77,7 @@ public class DepoClawServo extends HwServo {
     }
 
     public void setCurrentState(ClawState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
+        super.setCurrentState(currentState, position);
 
         if (isOpen()) {
             hasSample = false;
@@ -114,15 +85,12 @@ public class DepoClawServo extends HwServo {
     }
 
     public ClawState getCurrentState() {
-        return currentState;
+        return (ClawState) currentState;
     }
 
-    public static String clawStateToString(ClawState state) {
-        return state.name();
-    }
-
-    public String clawStateToString() {
-        return clawStateToString(currentState);
+    @Override
+    public ClawState getInitialState() {
+        return (ClawState) super.getInitialState();
     }
 
     public boolean isOpen() {
