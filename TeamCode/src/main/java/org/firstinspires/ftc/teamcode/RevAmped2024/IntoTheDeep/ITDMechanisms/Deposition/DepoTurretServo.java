@@ -70,7 +70,6 @@ public class DepoTurretServo extends HwServoWithVoltage {
         return (TurretState) super.getInitialState();
     }
 
-
     public TurretState getCurrentState() {
         return (TurretState) super.getCurrentState();
     }
@@ -86,6 +85,10 @@ public class DepoTurretServo extends HwServoWithVoltage {
     @Override
     public void update() {
         super.update();
+    }
+
+    public boolean reached(TurretVoltageState servoVoltageState) {
+        return super.reached(servoVoltageState);
     }
 
     @NonNull
