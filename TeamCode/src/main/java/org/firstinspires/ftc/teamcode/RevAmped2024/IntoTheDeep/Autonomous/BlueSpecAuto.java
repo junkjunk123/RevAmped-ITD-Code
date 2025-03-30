@@ -39,7 +39,6 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
-    private boolean autisticSampleScore = false;
     private final Pose startPose = new Pose(6.45, 66, 0);
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
     private final Pose firstSampleIntakePose = new Pose(28.5,41,Math.toRadians(310));
@@ -56,15 +55,15 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose scoreSampleAutisticPose = new Pose(26,131,Math.toRadians(0)); //Tangential
     private final Pose scoreSamplePose = new Pose(10,128.5,Math.toRadians(270));
     private ElapsedTime elapsedTime = new ElapsedTime();
-    private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, intakeSample, scoreSample, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer;
+    private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
 
     @Override
     public void RevAmpedInit() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, startPose);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, startPose);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
         follower.setStartingPose(startPose);
         robot.init();
@@ -104,43 +103,60 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .setConstantHeadingInterpolation(0)
                 .setNoDeceleration()
                 .setPathEndTimeoutConstraint(0)
+                .addParametricCallback(0.9, () -> {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4);
+                    scheduler.add(new Delay(200, () -> {
+                        robot.intake.setPower(1f);
+                        intakeFourbar.intake();
+                        scheduler.add(new Delay(() -> robot.allianceColorToDetectionColor() == robot.colorSensor.getColor() && !firstTime1, () -> {
+                            nextState(firstSampleIntake);
+                        }));
+                    }));
+                })
                 .build();
         firstSampleIntake = follower.pathBuilder()
                 .addPath(new BezierLine(initialSpecimenDepositPose, firstSampleIntakePose))
-                .setConstantHeadingInterpolation(firstSampleIntakePose.getHeading())
+                .setConstantHeadingInterpolation(Math.toRadians(240))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         firstSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(firstSampleIntakePose))
                 .setConstantHeadingInterpolation(Math.toRadians(240))
                 .setPathEndTimeoutConstraint(0)
+                .setGlobalDeceleration()
                 .build();
         secondSampleIntake = follower.pathBuilder()
                 .addPath(new BezierLine(firstSampleIntakePose, secondSampleIntakePose))
                 .setConstantHeadingInterpolation(secondSampleIntakePose.getHeading())
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         secondSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(secondSampleIntakePose))
                 .setConstantHeadingInterpolation(Math.toRadians(235))
                 .setPathEndTimeoutConstraint(0)
+                .setGlobalDeceleration()
                 .build();
         thirdSampleIntake = follower.pathBuilder()
                 .addPath(new BezierLine(secondSampleIntakePose, thirdSampleIntakePose))
                 .setConstantHeadingInterpolation(thirdSampleIntakePose.getHeading())
                 .addParametricCallback(0.75, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); robot.intake.setPower(1f);})
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         thirdSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(thirdSampleIntakePose))
                 .setConstantHeadingInterpolation(Math.toRadians(235))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         firstSpecimenIntake = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(thirdSampleIntakePose), new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY())))
                 .setLinearHeadingInterpolation(Math.toRadians(240), Math.toRadians(45))
                 .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY()), new Point(intakeSpecPose.getX() - 1.5, intakeSpecPose.getY())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
+                .setGlobalDeceleration()
                 .setPathEndTimeoutConstraint(100)
                 .build();
         firstSpecimenDeposit = follower.pathBuilder()
@@ -153,6 +169,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierCurve(scorePose1, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX() - 0.5, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         secondSpecimenDeposit = follower.pathBuilder()
                 .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, scorePose2))
@@ -164,6 +181,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierCurve(scorePose2, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX() - 0.5, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         thirdSpecimenDeposit = follower.pathBuilder()
                 .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, scorePose3))
@@ -175,6 +193,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierCurve(scorePose3, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX() - 1, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
         fourthSpecimenDeposit = follower.pathBuilder()
                 .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, scorePose4))
@@ -182,51 +201,42 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .setPathEndTimeoutConstraint(0)
                 .setNoDeceleration()
                 .build();
-        intakeSample = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose4, scoreControlPose2, scoreControlPose1, intakeSpecPose))
+        fifthSpecimenIntake = follower.pathBuilder()
+                .addPath(new BezierCurve(scorePose4, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX() - 1, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
                 .setPathEndTimeoutConstraint(100)
+                .setGlobalDeceleration()
                 .build();
-
-        if (autisticSampleScore) {
-            scoreSample = follower.pathBuilder()
-                    .addPath(new BezierLine(intakeSpecPose, scoreSampleAutisticPose))
-                    .setTangentHeadingInterpolation()
-                    .setPathEndTimeoutConstraint(100)
-                    .addParametricCallback(0.5, () -> {
-                        robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                        depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = false);
-                        robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                        robot.intake.setPower(0.25f);
-                        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> robot.intake.stop()));
-                    })
-                    .build();
-        } else {
-            scoreSample = follower.pathBuilder()
-                    .addPath(new BezierLine(intakeSpecPose, scoreSampleAutisticPose))
-                    .setReversed(true)
-                    .setPathEndTimeoutConstraint(100)
-                    .addParametricCallback(0.5, () -> {
-                        robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                        depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> firstTime1 = false);
-                        robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                        robot.intake.setPower(0.25f);
-                        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> robot.intake.stop()));
-                    })
-                    .build();
-        }
+        fifthSpecimenDeposit = follower.pathBuilder()
+                .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, scorePose5))
+                .setConstantHeadingInterpolation(Math.toRadians(45))
+                .setPathEndTimeoutConstraint(0)
+                .setNoDeceleration()
+                .build();
     }
 
     public void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
                 if (pathJustComplete()) {
-                    scheduler.add(new Delay(300, () -> {robot.depoClaw.open(); robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE); nextState(firstSampleIntake); scheduler.add(new Delay(200, this::specIntakeFromRungDepo));}));
+                    scheduler.add(new Delay(300, () -> {
+                        robot.depoClaw.open();
+                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+                        firstTime1 = false;
+                        scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
+                    }));
                 }
 
                 break;
             case 1:
                 if (pathJustComplete()) {
+                    firstTime = false;
+                    outtake();
+                    Runnable nextState = () -> {follower.turnTo(firstSampleIntakePose.getHeading()); robot.intake.setPower(0); firstTime1 = false;};
+                    scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
+                }
+
+                if (follower.getHeadingError() < 0.01 && !firstTime1) {
                     intakeSample(ITDConstants.HSLIDES_MAX);
                     Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(firstSampleDropToHumanPlayer); intakeFourbar.middlePosition();});
                     colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> nextState(secondSampleIntake, 3))));
@@ -337,7 +347,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             case 14:
                 if (pathJustComplete()) {
                     robot.depoClaw.open();
-                    nextState(firstSampleIntake);
+                    nextState(fifthSpecimenIntake);
                     robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                     robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                     scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
@@ -346,18 +356,17 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 break;
             case 15:
                 if (pathJustComplete()) {
-                    grabIntoSpecDepo(() -> nextState(scoreSample));
+                    grabIntoSpecDepo(() -> nextState(fifthSpecimenDeposit));
                 }
 
                 break;
             case 16:
                 if (pathJustComplete()) {
-                    dropInBasket();
-                    scheduler.add(new Delay(150, () -> {
-                        nextState();
-                        robot.vslides.retract();
-                        depositionArm.resetDepoArm();
-                    }));
+                    robot.depoClaw.open();
+                    nextState();
+                    robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+                    robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+                    scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                 }
 
                 break;
@@ -456,7 +465,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     public void specIntakeFromRungDepo() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
-        intakeFourbar.middlePosition();
+        //intakeFourbar.middlePosition();
         scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::retract)));
     }
 

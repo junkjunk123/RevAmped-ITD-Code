@@ -47,7 +47,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-14.5));
+    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-18.5));
     private Pose secondSampleIntake = new Pose(20, 132.5, Math.toRadians(-6.5));
     private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(11));
     private Pose firstSubIntake = new Pose(58.7, 95, Math.toRadians(270));
@@ -92,8 +92,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        if (!stop && overallTimer.milliseconds() >= 30000) {
-            if (pathState >= 4 && pathState % 2 == 0) {
+        if (!stop && overallTimer.milliseconds() >= 28000) {
+            if (pathState >= 4 && pathState % 2 == 0 && !firstTime) {
                 stop = true;
                 scheduler.add(new Delay(200, () -> robot.hslides.retract()));
                 intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
@@ -314,39 +314,36 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             robot.intakeTrapdoor.close();
             firstTime = false;
             robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-            robot.intake.setPower(-0.7f);
+            robot.hslides.setMult(1f);
+            robot.intake.stop();
+            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/8);
 
-            double delay = 400;
+            scheduler.add(new Delay(200, () -> {
+                intakeFourbar.intakeAuto();
+                robot.hslides.setMult(0.45f);
+                robot.intake.setPower(1f);
+                colorSensorEnabled = true;
 
-            if (pathState == 4) {
-                delay = 600;
-            }
+                if (pathState == 4) {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX / 2);
+                } else if (pathState == 6) {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX * 3 / 4);
+                } else if (pathState == 8) {
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                }
 
-            scheduler.delays.add(new Delay(delay, () -> {
-                robot.hslides.setMult(1f);
-                robot.intake.stop();
-                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/8);
-                scheduler.add(new Delay(200, () -> {
-                    intakeFourbar.intakeAuto();
-                    scheduler.add(new Delay(200, () -> {
-                        robot.hslides.setMult(0.45f);
-                        robot.intake.setPower(1f);
-                        colorSensorEnabled = true;
-                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> {
+                    intakeFourbar.middlePosition();
+                    scheduler.add(new Delay(250, () -> {
+                        intakeFourbar.intake();
+                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/2, false);
                         scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> {
-                            intakeFourbar.middlePosition();
-                            scheduler.add(new Delay(250, () -> {
-                                intakeFourbar.intake();
-                                robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/2, false);
-                                scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> {
-                                    turnDeg = 5;
-                                    turnDirection.set(1);
-                                    turnNeeded.set(true);
-                                }).setCancelation(() -> pathState != pathState1));
-                            }));
-                        }).setCancelation(() -> intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE));
-                    }));
-                }));
+                            turnDeg = 5;
+                            turnDirection.set(1);
+                            turnNeeded.set(true);
+                        }).setCancelation(() -> !firstTime2));
+                    }).setCancelation(() -> !firstTime2));
+                }).setCancelation(() -> intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE));
             }));
         }
 
@@ -395,8 +392,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX - 5, () -> scheduler.add(new Delay(200, () -> {
                             intakeFourbar.middlePosition();
                             scheduler.add(new Delay(300, () -> {intakeFourbar.intake(); scheduler.add(new Delay(300, () -> {turnDeg += 3;
-                                largeTurnLeft.set(!largeTurnLeft.get());}));}));
-                        }))));
+                                largeTurnLeft.set(!largeTurnLeft.get());}));}).setCancelation(() -> !firstTime2));
+                        }))).setCancelation(() -> pathState != pathState1));
                     }
                 }
             }
@@ -668,7 +665,6 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
              */
             scheduler.add(new Delay(300, () -> {
-                robot.intake.stop();
                 scheduler.delays.add(new Delay(200, () -> scheduler.delays.add(new Delay(() -> follower.getCurrentTValue() >= 0.5, () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     raiseVSlides(true);
