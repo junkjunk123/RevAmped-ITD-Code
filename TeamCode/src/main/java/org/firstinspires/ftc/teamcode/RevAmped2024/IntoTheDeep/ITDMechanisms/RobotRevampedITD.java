@@ -493,14 +493,14 @@ public class RobotRevampedITD {
 
         DepoTurretServo depoTurret = null;
         try {
-            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", turretVoltage);
+            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", false, DepoTurretServo.TurretState.NEUTRAL, turretVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoTurret" + e.getMessage());
             telemetry.addLine("missing: depoTurret");
             numberMissing++;
         }
         this.depoTurret = depoTurret;
-        //servos.add(this.depoTurret);
+        servos.add(this.depoTurret);
 
         DepoTiltServo depoTilt = null;
         try {
@@ -524,14 +524,14 @@ public class RobotRevampedITD {
 
         VHSlides VHSlide = null;
         try {
-            VHSlide = new VHSlides(hardwareMap, "VHSlide", MGNVoltage);
+            VHSlide = new VHSlides(hardwareMap, "VHSlide", false, VHSlides.MGNState.TRANSFER, MGNVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: VHSlide" + e.getMessage());
             telemetry.addLine("missing : VHSlide");
             numberMissing++;
         }
         this.VHSlide = VHSlide;
-        //servos.add(this.VHSlide);
+        servos.add(this.VHSlide);
 
         PTOServo ptoServo = null;
         try {

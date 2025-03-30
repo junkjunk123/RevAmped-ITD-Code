@@ -181,10 +181,6 @@ public class DepoArmServo extends HwServoWithVoltage {
         return super.reached(state);
     }
 
-    public float servoStateToPos(ArmState armState) {
-        return super.stateToPos(armState);
-    }
-
     @NonNull
     @Override
     public String toString() {

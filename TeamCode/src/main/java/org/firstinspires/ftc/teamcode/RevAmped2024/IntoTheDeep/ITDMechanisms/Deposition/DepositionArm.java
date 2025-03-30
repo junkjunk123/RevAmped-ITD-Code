@@ -97,7 +97,7 @@ public class DepositionArm {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
 
             if (useGyro) {
-                delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
+                delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET), () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
             }
         }));
     }
@@ -112,7 +112,7 @@ public class DepositionArm {
             if (useVHslides) {
                 MGNServo.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 if (useGyro) {
-                    delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
+                    delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET), () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
                 }
             }
         }));
@@ -128,7 +128,7 @@ public class DepositionArm {
             if (useVHslides) {
                 MGNServo.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 if (useGyro) {
-                    delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
+                    delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET), () -> startGyro(GyroHandler.GyroState.RUNG_DOWN)));
                 }
             }
         }));
@@ -142,7 +142,7 @@ public class DepositionArm {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
         delays.add(new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
             MGNServo.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-            delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG)));
+            delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET), () -> turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG)));
         }));
     }
 
@@ -161,7 +161,7 @@ public class DepositionArm {
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
             MGNServo.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            delays.add(new Delay(MGNServo::atSpecIntakeForTurret, () -> {
+            delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_INTAKE_FOR_TURRET), () -> {
                 wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
                 tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
                 clawServo.specimenIntake();
@@ -179,7 +179,7 @@ public class DepositionArm {
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
             MGNServo.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            delays.add(new Delay(MGNServo::atSpecIntakeForTurret, () -> {
+            delays.add(new Delay(() -> MGNServo.reached(VHSlides.MGNVoltageState.AT_SPEC_INTAKE_FOR_TURRET), () -> {
                 tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
                 clawServo.specimenIntake();
                 turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_SPECIMEN_INTAKE);
