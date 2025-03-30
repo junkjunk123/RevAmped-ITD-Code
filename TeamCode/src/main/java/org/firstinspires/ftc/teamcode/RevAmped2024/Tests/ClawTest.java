@@ -6,14 +6,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import java.text.DecimalFormat;
 
 import revAmped.components.GamepadDevices.Button;
-import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 @Disabled
 @Config

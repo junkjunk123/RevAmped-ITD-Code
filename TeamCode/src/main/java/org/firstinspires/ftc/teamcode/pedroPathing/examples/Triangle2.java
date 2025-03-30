@@ -3,14 +3,13 @@ package org.firstinspires.ftc.teamcode.pedroPathing.examples;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.AutoMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -82,7 +81,7 @@ public class Triangle2 extends ITDRevAmpedOpMode {
                         scheduler.add(new Delay(50, () -> {
                             robot.vslides.retract(() -> firstTime2 = false);
                             depositionArm.resetDepoArm();
-                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(second))));
+                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() != DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(second))));
                         }));
                     }));
                 })));
@@ -101,7 +100,7 @@ public class Triangle2 extends ITDRevAmpedOpMode {
                             scheduler.add(new Delay(50, () -> {
                                 robot.vslides.retract();
                                 depositionArm.resetDepoArm();
-                                scheduler.add(new Delay(() -> robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(third))));
+                                scheduler.add(new Delay(() -> robot.colorSensor.getColor() != DetectionColor.None, () -> autoMethods.transferPreload(() -> nextState(third))));
                             }));
                         }));
                     }))));

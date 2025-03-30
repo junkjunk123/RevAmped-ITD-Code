@@ -4,7 +4,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -20,6 +20,7 @@ public class IntakeMethods {
     private final DepositionArm depositionArm;
     private final IntakeFourbar intakeFourbar;
     private boolean atSideOfSub = true;
+    private boolean colorSensor = true;
 
     public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2, IntakeFourbar intakeFourbar) {
         this.robot = robot;
@@ -51,26 +52,23 @@ public class IntakeMethods {
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.EDGE_SAMPLES);
         clawOpenForIntake();
         robot.intakeTrapdoor.close();
+        colorSensor = true;
         robot.intake.setPower(1f);
     }
 
     public void transfer() {
+        colorSensor = true;
         robot.vslides.startTransfer();
 
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        delays.add(new Delay(500, () -> {
-            if (robot.intake.getPower() != 0f) {
-                robot.intake.setPower(0.8f);
-            }
-        }));
 
         if (atSideOfSub) {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
                 transferWithoutHslides();
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
+                    robot.intake.stop();
                     delays.add(new Delay(150, this::clawGrabSample));
-                    robot.intakeTrapdoor.open();
                 })));
             }
 
@@ -104,7 +102,7 @@ public class IntakeMethods {
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
                     delays.add(new Delay(150, this::clawGrabSample));
-                    robot.intakeTrapdoor.open();
+                    //robot.intakeTrapdoor.passThrough();
                 })));
             }
 
@@ -123,11 +121,12 @@ public class IntakeMethods {
     }
 
     private void transferWithoutHslides() {
+        delays.add(new Delay(200, robot.intake::stop));
         double delay = getTransferDelay();
 
         delays.add(new Delay(delay, () -> {
             delays.add(new Delay(450, this::clawGrabSample));
-            robot.intakeTrapdoor.open();
+            //robot.intakeTrapdoor.passThrough();
         }));
     }
 
@@ -163,52 +162,62 @@ public class IntakeMethods {
     }
 
     public void intakeEdgeSamples() {
+        colorSensor = true;
         clawOpenForIntake();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.EDGE_SAMPLES);
         robot.intake.setPower(1f);
     }
 
     public void checkSampleColor() {
-        ITDColorSensor.DetectionColor sampleColor = robot.colorSensor.getColor();
+        DetectionColor sampleColor = robot.colorSensor.getColor();
 
         if (!robot.isAllianceSpecificIntakeOnly()) {
-            if (robot.correctColor(sampleColor) && sampleColor != ITDColorSensor.DetectionColor.None) {
-                //
-
+            if (robot.correctColor(sampleColor) && sampleColor != DetectionColor.None) {
+                colorSensor = false;
                 if (gamepad_1 != null && gamepad_2 != null) {
                     gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
-                delays.add(new Delay(250, () -> {robot.depoClaw.open(); transfer(); delays.add(new Delay(100, () -> robot.intake.setPower(-0.5f)));}));
-            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                intakeFourbar.middlePosition();
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                transfer();
+                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
+            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
+                colorSensor = false;
+                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensor = true);
+                } else {
+                    robot.intakeTrapdoor.spitSample(robot.intake);
+                }
             }
         } else {
-            if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) {
-                //delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
-
+            if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != DetectionColor.None) {
+                colorSensor = false;
                 if (gamepad_1 != null && gamepad_2 != null) {
                     gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
-                delays.add(new Delay(250, () -> {robot.depoClaw.open(); transfer(); delays.add(new Delay(400, () -> robot.intake.setPower(-0.5f)));}));
-            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                intakeFourbar.middlePosition();
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                transfer();
+                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
+            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
+                colorSensor = false;
+                if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensor = true);
+                } else {
+                    robot.intakeTrapdoor.spitSample(robot.intake);
+                }
             }
         }
     }
 
     public void update() {
-        if (robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+        if (colorSensor && robot.intake.getPower() > 0f && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
             checkSampleColor();
         }
     }
 
     public void intakeDown() {
+        colorSensor = true;
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
         clawOpenForIntake();
         intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.INTAKE);

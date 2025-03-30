@@ -4,14 +4,12 @@ import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
@@ -90,28 +88,28 @@ public class ColorSensorTest extends OpMode {
         }
     }
 
-    public ITDColorSensor.DetectionColor getSecondaryColor(double hue2) {
+    public DetectionColor getSecondaryColor(double hue2) {
         hue2 = hue2 - 2;
         boolean red2 = (hue2 >= redMin && hue2 <= redMax) || (hue2 >= red1Min && hue2 <= red1Max);
         boolean blue2 = hue2 >= blueMin && hue2 <= blueMax;
         boolean yellow2 = hue2 >= yellowMin && hue2 <= yellowMax;
 
         if (red2) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (blue2) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else if (yellow2) {
-            return ITDColorSensor.DetectionColor.Yellow;
+            return DetectionColor.Yellow;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 
-    public ITDColorSensor.DetectionColor updateColor(double distance, ITDColorSensor.DetectionColor secondaryColor) {
+    public DetectionColor updateColor(double distance, DetectionColor secondaryColor) {
         if (distance < 152 && distance > 0) {
             return secondaryColor;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 }

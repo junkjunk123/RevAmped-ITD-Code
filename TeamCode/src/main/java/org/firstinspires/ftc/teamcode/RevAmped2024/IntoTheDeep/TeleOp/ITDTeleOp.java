@@ -65,7 +65,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("basketFull",robot.depoArm.isBucketFull());
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -103,10 +102,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {
-            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+            if (robot.hslides.getExtentionState() != hSlideMotor.ExtensionState.HALF || robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
                 intake.extend(ITDConstants.HSLIDES_MAX/2);
             } else {
-                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
             }
         }
 
@@ -206,8 +205,13 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Outtake
         if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
-            robot.intakeTrapdoor.unlockSample();
-            robot.intake.setPower(-0.7f);
+            if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
+                robot.intakeTrapdoor.passThrough();
+            } else {
+                intakeFourbar.middlePosition();
+                robot.intakeTrapdoor.open();
+                robot.intake.setPower(-0.7f);
+            }
         } else if (gamepad_2.left_bumper.isReleased()) {
             robot.intake.setPower(0f);
             robot.intakeTrapdoor.close();
@@ -268,12 +272,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        robot.update(false);
-
-        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED) {
-            robot.pinpoint.update();
-        }
-
+        robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();
         intake.update();

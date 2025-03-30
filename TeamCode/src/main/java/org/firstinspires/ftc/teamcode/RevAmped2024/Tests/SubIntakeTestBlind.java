@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -30,6 +30,7 @@ public class SubIntakeTestBlind extends OpMode {
     private DelayManager delays;
     private boolean firstTime = true;
     private ElapsedTime overallTimer = new ElapsedTime();
+    private boolean colorSensorEnabled = true;
 
     @Override
     public void init() {
@@ -47,9 +48,9 @@ public class SubIntakeTestBlind extends OpMode {
 
     @Override
     public void loop() {
-        if (firstTime) {
-            ITDColorSensor.DetectionColor color = robot.colorSensor.getColor();
-            if (color == robot.allianceColorToDetectionColor() || color == ITDColorSensor.DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
+        if (firstTime && colorSensorEnabled) {
+            DetectionColor color = robot.colorSensor.getColor();
+            if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime = false;
                 if (overallTimer.milliseconds() > 29000) {
                     robot.intake.setPower(-0.3f);
@@ -59,8 +60,8 @@ public class SubIntakeTestBlind extends OpMode {
                 robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
                 delays.add(new Delay(400, () -> robot.intake.setPower(-0.55f)));
                 transfer();
-            } else if (color != ITDColorSensor.DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample();
+            } else if (color != DetectionColor.None) {
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensorEnabled = true);
             } else {
                 cameraIntake.update();
             }

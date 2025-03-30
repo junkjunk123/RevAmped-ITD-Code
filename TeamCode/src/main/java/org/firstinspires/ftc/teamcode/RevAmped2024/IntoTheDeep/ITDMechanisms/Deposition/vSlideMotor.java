@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
+
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.RobotLog;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
@@ -32,6 +35,12 @@ public class vSlideMotor {
     private CustomSquIDConstants basketSquIDConstants = new CustomSquIDConstants(0.1, 0, 0.1);
     private CustomSquIDConstants rungSquIDConstants = new CustomSquIDConstants(0.06, 0.15, 0);
     private int targetPosition = 0;
+
+    public static final int STRAIGHT_CLIP = ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG;
+    public static final int HIGH_BASKET = ITDConstants.VSLIDE_HIGH_BASKET;
+    public static final int LOW_BASKET = ITDConstants.VSLIDE_LOW_BASKET;
+    public static final int DOWN_CLIP_INITAL = ITDConstants.VSLIDE_DOWN_CLIP;
+    public static final int DOWN_CLIP_FINAL = ITDConstants.VSLIDE_DOWN_CLIP_FINAL;
 
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;
@@ -89,12 +98,12 @@ public class vSlideMotor {
         boolean squid = this.useSquID;
 
         if (useSquID != this.useSquID) {
-            delays.add(new Delay(() -> Math.abs(position - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
+            delays.add(new Delay(() -> Math.abs(finalposition - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
         }
 
         if (!useSquID) {
-            leftMotor.runToPosition(position);
-            rightMotor.runToPosition(position);
+            leftMotor.runToPosition(finalposition);
+            rightMotor.runToPosition(finalposition);
         } else {
             if (position > 600) {
                 controller.updateConstants(basketSquIDConstants);
@@ -102,7 +111,7 @@ public class vSlideMotor {
                 controller.updateConstants(rungSquIDConstants);
             }
 
-            controller.runToPosition(position, tolerance);
+            controller.runToPosition(finalposition, tolerance);
         }
 
         if (position > 0) {
@@ -110,7 +119,7 @@ public class vSlideMotor {
         }
 
         transfer = false;
-        targetPosition = position;
+        targetPosition = finalposition;
     }
 
     public void runToPosition(int position, boolean useSquID) {
@@ -162,11 +171,7 @@ public class vSlideMotor {
 
     public void retractAuto(Follower follower) {
         delays.add(new Delay(() -> getCurrentPosition() < 450, () -> follower.setGuardAgainstFlying(true)));
-        retract(() -> follower.setGuardAgainstFlying(false));
-    }
-
-    public void retractTeleOp() {
-        
+        vslideInit(() -> follower.setGuardAgainstFlying(false));
     }
 
     public int getCurrentPosition() {

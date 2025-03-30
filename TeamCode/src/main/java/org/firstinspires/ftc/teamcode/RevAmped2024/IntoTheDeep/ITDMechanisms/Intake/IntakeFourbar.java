@@ -102,13 +102,6 @@ public class IntakeFourbar {
         trapdoor.close();
     }
 
-    public void edgeSamplesAuto() {
-        currentState = FourbarState.EDGE_SAMPLES;
-        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
-        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
-        trapdoor.open();
-    }
-
     public void edgeSampleClearing() {
         currentState = FourbarState.EDGE_SAMPLES;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_CLEARING_AUTO);

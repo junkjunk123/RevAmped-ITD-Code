@@ -52,31 +52,7 @@ public class SquIDController {
     }
 
     public double run(double currentPosition) {
-        if (homedTrue != null) {
-            homed = homedTrue.getAsBoolean();
-        }
-
-        double error = targetPosition - currentPosition;
-
-        if (homed) {
-            if (currentPosition > zeroThreshold) {
-                return homedConstant;
-            } else {
-                return 0;
-            }
-        }
-
-        if (Math.abs(error) < deadzoneTolerance) {
-            deadZoned = true;
-            return 0;
-        }
-
-        deadZoned = false;
-        double p = sqrt(error);
-        double f = kF;
-        double l = lowerLimit(error);
-
-        return p + f + l;
+        return run(currentPosition, false);
     }
 
     public double run(double currentPosition, boolean usePForDeadzone) {
@@ -94,12 +70,17 @@ public class SquIDController {
             }
         }
 
-        double p = sqrt(error);
-
-        if (Math.abs(error) < deadzoneTolerance && usePForDeadzone) {
+        if (Math.abs(error) < deadzoneTolerance) {
             deadZoned = true;
-            return p;
+
+            if (usePForDeadzone) {
+                return sqrt(error);
+            } else {
+                return 0;
+            }
         }
+
+        double p = sqrt(error);
 
         deadZoned = false;
         double f = kF;

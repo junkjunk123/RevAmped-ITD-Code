@@ -44,9 +44,10 @@ public class Scheduler {
         actions.run(action, count);
     }
 
-    public void run(Action action, BooleanSupplier forgetAction) {
-        actions.run(action);
-        add(new Delay(forgetAction, () -> actions.remove(action.getIdentifier())));
+    public void run(Runnable action, BooleanSupplier forgetAction) {
+        Action action1 = new Action(action);
+        actions.run(action1);
+        add(new Delay(forgetAction, () -> actions.remove(action1.getIdentifier())));
     }
 
     public void run(String identifier, Runnable action) {

@@ -1,4 +1,7 @@
+
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
+
+import android.telephony.ServiceState;
 
 import androidx.annotation.NonNull;
 
@@ -8,38 +11,36 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
-import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class hSlideLockServo extends HwServo {
-    public enum LockState {
+public class hSlideLockServo extends HwServo2 {
+    public enum LockState implements ServoState {
         DOWN,
         UP,
-        DOWN_SLIDES_OUT
+        DOWN_SLIDES_OUT;
+
+        @Override
+        public float getPosition() {
+            if (this == DOWN || this == DOWN_SLIDES_OUT) {
+                return ITDConstants.HSLIDE_LOCK_DOWN;
+            } else if (this == UP) {
+                return ITDConstants.HSLIDE_LOCK_UP;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    private LockState currentState = LockState.DOWN;
-
-    public hSlideLockServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
-    }
-    public hSlideLockServo(HardwareMap hardwareMap, String id, LockState lockState) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(lockState);
-        setInitialPosition(lockStateToPosition(lockState));
+    public hSlideLockServo(HardwareMap hardwareMap, String id, boolean setPosition, LockState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
     }
 
     public void setCurrentState(LockState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
+        super.setCurrentState(currentState, position);
     }
 
     public void setCurrentState(LockState currentState) {
-        this.currentState = currentState;
-        float set = lockStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(lockStateToPosition(currentState));
-        }
+        super.setCurrentState(currentState);
     }
 
     public void open() {
@@ -54,31 +55,18 @@ public class hSlideLockServo extends HwServo {
         setCurrentState(LockState.DOWN_SLIDES_OUT);
     }
 
-    public float lockStateToPosition(LockState currentState) {
-        if (currentState == LockState.UP) {
-            return ITDConstants.HSLIDE_LOCK_UP;
-        } else if (currentState == LockState.DOWN || currentState == LockState.DOWN_SLIDES_OUT) {
-            return ITDConstants.HSLIDE_LOCK_DOWN;
-        } else {
-            return -1f;
-        }
-    }
-
     public LockState getCurrentState() {
-        return currentState;
-    }
-
-    public static String lockStateToString(LockState state) {
-        return state.name();
-    }
-
-    public String lockStateToString() {
-        return lockStateToString(currentState);
+        return (hSlideLockServo.LockState) super.getCurrentState();
     }
 
     @NonNull
     @Override
     public String toString() {
         return "HslideLock";
+    }
+
+    @Override
+    public LockState getInitialState() {
+        return (LockState) super.getInitialState();
     }
 }

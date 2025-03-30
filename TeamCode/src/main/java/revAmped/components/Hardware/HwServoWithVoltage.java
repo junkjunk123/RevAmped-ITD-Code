@@ -1,3 +1,4 @@
+
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -8,14 +9,16 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     private final HwAnalogEncoder voltageSensor;
     protected HashMap<ServoVoltageState, Boolean> reachedMap = new HashMap<>();
 
-    public interface ServoVoltageState {
-        boolean usesVoltage();
-        boolean reached();
-        ServoState getState();
+    protected interface ServoVoltageState {
+        default boolean usesVoltage() {
+            return true;
+        }
+        boolean reached(double voltage);
+        ServoState[] getState();
     }
 
-    public HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition);
+    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
         this.voltageSensor = voltage;
     }
 
@@ -23,8 +26,17 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         return voltageSensor.getVoltage();
     }
 
-    public boolean reached(ServoVoltageState servoVoltageState) {
-        if (currentState != servoVoltageState.getState()) {
+    protected boolean reached(ServoVoltageState servoVoltageState) {
+        boolean correctState = false;
+
+        for (ServoState state : servoVoltageState.getState()) {
+            if (state == currentState) {
+                correctState = true;
+                break;
+            }
+        }
+
+        if (!correctState) {
             reachedMap.replace(servoVoltageState, false);
             return false;
         }
@@ -33,7 +45,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
             return true;
         }
 
-        if (servoVoltageState.reached()) {
+        if (servoVoltageState.reached(getVoltage())) {
             reachedMap.replace(servoVoltageState, true);
             return true;
         }

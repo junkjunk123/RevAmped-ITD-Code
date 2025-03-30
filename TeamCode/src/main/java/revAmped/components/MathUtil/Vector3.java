@@ -1,6 +1,9 @@
 package revAmped.components.MathUtil;
 
 import com.acmerobotics.roadrunner.geometry.Pose2d;
+import com.pedropathing.localization.Matrix;
+
+import revAmped.util.Range;
 
 public class Vector3 implements Cloneable {
     public double x;
@@ -90,6 +93,53 @@ public class Vector3 implements Cloneable {
 
     public double getZ() {
         return z;
+    }
+
+    public Vector3 multiplyByMatrix(Matrix matrix) {
+        Vector3 result = new Vector3();
+        double[][] transformation = matrix.getMatrix();
+
+        for (int i = 0; i < transformation.length; i++) {
+            double sum = 0;
+            for (int j = 0; j < 3; j++) {
+                sum += transformation[i][j]*get(j);
+            }
+            result.set(i, sum);
+        }
+
+        return result;
+    }
+
+    public double get(int j) {
+        if (j == 0) {
+            return getX();
+        } else if (j == 1) {
+            return getY();
+        } else {
+            return getZ();
+        }
+    }
+
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    public void setZ(double z) {
+        this.z = z;
+    }
+
+    public void set(int j, double set) {
+        if (j == 0) {
+            setX(set);
+        } else if (j == 1) {
+            setY(set);
+        } else {
+            setZ(set);
+        }
     }
 
     @Override

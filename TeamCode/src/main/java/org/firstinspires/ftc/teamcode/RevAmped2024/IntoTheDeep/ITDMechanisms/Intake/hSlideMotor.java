@@ -8,24 +8,32 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+import java.util.concurrent.Callable;
+
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.MathUtil.CustomSquIDConstants;
 import revAmped.components.MathUtil.SquIDController;
 import revAmped.util.Range;
 
-import java.util.concurrent.Callable;
-
 public class hSlideMotor extends HwSlide {
     private final Callable<RobotRevampedITD.CycleState> cycleStateCallable;
+    private final Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable;
     private final DepoClawServo claw;
     private final DelayManager delays;
     private boolean useSquID;
     private SquIDController controller;
     private hSlideLockServo slideLock;
     private float mult = 1;
+
+    private CustomSquIDConstants fullExtension = new CustomSquIDConstants(0.25, 0, 0);
+    private CustomSquIDConstants halfExtension = new CustomSquIDConstants(0.12, 0, 0);
+
+    public static final int MAX_ETENSION = ITDConstants.HSLIDES_MAX;
+    public static final int MAX_EXTENSION_SNIPE = ITDConstants.HSLIDES_MAX;
+    public static final int HALF_EXTENSION = ITDConstants.HSLIDES_MAX/2;
 
     public enum HslideState {
         OUT,
@@ -34,13 +42,21 @@ public class hSlideMotor extends HwSlide {
     }
     private HslideState currentState = HslideState.IN;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, hSlideLockServo hSlideLockServo) {
-        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, claw, delays, false,hSlideLockServo);
+    public enum ExtensionState {
+        NONE,
+        HALF,
+        FULL,
+        FINETUNE
+    }
+    private ExtensionState extensionState = ExtensionState.NONE;
+
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, hSlideLockServo hSlideLockServo, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable) {
+        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, intakeArmStateCallable, claw, delays, false,hSlideLockServo);
     }
 
-
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID, hSlideLockServo slideLock) {
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID, hSlideLockServo slideLock) {
         super(hardwareMap, id, direction, limitSwitch);
+        this.intakeArmStateCallable = intakeArmStateCallable;
         this.claw = claw;
         this.delays = delays;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -54,7 +70,7 @@ public class hSlideMotor extends HwSlide {
     public void retract() {
         currentState = HslideState.RETRACTION;
 
-        super.retract(-1f, () -> {currentState = HslideState.IN; slideLock.close();});
+        super.retract(-1f, () -> {currentState = HslideState.IN; slideLock.close(); extensionState = ExtensionState.NONE;});
 
         if (useSquID) {
             controller.runToPosition(-5, 5);
@@ -66,6 +82,7 @@ public class hSlideMotor extends HwSlide {
 
         super.retract(-1, () -> {
             currentState = HslideState.IN;
+            extensionState = ExtensionState.NONE;
             slideLock.close();
             action.run();
         });
@@ -80,6 +97,7 @@ public class hSlideMotor extends HwSlide {
 
         super.retract(-1, () -> {
             currentState = HslideState.IN;
+            extensionState = ExtensionState.NONE;
 
             if (closeLock) {
                 slideLock.close();
@@ -94,12 +112,25 @@ public class hSlideMotor extends HwSlide {
     }
 
     public void runToPosition(int position) {
-        final int positionFinal = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
-        double delay = 0;
+        runToPosition(position, false);
+    }
 
-        if (positionFinal > 0) {
+    public void runToPosition(int position, boolean useIntakeArmState) {
+        final int positionFinal = clipPos(position, useIntakeArmState);
+
+        if (position >= ITDConstants.HSLIDES_MAX) {
+            extensionState = ExtensionState.FULL;
+        } else if (position <= ITDConstants.HSLIDES_MAX/2 + 5 && position >= ITDConstants.HSLIDES_MAX/2 - 5) {
+            extensionState = ExtensionState.HALF;
+        } else if (position > 0) {
+            extensionState = ExtensionState.FINETUNE;
+        }
+
+        if (position > 0) {
             currentState = HslideState.OUT;
         }
+
+        double delay = 0;
 
         try {
             if (slideLock.getCurrentState() != hSlideLockServo.LockState.DOWN_SLIDES_OUT) {
@@ -107,7 +138,7 @@ public class hSlideMotor extends HwSlide {
                 slideLock.open();
             }
 
-            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL) && claw.hasSample()) {
+            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
                 delay = 150;
                 claw.open();
             }
@@ -120,10 +151,45 @@ public class hSlideMotor extends HwSlide {
         }
     }
 
+    private int clipPos(int position, boolean useIntakeArmState) {
+        int positionFinal = 0;
+        try {
+            if (useIntakeArmState && intakeArmStateCallable.call() == IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES) {
+                positionFinal = Range.clip(position, 0, ITDConstants.HSLIDES_MAX_SNIPING);
+            } else {
+                positionFinal = Range.clip(position, 0, ITDConstants.HSLIDES_MAX);
+            }
+        } catch (Exception e) {}
+
+        return positionFinal;
+    }
+
     public void runToPositionAuto(int pos, boolean delayForLock) {
-        currentState = HslideState.OUT;
+        if (pos >= ITDConstants.HSLIDES_MAX) {
+            extensionState = ExtensionState.FULL;
+        } else if (pos <= ITDConstants.HSLIDES_MAX/2 + 5 && pos >= ITDConstants.HSLIDES_MAX/2 - 5) {
+            extensionState = ExtensionState.HALF;
+        } else if (pos > 0) {
+            extensionState = ExtensionState.FINETUNE;
+        }
+
+        if (pos > 0) {
+            currentState = HslideState.OUT;
+        }
+
+        if (pos > 200) {
+            controller.updateConstants(fullExtension);
+        } else if (pos > 30) {
+            controller.updateConstants(halfExtension);
+        }
+
         slideLock.open();
         delays.addOptionalDelay(!delayForLock, new Delay(200, () -> controller.runToPosition(pos, 2)));
+    }
+
+    public void fullExtend() {
+        runToPosition(ITDConstants.HSLIDES_MAX_SNIPING, true);
+        extensionState = ExtensionState.FULL;
     }
 
     public void hslideInit() {
@@ -139,6 +205,10 @@ public class hSlideMotor extends HwSlide {
 
     public HslideState getCurrentState() {
         return currentState;
+    }
+
+    public ExtensionState getExtentionState() {
+        return extensionState;
     }
 
     public void stop() {
@@ -167,6 +237,8 @@ public class hSlideMotor extends HwSlide {
         }
     }
 
+    //public void
+
     public float getMult() {
         return mult;
     }
@@ -177,5 +249,9 @@ public class hSlideMotor extends HwSlide {
 
     public void resetMult() {
         mult = 1;
+    }
+
+    public boolean isDeadzoned() {
+        return controller.isDeadZoned();
     }
 }
