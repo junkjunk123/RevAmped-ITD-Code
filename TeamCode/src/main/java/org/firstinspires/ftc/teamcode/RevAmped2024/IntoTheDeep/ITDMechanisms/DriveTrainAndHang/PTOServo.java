@@ -7,50 +7,44 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class PTOServo extends HwServo {
-    public enum PTOState {
+public class PTOServo extends HwServo2 {
+    public enum PTOState implements ServoState {
         ACTIVE,
-        INACTIVE
-    }
-    private PTOState currentState = PTOState.INACTIVE;
+        INACTIVE;
 
-    public PTOServo(HardwareMap hardwareMap, String id, PTOState state) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(state);
-        setInitialPosition(getPosition());
+        @Override
+        public float getPosition() {
+            if (this == PTOState.ACTIVE) {
+                return ITDConstants.PTO_ACTIVE;
+            } else if (this == PTOState.INACTIVE) {
+                return ITDConstants.PTO_INACTIVE;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    public PTOServo(HardwareMap hardwareMap, String id) {
-        super(hardwareMap, id);
+    public PTOServo(HardwareMap hardwareMap, String id, boolean setPosition, PTOState state) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, state);
     }
 
     public PTOState getCurrentState() {
-        return currentState;
+        return (PTOState) currentState;
+    }
+
+    @Override
+    public PTOState getInitialState() {
+        return (PTOState) super.getInitialState();
     }
 
     public void setCurrentState(PTOState currentState) {
-        this.currentState = currentState;
-        float set = PTOStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
+        super.setCurrentState(currentState);
     }
 
     public void setCurrentState(PTOState currentState, float pos) {
-        this.currentState = currentState;
-        setPosition(pos);
-    }
-
-    private float PTOStateToPosition(PTOState state) {
-        if (state == PTOState.ACTIVE) {
-            return ITDConstants.PTO_ACTIVE;
-        } else if (state == PTOState.INACTIVE) {
-            return ITDConstants.PTO_INACTIVE;
-        } else {
-            return -1f;
-        }
+        super.setCurrentState(currentState, pos);
     }
 
     public void activate() {
