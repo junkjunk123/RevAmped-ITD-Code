@@ -17,6 +17,7 @@ public class DepoTurretServo extends HwServoWithVoltage {
         GYRO_SPECIMEN_INTAKE,
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,
+        GYRO_BASKET,
         AUTO_BASKET;
 
         @Override

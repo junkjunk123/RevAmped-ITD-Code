@@ -92,7 +92,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.b.isPress()) {
-            robot.depoArm.toggleBucketFull();
+            sampleDepoMethods.toggleBasketFull();
         }
 
         //Extend Hslide

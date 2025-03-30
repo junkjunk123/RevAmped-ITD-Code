@@ -29,11 +29,7 @@ public class DepoArmServo extends HwServoWithVoltage {
         @Override
         public float getPosition() {
             if (this == ArmState.LOW_BASKET || this == ArmState.HIGH_BASKET) {
-                if (!bucketFull) {
-                    return ITDConstants.DEPO_ARM_HIGH_BASKET;
-                } else {
-                    return ITDConstants.DEPO_ARM_BASKET_FULL;
-                }
+                return ITDConstants.DEPO_ARM_HIGH_BASKET;
             } else if (this == ArmState.SPECIMEN_INTAKE || this == ArmState.GIVE_TO_HUMAN_PLAYER) {
                 return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
             } else if (this == ArmState.TRANSFER) {
@@ -84,7 +80,6 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     private boolean pastMGNS = false;
     private boolean belowMGNS = true;
-    private static boolean bucketFull = false;
 
     public void setCurrentState(ArmState currentState) {
         if (currentState != this.currentState && !(isExteriorState((ArmState) this.currentState) && isExteriorState(currentState))) {
@@ -163,18 +158,6 @@ public class DepoArmServo extends HwServoWithVoltage {
         reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_WRIST, false);
         reachedMap.put(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET, false);
         reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_TURRET, false);
-    }
-
-    public void setBucketFull(boolean bucketFull) {
-        DepoArmServo.bucketFull = bucketFull;
-    }
-
-    public void toggleBucketFull() {
-        bucketFull = !bucketFull;
-    }
-
-    public boolean isBucketFull() {
-        return bucketFull;
     }
 
     public boolean reached(ArmVoltageState state) {
