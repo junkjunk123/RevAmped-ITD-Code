@@ -500,7 +500,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.depoTurret = depoTurret;
-        servos.add(this.depoTurret);
+        //servos.add(this.depoTurret);
 
         DepoTiltServo depoTilt = null;
         try {
@@ -531,7 +531,7 @@ public class RobotRevampedITD {
             numberMissing++;
         }
         this.VHSlide = VHSlide;
-        servos.add(this.VHSlide);
+        //servos.add(this.VHSlide);
 
         PTOServo ptoServo = null;
         try {

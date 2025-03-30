@@ -41,7 +41,7 @@ public abstract class HwServo2 implements HwDevice {
      * IMPORTANT: USE ONLY FOR TESTERS
      * @param position to go to
      */
-    protected void setPosition(float position) {
+    public void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
             servo.setPosition(position);
             this.position = position;
@@ -86,5 +86,9 @@ public abstract class HwServo2 implements HwDevice {
     @Override
     public void update() {
 
+    }
+
+    public float getInitialPosition() {
+        return initialState.getPosition();
     }
 }
