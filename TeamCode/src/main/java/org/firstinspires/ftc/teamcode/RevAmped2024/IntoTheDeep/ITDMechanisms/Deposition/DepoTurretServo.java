@@ -8,9 +8,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class DepoTurretServo extends HwServo {
-    public enum TurretState {
+public class DepoTurretServo extends HwServoWithVoltage {
+    public enum TurretState implements ServoState {
         NEUTRAL,
         GYRO_RUNG,
         GYRO_SPECIMEN_INTAKE,
@@ -18,13 +19,13 @@ public class DepoTurretServo extends HwServo {
         AUTO_RUNG,
         AUTO_BASKET,
     }
+
     private TurretState currentState;
     private final HwAnalogEncoder turretVoltage;
     private boolean currentlyAtNeutral = true;
 
     public DepoTurretServo(HardwareMap hardwareMap, String id, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id);
-        this.turretVoltage = turretVoltage;
+        super(hardwareMap, id, true, turretVoltage);
     }
 
     /**
@@ -36,19 +37,15 @@ public class DepoTurretServo extends HwServo {
      * @throws IllegalArgumentException exception
      */
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id, initialPosition);
-        this.turretVoltage = turretVoltage;
-    }
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id, initialPosition);
-        this.currentState = turretState;
-        this.turretVoltage = turretVoltage;
-    }
+    @Override
+    void initHashMap() {}
+
+    @Override
+    ServoState getInitialState() {}
 
     public TurretState getCurrentState() {
-        return currentState;
+        return (TurretState) super.getCurrentState();
     }
 
     public void setCurrentState(TurretState currentState) {
