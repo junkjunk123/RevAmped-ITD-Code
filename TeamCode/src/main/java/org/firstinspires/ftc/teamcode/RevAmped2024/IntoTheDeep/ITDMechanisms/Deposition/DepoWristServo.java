@@ -6,10 +6,19 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class DepoWristServo extends HwServo {
-    public enum WristState {
+public class DepoWristServo extends HwServo2 {
+    protected DepoWristServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition);
+    }
+
+    @Override
+    protected ServoState getInitialState() {
+        return null;
+    }
+
+    public enum WristState implements ServoState {
         LEFT_BASKET,
         LEFT_RUNG,
         RIGHT_BASKET,
@@ -21,78 +30,78 @@ public class DepoWristServo extends HwServo {
         GYRO_RUNG_DOWN,
         GYRO_RUNG_UP,
         DOWN_CLIP,
-        GYRO_SPECIMEN_INTAKE
-    }
+        GYRO_SPECIMEN_INTAKE;
 
-    private WristState currentState = WristState.TRANSFER;
-
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @throws IllegalArgumentException exception
-     */
-    public DepoWristServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
-    }
-
-    public DepoWristServo(HardwareMap hardwareMap, String id, WristState depoWrist) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(depoWrist);
-        setInitialPosition(wristStateToPosition(depoWrist));
-    }
-
-    public DepoWristServo(HardwareMap hardwareMap, String id, WristState wristState, float initialPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition);
-        this.currentState = wristState;
-    }
-
-    public WristState getCurrentState() {
-        return currentState;
-    }
-
-    public void setCurrentState(WristState currentState) {
-        this.currentState = currentState;
-        float set = wristStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(wristStateToPosition(currentState));
+        public String getName() {
+            return this.name();
         }
-    }
 
-    public float wristStateToPosition(WristState currentState) {
-        if (currentState == WristState.RIGHT_BASKET) {
-            return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET;
-        } else if (currentState == WristState.LEFT_BASKET) {
-            return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET;
-        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_RUNG_DOWN || currentState == WristState.DOWN_CLIP) {
-            return ITDConstants.DEPO_WRIST_TRANSFER;
-        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG_UP || currentState == WristState.GYRO_SPECIMEN_INTAKE) {
-            return ITDConstants.WRIST_SPECIMEN_INTAKE;
-        } else if (currentState == WristState.BASKET || currentState == WristState.GYRO_BASKET) {
-            return ITDConstants.DEPO_WRIST_BASKET;
-        } else {
-            return -1f;
+        public float getPosition() {
+            if (this == LEFT_BASKET) {
+                return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET;
+            } else if (this == LEFT_RUNG) {
+                return ITDConstants.WRIST_SPECIMEN_INTAKE;
+            } else if (this == RIGHT_BASKET) {
+                return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET;
+            } else if (this == RIGHT_RUNG) {
+                return ITDConstants.WRIST_SPECIMEN_INTAKE;
+            } else if (this == BASKET) {
+                return ITDConstants.DEPO_WRIST_BASKET;
+            } else if (this == TRANSFER) {
+                return ITDConstants.DEPO_TILT_TRANSFER;
+            } else if (this == GYRO_BASKET) {
+                return ITDConstants.DEPO_WRIST_BASKET;
+            } else if (this == GYRO_RUNG_DOWN) {
+                return ITDConstants.DEPO_TILT_TRANSFER;
+            } else if (this == GYRO_RUNG_UP) {
+                return ITDConstants.WRIST_SPECIMEN_INTAKE;
+            } else if (this == DOWN_CLIP) {
+                return ITDConstants.DEPO_TILT_TRANSFER;
+            } else if (this == GYRO_SPECIMEN_INTAKE) {
+                return ITDConstants.WRIST_SPECIMEN_INTAKE;
+            } else if (this == HIGH_RUNG) {
+                return ITDConstants.WRIST_SPECIMEN_INTAKE;
+            } else {
+                return -1f;
+            }
         }
-    }
 
-    public void setCurrentState(WristState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
-    }
+        private WristState currentState;
 
-    public static String wristStateToString(WristState state) {
-        return state.name();
-    }
 
-    public String wristStateToString() {
-        return wristStateToString(currentState);
-    }
+        private void setInitialPosition(float position) {
+        }
 
-    @NonNull
-    @Override
-    public String toString() {
-        return "depoWrist";
+
+        public WristState getCurrentState() {
+            return currentState;
+        }
+
+        public void setCurrentState(WristState currentState) {
+            this.currentState = currentState;
+            float set = getPosition();
+
+        }
+
+
+        public void setCurrentState(WristState currentState, float position) {
+            this.currentState = currentState;
+
+
+        }
+
+        public static String wristStateToString(WristState state) {
+            return state.name();
+        }
+
+        public String wristStateToString() {
+            return wristStateToString(currentState);
+        }
+
+        @NonNull
+        @Override
+        public String toString() {
+            return "depoWrist";
+        }
     }
 }
