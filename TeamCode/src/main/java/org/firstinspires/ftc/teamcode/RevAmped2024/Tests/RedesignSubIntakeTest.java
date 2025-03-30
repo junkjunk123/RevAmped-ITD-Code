@@ -18,6 +18,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import revAmped.components.CommandScheduler.Delay;
 
 @Autonomous(name = "WebcamIntakeTest",group = "Test")
@@ -25,8 +28,6 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     private ITDWebcamNew limelight;
     private RobotRevampedITD robot;
     private Follower follower;
-    private PathChain initialDriveForward;
-    private final Pose startPose = new Pose(-23.5, 0, Math.toRadians(0));
     private int pathState = 0;
     private ITDWebcamNew.DetectionTarget detectionTarget = ITDWebcamNew.DetectionTarget.YELLOW;
     private ITDRevAmpedGamepad gamepad_1;
@@ -84,18 +85,24 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
                     limelight.updateTargetSample(currentPose, currentPose.getX() - 6.25, currentPose.getX() + 6.25);
                     Point correctivePoint = limelight.getTargetSample();
 
-                    for (Point p : limelight.computeDetection()) {
-                        telemetry.addData("point" + p.getX(), p);
-                    }
+                    ArrayList<Point> computeDetection = limelight.computeDetection();
 
-                    for (LLResultTypes.DetectorResult sample : limelight.getResults().getDetectorResults()) {
-                        Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
-                        telemetry.addData("pointll" + sampleCoordinates.getX(), sampleCoordinates);
+                    if (computeDetection != null && !computeDetection.isEmpty()) {
+                        for (Point p : limelight.computeDetection()) {
+                            telemetry.addData("point" + p.getX(), p);
+                        }
 
-                        sampleCoordinates = limelight.llPointToPedroPoint(sampleCoordinates);
-                        telemetry.addData("pointPedro" + sampleCoordinates.getX(), sampleCoordinates);
+                        if (limelight.getResults() != null) {
+                            for (LLResultTypes.DetectorResult sample : limelight.getResults().getDetectorResults()) {
+                                Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
+                                telemetry.addData("pointll" + sampleCoordinates.getX(), sampleCoordinates);
 
-                        telemetry.addData("valid" + sampleCoordinates.getX(), limelight.valid(sampleCoordinates));
+                                sampleCoordinates = limelight.llPointToPedroPoint(sampleCoordinates);
+                                telemetry.addData("pointPedro" + sampleCoordinates.getX(), sampleCoordinates);
+
+                                telemetry.addData("valid" + sampleCoordinates.getX(), limelight.valid(sampleCoordinates));
+                            }
+                        }
                     }
 
                     if (correctivePoint != null) {
