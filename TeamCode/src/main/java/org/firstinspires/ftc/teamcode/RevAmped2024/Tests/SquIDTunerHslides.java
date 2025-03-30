@@ -16,7 +16,6 @@ import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.SquIDController;
 
-@Disabled
 @Config
 @TeleOp(name = "HslideSquIDTuner", group = "Test")
 public class SquIDTunerHslides extends OpMode {

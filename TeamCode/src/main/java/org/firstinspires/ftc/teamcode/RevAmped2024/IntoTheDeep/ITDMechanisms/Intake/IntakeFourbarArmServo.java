@@ -17,7 +17,6 @@ public class IntakeFourbarArmServo extends HwServo {
     }
 
     private IntakeArmState currentState = IntakeArmState.TRANSFER;
-    private boolean reached = true;
 
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state) throws IllegalArgumentException {
         super(hardwareMap, id);

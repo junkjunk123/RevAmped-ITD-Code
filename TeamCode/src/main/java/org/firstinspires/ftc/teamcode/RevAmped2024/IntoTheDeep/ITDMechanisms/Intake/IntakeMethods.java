@@ -173,31 +173,27 @@ public class IntakeMethods {
 
         if (!robot.isAllianceSpecificIntakeOnly()) {
             if (robot.correctColor(sampleColor) && sampleColor != ITDColorSensor.DetectionColor.None) {
-                //
-
                 if (gamepad_1 != null && gamepad_2 != null) {
                     gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
-                delays.add(new Delay(250, () -> {robot.depoClaw.open(); transfer(); delays.add(new Delay(100, () -> robot.intake.setPower(-0.5f)));}));
+                transfer();
+                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                intakeFourbar.middlePosition();
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                robot.intakeTrapdoor.dropSample();
             }
         } else {
             if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != ITDColorSensor.DetectionColor.None) {
-                //delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
-
                 if (gamepad_1 != null && gamepad_2 != null) {
                     gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
-                delays.add(new Delay(250, () -> {robot.depoClaw.open(); transfer(); delays.add(new Delay(400, () -> robot.intake.setPower(-0.5f)));}));
+                transfer();
+                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != ITDColorSensor.DetectionColor.None) {
-                intakeFourbar.middlePosition();
-                robot.intakeTrapdoor.spitSample(robot.intake);
+                robot.intakeTrapdoor.dropSample();
             }
         }
     }

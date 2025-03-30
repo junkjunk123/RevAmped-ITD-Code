@@ -70,7 +70,8 @@ public class StraightBackAndForth extends OpMode {
         follower.poseUpdater.getLocalizer().setStartPose(new Pose(0, 0, 0));
         telemetryA.update();
 
-        Follower.useDrive = false;
+        //Follower.useDrive = false;
+        Follower.useCentripetal = false;
     }
 
     /**

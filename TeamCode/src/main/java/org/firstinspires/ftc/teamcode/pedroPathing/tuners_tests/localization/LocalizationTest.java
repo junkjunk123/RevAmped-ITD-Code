@@ -106,9 +106,7 @@ public class LocalizationTest extends OpMode {
     @Override
     public void loop() {
         gamepad_1.update();
-        if (gamepad_1.a.isPress()) {
-            poseUpdater.update();
-        }
+        poseUpdater.update();
 
         dashboardPoseTracker.update();
 

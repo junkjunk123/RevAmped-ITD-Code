@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -65,7 +66,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("basketFull",robot.depoArm.isBucketFull());
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -103,10 +103,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Transfer
         if (gamepad_1.right_bumper.isPress()) {
-            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+            if (robot.hslides.getExtentionState() != hSlideMotor.ExtensionState.HALF || robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
                 intake.extend(ITDConstants.HSLIDES_MAX/2);
             } else {
-                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
             }
         }
 
@@ -268,12 +268,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        robot.update(false);
-
-        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED) {
-            robot.pinpoint.update();
-        }
-
+        robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();
         intake.update();
