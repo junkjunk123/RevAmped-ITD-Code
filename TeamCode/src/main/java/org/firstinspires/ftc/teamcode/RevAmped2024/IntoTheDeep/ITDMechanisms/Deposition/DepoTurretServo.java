@@ -18,38 +18,45 @@ public class DepoTurretServo extends HwServoWithVoltage {
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,
         AUTO_BASKET,
+        ;
+
+        @Override
+        public float getPosition() {
+            if (this == DepoTurretServo.TurretState.NEUTRAL || this == TurretState.GYRO_RUNG) {
+                return ITDConstants.DEPO_TURRET_NEUTRAL;
+            } else if (this == TurretState.GYRO_SPECIMEN_INTAKE || this == TurretState.AUTO_RUNG) {
+                return ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE;
+            } else if (this == TurretState.AUTO_BASKET) {
+                return ITDConstants.DEPO_TURRET_AUTO_BASKET;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    private TurretState currentState;
-    private final HwAnalogEncoder turretVoltage;
     private boolean currentlyAtNeutral = true;
 
     public DepoTurretServo(HardwareMap hardwareMap, String id, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id, true, turretVoltage);
+        super(hardwareMap, id, true, TurretState.NEUTRAL, turretVoltage);
     }
 
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @param initialPosition starting servo position
-     * @throws IllegalArgumentException exception
-     */
-
 
     @Override
-    void initHashMap() {}
+    protected void initHashMap() {
+    }
 
     @Override
-    ServoState getInitialState() {}
+    public ServoState getInitialState() {return (DepoTurretServo.TurretState) super.getInitialState();
+    }
+
 
     public TurretState getCurrentState() {
         return (TurretState) super.getCurrentState();
     }
 
     public void setCurrentState(TurretState currentState) {
-        this.currentState = currentState;
+        super.setCurrentState(currentState);
+        currentState = currentState;
 
         if (currentState != TurretState.NEUTRAL) {
             currentlyAtNeutral = false;
@@ -81,7 +88,7 @@ public class DepoTurretServo extends HwServoWithVoltage {
         } else if (currentlyAtNeutral) {
             return true;
         } else {
-            currentlyAtNeutral = turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && turretVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
+            currentlyAtNeutral = super.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && super.getVoltage() > ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
         }
 
         return currentlyAtNeutral;
@@ -89,7 +96,6 @@ public class DepoTurretServo extends HwServoWithVoltage {
 
     @Override
     public void update() {
-        turretVoltage.update();
         super.update();
     }
 
