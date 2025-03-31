@@ -92,7 +92,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.b.isPress()) {
-            robot.depoArm.toggleBucketFull();
+            sampleDepoMethods.toggleBasketFull();
         }
 
         //Extend Hslide
@@ -232,7 +232,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             robot.intake.setPower(0f);
         }
 
-        if (gamepad_1.left_trigger_button.isPress()) {
+        if (gamepad_1.touchpad.isPress() && gamepad_2.touchpad.isPress()) {
             robot.ptoServo.activate();
             gyro.stop();
         }

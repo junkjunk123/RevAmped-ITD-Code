@@ -16,6 +16,7 @@ public class SampleDepositionMethods {
     private final DepositionArm depositionArm;
     private final GyroHandler gyro;
     private final IntakeFourbar intakeFourbar;
+    private boolean isBasketFull = false;
 
     public SampleDepositionMethods(GyroHandler gyro, DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, IntakeFourbar intakeFourbar) {
         this.robot = robot;
@@ -48,8 +49,22 @@ public class SampleDepositionMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
         robot.intakeTrapdoor.open();
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.basketDeposition(); intakeFourbar.middlePosition(); delays.add(new Delay(300, robot.intake::stop));}));
+
+        if (isBasketFull) {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
+        } else {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+        }
+
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
+            if (isBasketFull) {
+                depositionArm.basketDeposition();
+            } else {
+                depositionArm.autoBasketDepo();
+            }
+            intakeFourbar.middlePosition();
+            delays.add(new Delay(300, robot.intake::stop));
+        }));
     }
 
     public void lowBasketDepo() {
@@ -144,5 +159,17 @@ public class SampleDepositionMethods {
 
     public void stopGyro() {
         gyro.stop();
+    }
+
+    public boolean isBasketFull() {
+        return isBasketFull;
+    }
+
+    public void setBasketFull(boolean basketFull) {
+        isBasketFull = basketFull;
+    }
+
+    public void toggleBasketFull() {
+        isBasketFull = !isBasketFull;
     }
 }

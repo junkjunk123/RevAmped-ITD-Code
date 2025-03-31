@@ -76,6 +76,15 @@ public class DepositionArm {
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos); action.run();}));
     }
 
+    public void autoBasketDepo() {
+        clawServo.close();
+        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
+        tiltServo.sampleDepoAutoDownInitial();
+        delays.add(new Delay(200, () -> MGNServo.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_SPECIMEN_INTAKE)));
+        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET)));
+    }
+
     public void startGyro(GyroHandler.GyroState state) {
         if (useGyro) {
             gyro.start(state);

@@ -17,6 +17,7 @@ public class DepoTurretServo extends HwServo {
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,
         AUTO_BASKET,
+        GYRO_BASKET
     }
     private TurretState currentState;
     private final HwAnalogEncoder turretVoltage;
