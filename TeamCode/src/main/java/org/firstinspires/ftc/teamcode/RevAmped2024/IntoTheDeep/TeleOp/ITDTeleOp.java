@@ -206,7 +206,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         //Outtake
         if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
             if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-                robot.intakeTrapdoor.passThrough();
+               // robot.intakeTrapdoor.passThrough();
             } else {
                 intakeFourbar.middlePosition();
                 robot.intakeTrapdoor.open();
