@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -83,12 +84,12 @@ public class SpecimenMethods {
 
     public void giveToHumanPlayer() {
         delays.add(new Delay(500, intakeFourbar::middlePosition));
-        robot.intakeTrapdoor.open();
-        robot.depoClaw.close();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        delays.add(new Delay(150, depositionArm::giveToHumanPlayer));
+        delays.addOptionalDelay(robot.intakeTrapdoor.getCurrentState() == TrapdoorServo.TrapdoorState.OPEN && !robot.depoClaw.isOpen(), new Delay(150, depositionArm::giveToHumanPlayer));
+        robot.intakeTrapdoor.open();
+        robot.depoClaw.close();
     }
 
     public void update() {

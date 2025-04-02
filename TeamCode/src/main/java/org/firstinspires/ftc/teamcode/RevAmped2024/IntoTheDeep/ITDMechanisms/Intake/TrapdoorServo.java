@@ -53,7 +53,7 @@ public class TrapdoorServo extends HwServo {
         } else if (state == TrapdoorState.CLOSE){
             return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
         } else {
-            return ITDConstants.INTAKE_TRAPDOOR_PASS_THROUGH;
+            return ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED;
         }
     }
 
@@ -63,13 +63,13 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void open() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_PASS_THROUGH);
-        currentState = TrapdoorState.SAMPLE_UNLOCKED;
-    }
-
-    public void passThrough() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
         currentState = TrapdoorState.OPEN;
+    }
+
+    public void unlockSample() {
+        setPosition(ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED);
+        currentState = TrapdoorState.SAMPLE_UNLOCKED;
     }
 
     public TrapdoorState getCurrentState() {
@@ -77,20 +77,23 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void dropSample() {
-        passThrough();
+        open();
         delays.add(new Delay(500, this::close));
     }
 
     public void dropSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
-        intake.stop();
-        intake.setMaxAchievablePower(1.0);
-        delays.add(new Delay(100, () -> intake.setPower(1f)));
-        passThrough();
-        delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {close(); action.run(); intake.setMaxAchievablePower(0.7);}));
+        intake.setPower(1f);
+        open();
+        delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {
+            delays.add(new Delay(150, () -> {
+                close();
+                action.run();
+            }));
+        }));
     }
 
     public void spitSample(HwMotor intake) {
-        open();
+        unlockSample();
         intake.setPower(-0.5f);
         delays.add(new Delay(500, () -> {
             close();
@@ -112,7 +115,7 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void toggleLock() {
-        if (currentState == TrapdoorState.SAMPLE_UNLOCKED) {
+        if (currentState == TrapdoorState.SAMPLE_UNLOCKED || currentState == TrapdoorState.OPEN) {
             close();
         } else {
             open();

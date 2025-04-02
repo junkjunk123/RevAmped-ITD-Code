@@ -48,7 +48,6 @@ public class SampleDepositionMethods {
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-        robot.intakeTrapdoor.open();
 
         if (isBasketFull) {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
@@ -62,7 +61,7 @@ public class SampleDepositionMethods {
             } else {
                 depositionArm.autoBasketDepo();
             }
-            intakeFourbar.middlePosition();
+
             delays.add(new Delay(300, robot.intake::stop));
         }));
     }
@@ -72,9 +71,11 @@ public class SampleDepositionMethods {
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
-        robot.intakeTrapdoor.open();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
-        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {depositionArm.basketDeposition(); intakeFourbar.middlePosition(); robot.intake.stop();}));
+        delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
+            depositionArm.basketDeposition();
+            delays.add(new Delay(300, robot.intake::stop));
+        }));
     }
 
 

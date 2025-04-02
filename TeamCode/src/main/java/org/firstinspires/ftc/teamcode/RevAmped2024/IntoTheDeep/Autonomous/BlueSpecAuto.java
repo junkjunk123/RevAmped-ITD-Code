@@ -6,6 +6,7 @@ import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
+import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -472,7 +473,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     public void outtake() {
         intakeFourbar.middlePosition();
-        robot.intakeTrapdoor.open();
+        robot.intakeTrapdoor.unlockSample();
         robot.intake.setPower(-1f);
     }
 
@@ -489,6 +490,23 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     }
 
     public void grabIntoSpecDepo(Runnable action) {
+        robot.depoClaw.close();
+        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> {
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+            depositionArm.specimenDepositStraightClipAutoTurret();
+            action.run();
+        }).setCancelation(500, () -> {
+            robot.depoClaw.open();
+            PathChain correction = follower.pathBuilder()
+                    .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 5, intakeSpecPose.getY()), new Point(intakeSpecPose)))
+                    .setConstantHeadingInterpolation(0)
+                    .build();
+            follower.followPath(correction, true);
+            scheduler.add(new Delay(follower::atParametricEnd, () -> grabIntoSpecDepoRetrial(action)));
+        }));
+    }
+
+    public void grabIntoSpecDepoRetrial(Runnable action) {
         robot.depoClaw.close();
         scheduler.add(new Delay(300, () -> {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);

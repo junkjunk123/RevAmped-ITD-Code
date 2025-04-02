@@ -227,7 +227,7 @@ public class RobotRevampedITD {
     public int initMotors(int numberMissing, HardwareMap hardwareMap, DelayManager delays) {
         HwMotor intake = null;
         try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE, 0.7);
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
         } catch (Exception e) {
             RobotLog.e("missing: intake" + e.getMessage());
             telemetry.addLine("missing: intake");
@@ -878,7 +878,7 @@ public class RobotRevampedITD {
     }
 
     public void spitToHumanPlayer() {
-        intakeTrapdoor.open();
+        intakeTrapdoor.unlockSample();
         intake.setPower(-0.5f);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
