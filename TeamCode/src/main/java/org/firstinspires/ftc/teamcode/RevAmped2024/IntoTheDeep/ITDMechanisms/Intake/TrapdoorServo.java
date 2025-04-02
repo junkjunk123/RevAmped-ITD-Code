@@ -54,23 +54,23 @@ public class TrapdoorServo extends HwServo2 {
         setCurrentState(TrapdoorState.OPEN);
     }
 
-    public void passThrough() {
-        setCurrentState(TrapdoorState.PASS_THROUGH);
-    }
+    //public void passThrough() {
+        //setCurrentState(TrapdoorState.PASS_THROUGH);
+    //}
 
     public TrapdoorState getCurrentState() {
         return (TrapdoorState) super.getCurrentState();
     }
 
     public void dropSample() {
-        passThrough();
+        //passThrough();
         delays.add(new Delay(500, this::close));
     }
 
     public void dropSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
         intake.stop();
         delays.add(new Delay(100, () -> intake.setPower(1f)));
-        passThrough();
+        //passThrough();
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {close(); action.run();}));
     }
 
