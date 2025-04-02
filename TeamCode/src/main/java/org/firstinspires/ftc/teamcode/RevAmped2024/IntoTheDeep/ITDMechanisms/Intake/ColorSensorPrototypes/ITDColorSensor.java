@@ -9,6 +9,7 @@ public class ITDColorSensor extends HwColorSensor implements ITDColor {
     public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
     public static double yellowMin = 55, yellowMax = 110;
     public static double blueMin = 185, blueMax = 210;
+    public static double maxDistance = 20;
     private int offset = 0;
 
     public ITDColorSensor(HardwareMap hardwareMap, String id) {
@@ -31,6 +32,11 @@ public class ITDColorSensor extends HwColorSensor implements ITDColor {
 
     public DetectionColor getColor() {
         if (detectionColor == null) {
+            if (getDistanceMM() <= maxDistance) {
+                detectionColor = DetectionColor.None;
+                return detectionColor;
+            }
+
             detectionColor = HSVToDetectionColor(offset);
         }
 
@@ -43,6 +49,7 @@ public class ITDColorSensor extends HwColorSensor implements ITDColor {
 
     public static DetectionColor HSVToDetectionColor(float hue, float offset) {
         hue = hue + offset;
+
         if ((hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max)) {
             return DetectionColor.Red;
         } else if (hue >= blueMin && hue <= blueMax) {

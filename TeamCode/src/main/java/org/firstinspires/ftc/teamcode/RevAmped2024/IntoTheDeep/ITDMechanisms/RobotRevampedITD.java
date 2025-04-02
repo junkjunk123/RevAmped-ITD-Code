@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -20,6 +21,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dri
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
@@ -80,7 +82,7 @@ public class RobotRevampedITD {
 
     public PinpointGyro pinpoint;
 
-    public ITDBrushlandColorSensor colorSensor;
+    public ITDColorSensor colorSensor;
 
     public final ITDWebcam limelight = null;
 
@@ -225,7 +227,7 @@ public class RobotRevampedITD {
     public int initMotors(int numberMissing, HardwareMap hardwareMap, DelayManager delays) {
         HwMotor intake = null;
         try {
-            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE);
+            intake = new HwMotor(hardwareMap, "intake", DcMotorSimple.Direction.REVERSE, 0.7);
         } catch (Exception e) {
             RobotLog.e("missing: intake" + e.getMessage());
             telemetry.addLine("missing: intake");
@@ -325,6 +327,7 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
+        /*
         HwSwitch pin0 = null;
         try {
             pin0 = new HwSwitch(hardwareMap, "pin0",true,false);
@@ -344,6 +347,18 @@ public class RobotRevampedITD {
         }
 
         colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
+
+         */
+
+        ITDColorSensor colorSensor = null;
+        try {
+            colorSensor = new ITDColorSensor(hardwareMap, "Color");
+        } catch (Exception e) {
+            RobotLog.e("missing: color" + e.getMessage());
+            telemetry.addLine("missing: color");
+            numberMissing++;
+        }
+        this.colorSensor = colorSensor;
 
         return numberMissing;
     }

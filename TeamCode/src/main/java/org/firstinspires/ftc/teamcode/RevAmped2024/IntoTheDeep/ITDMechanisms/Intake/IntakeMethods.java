@@ -124,10 +124,7 @@ public class IntakeMethods {
         delays.add(new Delay(200, robot.intake::stop));
         double delay = getTransferDelay();
 
-        delays.add(new Delay(delay, () -> {
-            delays.add(new Delay(450, this::clawGrabSample));
-            //robot.intakeTrapdoor.passThrough();
-        }));
+        delays.add(new Delay(delay, this::clawGrabSample));
     }
 
     private double getTransferDelay() {

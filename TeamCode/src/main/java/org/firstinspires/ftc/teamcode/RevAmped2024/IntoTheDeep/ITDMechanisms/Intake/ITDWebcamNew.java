@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.stream.IntStream;
 
 import revAmped.components.Hardware.HwDevice;
@@ -38,7 +39,7 @@ public class ITDWebcamNew implements HwDevice {
     public ITDWebcamNew(HardwareMap hardwareMap, String name) {
         id = name;
         webcam = hardwareMap.get(Limelight3A.class, name);
-        webcam.setPollRateHz(100);
+        webcam.setPollRateHz(10);
         webcam.pipelineSwitch(9);
         webcam.pause();
         inverseHomographyMatrix.set(0, new double[] {1.79717418e-02, -4.68828047e-03, -2.15348350e+00});
@@ -91,8 +92,9 @@ public class ITDWebcamNew implements HwDevice {
                 for (LLResultTypes.DetectorResult sample : results.getDetectorResults()) {
                     Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
                     sampleCoordinates = llPointToPedroPoint(sampleCoordinates);
+                    String type = sample.getClassName();
 
-                    if (valid(sampleCoordinates)) {
+                    if (valid(sampleCoordinates, type, sample.getConfidence())) {
                         coordinates.add(sampleCoordinates);
                     }
                 }
@@ -102,8 +104,24 @@ public class ITDWebcamNew implements HwDevice {
         return coordinates;
     }
 
-    public boolean valid(Point targetSample) {
+    public boolean valid(Point targetSample, String type, double confidence) {
+        if (targetColor == DetectionTarget.RED && !Objects.equals(type, "red sample")) {
+            return false;
+        }
+
+        if (targetColor == DetectionTarget.BLUE && !Objects.equals(type, "blue sample")) {
+            return false;
+        }
+
+        if (targetColor == DetectionTarget.YELLOW && !Objects.equals(type, "yellow sample")) {
+            return false;
+        }
+
         if (targetSample.getY() > 22) {
+            return false;
+        }
+
+        if (confidence < 30) {
             return false;
         }
 

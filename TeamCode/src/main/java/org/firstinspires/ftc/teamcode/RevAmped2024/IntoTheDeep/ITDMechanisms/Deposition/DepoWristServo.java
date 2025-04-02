@@ -21,7 +21,8 @@ public class DepoWristServo extends HwServo {
         GYRO_RUNG_DOWN,
         GYRO_RUNG_UP,
         DOWN_CLIP,
-        GYRO_SPECIMEN_INTAKE
+        GYRO_SPECIMEN_INTAKE,
+        SPEC_INTAKE
     }
 
     private WristState currentState = WristState.TRANSFER;
@@ -66,9 +67,9 @@ public class DepoWristServo extends HwServo {
             return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET;
         } else if (currentState == WristState.LEFT_BASKET) {
             return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET;
-        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_RUNG_DOWN || currentState == WristState.DOWN_CLIP) {
+        } else if (currentState == WristState.TRANSFER || currentState == WristState.GYRO_RUNG_DOWN || currentState == WristState.DOWN_CLIP || currentState == WristState.HIGH_RUNG) {
             return ITDConstants.DEPO_WRIST_TRANSFER;
-        } else if (currentState == WristState.HIGH_RUNG || currentState == WristState.GYRO_RUNG_UP || currentState == WristState.GYRO_SPECIMEN_INTAKE) {
+        } else if (currentState == WristState.GYRO_RUNG_UP || currentState == WristState.GYRO_SPECIMEN_INTAKE || currentState == WristState.SPEC_INTAKE) {
             return ITDConstants.WRIST_SPECIMEN_INTAKE;
         } else if (currentState == WristState.BASKET || currentState == WristState.GYRO_BASKET) {
             return ITDConstants.DEPO_WRIST_BASKET;

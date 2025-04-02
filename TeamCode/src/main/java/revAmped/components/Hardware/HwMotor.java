@@ -65,6 +65,22 @@ public class HwMotor implements HwDevice {
         setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
+    public HwMotor (HardwareMap hardwareMap,
+                    String id,
+                    DcMotor.Direction direction,
+                    double maxPower)
+            throws IllegalArgumentException
+    {
+        this.id = id;
+        this.motor = hardwareMap.get(DcMotorEx.class, id);
+        this.motor.setDirection(direction);
+        MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
+        motorConfigurationType.setAchieveableMaxRPMFraction(maxPower);
+        motor.setMotorType(motorConfigurationType);
+        setMode(RUN_WITHOUT_ENCODER);
+        setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+    }
+
     public void setPower(float power) {
         if (Math.abs(this.power - power) >= 0.01) {
             motor.setPower(power);
@@ -157,6 +173,10 @@ public class HwMotor implements HwDevice {
 
     public void setTargetPosition(int pos) {
         motor.setTargetPosition(pos);
+    }
+
+    public void setMaxAchievablePower(double set) {
+        motor.getMotorType().clone().setAchieveableMaxRPMFraction(set);
     }
 
     @Override

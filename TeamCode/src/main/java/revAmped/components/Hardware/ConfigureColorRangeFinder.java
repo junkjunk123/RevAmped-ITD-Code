@@ -13,6 +13,7 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
     public static int brightness = 20;
     public static boolean secondary = false;
     public static double blueMin = 200.0, blueMax = 225.0, yellowMin = 60.0, yellowMax = 85.0, redMin = 10.0, redMax = 40.0;
+    public static double distance = 35;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -36,8 +37,8 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
         crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, redMin, redMax); //red
         crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 240.0, 250.0);
         crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, yellowMin, yellowMax); //yellow
-        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 60);
-        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 60);
+        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
+        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
         //crf.setLedBrightness(brightness);
         //crf.setPin0Analog(ColorRangeFinder.AnalogMode.HSV);
 

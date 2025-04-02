@@ -46,7 +46,7 @@ public class PinpointGyro implements HwDevice {
         timer.resetTimer();
         pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
 
-        double pinpointHeadingEstimate = getHeadingEstimate(MathUtil.normalizeAngle(pinpoint.getHeading()), currentHeading, deltaTime);
+        double pinpointHeadingEstimate = getHeadingEstimate(MathUtil.normalizeAnglePositive(pinpoint.getHeading()), currentHeading, deltaTime);
         double deltaHeading = pinpointHeadingEstimate - currentHeading;
 
         if (correctForFlying && Math.abs(deltaHeading) > 0.5) {

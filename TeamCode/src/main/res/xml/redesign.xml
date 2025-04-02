@@ -20,6 +20,7 @@
             <DigitalDevice name="clawSwitch" port="1"/>
             <DigitalDevice name="pin0" port="4"/>
             <DigitalDevice name="pin1" port="5"/>
+            <RevColorSensorV3 name="Color" port="0" bus="0"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="motor_lb" port="0"/> <!--y-encoder-->

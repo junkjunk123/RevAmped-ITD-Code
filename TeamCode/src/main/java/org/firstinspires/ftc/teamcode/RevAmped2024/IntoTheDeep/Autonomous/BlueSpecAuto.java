@@ -43,16 +43,16 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose startPose = new Pose(6.45, 66, 0);
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
     private final Pose firstSampleIntakePose = new Pose(24.5,45,Math.toRadians(310));
-    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(292));
+    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(294));
     private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(306));
     private final Pose intakeSpecPose = new Pose(11.75,42,Math.toRadians(30));
     private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(30));
     private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(30));
     private final Pose scorePose1 = new Pose(37.5,60,Math.toRadians(30));
-    private final Pose scorePose2 = new Pose(37.5,62,Math.toRadians(30));
-    private final Pose scorePose3 = new Pose(37.5,64,Math.toRadians(30));
-    private final Pose scorePose4 = new Pose(37.5,66,Math.toRadians(30));
-    private final Pose scorePose5 = new Pose(37.5,68,Math.toRadians(30));
+    private final Pose scorePose2 = new Pose(37.5,60,Math.toRadians(30));
+    private final Pose scorePose3 = new Pose(37.5,60,Math.toRadians(30));
+    private final Pose scorePose4 = new Pose(37.5,60,Math.toRadians(30));
+    private final Pose scorePose5 = new Pose(37.5,60,Math.toRadians(30));
     private ElapsedTime elapsedTime = new ElapsedTime();
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
 
@@ -257,7 +257,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 if (follower.getPose().getHeading() - firstSampleDropToHumanPlayer.getPath(0).getHeadingGoal(1) < 0.025 && firstTime) {
                     firstTime = false;
                     outtake();
-                    Runnable nextState = () -> {nextState(secondSampleIntake); robot.intake.setPower(0);};
+                    Runnable nextState = () -> {nextState(secondSampleIntake); robot.intake.setPower(0); robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/3*2);};
                     scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
                 }
 
@@ -275,7 +275,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 if (follower.getPose().getHeading() - secondSampleDropToHumanPlayer.getPath(0).getHeadingGoal(1) < 0.025 && firstTime) {
                     firstTime = false;
                     outtake();
-                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4*3);
+                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                     Runnable nextState = () -> {nextState(thirdSampleIntake); robot.intake.setPower(0f); scheduler.add(new Delay(200, () -> intakeFourbar.intake()));};
                     scheduler.add(new Delay(500, nextState).setCancelation(1500, nextState));
                 }

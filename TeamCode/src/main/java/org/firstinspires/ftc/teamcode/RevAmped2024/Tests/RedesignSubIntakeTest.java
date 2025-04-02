@@ -74,29 +74,14 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedLoop() {
         telemetry.addData("active",limelight.isActive());
-        telemetry.addData("translationalError",follower.getTranslationalError().getMagnitude());
         telemetry.addData("hslidesTarget",robot.hslides.getTargetPosition());
         telemetry.addData("hslidesPos",robot.hslides.getCurrentPosition());
         switch (pathState) {
             case 0:
                 if (limelight.isActive()) {
                     Pose currentPose = follower.getPose();
-                    limelight.updateTargetSample(currentPose, currentPose.getX() - 6.25, currentPose.getX() + 6.25);
+                    limelight.updateTargetSample(currentPose, - 6.25, 6.25);
                     Point correctivePoint = limelight.getTargetSample();
-
-                    for (Point p : limelight.computeDetection()) {
-                        telemetry.addData("point" + p.getX(), p);
-                    }
-
-                    for (LLResultTypes.DetectorResult sample : limelight.getResults().getDetectorResults()) {
-                        Point sampleCoordinates = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
-                        telemetry.addData("pointll" + sampleCoordinates.getX(), sampleCoordinates);
-
-                        sampleCoordinates = limelight.llPointToPedroPoint(sampleCoordinates);
-                        telemetry.addData("pointPedro" + sampleCoordinates.getX(), sampleCoordinates);
-
-                        telemetry.addData("valid" + sampleCoordinates.getX(), limelight.valid(sampleCoordinates));
-                    }
 
                     if (correctivePoint != null) {
                         telemetry.addData("sample","found");
@@ -127,19 +112,17 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
                 break;
             case 1:
                 if (robot.hslides.getCurrentPosition() - robot.hslides.getTargetPosition() < 5 && follower.getTranslationalError().getMagnitude() < 1) {
-                    scheduler.run(() -> {
-                        robot.intake.setPower(1f);
-                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
-                        scheduler.add(new Delay(() -> robot.colorSensor.getColor() == limelight.targetColorToDetectionColor(), () -> {
-                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                            robot.intakeTrapdoor.close();
-                            robot.hslides.retract();
-                            scheduler.add(new Delay(500, () -> robot.intake.setPower(-0.4f)));
-                            pathState++;
-                            stop();
-                        }));
-                    }, () -> pathState != 1);
+                    pathState++;
+                    robot.intake.setPower(1f);
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == limelight.targetColorToDetectionColor(), () -> {
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                        robot.intakeTrapdoor.close();
+                        robot.hslides.retract();
+                        scheduler.add(new Delay(500, () -> robot.intake.setPower(-0.4f)));
+                        stop();
+                    }));
                 }
 
                 break;

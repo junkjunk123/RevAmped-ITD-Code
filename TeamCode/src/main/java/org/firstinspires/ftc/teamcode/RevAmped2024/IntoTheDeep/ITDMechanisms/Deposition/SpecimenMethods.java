@@ -63,7 +63,7 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
             depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::retract);
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
@@ -83,11 +83,12 @@ public class SpecimenMethods {
 
     public void giveToHumanPlayer() {
         delays.add(new Delay(500, intakeFourbar::middlePosition));
-        robot.depoClaw.superLooseClose();
+        robot.intakeTrapdoor.open();
+        robot.depoClaw.close();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        depositionArm.giveToHumanPlayer();
+        delays.add(new Delay(150, depositionArm::giveToHumanPlayer));
     }
 
     public void update() {
@@ -124,6 +125,6 @@ public class SpecimenMethods {
     public void prepForSpecDepo() {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
         robot.depoTilt.prepForSpecDepo();
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
     }
 }
