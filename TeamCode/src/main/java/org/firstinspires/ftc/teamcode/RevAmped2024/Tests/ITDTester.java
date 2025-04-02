@@ -16,6 +16,7 @@ import java.util.List;
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.config.CenterStageConstants;
 
 @Disabled
@@ -110,7 +111,6 @@ public class ITDTester extends LinearOpMode {
                 new ServoTestInfo(robot.depoWrist, ITDConstants.DEPO_WRIST_BASKET,
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
-
 
                 new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
                         ITDConstants.VH_MGN_TRANSFER),
@@ -249,10 +249,10 @@ public class ITDTester extends LinearOpMode {
         idle();
     }
 
-    private void servoCalibrate(List<HwServo> servoCalibrateList)
+    private void servoCalibrate(List<HwServo2> servoCalibrateList)
             throws InterruptedException {
 
-        posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getInitialPosition() * 255f);
+        posJoy1 = (int) (servoCalibrateList.get(servoCalibrateCounter).getPosition() * 255f);
 
         long timestamp = System.currentTimeMillis();
 

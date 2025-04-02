@@ -1,53 +1,49 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
-
 import androidx.annotation.NonNull;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class DriveTrainHangServo extends HwServo {
-    public enum DTHangState {
+public class DriveTrainHangServo extends HwServo2 {
+    protected DriveTrainHangServo(HardwareMap hardwareMap, String id, boolean setPosition, DTHangState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
+    }
+
+    public enum DTHangState implements ServoState {
         LATCHED,
         PULLING,
-        UNLATCHED
-    }
-    private DTHangState currentState = DTHangState.LATCHED;
+        UNLATCHED;
 
-    public DriveTrainHangServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
+        @Override
+        public float getPosition() {
+            if (this == LATCHED) {
+                return ITDConstants.DTHANGSERVO_CLOSED;
+            } else if (this == PULLING) {
+                return ITDConstants.DTHANGSERVO_FULLY_CLOSED;
+            } else if (this == UNLATCHED) {
+                return ITDConstants.DTHANGSERVO_UNLATCHED;
+            } else {
+                return -1f;
+            }
+        }
     }
 
     public DTHangState getCurrentState() {
-        return currentState;
+        return (DTHangState) currentState;
+    }
+
+    @Override
+    public DTHangState getInitialState() {
+        return (DTHangState) super.getInitialState();
     }
 
     public void setCurrentState(DTHangState currentState) {
-        this.currentState = currentState;
-        float set = DTHangStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
+        super.setCurrentState(currentState);
     }
 
-    private float DTHangStateToPosition(DTHangState state) {
-        if (state == DTHangState.LATCHED) {
-            return ITDConstants.DTHANGSERVO_CLOSED;
-        } else if (state == DTHangState.PULLING) {
-            return ITDConstants.DTHANGSERVO_FULLY_CLOSED;
-        } else if (state == DTHangState.UNLATCHED) {
-            return ITDConstants.DTHANGSERVO_UNLATCHED;
-        } else {
-            return -1f;
-        }
-    }
-
-    public void setCurrentState(DTHangState currentState, float pos) {
-        this.currentState = currentState;
-        setPosition(pos);
+    public void setCurrentState(DTHangState currentState, float initialPosition) {
+        super.setCurrentState(currentState, initialPosition);
     }
 
     @NonNull
