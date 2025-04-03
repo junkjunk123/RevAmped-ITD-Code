@@ -52,7 +52,7 @@ public class SampleDepositionMethods {
         if (isBasketFull) {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
         } else {
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO-50);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO-30);
         }
 
         delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
@@ -62,7 +62,7 @@ public class SampleDepositionMethods {
                 depositionArm.autoBasketDepo();
             }
 
-            delays.add(new Delay(300, robot.intake::stop));
+            delays.add(new Delay(600, robot.intake::stop));
         }));
     }
 
@@ -74,7 +74,7 @@ public class SampleDepositionMethods {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
         delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
             depositionArm.basketDeposition();
-            delays.add(new Delay(300, robot.intake::stop));
+            delays.add(new Delay(600, robot.intake::stop));
         }));
     }
 

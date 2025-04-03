@@ -12,7 +12,7 @@ import revAmped.util.ColorRangeFinder;
 public class ConfigureColorRangeFinder extends LinearOpMode {
     public static int brightness = 20;
     public static boolean secondary = false;
-    public static double blueMin = 200.0, blueMax = 225.0, yellowMin = 60.0, yellowMax = 85.0, redMin = 10.0, redMax = 40.0;
+    public static double blueMin = 155.0, blueMax = 180.0, yellowMin = 50.0, yellowMax = 75.0, redMin = 10.0, redMax = 40.0;
     public static double distance = 35;
 
     @Override

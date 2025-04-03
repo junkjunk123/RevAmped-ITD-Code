@@ -95,6 +95,13 @@ public class IntakeFourbar {
         trapdoor.close();
     }
 
+    public void transfer(double tiltDelay) {
+        currentState = FourbarState.TRANSFER;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+        delays.add(new Delay(tiltDelay, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
+        trapdoor.close();
+    }
+
     public void edgeSamples() {
         currentState = FourbarState.EDGE_SAMPLES;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);

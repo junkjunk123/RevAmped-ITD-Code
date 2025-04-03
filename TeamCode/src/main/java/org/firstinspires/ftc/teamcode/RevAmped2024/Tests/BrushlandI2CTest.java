@@ -50,7 +50,7 @@ public class BrushlandI2CTest extends OpMode {
     }
 
     public DetectionColor getPrimaryColor() {
-        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() + 11; //scale to 163 at normal
+        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH(); //scale to 163 at normal
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;

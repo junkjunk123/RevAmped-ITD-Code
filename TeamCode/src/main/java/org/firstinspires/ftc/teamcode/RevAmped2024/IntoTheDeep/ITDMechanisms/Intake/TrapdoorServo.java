@@ -85,7 +85,7 @@ public class TrapdoorServo extends HwServo {
         intake.setPower(1f);
         open();
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {
-            delays.add(new Delay(150, () -> {
+            delays.add(new Delay(200, () -> {
                 close();
                 action.run();
             }));
@@ -98,6 +98,16 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, () -> {
             close();
             intake.stop();
+        }));
+    }
+
+    public void spitSample(HwMotor intake, Runnable action) {
+        unlockSample();
+        intake.setPower(-0.5f);
+        delays.add(new Delay(500, () -> {
+            close();
+            intake.stop();
+            action.run();
         }));
     }
 

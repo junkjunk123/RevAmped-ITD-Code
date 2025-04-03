@@ -43,6 +43,7 @@ public class IntakeMethods {
     }
 
     public void extend(int position, IntakeFourbar.FourbarState fourbarState) {
+        robot.intakeTrapdoor.close();
         intakeFourbar.setCurrentState(fourbarState);
         robot.hslides.runToPosition(position);
     }
@@ -64,20 +65,21 @@ public class IntakeMethods {
 
         if (atSideOfSub) {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
+                intakeFourbar.transfer();
                 transferWithoutHslides();
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
-                    robot.intake.stop();
                     delays.add(new Delay(150, this::clawGrabSample));
                 })));
+                intakeFourbar.transfer(400);
             }
-
-            intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
         } else {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
                 transferWithoutHslides();
             } else {
-                delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> delays.add(new Delay(150, this::transferWithoutHslides)))));
+                delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
+                    delays.add(new Delay(150, this::clawGrabSample));
+                })));
             }
 
             intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
@@ -176,14 +178,18 @@ public class IntakeMethods {
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
+                if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
+                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
+                }
+
                 transfer();
-                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
                 colorSensor = false;
                 if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
                     robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensor = true);
                 } else {
-                    robot.intakeTrapdoor.spitSample(robot.intake);
+                    intakeFourbar.middlePosition();
+                    delays.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> colorSensor = true)));
                 }
             }
         } else {
@@ -194,14 +200,18 @@ public class IntakeMethods {
                     gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
                 }
 
+                if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
+                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
+                }
+
                 transfer();
-                delays.add(new Delay(300, () -> robot.intake.setPower(-0.5f)));
             } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
                 colorSensor = false;
                 if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
                     robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensor = true);
                 } else {
-                    robot.intakeTrapdoor.spitSample(robot.intake);
+                    intakeFourbar.middlePosition();
+                    delays.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> colorSensor = true)));
                 }
             }
         }
