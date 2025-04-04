@@ -176,17 +176,8 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
             robot.intakeTrapdoor.close();
         }
 
-        if (gamepad_1.left_trigger_button.isTrue()) {
-            robot.intake.setPower(1f);
-        }
-
-        if (gamepad_1.left_trigger_button.isReleased()) {
-            robot.intake.setPower(0f);
-        }
-
         if (gamepad_1.left_trigger_button.isPress()) {
-            robot.ptoServo.activate();
-            gyro.stop();
+            sampleDepoMethods.toggleBasketFull();
         }
     }
 

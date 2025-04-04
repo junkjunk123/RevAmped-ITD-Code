@@ -83,7 +83,6 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        delays.add(new Delay(500, intakeFourbar::middlePosition));
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);

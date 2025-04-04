@@ -82,7 +82,7 @@ public class RobotRevampedITD {
 
     public PinpointGyro pinpoint;
 
-    public ITDColorSensor colorSensor;
+    public ITDBrushlandColorSensor colorSensor;
 
     public final ITDWebcam limelight = null;
 
@@ -327,7 +327,6 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        /*
         HwSwitch pin0 = null;
         try {
             pin0 = new HwSwitch(hardwareMap, "pin0",true,false);
@@ -347,18 +346,6 @@ public class RobotRevampedITD {
         }
 
         colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
-
-         */
-
-        ITDColorSensor colorSensor = null;
-        try {
-            colorSensor = new ITDColorSensor(hardwareMap, "Color");
-        } catch (Exception e) {
-            RobotLog.e("missing: color" + e.getMessage());
-            telemetry.addLine("missing: color");
-            numberMissing++;
-        }
-        this.colorSensor = colorSensor;
 
         return numberMissing;
     }

@@ -1,13 +1,15 @@
 package revAmped.components.CommandScheduler;
 
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 
 public class DelayManager {
-    private final Set<Delay> delays = ConcurrentHashMap.newKeySet();
+    private final ConcurrentSkipListSet<Delay> delays = new ConcurrentSkipListSet<>(Comparator.comparingInt(Delay::hashCode));
 
-    public DelayManager(){}
+    public DelayManager() {}
 
     /**
      * Adds a Delay object to the set.
@@ -51,8 +53,7 @@ public class DelayManager {
      * Useful for asynchronous access without risk of ConcurrentModificationException.
      */
     public Set<Delay> getDelays() {
-        // Return an unmodifiable copy of the set to ensure thread safety
-        return Set.copyOf(delays);
+        return Set.copyOf(delays);  // Returns a snapshot of the set for safety
     }
 
     public void clear() {
@@ -64,11 +65,12 @@ public class DelayManager {
      * If a Delay is completed, it is removed from the set.
      */
     public void update() {
-        delays.forEach(delay -> {
+        // Iterate through the set and check for completed delays
+        for (Delay delay : delays) {
             delay.update();
             if (delay.isCompleted()) {
-                delays.remove(delay);
+                delays.remove(delay);  // Remove the completed delay from the set
             }
-        });
+        }
     }
 }
