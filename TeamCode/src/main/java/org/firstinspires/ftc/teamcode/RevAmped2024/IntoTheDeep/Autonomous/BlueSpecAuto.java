@@ -79,9 +79,10 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     public void update() {
         robot.update();
         follower.update();
-        telemetry.addData("busy",follower.isBusy());
-        telemetry.addData("headingError",follower.getHeadingError());
+        telemetry.addData("colorSensor",robot.colorSensor.getColor());
+        telemetry.addData("correctColor",robot.correctColor());
         telemetry.addData("pathState",pathState);
+        telemetry.update();
     }
 
     @Override
