@@ -45,16 +45,16 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose startPose = new Pose(6.45, 66, 0);
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
     private final Pose firstSampleIntakePose = new Pose(24.5,45,Math.toRadians(310));
-    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(294));
+    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(302));
     private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(306));
     private final Pose intakeSpecPose = new Pose(11.75,42,Math.toRadians(30));
     private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(30));
     private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(30));
-    private final Pose scorePose1 = new Pose(37.5,60,Math.toRadians(30));
-    private final Pose scorePose2 = new Pose(37.5,60,Math.toRadians(30));
-    private final Pose scorePose3 = new Pose(37.5,60,Math.toRadians(30));
-    private final Pose scorePose4 = new Pose(37.5,60,Math.toRadians(30));
-    private final Pose scorePose5 = new Pose(37.5,60,Math.toRadians(30));
+    private final Pose scorePose1 = new Pose(38,60.5,Math.toRadians(30));
+    private final Pose scorePose2 = new Pose(38,60.5,Math.toRadians(30));
+    private final Pose scorePose3 = new Pose(38.25,60.75,Math.toRadians(30));
+    private final Pose scorePose4 = new Pose(38,60.5,Math.toRadians(30));
+    private final Pose scorePose5 = new Pose(38,60.5,Math.toRadians(30));
     private ElapsedTime elapsedTime = new ElapsedTime();
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
 
@@ -249,7 +249,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 if (follower.getHeadingError() < 0.008 && !firstTime1 && firstTime2) {
                     firstTime2 = false;
                     intakeSample(ITDConstants.HSLIDES_MAX);
-                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(firstSampleDropToHumanPlayer); intakeFourbar.middlePosition();});
+                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(firstSampleDropToHumanPlayer); intakeFourbar.middlePosition(); robot.intake.stop();});
                     colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> nextState(secondSampleIntake, 3))));
                     scheduler.add(colorSensorDelay);
                 }
@@ -267,7 +267,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             case 3:
                 if (pathJustComplete()) {
                     intakeSample(ITDConstants.HSLIDES_MAX);
-                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(secondSampleDropToHumanPlayer); intakeFourbar.middlePosition();});
+                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(secondSampleDropToHumanPlayer); intakeFourbar.middlePosition(); robot.intake.stop();});
                     colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> nextState(thirdSampleIntake, 5))));
                     scheduler.add(colorSensorDelay);
                 }
@@ -286,8 +286,8 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             case 5:
                 if (pathJustComplete()) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(thirdSampleDropToHumanPlayer); intakeFourbar.middlePosition(); robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/2);});
-                    colorSensorDelay.setCancelation(2000, () -> {scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> nextState(firstSpecimenIntake, 5))); telemetry.addData("failed","state");});
+                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(thirdSampleDropToHumanPlayer); intakeFourbar.middlePosition(); robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/2); robot.intake.stop();});
+                    colorSensorDelay.setCancelation(2000, () -> {scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {nextState(firstSpecimenIntake, 5); robot.hslides.retract();}));});
                     scheduler.add(colorSensorDelay);
                 }
 
@@ -496,15 +496,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
             depositionArm.specimenDepositStraightClipAutoTurret();
             action.run();
-        }).setCancelation(500, () -> {
-            robot.depoClaw.open();
-            PathChain correction = follower.pathBuilder()
-                    .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 5, intakeSpecPose.getY()), new Point(intakeSpecPose)))
-                    .setConstantHeadingInterpolation(0)
-                    .build();
-            follower.followPath(correction, true);
-            scheduler.add(new Delay(follower::atParametricEnd, () -> grabIntoSpecDepoRetrial(action)));
-        }));
+        }).setMaxTimeToRun(200));
     }
 
     public void grabIntoSpecDepoRetrial(Runnable action) {
