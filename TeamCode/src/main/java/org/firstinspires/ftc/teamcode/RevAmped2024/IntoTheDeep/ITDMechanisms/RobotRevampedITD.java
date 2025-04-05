@@ -40,6 +40,7 @@ import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 
@@ -98,7 +99,7 @@ public class RobotRevampedITD {
 
     private boolean specimen = false;
 
-    public List<HwServo> servos = new ArrayList<>();
+    public List<HwServo2> servos = new ArrayList<>();
 
     public enum CycleState {
         NEUTRAL,
@@ -160,7 +161,7 @@ public class RobotRevampedITD {
         allHubs = hardwareMap.getAll(LynxModule.class);
 
         numberMissing = autoInit(numberMissing, op, startPose, true);
-        numberMissing = initSensors(hardwareMap, numberMissing, true);
+        numberMissing = initSensors(hardwareMap, numberMissing);
         numberMissing = initializeServos(op, numberMissing, delays);
         numberMissing = initMotors(numberMissing, hardwareMap, delays);
 
@@ -186,7 +187,7 @@ public class RobotRevampedITD {
         allHubs = hardwareMap.getAll(LynxModule.class);
 
         numberMissing = autoInit(numberMissing, op, startPose, true);
-        numberMissing = initSensors(hardwareMap, numberMissing, true);
+        numberMissing = initSensors(hardwareMap, numberMissing);
 
         if (opModeType != OpModeType.TELEOP) {
             numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
@@ -287,7 +288,7 @@ public class RobotRevampedITD {
             numberMissing = autoInit(numberMissing, op, new Pose(), initSensors);
         }
 
-        numberMissing = initSensors(hardwareMap, numberMissing, initSensors);
+        numberMissing = initSensors(hardwareMap, numberMissing);
 
         if (initServos) {
             numberMissing = initializeServos(op, numberMissing, op.scheduler.delays);
@@ -305,7 +306,7 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public int initSensors(HardwareMap hardwareMap, int numberMissing, boolean useI2C) {
+    public int initSensors(HardwareMap hardwareMap, int numberMissing) {
         HwSwitch vSwitch = null;
         try {
             vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
@@ -380,20 +381,6 @@ public class RobotRevampedITD {
         //vslides.vslideInit();
         intake.stop();
 
-        if (opModeType == OpModeType.TELEOP) {
-            hslideLock.close();
-            ptoServo.stop();
-            intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            intakeTrapdoor.close();
-            depoClaw.open();
-            depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-            depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-            depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        }
-
         if (limelight != null) {
             limelight.webcam.pause();
         }
@@ -405,7 +392,7 @@ public class RobotRevampedITD {
 
         hSlideLockServo slideLock = null;
         try {
-            slideLock = new hSlideLockServo(hardwareMap, "hlock");
+            slideLock = new hSlideLockServo(hardwareMap, "hlock",false, hSlideLockServo.LockState.DOWN);
         } catch (Exception e) {
             RobotLog.e("missing: hlock" + e.getMessage());
             telemetry.addLine("missing: hlock");
@@ -416,7 +403,7 @@ public class RobotRevampedITD {
 
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
-            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
+            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm",false, IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -427,7 +414,7 @@ public class RobotRevampedITD {
 
         IntakeFourbarTiltServo intakeFourbarTilt = null;
         try {
-            intakeFourbarTilt = new IntakeFourbarTiltServo(hardwareMap, "intakeTilt");
+            intakeFourbarTilt = new IntakeFourbarTiltServo(hardwareMap, "intakeTilt",false, IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         } catch (Exception e) {
             RobotLog.e("missing: fourbar" + e.getMessage());
             telemetry.addLine("missing: fourbar");
@@ -438,7 +425,7 @@ public class RobotRevampedITD {
 
         TrapdoorServo intakeTrapdoor = null;
         try {
-            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",delays);
+            intakeTrapdoor = new TrapdoorServo(hardwareMap, "intakeTrapdoor",false, TrapdoorServo.TrapdoorState.CLOSE,delays);
         } catch (Exception e) {
             RobotLog.e("missing: intakeTrapdoor" + e.getMessage());
             telemetry.addLine("missing: intakeTrapdoor");
@@ -449,7 +436,7 @@ public class RobotRevampedITD {
 
         DepoWristServo depoWrist = null;
         try {
-            depoWrist = new DepoWristServo(hardwareMap, "depoWrist");
+            depoWrist = new DepoWristServo(hardwareMap, "depoWrist",false, DepoWristServo.WristState.TRANSFER);
         } catch (Exception e) {
             RobotLog.e("missing: depoWrist" + e.getMessage());
             telemetry.addLine("missing : depoWrist");
@@ -468,7 +455,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawSwitch);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", false,clawSwitch, DepoClawServo.ClawState.OPEN);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -488,7 +475,7 @@ public class RobotRevampedITD {
 
         DepoArmServo depoArm = null;
         try {
-            depoArm = new DepoArmServo(hardwareMap, "depoArm", armVoltage);
+            depoArm = new DepoArmServo(hardwareMap, "depoArm", false, DepoArmServo.ArmState.NEUTRAL, armVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoArm" + e.getMessage());
             telemetry.addLine("missing: depoArm");
@@ -508,7 +495,7 @@ public class RobotRevampedITD {
 
         DepoTurretServo depoTurret = null;
         try {
-            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", turretVoltage);
+            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", false, DepoTurretServo.TurretState.NEUTRAL, turretVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoTurret" + e.getMessage());
             telemetry.addLine("missing: depoTurret");
@@ -519,7 +506,7 @@ public class RobotRevampedITD {
 
         DepoTiltServo depoTilt = null;
         try {
-            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt");
+            depoTilt = new DepoTiltServo(hardwareMap, "depoTilt",false, DepoTiltServo.TiltState.NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoTilt" + e.getMessage());
             telemetry.addLine("missing : depoArm");
@@ -539,7 +526,7 @@ public class RobotRevampedITD {
 
         VHSlides VHSlide = null;
         try {
-            VHSlide = new VHSlides(hardwareMap, "VHSlide", MGNVoltage);
+            VHSlide = new VHSlides(hardwareMap, "VHSlide", false, VHSlides.MGNState.TRANSFER, MGNVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: VHSlide" + e.getMessage());
             telemetry.addLine("missing : VHSlide");
@@ -550,7 +537,7 @@ public class RobotRevampedITD {
 
         PTOServo ptoServo = null;
         try {
-            ptoServo = new PTOServo(hardwareMap, "pto");
+            ptoServo = new PTOServo(hardwareMap, "pto",false, PTOServo.PTOState.INACTIVE);
         } catch (Exception e) {
             RobotLog.e("missing: ptoServo" + e.getMessage());
             telemetry.addLine("missing: ptoServo");
@@ -679,7 +666,7 @@ public class RobotRevampedITD {
         hslides.update();
         vslides.update();
 
-        for (HwServo servo : servos) {
+        for (HwServo2 servo : servos) {
             servo.update();
         }
     }
@@ -694,7 +681,7 @@ public class RobotRevampedITD {
         hslides.update();
         vslides.update();
 
-        for (HwServo servo : servos) {
+        for (HwServo2 servo : servos) {
             servo.update();
         }
     }
@@ -713,7 +700,7 @@ public class RobotRevampedITD {
         hslides.update();
         vslides.update();
 
-        for (HwServo servo : servos) {
+        for (HwServo2 servo : servos) {
             servo.update();
         }
     }

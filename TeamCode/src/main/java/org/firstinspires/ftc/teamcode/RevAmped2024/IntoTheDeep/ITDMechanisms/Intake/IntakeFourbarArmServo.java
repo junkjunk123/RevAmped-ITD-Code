@@ -4,73 +4,49 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class IntakeFourbarArmServo extends HwServo {
-    public enum IntakeArmState {
+public class IntakeFourbarArmServo extends HwServo2 {
+    public enum IntakeArmState implements ServoState {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
-        MIDDLE
+        MIDDLE;
+
+        @Override
+        public float getPosition() {
+            if (this == INTAKE) {
+                return ITDConstants.INTAKE_ARM_COLLECT;
+            } else if (this == TRANSFER) {
+                return ITDConstants.INTAKE_ARM_UP;
+            } else if (this == EDGE_SAMPLES) {
+                return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
+            } else if (this == MIDDLE) {
+                return ITDConstants.INTAKE_ARM_MIDDLE;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    private IntakeArmState currentState = IntakeArmState.TRANSFER;
-
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(state);
-        setInitialPosition(fourBarStateToPosition(state));
-    }
-
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
-    }
-
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, float position) throws IllegalArgumentException {
-        super(hardwareMap, id, position);
-        this.currentState = state;
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, boolean setPosition, IntakeArmState state) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, state);
     }
 
     public void setCurrentState(IntakeArmState state) {
-        this.currentState = state;
-        float set = fourBarStateToPosition(state);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
-    }
-
-    private float fourBarStateToPosition(IntakeArmState state) {
-        if (state == IntakeArmState.TRANSFER) {
-            return ITDConstants.INTAKE_ARM_UP;
-        } else if (state == IntakeArmState.INTAKE) {
-            return ITDConstants.INTAKE_ARM_COLLECT;
-        } else if (state == IntakeArmState.EDGE_SAMPLES) {
-            return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
-        } else if (state == IntakeArmState.MIDDLE) {
-            return ITDConstants.INTAKE_ARM_MIDDLE;
-        } else {
-            return -1f;
-        }
+        super.setCurrentState(state);
     }
 
     public void setCurrentState(IntakeArmState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
+        super.setCurrentState(currentState, position);
     }
 
     public IntakeArmState getCurrentState() {
-        return currentState;
-    }
-
-    public static String intakeTwobarStateToString(IntakeArmState state) {
-        return state.name();
-    }
-
-    public String intakeTwobarStateToString() {
-        return intakeTwobarStateToString(currentState);
+        return (IntakeArmState) super.getCurrentState();
     }
 
     @NonNull
@@ -79,4 +55,8 @@ public class IntakeFourbarArmServo extends HwServo {
         return "IntakeArm";
     }
 
+    @Override
+    public IntakeArmState getInitialState() {
+        return (IntakeArmState) super.getInitialState();
+    }
 }

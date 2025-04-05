@@ -12,6 +12,7 @@ import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
@@ -487,7 +488,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     public void specIntakeFromRungDepo() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
         //intakeFourbar.middlePosition();
-        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::retract)));
+        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(true, () -> robot.depoArm.reached(DepoArmServo.ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET), robot.vslides::retract)));
     }
 
     public void grabIntoSpecDepo(Runnable action) {

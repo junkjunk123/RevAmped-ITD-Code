@@ -6,75 +6,55 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class IntakeFourbarTiltServo extends HwServo {
-    public enum IntakeTiltState {
+public class IntakeFourbarTiltServo extends HwServo2 {
+    public enum IntakeTiltState implements ServoState {
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
-        MIDDLE
+        MIDDLE;
+
+        @Override
+        public float getPosition() {
+            if (this == INTAKE) {
+                return ITDConstants.INTAKE_TILT_COLLECT;
+            } else if (this == TRANSFER) {
+                return ITDConstants.INTAKE_TILT_UP;
+            } else if (this == EDGE_SAMPLES) {
+                return ITDConstants.INTAKE_TILT_EDGE_SAMPLES;
+            } else if (this == MIDDLE) {
+                return ITDConstants.INTAKE_TILT_MIDDLE;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    private IntakeTiltState currentState = IntakeTiltState.TRANSFER;
-
-    public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, IntakeTiltState state) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(state);
-        setInitialPosition(fourbarStateToPosition(state));
+    public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, boolean setPosition, IntakeTiltState tiltState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, tiltState);
     }
 
-    public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
-    }
-
-    public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, IntakeTiltState state, float position) throws IllegalArgumentException {
-        super(hardwareMap, id, position);
-        this.currentState = state;
+    @Override
+    public IntakeTiltState getInitialState() {
+        return (IntakeTiltState) super.getInitialState();
     }
 
     public void setCurrentState(IntakeTiltState state) {
-        this.currentState = state;
-        float set = fourbarStateToPosition(state);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
+        super.setCurrentState(state);
     }
 
-    private float fourbarStateToPosition(IntakeTiltState state) {
-        if (state == IntakeTiltState.TRANSFER) {
-            return ITDConstants.INTAKE_TILT_UP;
-        } else if (state == IntakeTiltState.INTAKE) {
-            return ITDConstants.INTAKE_TILT_COLLECT;
-        } else if (state == IntakeTiltState.EDGE_SAMPLES) {
-            return ITDConstants.INTAKE_TILT_EDGE_SAMPLES;
-        } else if (state == IntakeTiltState.MIDDLE) {
-            return ITDConstants.INTAKE_TILT_MIDDLE;
-        } else {
-            return -1f;
-        }
+    public void setCurrentState(IntakeTiltState state, float position) {
+        super.setCurrentState(state, position);
     }
 
-    public void setCurrentState(IntakeTiltState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
+    @Override
+    public IntakeTiltState getCurrentState() {
+        return (IntakeTiltState) super.getCurrentState();
     }
 
     public void autoPreloadIntake() {
         setCurrentState(IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_AUTO_PRELOAD);
-    }
-
-    public IntakeTiltState getCurrentState() {
-        return currentState;
-    }
-
-    public static String intakeFourbarStateToString(IntakeTiltState state) {
-        return state.name();
-    }
-
-    public String intakeFourbarStateToString() {
-        return intakeFourbarStateToString(currentState);
     }
 
     @NonNull
