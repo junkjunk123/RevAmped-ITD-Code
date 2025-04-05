@@ -200,7 +200,7 @@ public class hSlideMotor extends HwSlide {
 
     public void runToInches(double inches) {
         int ticks = (int) (inches * ITDConstants.TICKS_PER_INCH);
-        runToPosition(ticks);
+        runToPosition(ticks, true);
     }
 
     public HslideState getCurrentState() {

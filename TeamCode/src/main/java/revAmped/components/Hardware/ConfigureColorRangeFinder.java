@@ -39,7 +39,7 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
         crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, yellowMin, yellowMax); //yellow
         crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
         crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
-        //crf.setLedBrightness(brightness);
+        crf.setLedBrightness(brightness);
         //crf.setPin0Analog(ColorRangeFinder.AnalogMode.HSV);
 
         waitForStart();

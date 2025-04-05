@@ -239,7 +239,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.right_trigger_button.isPress()) {
-            intake.transfer(10/255f);
+            intake.transfer();
         }
 
         if (gamepad_1.a.isPress()) {

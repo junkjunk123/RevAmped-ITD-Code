@@ -69,16 +69,21 @@ public class IntakeMethods {
                 transferWithoutHslides();
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
-                    delays.add(new Delay(150, this::clawGrabSample));
+                    delays.add(new Delay(350, () -> clawGrabSample(true)));
                 })));
-                intakeFourbar.transfer(400);
+
+                if (robot.hslides.getExtentionState() == hSlideMotor.ExtensionState.FULL || (robot.hslides.getExtentionState() == hSlideMotor.ExtensionState.FINETUNE && robot.hslides.getTargetPosition() > hSlideMotor.HALF_EXTENSION)) {
+                    intakeFourbar.transfer(200);
+                } else {
+                    intakeFourbar.transfer();
+                }
             }
         } else {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
                 transferWithoutHslides();
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
-                    delays.add(new Delay(150, this::clawGrabSample));
+                    delays.add(new Delay(150, () -> clawGrabSample(true)));
                 })));
             }
 
@@ -88,42 +93,11 @@ public class IntakeMethods {
         depositionArm.transfer();
     }
 
-    public void transfer(float fineTune) {
-        robot.vslides.startTransfer();
-
-        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        delays.add(new Delay(500, () -> {
-            if (robot.intake.getPower() != 0f) {
-                robot.intake.setPower(0.8f);
-            }
-        }));
-
-        if (atSideOfSub) {
-            if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
-                transferWithoutHslides();
-            } else {
-                delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> delays.add(new Delay(150, this::clawGrabSample)))));
-            }
-
-            intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.TRANSFER);
-        } else {
-            if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
-                transferWithoutHslides();
-            } else {
-                delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> delays.add(new Delay(150, this::transferWithoutHslides)))));
-            }
-
-            intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
-        }
-
-        depositionArm.transfer(fineTune);
-    }
-
     private void transferWithoutHslides() {
         delays.add(new Delay(200, robot.intake::stop));
         double delay = getTransferDelay();
 
-        delays.add(new Delay(delay, this::clawGrabSample));
+        delays.add(new Delay(delay, () -> clawGrabSample(false)));
     }
 
     private double getTransferDelay() {
@@ -138,12 +112,18 @@ public class IntakeMethods {
         } else if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
             delay = 750;
         }
-        return delay;
+        return delay + 400;
     }
 
-    public void clawGrabSample() {
+    public void clawGrabSample(boolean usedHslides) {
         atSideOfSub = true;
-        delays.add(new Delay(100, robot.intakeTrapdoor::open));
+        double delay = 100;
+
+        if (!usedHslides) {
+            delay = 150;
+        }
+
+        delays.add(new Delay(delay, robot.intakeTrapdoor::open));
         robot.depoClaw.looseClose();
         Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
             gamepad_1.rumble();

@@ -216,7 +216,7 @@ public class SensorLessTeleOpTest extends ITDRevAmpedOpMode {
         if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
             hang.hangStage1();
         } else if (gamepad_1.right_trigger_button.isPress()) {
-            intake.transfer(10/255f);
+            intake.transfer();
         }
 
         if (gamepad_1.a.isPress()) {
