@@ -5,6 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -20,6 +21,7 @@ import revAmped.util.Range;
 
 public class hSlideMotor extends HwSlide {
     private final Callable<RobotRevampedITD.CycleState> cycleStateCallable;
+    private final Callable<vSlideMotor.VSlideState> vSlideStateCallable;
     private final Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable;
     private final DepoClawServo claw;
     private final DelayManager delays;
@@ -50,12 +52,13 @@ public class hSlideMotor extends HwSlide {
     }
     private ExtensionState extensionState = ExtensionState.NONE;
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, hSlideLockServo hSlideLockServo, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable) {
-        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, intakeArmStateCallable, claw, delays, false,hSlideLockServo);
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, DepoClawServo claw, DelayManager delays, hSlideLockServo hSlideLockServo, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable, Callable<vSlideMotor.VSlideState> vSlideStateCallable) {
+        this(hardwareMap, id, direction, limitSwitch, cycleStateCallable, vSlideStateCallable, intakeArmStateCallable, claw, delays, false,hSlideLockServo);
     }
 
-    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID, hSlideLockServo slideLock) {
+    public hSlideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, Callable<RobotRevampedITD.CycleState> cycleStateCallable, Callable<vSlideMotor.VSlideState> vSlideStateCallable, Callable<IntakeFourbarArmServo.IntakeArmState> intakeArmStateCallable, DepoClawServo claw, DelayManager delays, boolean useSquID, hSlideLockServo slideLock) {
         super(hardwareMap, id, direction, limitSwitch);
+        this.vSlideStateCallable = vSlideStateCallable;
         this.intakeArmStateCallable = intakeArmStateCallable;
         this.claw = claw;
         this.delays = delays;
@@ -138,7 +141,7 @@ public class hSlideMotor extends HwSlide {
                 slideLock.open();
             }
 
-            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL)) {
+            if (claw.getCurrentState() != DepoClawServo.ClawState.OPEN && (cycleStateCallable.call() == RobotRevampedITD.CycleState.TRANSFER || cycleStateCallable.call() == RobotRevampedITD.CycleState.NEUTRAL) && vSlideStateCallable.call() == vSlideMotor.VSlideState.IN) {
                 delay = 150;
                 claw.open();
             }

@@ -256,7 +256,7 @@ public class RobotRevampedITD {
         if (opModeType != OpModeType.TELEOP) {
             hSlideMotor hslides = null;
             try {
-                hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, intakeArm::getCurrentState, this.depoClaw, delays,true, hslideLock);
+                hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, vslides::getCurrentState, intakeArm::getCurrentState, this.depoClaw, delays,true, hslideLock);
             } catch (Exception e) {
                 RobotLog.e("missing: hslides" + e.getMessage());
                 telemetry.addLine("missing: hslides");
@@ -365,7 +365,7 @@ public class RobotRevampedITD {
 
                 hSlideMotor hslides = null;
                 try {
-                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, intakeArm::getCurrentState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
+                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, vslides::getCurrentState, intakeArm::getCurrentState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
                 } catch (Exception e) {
                     RobotLog.e("missing: hslides" + e.getMessage());
                     telemetry.addLine("missing: hslides");

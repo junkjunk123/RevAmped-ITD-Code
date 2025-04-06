@@ -46,24 +46,24 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose firstSampleIntakePose = new Pose(24.5,45,Math.toRadians(310));
     private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(302));
     private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(306));
-    private final Pose intakeSpecPose = new Pose(11.75,42,Math.toRadians(30));
+    private final Pose intakeSpecPose = new Pose(10.75,42,Math.toRadians(30));
     private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(30));
     private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(30));
-    private final Pose scorePose1 = new Pose(38,60.5,Math.toRadians(30));
-    private final Pose scorePose2 = new Pose(38,60.5,Math.toRadians(30));
-    private final Pose scorePose3 = new Pose(38.25,60.75,Math.toRadians(30));
-    private final Pose scorePose4 = new Pose(38,60.5,Math.toRadians(30));
-    private final Pose scorePose5 = new Pose(38,60.5,Math.toRadians(30));
+    private final Pose scorePose1 = new Pose(37.5,60.5,Math.toRadians(30));
+    private final Pose scorePose2 = new Pose(37.5,60.5,Math.toRadians(30));
+    private final Pose scorePose3 = new Pose(37.5,60.75,Math.toRadians(30));
+    private final Pose scorePose4 = new Pose(37.5,60.5,Math.toRadians(30));
+    private final Pose scorePose5 = new Pose(37.5,60.5,Math.toRadians(30));
     private ElapsedTime elapsedTime = new ElapsedTime();
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
 
     @Override
     public void RevAmpedInit() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, startPose);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Blue, startPose);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         buildPaths();
         follower.setStartingPose(startPose);
         robot.init();
@@ -164,7 +164,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         firstSpecimenIntake = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(thirdSampleIntakePose), new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY())))
                 .setLinearHeadingInterpolation(Math.toRadians(240), Math.toRadians(45))
-                .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY()), new Point(intakeSpecPose.getX() - 1.5, intakeSpecPose.getY())))
+                .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY()), new Point(intakeSpecPose.getX() - 0.75, intakeSpecPose.getY())))
                 .setConstantHeadingInterpolation(Math.toRadians(45))
                 .setGlobalDeceleration()
                 .setPathEndTimeoutConstraint(100)
@@ -475,7 +475,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     public void outtake() {
         intakeFourbar.middlePosition();
         robot.intakeTrapdoor.unlockSample();
-        robot.intake.setPower(-1f);
+        robot.intake.setPower(-0.75f);
     }
 
     public void specIntakeFromNeutral() {
