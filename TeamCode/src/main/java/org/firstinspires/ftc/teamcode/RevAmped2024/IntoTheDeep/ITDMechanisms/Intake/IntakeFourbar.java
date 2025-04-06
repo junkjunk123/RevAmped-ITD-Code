@@ -128,6 +128,13 @@ public class IntakeFourbar {
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
     }
 
+    public void limelightDetection() {
+        currentState = FourbarState.TRANSFER;
+        trapdoor.close();
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER, ITDConstants.INTAKE_ARM_LIMELIGHT_DETECTION);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_LIMELIGHT_DETECTION);
+    }
+
     public void setCurrentState(FourbarState fourbarState) {
         if (fourbarState == FourbarState.INTAKE) {
             intake();

@@ -92,7 +92,6 @@ public class SubmersibleIntakeTest extends OpMode {
 
                 intake.update();
 
-                assert robot.limelight != null;
                 delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
                     Vector detectionVector = intake.getDetectionVector();
                     goToSample = follower.pathBuilder()

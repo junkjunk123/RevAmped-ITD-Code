@@ -2,11 +2,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
@@ -28,7 +26,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     private PathChain initialDriveForward;
     private final Pose startPose = new Pose(-23.5, 0, Math.toRadians(0));
     private int pathState = 0;
-    private ITDWebcamNew.DetectionTarget detectionTarget = ITDWebcamNew.DetectionTarget.YELLOW;
+    private ITDWebcamNew.DetectionTarget detectionTarget = ITDWebcamNew.DetectionTarget.Yellow;
     private ITDRevAmpedGamepad gamepad_1;
     private boolean specimen = false;
 
@@ -52,15 +50,15 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
         telemetry.update();
 
         if (gamepad_1.a.isPress()) {
-            detectionTarget = ITDWebcamNew.DetectionTarget.YELLOW;
+            detectionTarget = ITDWebcamNew.DetectionTarget.Yellow;
         }
 
         if (gamepad_1.b.isPress()) {
-            detectionTarget = ITDWebcamNew.DetectionTarget.RED;
+            detectionTarget = ITDWebcamNew.DetectionTarget.Red;
         }
 
         if (gamepad_1.x.isPress()) {
-            detectionTarget = ITDWebcamNew.DetectionTarget.BLUE;
+            detectionTarget = ITDWebcamNew.DetectionTarget.Blue;
         }
 
         if (gamepad_1.y.isPress()) {
@@ -80,7 +78,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
             case 0:
                 if (limelight.isActive()) {
                     Pose currentPose = follower.getPose();
-                    limelight.updateTargetSample(currentPose, - 6.25, 6.25);
+                    limelight.updateTargetSample();
                     Point correctivePoint = limelight.getTargetSample();
 
                     if (correctivePoint != null) {
@@ -138,7 +136,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
     }
 
     public void RevAmpedStart() {
-        limelight.start(ITDWebcamNew.DetectionTarget.YELLOW, specimen);
+        limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
         telemetry.addData("llState", "started");
     }
 }

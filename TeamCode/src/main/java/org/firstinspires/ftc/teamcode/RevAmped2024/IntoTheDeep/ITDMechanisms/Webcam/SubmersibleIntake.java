@@ -44,6 +44,7 @@ public class SubmersibleIntake {
         firstTime3 = false;
         restart = false;
         detectionVector = new Vector();
+        /*
         delays.add(new Delay(200, () -> {
             this.avoidTurningIntoOpposingAlliance = avoidTurningIntoOpposingAlliance;
             this.turnLeft = turnLeft;
@@ -75,6 +76,8 @@ public class SubmersibleIntake {
             transfer = false;
             stop = false;
         }));
+
+         */
     }
 
     public void start(ITDWebcam.DetectionTarget detectionTarget) {
@@ -106,6 +109,7 @@ public class SubmersibleIntake {
     public void update() {
         if (!stop) {
             if (!intake) {
+                /*
                 assert robot.limelight != null;
                 if (!robot.limelight.periodCompleted()) {
                     if (startTimer.milliseconds() > 1500 && startIntakeRegardless) {
@@ -115,6 +119,8 @@ public class SubmersibleIntake {
                         robot.limelight.update(avoidTurningIntoOpposingAlliance, turnLeft);
                     }
                 }
+
+                 */
             }
 
             if (intake) {
@@ -183,8 +189,8 @@ public class SubmersibleIntake {
     }
 
     public void stop() {
-        assert robot.limelight != null;
-        robot.limelight.pause();
+        //assert robot.limelight != null;
+        //robot.limelight.pause();
         stop = true;
         reset();
     }
@@ -229,7 +235,7 @@ public class SubmersibleIntake {
 
     public void kill() {
         stop();
-        robot.limelight.webcam.close();
+        //robot.limelight.webcam.close();
     }
 
     private double getNormalizedAngle(Vector vector) {

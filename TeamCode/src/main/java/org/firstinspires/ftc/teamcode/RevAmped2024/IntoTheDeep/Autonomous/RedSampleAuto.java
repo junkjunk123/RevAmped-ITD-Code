@@ -19,8 +19,12 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -40,6 +44,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     private Follower follower;
+    private ITDWebcamNew limelight;
     private ElapsedTime overallTimer = new ElapsedTime();
     private int pathState = 0;
     private boolean firstTime = true;
@@ -47,10 +52,10 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-16.5));
+    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-14.5));
     private Pose secondSampleIntake = new Pose(20, 132.5, Math.toRadians(-6.5));
     private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(11));
-    private Pose firstSubIntake = new Pose(58.7, 95, Math.toRadians(270));
+    private Pose firstSubIntake = new Pose(59.7, 95, Math.toRadians(270));
     private Pose firstSubIntakeControlPoint = new Pose(58.5, 111.4, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
     private boolean firstTime3 = true;
@@ -68,6 +73,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     public void RevAmpedInit() {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red, startPose);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
+        limelight = new ITDWebcamNew(hardwareMap, "limelight");
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
@@ -88,7 +94,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        if (!stop && overallTimer.milliseconds() >= 28000) {
+        if (!stop && overallTimer.milliseconds() >= 29500) {
+            limelight.pause();
             if (pathState >= 4 && pathState % 2 == 0 && !firstTime) {
                 stop = true;
                 scheduler.add(new Delay(200, () -> robot.hslides.retract()));
@@ -105,18 +112,16 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
-        if (!stop) {
-            telemetry.addData("pathState",pathState);
-            telemetry.addData("firstTime2",firstTime2);
-            telemetry.addData("transferComplete",transferComplete);
-            telemetry.update();
-            robot.update();
-            follower.update();
-            scheduler.update();
-            autonomousPathUpdate();
-        } else {
-            scheduler.clear();
-        }
+        telemetry.addData("color",robot.colorSensor.getColor());
+        telemetry.addData("firstTime",firstTime);
+        telemetry.addData("firstTime1",firstTime1);
+        telemetry.addData("firstTime2",firstTime2);
+        telemetry.addData("correctColor",robot.correctColor(robot.colorSensor.getColor()));
+        telemetry.update();
+        robot.update();
+        follower.update();
+        scheduler.update();
+        autonomousPathUpdate();
     }
 
     @Override
@@ -127,6 +132,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStop() {
         try {
+            limelight.pause();
             AllianceColorInstance.setStartPose(follower.getPose());
             scheduler.clear();
             robot.close();
@@ -156,14 +162,14 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                             nextState(intakeFromSub1);
                             robot.vslides.retract();
                             depositionArm.resetDepoArmAuto();
-                            intakeFourbar.edgeSampleClearing();
+                            intakeFourbar.limelightDetection();
                         }));
                     }));
                 }
 
                 break;
             case 4:
-                intakeFromSub(depoFromSub1);
+                intakeFromSubWebcam(depoFromSub1);
 
                 break;
             case 5:
@@ -171,7 +177,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 6:
-                intakeFromSub(depoFromSub2);
+                intakeFromSubWebcam(depoFromSub2);
 
                 break;
             case 7:
@@ -179,7 +185,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 8:
-                intakeFromSub(depoFromSub3);
+                intakeFromSubWebcam(depoFromSub3);
 
                 break;
             case 9:
@@ -187,7 +193,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 10:
-                intakeFromSub(depoFromSub4);
+                intakeFromSubWebcam(depoFromSub4);
 
                 break;
             case 11:
@@ -195,11 +201,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 12:
-                intakeFromSub(depoFromSub5);
-
-                break;
-            case 13:
-                dropping(intakeFromSub1);
+                intakeFromSubWebcam(depoFromSub5);
 
                 break;
         }
@@ -349,13 +351,69 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
     }
 
+    public void intakeFromSubWebcam(PathChain nextChain) {
+        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime) {
+            firstTime = false;
+            limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
+        }
+
+        if (!firstTime && firstTime1) {
+            robot.hslides.setMult(1f);
+            limelight.update();
+            limelight.updateTargetSample();
+
+            if (limelight.getTargetSample() != null) {
+                firstTime1 = false;
+                Point targetSample = limelight.getTargetSample();
+                limelight.pause();
+                double targetMovement = 6.25 - targetSample.getX();
+                int extension = Math.max((int) ((targetSample.getY() - 8.5) * ITDConstants.TICKS_PER_INCH), 0);
+
+                if (Math.abs(targetMovement) > 0.5) {
+                    Path goToSample = new Path(new BezierLine(new Pose(), new Pose(targetMovement + follower.getPose().getX(), 0)));
+                    goToSample.setConstantHeadingInterpolation(Math.toRadians(270));
+                    follower.followPath(goToSample);
+                }
+
+                if (extension >= 20) {
+                    robot.hslides.runToPosition(extension);
+                    scheduler.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
+                        scheduler.add(new Delay(200, () -> robot.intake.setPower(1f)));
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                    }));
+                } else {
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+                }
+            }
+        }
+
+        if (!firstTime1 && !firstTime && firstTime2) {
+            DetectionColor color = robot.colorSensor.getColor();
+            telemetry.addData("color","engaged");
+
+            if (robot.correctColor(color)) {
+                firstTime2 = false;
+                transferSub(nextChain);
+            } else if (robot.incorrectColor(color)) {
+                firstTime2 = false;
+                intakeFourbar.middlePosition();
+                scheduler.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> {
+                    robot.hslides.retract(() -> {firstTime1 = true; firstTime2 = true;});
+                    intakeFourbar.limelightDetection();
+                })));
+            }
+        }
+    }
+
     public void dropping(PathChain next) {
         if (follower.getCurrentTValue() >= 0.92 && new Point(follower.getPose()).distanceFrom(new Point(firstSubDepo)) < 8 && firstTime) {
             firstTime = false;
             robot.depoClaw.open();
             scheduler.add(new Delay(100, () -> {
                 nextState(next);
-                intakeFourbar.edgeSampleClearing();
+                intakeFourbar.limelightDetection();;
                 scheduler.add(new Delay(400, () -> {
                     robot.vslides.retract();
                     depositionArm.resetDepoArmAuto();
@@ -587,16 +645,22 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void transferSub(PathChain nextMovement) {
+        telemetry.addData("transfer","started");
         robot.vslides.startTransfer();
         robot.depoClaw.open();
-        intakeFourbar.transfer(400);
+        robot.intakeTrapdoor.close();
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+        scheduler.add(new Delay(200, () -> robot.intake.setPower(-0.7f)));
+        scheduler.add(new Delay(400, () -> {
+            robot.intake.stop();
+            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+        }));
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        scheduler.delays.add(new Delay(200, () -> {robot.hslides.retract(() -> scheduler.delays.add(new Delay(150, () -> {
+        robot.hslides.retract(() -> scheduler.delays.add(new Delay(150, () -> {
             Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                telemetry.addData("claw","grabbed");
                 robot.intake.stop();
-                telemetry.addData("vslides","attemptedRaise");
                 scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35, () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     raiseVSlides(true);
@@ -607,7 +671,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             scheduler.add(clawDelay);
             robot.depoClaw.looseClose();
             scheduler.add(new Delay(100, robot.intakeTrapdoor::open));
-        }))); nextState(nextMovement);}));
+        })));
+        nextState(nextMovement);
     }
 
     private void dropInBasket() {

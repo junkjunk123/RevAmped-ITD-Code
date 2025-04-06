@@ -84,8 +84,6 @@ public class RobotRevampedITD {
 
     public ITDBrushlandColorSensor colorSensor;
 
-    public final ITDWebcam limelight = null;
-
     public TeleOpMecanumDrive drive;
 
     public enum AllianceColor {
@@ -393,10 +391,6 @@ public class RobotRevampedITD {
             depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         }
-
-        if (limelight != null) {
-            limelight.webcam.pause();
-        }
     }
 
     public int initializeServos(OpMode op, int numberMissing, DelayManager delays) {
@@ -629,10 +623,6 @@ public class RobotRevampedITD {
     }
 
     public void close() {
-        if (limelight != null) {
-            limelight.pause();
-        }
-
         vslides.stop();
         hslides.stop();
         drive.setPowers(0,0,0,0);
@@ -782,6 +772,14 @@ public class RobotRevampedITD {
 
     public boolean correctColor() {
         return correctColor(colorSensor.getColor());
+    }
+
+    public boolean incorrectColor(DetectionColor detectionColor) {
+        if (detectionColor == DetectionColor.Yellow) {
+            return false;
+        } else if (detectionColor == DetectionColor.None) {
+            return false;
+        } else return (detectionColor == DetectionColor.Red && allianceColor == AllianceColor.Blue) || (detectionColor == DetectionColor.Blue && allianceColor == AllianceColor.Red);
     }
 
     public DetectionColor allianceColorToDetectionColor() {

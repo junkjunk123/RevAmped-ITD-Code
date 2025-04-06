@@ -3,21 +3,15 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
-import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.hardware.limelightvision.Limelight3A;
-
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -27,7 +21,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
@@ -36,10 +29,11 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 @Config
 @TeleOp(name = "Limelight coordinate detection opp", group = "Test")
 public class LimelightCoordinateDetection extends LinearOpMode {
-    private Limelight3A limelight;
+    //private Limelight3A limelight;
     private RobotRevampedITD robot;
     private RevAmpedGamepad gamepad_1;
     private Follower follower;
+    private ITDWebcamNew limelight;
 
     // Inverse Homography matrix expressed as a 2D list (image -> ground).
     private static final double[][] INVERSE_HOMOGRAPHY = {
@@ -73,10 +67,11 @@ public class LimelightCoordinateDetection extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         // Retrieve the Limelight3A object from the hardware map (device name "limelight")
-        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, delays);
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight = new ITDWebcamNew(hardwareMap, "limelight",telemetry);
+        //limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE, ITDConstants.INTAKE_ARM_LIMELIGHT_DETECTION);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE, ITDConstants.INTAKE_TILT_LIMELIGHT_DETECTION);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
@@ -93,10 +88,10 @@ public class LimelightCoordinateDetection extends LinearOpMode {
         telemetry.setMsTransmissionInterval(11);
 
         // Optionally select the desired pipeline (here pipeline 9 is chosen)
-        limelight.pipelineSwitch(9);
+        //limelight.pipelineSwitch(9);
 
         // Start Limelight processing
-        limelight.start();
+        limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
         robot.hslides.hslideInit();
 
         RobotLog.d("LimeLightCoordinateReadings: Limelight started. Waiting for start...");
@@ -105,13 +100,63 @@ public class LimelightCoordinateDetection extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+            telemetry.addData("drive",drive);
+            telemetry.addData("follower",follower.getClosestPose());
             robot.update();
+            limelight.update();
             follower.update();
             gamepad_1.update();
             delays.update();
-            telemetry.addData("target",robot.hslides.getTargetPosition());
-            telemetry.addData("current",robot.hslides.getCurrentPosition());
 
+            if (limelight.isActive()) {
+                limelight.updateTargetSample();
+            }
+
+            telemetry.addData("hasTarget",limelight.getTargetSample() != null);
+            telemetry.update();
+
+            if (gamepad_1.a.isPress() && limelight.getTargetSample() != null) {
+                Point targetSample = limelight.getTargetSample();
+                sleep = false;
+                limelight.pause();
+                double targetMovement = 6.25 - targetSample.getX();
+                double extension = targetSample.getY() - 8.5;
+
+                if (Math.abs(targetMovement) > 0.5) {
+                    Path goToSample = new Path(new BezierLine(new Pose(), new Pose(0, targetMovement)));
+                    goToSample.setConstantHeadingInterpolation(0);
+                    follower.followPath(goToSample);
+                } else {
+                    drive = false;
+                }
+
+                robot.intakeTrapdoor.close();
+
+                if (extension * ITDConstants.TICKS_PER_INCH >= 20) {
+                    robot.hslides.runToPosition((int) (extension * ITDConstants.TICKS_PER_INCH));
+                    delays.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
+                        delays.add(new Delay(200, () -> robot.intake.setPower(1f)));
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                    }));
+                } else {
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+                }
+
+                delays.add(new Delay(() -> robot.colorSensor.getColor() != ITDColor.DetectionColor.None, () -> {
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+                    delays.add(new Delay(200, () -> robot.intake.setPower(-0.7f)));
+                    delays.add(new Delay(400, () -> {
+                        robot.intake.stop();
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                    }));
+                    robot.hslides.retract();
+                }));
+            }
+
+            /*
             if (yellowSamples) {
                 ALLOWED_SAMPLE_NAMES.add("yellow sample");
             } else if (blueSamples) {
@@ -120,6 +165,9 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                 ALLOWED_SAMPLE_NAMES.add("red sample");
             }
 
+             */
+
+            /*
             LLResult result = limelight.getLatestResult();
             if (result != null && result.isValid()) {
                 telemetry.addData("LLResult", "----- Valid LLResult Received -----");
@@ -201,39 +249,6 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                         RobotLog.d(logMsg);
                     }
 
-                    if (gamepad_1.a.isPress() && !groundCoordinatesList.isEmpty()) {
-                        sleep = false;
-
-                        PathChain goToSample;
-                        if (groundCoordinatesList.get(0)[0] + 6.25 < 0.5) {
-                            goToSample = follower.pathBuilder()
-                                    .addPath(new BezierPoint(new Point(0, -groundCoordinatesList.get(0)[0] + 6.25)))
-                                    .setConstantHeadingInterpolation(0)
-                                    .build();
-
-                            //robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
-                            //robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
-                            follower.followPath(goToSample, true);
-                        } else {
-                            drive = false;
-                        }
-
-                        robot.intakeTrapdoor.close();
-                        robot.hslides.runToPosition((int) ((groundCoordinatesList.get(0)[1] - 7) * ITDConstants.TICKS_PER_INCH));
-                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
-
-                        delays.add(new Delay(() -> robot.hslides.isDeadzoned() && (Math.abs(-groundCoordinatesList.get(0)[0] + 6.25 - follower.getPose().getY()) < 1 || !drive), () -> {
-                            delays.add(new Delay(200, () -> robot.intake.setPower(1f)));
-                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
-                        }));
-
-                        delays.add(new Delay(() -> robot.colorSensor.getColor() != ITDColor.DetectionColor.None, () -> {
-                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                            robot.hslides.retract();
-                        }));
-                    }
-
                     if (!groundCoordinatesList.isEmpty()) {
                         telemetry.addData("y", (int) ((groundCoordinatesList.get(0)[1] - 1) * ITDConstants.TICKS_PER_INCH));
                         telemetry.addData("translation",groundCoordinatesList.get(0)[0] - 6.25);
@@ -251,21 +266,12 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             }
             telemetry.update();
 
-            follower.holdPoint(new BezierPoint(new Pose(10,10)),Math.toRadians(10));
-
-            Path move = new Path(new BezierCurve(new Pose(0,0), new Pose(1,1), new Pose(2,2)));
-            move.setConstantHeadingInterpolation(Math.toRadians(0));
-            follower.followPath(move);
-
-            follower.followPath(follower.pathBuilder()
-                    .addPath(new BezierCurve(new Pose(0,0), new Pose(1,1), new Pose(2,2)))
-                    .setConstantHeadingInterpolation(0)
-                    .build()
-            );
-
+            /*
             if (sleep) {
                 sleep(200);
             }
+
+             */
         }
         RobotLog.d("LimeLightCoordinateReadings: OpMode ending.");
     }
