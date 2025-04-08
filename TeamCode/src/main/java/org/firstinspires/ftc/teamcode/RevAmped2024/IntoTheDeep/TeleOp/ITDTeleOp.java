@@ -91,7 +91,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             robot.pinpoint.resetHeading();
         }
 
-        if (gamepad_1.b.isPress()) {
+        if (gamepad_1.left_trigger_button.isPress()) {
             sampleDepoMethods.toggleBasketFull();
             gamepad_1.rumble();
             gamepad_2.rumble();
@@ -235,9 +235,13 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             robot.intake.setPower(0f);
         }
 
-        if (gamepad_1.left_trigger_button.isPress()) {
-            robot.ptoServo.activate();
-            gyro.stop();
+        if (gamepad_1.b.isPress()) {
+            if (robot.ptoServo.getCurrentState() != PTOServo.PTOState.ACTIVE) {
+                robot.ptoServo.activate();
+                gyro.stop();
+            } else {
+                hang.hangStage1();
+            }
         }
 
         if (gamepad_1.right_trigger_button.isPress()) {
@@ -247,6 +251,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.a.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
                 hang.resetStage1();
+                robot.ptoServo.setCurrentState(PTOServo.PTOState.INACTIVE);
             } else {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     specimenMethods.downClip();

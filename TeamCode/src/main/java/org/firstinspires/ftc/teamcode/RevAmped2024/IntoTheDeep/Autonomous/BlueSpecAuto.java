@@ -28,6 +28,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
 @Config
 @Autonomous(name = "BlueSpecAuto", group = "Game")
@@ -36,8 +37,9 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private Follower follower;
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
-    private final ElapsedTime intakeTimer = new ElapsedTime();
     private int pathState = 0;
+    private int intakeZone = 0;
+    private int hslideZone = 1;
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
@@ -54,6 +56,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose scorePose3 = new Pose(37.5,60.75,Math.toRadians(30));
     private final Pose scorePose4 = new Pose(37.5,60.5,Math.toRadians(30));
     private final Pose scorePose5 = new Pose(37.5,60.5,Math.toRadians(30));
+    private RevAmpedGamepad gamepad_1;
     private ElapsedTime elapsedTime = new ElapsedTime();
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
 
@@ -71,7 +74,51 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedInitLoop() {
-        follower.followPath(presetScore, true);
+        gamepad_1.update();
+
+        if (gamepad_1.dpad_right.isPress()) {
+            intakeZone += 1;
+            intakeZone %= 5;
+        }
+
+        if (gamepad_1.dpad_left.isPress()) {
+            intakeZone -= 1;
+            intakeZone %= 5;
+        }
+
+        if (gamepad_1.dpad_up.isPress()) {
+            hslideZone += 1;
+            hslideZone %= 5;
+        }
+
+        if (gamepad_1.start.isPress()) {
+            gamepad_1.rumble(200);
+
+            presetScore = follower.pathBuilder()
+                    .addPath(new BezierLine(startPose, new Pose(intakeSpecPose.getX(), convertZonesToYCoordinates(intakeZone))))
+                    .setConstantHeadingInterpolation(0)
+                    .setNoDeceleration()
+                    .setPathEndTimeoutConstraint(0)
+                    .addParametricCallback(0.9, () -> {
+                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4);
+                        scheduler.add(new Delay(200, () -> {
+                            robot.intake.setPower(1f);
+                            intakeFourbar.intake();
+                            robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
+                            scheduler.add(new Delay(() -> robot.allianceColorToDetectionColor() == robot.colorSensor.getColor() && !firstTime1, () -> {
+                                robot.hslides.retract(() -> nextState(subDropToHumanPlayer));
+                                intakeFourbar.transfer();
+                                robot.intake.setPower(0f);
+                            }));
+                        }));
+                    })
+                    .build();
+        }
+
+        telemetry.addData("Press", "gamepad1 start to initialize");
+        telemetry.addData("intakeZone",intakeZone);
+        telemetry.addData("hslideZone",hslideZone);
+        telemetry.update();
     }
 
     @Override
@@ -91,6 +138,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     }
 
     public void RevAmpedStart() {
+        follower.followPath(presetScore, true);
         robot.depoClaw.looseClose();
         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
@@ -100,7 +148,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     private void buildPaths() {
         presetScore = follower.pathBuilder()
-                .addPath(new BezierLine(new Pose(), initialSpecimenDepositPose))
+                .addPath(new BezierLine(startPose, initialSpecimenDepositPose))
                 .setConstantHeadingInterpolation(0)
                 .setNoDeceleration()
                 .setPathEndTimeoutConstraint(0)
@@ -394,6 +442,10 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         }
     }
 
+    private double convertZonesToYCoordinates(int zone) {
+        return 72+(zone-3)*3.504;
+    }
+
     private void nextState() {
         firstTime1 = true;
         pathState++;
@@ -514,6 +566,10 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
         depositionArm.specimenDepositDownClip(true);
         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG);
+    }
+
+    public void subPassThrough() {
+
     }
 
     @Override

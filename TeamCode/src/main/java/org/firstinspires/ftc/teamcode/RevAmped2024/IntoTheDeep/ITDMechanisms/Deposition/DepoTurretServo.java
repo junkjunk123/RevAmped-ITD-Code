@@ -92,7 +92,7 @@ public class DepoTurretServo extends HwServo {
     }
 
     public float timeToNeutral() {
-        return getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION*255/15;
+        return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15;
     }
 
     @Override

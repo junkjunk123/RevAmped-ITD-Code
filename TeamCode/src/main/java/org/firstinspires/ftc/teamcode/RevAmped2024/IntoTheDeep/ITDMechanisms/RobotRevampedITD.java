@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
+import android.transition.Slide;
+
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -18,6 +20,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
@@ -78,6 +81,7 @@ public class RobotRevampedITD {
     public DepoTurretServo depoTurret;
 
     public PTOServo ptoServo;
+    public SlideHangServo slideHang;
     //public DriveTrainHangServo hang;
 
     public PinpointGyro pinpoint;
@@ -553,18 +557,16 @@ public class RobotRevampedITD {
         this.ptoServo = ptoServo;
         servos.add(ptoServo);
 
-        /*
-        DriveTrainHangServo driveTrainHangServo = null;
+        SlideHangServo slideHangServo = null;
         try {
-            driveTrainHangServo = new DriveTrainHangServo(hardwareMap, "dtHang");
+            slideHangServo = new SlideHangServo(hardwareMap, "slideHang");
         } catch (Exception e) {
-            RobotLog.e("missing: hangServo" + e.getMessage());
-            telemetry.addLine("missing: hangServo");
+            RobotLog.e("missing: slideHangServo" + e.getMessage());
+            telemetry.addLine("missing: slideHangServo");
             numberMissing++;
         }
-        this.hang = driveTrainHangServo;
-
-         */
+        this.slideHang = slideHangServo;
+        servos.add(slideHangServo);
 
         if (opModeType != OpModeType.TELEOP) {
             hslideLock.open();
