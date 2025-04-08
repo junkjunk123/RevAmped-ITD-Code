@@ -118,16 +118,4 @@ public class ServoCalibrateTest extends LinearOpMode {
             idle();
         }
     }
-
-    private int selectServo() throws InterruptedException {
-        String[] servoTypes = Arrays.copyOf(RobotRevampedITD.servoTypes,RobotRevampedITD.servoTypes.length+1);
-
-        for (int i = 0; i < servoTypes.length - 1; i++) {
-            servoTypes[i+1] = servoTypes[i];
-        }
-
-        servoTypes[0] = "none";
-
-        return portSelection.select(servoTypes, "servoType");
-    }
 }

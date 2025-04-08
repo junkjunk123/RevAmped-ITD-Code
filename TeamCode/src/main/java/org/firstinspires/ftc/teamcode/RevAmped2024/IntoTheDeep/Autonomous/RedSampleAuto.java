@@ -379,8 +379,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     robot.hslides.runToPosition(extension);
                     scheduler.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
                         scheduler.add(new Delay(200, () -> robot.intake.setPower(1f)));
-                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
-                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                        intakeFourbar.snipe();
                     }));
                 } else {
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);

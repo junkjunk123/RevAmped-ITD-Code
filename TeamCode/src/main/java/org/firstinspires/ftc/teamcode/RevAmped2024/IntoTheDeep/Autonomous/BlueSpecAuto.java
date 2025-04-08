@@ -18,6 +18,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -43,6 +45,8 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
+    private boolean colorSensorEnabled = true;
+    private int intakeState = 0;
     private final Pose startPose = new Pose(6.45, 66, 0);
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
     private final Pose firstSampleIntakePose = new Pose(24.5,45,Math.toRadians(310));
@@ -56,6 +60,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private final Pose scorePose3 = new Pose(37.5,60.75,Math.toRadians(30));
     private final Pose scorePose4 = new Pose(37.5,60.5,Math.toRadians(30));
     private final Pose scorePose5 = new Pose(37.5,60.5,Math.toRadians(30));
+    private double stuckVelocityMax = 10;
     private RevAmpedGamepad gamepad_1;
     private ElapsedTime elapsedTime = new ElapsedTime();
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit, firstSampleDropToHumanPlayer, secondSampleDropToHumanPlayer, thirdSampleDropToHumanPlayer, fifthSpecimenIntake, fifthSpecimenDeposit, subDropToHumanPlayer;
@@ -66,6 +71,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
         AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
         buildPaths();
         follower.setStartingPose(startPose);
@@ -99,19 +105,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                     .setConstantHeadingInterpolation(0)
                     .setNoDeceleration()
                     .setPathEndTimeoutConstraint(0)
-                    .addParametricCallback(0.9, () -> {
-                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4);
-                        scheduler.add(new Delay(200, () -> {
-                            robot.intake.setPower(1f);
-                            intakeFourbar.intake();
-                            robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
-                            scheduler.add(new Delay(() -> robot.allianceColorToDetectionColor() == robot.colorSensor.getColor() && !firstTime1, () -> {
-                                robot.hslides.retract(() -> nextState(subDropToHumanPlayer));
-                                intakeFourbar.transfer();
-                                robot.intake.setPower(0f);
-                            }));
-                        }));
-                    })
+                    .addParametricCallback(0.9, this::subIntake)
                     .build();
         }
 
@@ -152,19 +146,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .setConstantHeadingInterpolation(0)
                 .setNoDeceleration()
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(0.9, () -> {
-                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/4);
-                    scheduler.add(new Delay(200, () -> {
-                        robot.intake.setPower(1f);
-                        intakeFourbar.intake();
-                        robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
-                        scheduler.add(new Delay(() -> robot.allianceColorToDetectionColor() == robot.colorSensor.getColor() && !firstTime1, () -> {
-                            robot.hslides.retract(() -> nextState(subDropToHumanPlayer));
-                            intakeFourbar.transfer();
-                            robot.intake.setPower(0f);
-                        }));
-                    }));
-                })
+                .addParametricCallback(0.9, this::subIntake)
                 .build();
         subDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierLine(initialSpecimenDepositPose, firstSampleIntakePose))
@@ -283,6 +265,10 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                         firstTime1 = false;
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
+                }
+
+                if (intakeState >= 1) {
+                    checkSampleColor();
                 }
 
                 break;
@@ -568,8 +554,48 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG);
     }
 
-    public void subPassThrough() {
+    public void subIntake() {
+        intakeState = 1;
+        intakeFourbar.snipe();
+        robot.intake.setPower(1f);
 
+        if (hslideZone == 1) {
+            robot.hslides.setMult(0.45f);
+        } else if (hslideZone == 2) {
+            scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX/3, () -> robot.hslides.setMult(0.45f)).setCancelation(() -> intakeState > 3));
+        }
+
+        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+        scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX/6, () -> {intakeFourbar.intakeAuto(); intakeState = 2;}).setCancelation(() -> intakeState > 3));
+    }
+
+    public void checkSampleColor() {
+        if (colorSensorEnabled) {
+            ITDColor.DetectionColor color = robot.colorSensor.getColor();
+
+            if (robot.correctColor(color)) {
+                colorSensorEnabled = false;
+                scheduler.add(new Delay(() -> !firstTime1, () -> {scheduler.add(new Delay(250, () -> robot.intake.setPower(-1f))); robot.hslides.retract(() -> nextState(subDropToHumanPlayer)); robot.intake.stop();}));
+                intakeFourbar.transfer();
+                robot.intake.setPower(0f);
+                intakeState = 3;
+            } else if (robot.incorrectColor(color)) {
+                colorSensorEnabled = false;
+                robot.hslides.setMult(0f);
+
+                if (intakeState == 1) {
+                    robot.intakeTrapdoor.spitSample(robot.intake, () -> {
+                        colorSensorEnabled = true;
+                        intakeFourbar.intakeAuto();
+                        scheduler.add(new Delay(200, () -> robot.hslides.setMult(0.45f)));
+                    }, 1f);
+                } else if (intakeState == 2) {
+                    robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> {
+                        colorSensorEnabled = true;
+                    });
+                }
+            }
+        }
     }
 
     @Override

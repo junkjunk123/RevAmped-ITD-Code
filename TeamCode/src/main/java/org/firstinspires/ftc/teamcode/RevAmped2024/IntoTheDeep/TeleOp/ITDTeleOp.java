@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
@@ -208,7 +209,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         //Outtake
         if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
             if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-                robot.intakeTrapdoor.open();
+                robot.intakeTrapdoor.passThrough();
                 robot.intake.setPower(1f);
             } else {
                 intakeFourbar.middlePosition();
@@ -236,7 +237,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.b.isPress()) {
-            if (robot.ptoServo.getCurrentState() != PTOServo.PTOState.ACTIVE) {
+            if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
                 robot.ptoServo.activate();
                 gyro.stop();
             } else {
@@ -286,7 +287,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
-        if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
+        if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
             gyro.update();
         }
     }

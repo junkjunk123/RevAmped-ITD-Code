@@ -67,6 +67,10 @@ public class TrapdoorServo extends HwServo {
         currentState = TrapdoorState.OPEN;
     }
 
+    public void passThrough() {
+        unlockSample();
+    }
+
     public void unlockSample() {
         setPosition(ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED);
         currentState = TrapdoorState.SAMPLE_UNLOCKED;
@@ -77,13 +81,13 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void dropSample() {
-        open();
+        passThrough();
         delays.add(new Delay(500, this::close));
     }
 
     public void dropSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
         intake.setPower(1f);
-        open();
+        passThrough();
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {
             delays.add(new Delay(200, () -> {
                 close();
@@ -107,6 +111,16 @@ public class TrapdoorServo extends HwServo {
         delays.add(new Delay(500, () -> {
             close();
             intake.stop();
+            action.run();
+        }));
+    }
+
+    public void spitSample(HwMotor intake, Runnable action, float newPower) {
+        unlockSample();
+        intake.setPower(-0.5f);
+        delays.add(new Delay(500, () -> {
+            close();
+            intake.setPower(newPower);
             action.run();
         }));
     }
