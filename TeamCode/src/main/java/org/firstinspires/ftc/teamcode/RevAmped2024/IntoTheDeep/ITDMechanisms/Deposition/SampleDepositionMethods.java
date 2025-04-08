@@ -172,5 +172,15 @@ public class SampleDepositionMethods {
 
     public void toggleBasketFull() {
         isBasketFull = !isBasketFull;
+
+        if (robot.depoArm.getCurrentState() == DepoArmServo.ArmState.HIGH_BASKET || robot.depoArm.getCurrentState() == DepoArmServo.ArmState.HIGH_BASKET_AUTO) {
+            if (isBasketFull) {
+                depositionArm.basketDeposition();
+            } else {
+                gyro.stop();
+                robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+                delays.add(new Delay(robot.depoTurret.timeToNeutral(), depositionArm::autoBasketDepo));
+            }
+        }
     }
 }

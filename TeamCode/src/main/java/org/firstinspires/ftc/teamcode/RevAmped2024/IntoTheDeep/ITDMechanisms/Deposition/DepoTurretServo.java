@@ -91,6 +91,10 @@ public class DepoTurretServo extends HwServo {
         return currentlyAtNeutral;
     }
 
+    public float timeToNeutral() {
+        return getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION*255/15;
+    }
+
     @Override
     public void update() {
         turretVoltage.update();

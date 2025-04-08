@@ -85,6 +85,7 @@ public class DepositionArm {
     }
 
     public void autoBasketDepo() {
+        stopGyro();
         clawServo.close();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
