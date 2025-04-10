@@ -83,6 +83,9 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
         if (gamepad_1.dpad_right.isPress()) {
             intakeZone += 1;
+            if (intakeZone <= 0) {
+                intakeZone += 6;
+            }
             intakeZone %= 6;
         }
 
@@ -535,7 +538,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
             depositionArm.specimenDepositStraightClipAutoTurret();
             action.run();
-        }).setMaxTimeToRun(200));
+        }).setMaxTimeToRun(300));
     }
 
     public void grabIntoSpecDepoRetrial(Runnable action) {
@@ -568,6 +571,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
         scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX/6, () -> {intakeFourbar.intakeAuto(); intakeState = 2;}).setCancelation(() -> intakeState > 3));
+        scheduler.add(new Delay(3500, () -> nextState(firstSampleIntake)).setCancelation(() -> intakeState == 3));
     }
 
     public void checkSampleColor() {
