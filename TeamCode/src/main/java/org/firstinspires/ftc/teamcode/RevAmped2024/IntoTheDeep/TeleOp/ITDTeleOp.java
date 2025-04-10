@@ -295,6 +295,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
             gyro.update();
         }
+
+        telemetry.addData("gyroState",gyro.getCurrentState().name());
+        telemetry.update();
     }
 
     @Override

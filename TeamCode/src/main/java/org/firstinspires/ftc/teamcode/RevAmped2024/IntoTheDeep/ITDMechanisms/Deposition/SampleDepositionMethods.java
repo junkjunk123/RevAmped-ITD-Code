@@ -59,7 +59,7 @@ public class SampleDepositionMethods {
             if (isBasketFull) {
                 depositionArm.basketDeposition();
             } else {
-                depositionArm.autoBasketDepo();
+                depositionArm.teleopInitialBasketDepo();
             }
 
             delays.add(new Delay(600, robot.intake::stop));
