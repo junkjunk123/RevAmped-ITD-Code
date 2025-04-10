@@ -79,32 +79,35 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedInitLoop() {
         gamepad_1.update();
+        scheduler.update();
 
         if (gamepad_1.dpad_right.isPress()) {
             intakeZone += 1;
-            intakeZone %= 5;
+            intakeZone %= 6;
         }
 
         if (gamepad_1.dpad_left.isPress()) {
             intakeZone -= 1;
-            intakeZone %= 5;
+            intakeZone %= 6;
         }
 
         if (gamepad_1.dpad_up.isPress()) {
             hslideZone += 1;
-            hslideZone %= 5;
+            hslideZone %= 3;
         }
 
         if (gamepad_1.start.isPress()) {
             gamepad_1.rumble(200);
 
             presetScore = follower.pathBuilder()
-                    .addPath(new BezierLine(startPose, new Pose(intakeSpecPose.getX(), convertZonesToYCoordinates(intakeZone))))
+                    .addPath(new BezierLine(startPose, new Pose(initialSpecimenDepositPose.getX(), convertZonesToYCoordinates(intakeZone))))
                     .setConstantHeadingInterpolation(0)
                     .setNoDeceleration()
                     .setPathEndTimeoutConstraint(0)
                     .addParametricCallback(0.9, this::subIntake)
                     .build();
+
+            scheduler.add(new Delay(300, () -> telemetry.addData("state","ready")));
         }
 
         telemetry.addData("Press", "gamepad1 start to initialize");
@@ -528,7 +531,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     public void grabIntoSpecDepo(Runnable action) {
         robot.depoClaw.close();
-        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> {
+        scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.FULL_CLOSED), () -> {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
             depositionArm.specimenDepositStraightClipAutoTurret();
             action.run();
