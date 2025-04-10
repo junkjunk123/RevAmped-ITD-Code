@@ -291,14 +291,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
+
         if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
             gyro.update();
         }
-
-        telemetry.addData("reachedTransfer",robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER));
-        telemetry.addData("reachedMiddle",robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP));
-        telemetry.addData("voltage",robot.intakeArm.getVoltage());
-        telemetry.update();
     }
 
     @Override

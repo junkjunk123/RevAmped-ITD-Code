@@ -292,4 +292,12 @@ public class vSlideMotor {
         useSquID = false;
         setPower(0f);
     }
+
+    public void stopTransfer(boolean swapSquID) {
+        if (swapSquID) {
+            controller.updateConstants(basketSquIDConstants);
+        }
+
+        transfer = false;
+    }
 }

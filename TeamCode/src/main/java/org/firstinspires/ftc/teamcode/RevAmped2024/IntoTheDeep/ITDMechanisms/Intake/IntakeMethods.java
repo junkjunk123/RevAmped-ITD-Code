@@ -66,12 +66,11 @@ public class IntakeMethods {
             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
                 robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
-                    delays.add(new Delay(100, () -> {
-                        robot.intake.stop();
-                        clawGrabSample();
-                    }));
-                })));
+                robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(100, () -> {
+                    robot.intake.setPower(0.4f);
+                    clawGrabSample();
+                    robot.intakeTrapdoor.open();
+                })))));
             }));
         } else {
             intakeFourbar.middlePosition();
@@ -91,7 +90,7 @@ public class IntakeMethods {
         if (atSideOfSub) {
             intakeFourbar.transfer();
             delays.add(new Delay(200, robot.intake::stop));
-            delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(100, () -> clawGrabSample()))));
+            delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(100, this::clawGrabSample))));
         } else {
             intakeFourbar.middlePosition();
             delays.add(new Delay(200, robot.intake::stop));
@@ -105,6 +104,8 @@ public class IntakeMethods {
             gamepad_1.rumble();
             gamepad_2.rumble();
             robot.intakeTrapdoor.open();
+            robot.intake.stop();
+            robot.vslides.stopTransfer(true);
         });
         clawDelay.setMaxTimeToRun(300);
         delays.add(clawDelay);

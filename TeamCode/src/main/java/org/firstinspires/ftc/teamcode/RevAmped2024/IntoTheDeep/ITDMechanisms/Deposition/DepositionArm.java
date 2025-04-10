@@ -281,7 +281,7 @@ public class DepositionArm {
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER);
+        MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER, ITDConstants.VH_MGN_TRANSFER + 5/255f);
         clawServo.open();
         stopGyro();
     }
