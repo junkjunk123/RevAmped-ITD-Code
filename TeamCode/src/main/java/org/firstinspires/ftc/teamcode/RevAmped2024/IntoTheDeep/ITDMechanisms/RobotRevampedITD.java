@@ -381,6 +381,7 @@ public class RobotRevampedITD {
         intake.stop();
 
         if (opModeType == OpModeType.TELEOP) {
+            slideHang.setCurrentState(SlideHangServo.SlideHangState.INACTIVE);
             hslideLock.close();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
@@ -410,9 +411,18 @@ public class RobotRevampedITD {
         this.hslideLock = slideLock;
         servos.add(hslideLock);
 
+        HwAnalogEncoder intakeArmVoltage = null;
+        try {
+            intakeArmVoltage = new HwAnalogEncoder(hardwareMap, "intakeArmVoltage");
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeArmVoltage" + e.getMessage());
+            telemetry.addLine("missing: intakeArmVoltage");
+            numberMissing++;
+        }
+
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
-            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
+            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm",intakeArmVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -567,6 +577,7 @@ public class RobotRevampedITD {
         servos.add(slideHangServo);
 
         if (opModeType != OpModeType.TELEOP) {
+            slideHang.setCurrentState(SlideHangServo.SlideHangState.INACTIVE);
             hslideLock.open();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);

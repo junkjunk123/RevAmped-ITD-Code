@@ -17,7 +17,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
-@Autonomous(name = "BlueSpecAuto", group = "Test")
+@Autonomous(name = "ClipVelTest", group = "Test")
 public class ClipVelTest extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private Follower follower;

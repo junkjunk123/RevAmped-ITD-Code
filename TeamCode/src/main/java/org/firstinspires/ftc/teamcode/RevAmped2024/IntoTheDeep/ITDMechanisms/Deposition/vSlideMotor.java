@@ -287,4 +287,9 @@ public class vSlideMotor {
     public HwSwitch getLimitSwitch() {
         return limitSwitch;
     }
+
+    public void startHang() {
+        useSquID = false;
+        setPower(0f);
+    }
 }

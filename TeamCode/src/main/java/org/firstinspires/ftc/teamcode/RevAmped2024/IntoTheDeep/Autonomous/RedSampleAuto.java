@@ -655,7 +655,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }));
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        robot.hslides.retract(() -> scheduler.delays.add(new Delay(350, () -> {
+        robot.hslides.retract(() -> scheduler.delays.add(new Delay(robot.intakeArm::reachedTransfer, () -> {
             Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
                 robot.intake.stop();
                 scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35, () -> {

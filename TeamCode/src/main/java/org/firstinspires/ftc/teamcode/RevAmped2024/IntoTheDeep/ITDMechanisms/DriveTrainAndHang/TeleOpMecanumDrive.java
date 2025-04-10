@@ -4,6 +4,7 @@ import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
@@ -154,5 +155,15 @@ public class TeleOpMecanumDrive extends Drivetrain {
                 }
             }
         }
+    }
+
+    public void turnOffForPTO() {
+        MotorConfigurationType motorConfigurationTypeRear = leftRear.getMotorType().clone();
+        motorConfigurationTypeRear.setAchieveableMaxRPMFraction(0f);
+        leftRear.setMotorType(motorConfigurationTypeRear);
+
+        MotorConfigurationType motorConfigurationTypeFront = leftFront.getMotorType().clone();
+        motorConfigurationTypeFront.setAchieveableMaxRPMFraction(0f);
+        leftFront.setMotorType(motorConfigurationTypeFront);
     }
 }

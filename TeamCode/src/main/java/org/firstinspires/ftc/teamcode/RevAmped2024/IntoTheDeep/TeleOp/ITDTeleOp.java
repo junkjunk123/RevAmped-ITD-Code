@@ -134,12 +134,16 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Specimen Deposit
         else if (gamepad_2.dpad_left.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
-                specimenMethods.specimenRungDepo(true);
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-                specimenMethods.downClipToStraightClip();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
-                specimenMethods.straightClipToDownClip();
+            if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_HANG);
+            } else {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
+                    specimenMethods.specimenRungDepo(true);
+                } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                    specimenMethods.downClipToStraightClip();
+                } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
+                    specimenMethods.straightClipToDownClip();
+                }
             }
         } else if (gamepad_2.dpad_down.isPress()) {
             specimenMethods.giveToHumanPlayer();
@@ -165,12 +169,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                 } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                    scheduler.add(new Delay(300, () -> {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
                         scheduler.add(new Delay(200, () -> specimenMethods.specimenRungDepo(true)));
-                    });
-                    clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
-                    scheduler.delays.add(clawDelay);
+                    }));
                 }
             }
         }
@@ -240,6 +242,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
                 robot.ptoServo.activate();
                 gyro.stop();
+                robot.drive.turnOffForPTO();
+                robot.vslides.startHang();
             } else {
                 hang.hangStage1();
             }
@@ -262,12 +266,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                     if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
                     } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                        Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                        scheduler.add(new Delay(300, () -> {
                             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
                             scheduler.add(new Delay(200, () -> specimenMethods.specimenRungDepo(true)));
-                        });
-                        clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
-                        scheduler.delays.add(clawDelay);
+                        }));
                     }
                 }
             }

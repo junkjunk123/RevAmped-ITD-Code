@@ -66,7 +66,8 @@ public class IntakeMethods {
         if (atSideOfSub) {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
                 intakeFourbar.transfer();
-                transferWithoutHslides();
+                delays.add(new Delay(200, robot.intake::stop));
+                delays.add(new Delay(robot.intakeArm::reachedTransfer, () -> delays.add(new Delay(100, () -> clawGrabSample(false)))));
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
                     delays.add(new Delay(350, () -> clawGrabSample(true)));
@@ -80,7 +81,8 @@ public class IntakeMethods {
             }
         } else {
             if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
-                transferWithoutHslides();
+                delays.add(new Delay(200, robot.intake::stop));
+                delays.add(new Delay(robot.intakeArm::reachedTransfer, () -> delays.add(new Delay(100, () -> clawGrabSample(false)))));
             } else {
                 delays.addOptionalDelay(intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.EDGE_SAMPLES, new Delay(200, () -> robot.hslides.retract(() -> {
                     delays.add(new Delay(150, () -> clawGrabSample(true)));
@@ -91,28 +93,6 @@ public class IntakeMethods {
         }
 
         depositionArm.transfer();
-    }
-
-    private void transferWithoutHslides() {
-        delays.add(new Delay(200, robot.intake::stop));
-        double delay = getTransferDelay();
-
-        delays.add(new Delay(delay, () -> clawGrabSample(false)));
-    }
-
-    private double getTransferDelay() {
-        double delay = 0;
-
-        if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-            delay = 250;
-        }
-
-        if (intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE) {
-            delay = 500;
-        } else if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-            delay = 750;
-        }
-        return delay + 400;
     }
 
     public void clawGrabSample(boolean usedHslides) {
