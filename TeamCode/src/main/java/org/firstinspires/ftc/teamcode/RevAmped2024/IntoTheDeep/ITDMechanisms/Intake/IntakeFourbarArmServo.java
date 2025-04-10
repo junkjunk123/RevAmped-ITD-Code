@@ -108,7 +108,7 @@ public class IntakeFourbarArmServo extends HwServo {
     }
 
     public boolean reached(IntakeVoltageState servoVoltageState) {
-        if (servoVoltageState.getState()) {
+        if (Arrays.asList(servoVoltageState.getState()).contains(currentState)) {
             reachedMap.replace(servoVoltageState, false);
             return false;
         }
