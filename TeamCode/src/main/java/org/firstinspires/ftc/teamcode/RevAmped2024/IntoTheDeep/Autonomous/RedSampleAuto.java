@@ -25,6 +25,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
@@ -355,6 +356,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime) {
             firstTime = false;
             limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
+            scheduler.add(new Delay(3000, () -> intakeFromSub(nextChain)).setCancelation(() -> !firstTime1));
         }
 
         if (!firstTime && firstTime1) {
@@ -398,7 +400,12 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                 firstTime2 = false;
                 intakeFourbar.middlePosition();
                 scheduler.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> {
-                    robot.hslides.retract(() -> {firstTime1 = true; firstTime2 = true; limelight.start(ITDWebcamNew.DetectionTarget.Yellow);});
+                    robot.hslides.retract(() -> {
+                        firstTime1 = true;
+                        firstTime2 = true;
+                        limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
+                        scheduler.add(new Delay(3000, () -> intakeFromSub(nextChain)).setCancelation(() -> !firstTime1));
+                    });
                     intakeFourbar.limelightDetection();
                 })));
             }
@@ -411,10 +418,12 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             robot.depoClaw.open();
             scheduler.add(new Delay(100, () -> {
                 nextState(next);
-                intakeFourbar.limelightDetection();;
-                scheduler.add(new Delay(400, () -> {
-                    robot.vslides.retract();
-                    depositionArm.resetDepoArmAuto();
+                intakeFourbar.limelightDetection();
+                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                    scheduler.add(new Delay(100, () -> {
+                        robot.vslides.retract();
+                        depositionArm.resetDepoArmAuto();
+                    }));
                 }));
             }));
         }
@@ -555,7 +564,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                             scheduler.delays.add(new Delay(150, action));
                             robot.intake.stop();
                         });
-                        clawDelay.setCancelation(500, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
+                        clawDelay.setCancelation(400, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
                         scheduler.add(clawDelay);
                     } else {
                         scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -569,7 +578,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         robot.intake.stop();
                         scheduler.delays.add(new Delay(150, action));
                     });
-                    clawDelay.setCancelation(500, () -> {
+                    clawDelay.setCancelation(400, () -> {
                         intakeFourbar.intake();
                         robot.depoClaw.open();
                         scheduler.add(new Delay(150, () -> {
@@ -605,7 +614,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                             robot.intake.stop();
                             action.run();
                         });
-                        clawDelay.setCancelation(1000, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
+                        clawDelay.setCancelation(400, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
                         scheduler.add(clawDelay);
                     } else {
                         scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
@@ -619,7 +628,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         robot.intake.stop();
                         scheduler.delays.add(new Delay(150, action));
                     });
-                    clawDelay.setCancelation(1000, () -> {
+                    clawDelay.setCancelation(4000, () -> {
                         intakeFourbar.middlePosition();
                         robot.intake.setPower(-0.5f);
                         scheduler.add(new Delay(200, () -> {
@@ -646,35 +655,44 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         robot.vslides.startTransfer();
         robot.depoClaw.open();
         robot.intakeTrapdoor.close();
-        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
-        scheduler.add(new Delay(200, () -> robot.intake.setPower(-0.7f)));
-        scheduler.add(new Delay(400, () -> {
-            robot.intake.stop();
-            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-        }));
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        robot.hslides.retract(() -> scheduler.delays.add(new Delay(robot.intakeArm::reachedTransfer, () -> {
-            Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                robot.intake.stop();
-                scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35, () -> {
-                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    raiseVSlides(true);
-                    depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> firstTime1 = false);
-                }));
-            });
-            clawDelay.setMaxTimeToRun(250);
-            scheduler.add(clawDelay);
-            robot.depoClaw.looseClose();
-            scheduler.add(new Delay(100, robot.intakeTrapdoor::open));
-        })));
-        scheduler.add(new Delay(250, () -> nextState(nextMovement)));
+        nextState(nextMovement);
+
+        if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
+            intakeFourbar.transfer();
+            scheduler.add(new Delay(200, robot.intake::stop));
+            scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> scheduler.add(new Delay(100, this::completeTransfer))));
+        } else {
+            scheduler.add(new Delay(150, () -> robot.intake.setPower(-1f)));
+            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
+                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                robot.hslides.retract(() -> scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
+                    robot.intake.stop();
+                    completeTransfer();
+                })));
+            }));
+        }
     }
 
     private void dropInBasket() {
         scheduler.add(new Delay(50, robot.depoClaw::open));
         robot.depoTilt.sampleDepoAutoDownFinal();
+    }
+
+    private void completeTransfer() {
+        robot.depoClaw.looseClose();
+        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> {
+            robot.intake.stop();
+            scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35, () -> {
+                robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                raiseVSlides(true);
+                depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> firstTime1 = false);
+            }));
+        }));
+
+        scheduler.add(new Delay(75, robot.intakeTrapdoor::open));
     }
 
     private void nextState(PathChain pathChain) {

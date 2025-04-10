@@ -87,6 +87,7 @@ public class SpecimenMethods {
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
         delays.addOptionalDelay(robot.intakeTrapdoor.getCurrentState() == TrapdoorServo.TrapdoorState.OPEN && !robot.depoClaw.isOpen(), new Delay(150, depositionArm::giveToHumanPlayer));
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN);
         robot.intakeTrapdoor.open();
         robot.depoClaw.close();
     }

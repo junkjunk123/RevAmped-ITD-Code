@@ -463,18 +463,17 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwSwitch clawSwitch = null;
+        HwAnalogEncoder clawVoltage = null;
         try {
-            clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, true);
+            clawVoltage = new HwAnalogEncoder(hardwareMap, "clawVoltage");
         } catch (Exception e) {
-            RobotLog.e("missing: clawSwitch" + e.getMessage());
-            telemetry.addLine("missing: clawSwitch");
-            numberMissing++;
+            RobotLog.e("missing: clawVoltage" + e.getMessage());
+            telemetry.addLine("missing : clawVoltage");
         }
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawSwitch);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");

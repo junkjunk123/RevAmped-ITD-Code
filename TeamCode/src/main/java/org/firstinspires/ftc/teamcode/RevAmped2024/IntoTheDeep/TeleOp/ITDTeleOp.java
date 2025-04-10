@@ -168,6 +168,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                     robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
+                    robot.vslides.retract();
                 } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
                     scheduler.add(new Delay(300, () -> {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
@@ -265,6 +266,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
                     if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
                         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
+                        robot.vslides.retract();
                     } else if ((robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
                         scheduler.add(new Delay(300, () -> {
                             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
@@ -292,6 +294,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
             gyro.update();
         }
+
+        telemetry.addData("reachedTransfer",robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER));
+        telemetry.addData("reachedMiddle",robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP));
+        telemetry.addData("voltage",robot.intakeArm.getVoltage());
+        telemetry.update();
     }
 
     @Override

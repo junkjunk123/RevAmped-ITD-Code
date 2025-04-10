@@ -11,6 +11,7 @@
             <Servo name="servo10" port="4" />
             <Servo name="servo11" port="5" />
             <goBILDA5202SeriesMotor name="intake" port="2"/>
+            <AnalogInput name="servo0_analog" port="3" />
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <Servo name="servo0" port="0" />
@@ -19,7 +20,6 @@
             <Servo name="servo3" port="3" />
             <Servo name="servo4" port="4" />
             <Servo name="servo5" port="5" />
-            <AnalogInput name="servo0_analog" port="3" />
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

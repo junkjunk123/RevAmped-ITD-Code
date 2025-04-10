@@ -174,7 +174,7 @@ public class DepositionArm {
 
     public void specimenIntake(boolean forceClawOpen) {
         stopGyro();
-        delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
+        delays.add(new Delay(() -> clawServo.reached(DepoClawServo.ClawVoltageState.FULL_CLOSED) || !forceClawOpen, () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
@@ -189,9 +189,9 @@ public class DepositionArm {
         clawServo.close();
     }
 
-    public void specimenIntakeAuto(boolean forceClawOpen) {
+    public void specimenIntakeAuto() {
         stopGyro();
-        delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
+        delays.add(new Delay(() -> clawServo.reached(DepoClawServo.ClawVoltageState.FULL_CLOSED), () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
@@ -208,7 +208,7 @@ public class DepositionArm {
 
     public void specimenIntake(boolean forceClawOpen, BooleanSupplier startTurret, Runnable action) {
         stopGyro();
-        delays.addOptionalDelay(!forceClawOpen || (clawServo.getCurrentState() == DepoClawServo.ClawState.OPEN && clawServo.getCurrentState() == DepoClawServo.ClawState.SPECIMEN_INTAKE_OPEN), new Delay(250, () -> {
+        delays.add(new Delay(() -> clawServo.reached(DepoClawServo.ClawVoltageState.FULL_CLOSED) || !forceClawOpen, () -> {
             tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
             turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
@@ -223,7 +223,7 @@ public class DepositionArm {
         }));
     }
 
-    public void specimenIntakeAuto(boolean forceClawOpen, BooleanSupplier startTurret, Runnable action) {
+    public void specimenIntakeAuto(BooleanSupplier startTurret, Runnable action) {
         stopGyro();
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
         wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
