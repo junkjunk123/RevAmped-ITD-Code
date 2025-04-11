@@ -603,6 +603,16 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         }
     }
 
+    public void pathJustCompleteClipping() {
+        boolean result = (follower.atParametricEnd() || (follower.getTranslationalError().getMagnitude() && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint) < 4 && firstTime;
+
+        if (result) {
+            firstTime = false;
+        }
+
+        return result;
+    }
+
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
         return RobotRevampedITD.OpModeType.SPECIMEN_AUTO;
