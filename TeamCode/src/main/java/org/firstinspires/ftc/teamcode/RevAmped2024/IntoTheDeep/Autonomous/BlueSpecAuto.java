@@ -603,7 +603,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         }
     }
 
-    public void pathJustCompleteClipping() {
+    public boolean pathJustCompleteClipping() {
         boolean result = (follower.atParametricEnd() || (follower.getTranslationalError().getMagnitude() && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint) < 4 && firstTime;
 
         if (result) {
