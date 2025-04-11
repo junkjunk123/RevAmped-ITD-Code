@@ -115,6 +115,12 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             telemetry.addData("hasTarget",limelight.getTargetSample() != null);
             telemetry.update();
 
+            if (limelight.getTargetSample() != null) {
+                Point targetSample = limelight.getTargetSample();
+                telemetry.addData("extension",Math.max(((targetSample.getY() - 8.5) * ITDConstants.TICKS_PER_INCH), 0));
+                telemetry.addData("distance (in)", targetSample.getY());
+            }
+
             if (gamepad_1.a.isPress() && limelight.getTargetSample() != null) {
                 Point targetSample = limelight.getTargetSample();
                 sleep = false;
@@ -270,8 +276,11 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             if (sleep) {
                 sleep(200);
             }
-
              */
+
+            if (isStopRequested()) {
+                limelight.pause();
+            }
         }
         RobotLog.d("LimeLightCoordinateReadings: OpMode ending.");
     }

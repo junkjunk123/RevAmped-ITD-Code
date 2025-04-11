@@ -1,8 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
@@ -24,6 +30,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 
 import revAmped.components.CommandScheduler.Delay;
 
+@Config
 @TeleOp(name = "ITD TeleOp", group = "Game")
 public class ITDTeleOp extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
@@ -35,6 +42,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
+    private Telemetry telemetryA;
+    public static boolean useTelemetry = false;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -50,6 +59,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
+        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
     }
 
     @Override
@@ -278,7 +288,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 50), intakeFourbar.getCurrentState());
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
+                intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 50), intakeFourbar.getCurrentState());
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO){
+                sampleDepoMethods.joystickToWristPosition();
+            }
         }
     }
 
@@ -292,12 +306,15 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods.update();
         specimenMethods.update();
 
-        if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.ACTIVE) {
+        if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.INACTIVE) {
             gyro.update();
         }
 
-        telemetry.addData("gyroState",gyro.getCurrentState().name());
-        telemetry.update();
+        if (useTelemetry) {
+            telemetryA.addData("gyroState", gyro.getCurrentState().name());
+            telemetryA.addData("currentDraw",robot.vslides.leftMotor.motor.getCurrent(CurrentUnit.AMPS));
+            telemetryA.update();
+        }
     }
 
     @Override

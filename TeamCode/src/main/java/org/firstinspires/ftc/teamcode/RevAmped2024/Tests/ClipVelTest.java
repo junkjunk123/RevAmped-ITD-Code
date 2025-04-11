@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.PathChain;
+import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -46,11 +48,12 @@ public class ClipVelTest extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        if (follower.getPose().getX() >= 37.5 && clipped) {
+        if (follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint && new Point(follower.getPose()).distanceFrom(follower.getCurrentPath().getLastControlPoint()) < 4 && clipped) {
             clipped = false;
             robot.depoClaw.open();
             robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
             initialVelocity = follower.getVelocity().getXComponent();
+            follower.breakFollowing();
         }
     }
 
