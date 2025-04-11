@@ -763,4 +763,13 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO + 15);
         scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> scheduler.add(new Delay(200, robot.intake::stop))));
     }
-}
+
+    private boolean pathJustCompleteSubIntake() {
+        boolean result = (!follower.isBusy() || ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (follower.getTranslationalError().getMagnitude() < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && firstTime;
+
+        if (result) {
+            firstTime = false;
+        }
+
+        return result;
+    }}
