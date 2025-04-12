@@ -59,6 +59,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
     public DelayManager delays;
     private boolean sleep = true;
     private boolean drive = true;
+    private boolean hslidesRunning = false;
 
     // Parameter: allowed sample names.
     // The user can modify this list to allow only a subset of samples.
@@ -102,6 +103,10 @@ public class LimelightCoordinateDetection extends LinearOpMode {
         while (opModeIsActive()) {
             telemetry.addData("drive",drive);
             telemetry.addData("follower",follower.getClosestPose());
+            telemetry.addData("hslidesTarget",robot.hslides.getTargetPosition());
+            telemetry.addData("slideLock",robot.hslideLock.getCurrentState().name());
+            telemetry.addData("hslidesRunning",hslidesRunning);
+
             robot.update();
             limelight.update();
             follower.update();
@@ -139,6 +144,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                 robot.intakeTrapdoor.close();
 
                 if (extension * ITDConstants.TICKS_PER_INCH >= 20) {
+                    hslidesRunning = true;
                     robot.hslides.runToPosition((int) (extension * ITDConstants.TICKS_PER_INCH));
                     delays.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
                         delays.add(new Delay(200, () -> robot.intake.setPower(1f)));

@@ -66,6 +66,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean transferComplete = true;
     private PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromSub1, depoFromSub1, intakeFromSub2, depoFromSub2, intakeFromSub3, depoFromSub3, intakeFromSub4, depoFromSub4, intakeFromSub5, depoFromSub5;
     private boolean stop = false;
+    private boolean overRideSubIntakeCondition = false;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -176,7 +177,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 4:
-                intakeFromSubWebcam(depoFromSub1);
+                if (!overRideSubIntakeCondition) {
+                    intakeFromSubWebcam(depoFromSub1);
+                } else {
+                    intakeFromSub(depoFromSub1);
+                }
 
                 break;
             case 5:
@@ -184,7 +189,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 6:
-                intakeFromSubWebcam(depoFromSub2);
+                if (!overRideSubIntakeCondition) {
+                    intakeFromSubWebcam(depoFromSub2);
+                } else {
+                    intakeFromSub(depoFromSub2);
+                }
 
                 break;
             case 7:
@@ -192,7 +201,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 8:
-                intakeFromSubWebcam(depoFromSub3);
+                if (!overRideSubIntakeCondition) {
+                    intakeFromSubWebcam(depoFromSub3);
+                } else {
+                    intakeFromSub(depoFromSub3);
+                }
 
                 break;
             case 9:
@@ -200,7 +213,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 10:
-                intakeFromSubWebcam(depoFromSub4);
+                if (!overRideSubIntakeCondition) {
+                    intakeFromSubWebcam(depoFromSub4);
+                } else {
+                    intakeFromSub(depoFromSub4);
+                }
 
                 break;
             case 11:
@@ -208,7 +225,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 12:
-                intakeFromSubWebcam(depoFromSub5);
+                if (!overRideSubIntakeCondition) {
+                    intakeFromSubWebcam(depoFromSub5);
+                } else {
+                    intakeFromSub(depoFromSub5);
+                }
 
                 break;
         }
@@ -315,7 +336,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSub(PathChain nextChain) {
-        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime) {
+        if (pathJustCompleteSubIntake()) {
             colorSensorEnabled = false;
             robot.depoClaw.open();
             robot.intakeTrapdoor.close();
@@ -359,12 +380,16 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSubWebcam(PathChain nextChain) {
-        if ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) && firstTime || (follower.getTranslationalError().getMagnitude() < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) {
-            firstTime = false;
+        if (pathJustCompleteSubIntake()) {
             limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
             int temp = pathState;
-            scheduler.add(new Delay(3000, () -> intakeFromSub(nextChain)).setCancelation(() -> !firstTime1 || pathState != temp));
+            scheduler.add(new Delay(3000, () -> {intakeFromSub(nextChain); overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;})
+                    .setCancelation(() -> !firstTime1 || pathState != temp)
+            );
         }
+
+        scheduler.add(new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, this::transfer)
+                .setCancelation(4000, () -> intakeFromSub(nextChain)));
 
         if (!firstTime && firstTime1) {
             telemetry.addData("state","reached");
@@ -415,7 +440,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                         firstTime2 = true;
                         limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
                         int temp = pathState;
-                        scheduler.add(new Delay(3000, () -> intakeFromSub(nextChain)).setCancelation(() -> !firstTime1 || pathState != temp));
+                        scheduler.add(new Delay(3000, () -> {intakeFromSub(nextChain); overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;}).setCancelation(() -> !firstTime1 || pathState != temp));
                     });
                     intakeFourbar.limelightDetection();
                 })));
@@ -718,6 +743,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         firstTime2 = true;
         depo = true;
         transferComplete = false;
+        overRideSubIntakeCondition = false;
     }
 
     private void nextState(PathChain pathChain, boolean depo) {
@@ -730,6 +756,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         firstTime3 = true;
         transferComplete = false;
         this.depo = depo;
+        overRideSubIntakeCondition = false;
     }
 
 
@@ -743,6 +770,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         firstTime3 = true;
         depo = true;
         transferComplete = false;
+        overRideSubIntakeCondition = false;
     }
 
     private boolean pathJustComplete() {
@@ -763,6 +791,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         firstTime3 = true;
         depo = true;
         transferComplete = false;
+        overRideSubIntakeCondition = false;
     }
 
     public boolean turnComplete(double target) {
@@ -776,7 +805,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     private boolean pathJustCompleteSubIntake() {
-        boolean result = (!follower.isBusy() || ((follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (follower.getTranslationalError().getMagnitude() < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && firstTime;
+        boolean result = (!follower.isBusy() || (follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (follower.getTranslationalError().getMagnitude() < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && firstTime;
 
         if (result) {
             firstTime = false;

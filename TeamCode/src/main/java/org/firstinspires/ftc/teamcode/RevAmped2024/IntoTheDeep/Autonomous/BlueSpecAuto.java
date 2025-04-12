@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
@@ -346,7 +347,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 8:
-                if (pathJustComplete()) {
+                if (pathJustCompleteClipping()) {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(secondSpecimenIntake);
@@ -358,7 +359,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 9:
-                if (pathJustComplete()) {
+                if (pathJustCompleteClipping()) {
                     grabIntoSpecDepo(() -> nextState(secondSpecimenDeposit));
                 }
 
@@ -376,7 +377,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 11:
-                if (pathJustComplete()) {
+                if (pathJustCompleteClipping()) {
                     grabIntoSpecDepo(() -> nextState(thirdSpecimenDeposit));
                 }
 
@@ -394,7 +395,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 13:
-                if (pathJustComplete()) {
+                if (pathJustCompleteClipping()) {
                     grabIntoSpecDepo(() -> nextState(fourthSpecimenDeposit));
                 }
 
@@ -412,7 +413,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
                 break;
             case 15:
-                if (pathJustComplete()) {
+                if (pathJustCompleteClipping()) {
                     grabIntoSpecDepo(() -> nextState(fifthSpecimenDeposit));
                 }
 
@@ -604,7 +605,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     }
 
     public boolean pathJustCompleteClipping() {
-        boolean result = (follower.atParametricEnd() || (follower.getTranslationalError().getMagnitude() && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint) < 4 && firstTime;
+        boolean result = (follower.atParametricEnd() || (follower.getTranslationalError().getMagnitude() < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && firstTime;
 
         if (result) {
             firstTime = false;
