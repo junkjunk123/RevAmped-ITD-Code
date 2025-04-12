@@ -107,6 +107,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             telemetry.addData("slideLock",robot.hslideLock.getCurrentState().name());
             telemetry.addData("hslidesRunning",hslidesRunning);
 
+
             robot.update();
             limelight.update();
             follower.update();
@@ -135,7 +136,8 @@ public class LimelightCoordinateDetection extends LinearOpMode {
 
                 if (Math.abs(targetMovement) > 0.5) {
                     Path goToSample = new Path(new BezierLine(new Pose(), new Pose(0, targetMovement)));
-                    goToSample.setConstantHeadingInterpolation(0);
+
+                goToSample.setConstantHeadingInterpolation(0);
                     follower.followPath(goToSample);
                 } else {
                     drive = false;
@@ -154,6 +156,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                 } else {
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
                     robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+                    robot.intake.setPower(1f);
                 }
 
                 delays.add(new Delay(() -> robot.colorSensor.getColor() != ITDColor.DetectionColor.None, () -> {

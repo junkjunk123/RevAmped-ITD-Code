@@ -157,7 +157,7 @@ public class ITDWebcamNew implements HwDevice {
             if (useTelemetry) {
                 telemetry.addData("sample", "wrongClass");
                 telemetry.addData("sample name", sample.getClassName());
-                telemetry.addData("currentTarget", currentTarget);
+                telemetry.addData("confidence",sample.getConfidence());
             }
             return false;
         }
