@@ -4,8 +4,10 @@ import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
+import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.Point;
+import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -60,6 +62,8 @@ public class LimelightCoordinateDetection extends LinearOpMode {
     private boolean sleep = true;
     private boolean drive = true;
     private boolean hslidesRunning = false;
+    private double lateralMovement = 0;
+    private boolean firstTime = true;
 
     // Parameter: allowed sample names.
     // The user can modify this list to allow only a subset of samples.
@@ -70,7 +74,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
         // Retrieve the Limelight3A object from the hardware map (device name "limelight")
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, delays);
-        limelight = new ITDWebcamNew(hardwareMap, "limelight",telemetry);
+        limelight = new ITDWebcamNew(hardwareMap, "limelight");
         //limelight = hardwareMap.get(Limelight3A.class, "limelight");
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE, ITDConstants.INTAKE_ARM_LIMELIGHT_DETECTION);
@@ -95,18 +99,17 @@ public class LimelightCoordinateDetection extends LinearOpMode {
         limelight.start(ITDWebcamNew.DetectionTarget.Yellow);
         robot.hslides.hslideInit();
 
-        RobotLog.d("LimeLightCoordinateReadings: Limelight started. Waiting for start...");
         telemetry.addData("Status", "Limelight started. Waiting for start...");
         telemetry.update();
         waitForStart();
 
         while (opModeIsActive()) {
-            telemetry.addData("drive",drive);
-            telemetry.addData("follower",follower.getClosestPose());
-            telemetry.addData("hslidesTarget",robot.hslides.getTargetPosition());
-            telemetry.addData("slideLock",robot.hslideLock.getCurrentState().name());
-            telemetry.addData("hslidesRunning",hslidesRunning);
-
+            //telemetry.addData("drive",drive);
+            //telemetry.addData("follower",follower.getClosestPose());
+            //telemetry.addData("hslidesTarget",robot.hslides.getTargetPosition());
+            //telemetry.addData("slideLock",robot.hslideLock.getCurrentState().name());
+            //telemetry.addData("hslidesRunning",hslidesRunning);
+            //telemetry.addData("targetMovement",lateralMovement);
 
             robot.update();
             limelight.update();
@@ -119,6 +122,7 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             }
 
             telemetry.addData("hasTarget",limelight.getTargetSample() != null);
+            telemetry.addData("hslideError",robot.hslides.getError());
             telemetry.update();
 
             if (limelight.getTargetSample() != null) {
@@ -128,16 +132,20 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             }
 
             if (gamepad_1.a.isPress() && limelight.getTargetSample() != null) {
+                Follower.useDrive = false;
+                follower.setTranslationalSwitch(15);
+                follower.setTranslationalPIDF(new CustomPIDFCoefficients(0.51, 0, 0.042, 0));
+                follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(0.51, 0, 0.042, 0));
                 Point targetSample = limelight.getTargetSample();
                 sleep = false;
                 limelight.pause();
-                double targetMovement = 6.25 - targetSample.getX();
+                double targetMovement = 6 - targetSample.getX();
+                lateralMovement = targetMovement;
                 double extension = targetSample.getY() - 8.5;
 
                 if (Math.abs(targetMovement) > 0.5) {
-                    Path goToSample = new Path(new BezierLine(new Pose(), new Pose(0, targetMovement)));
-
-                goToSample.setConstantHeadingInterpolation(0);
+                    Path goToSample = new Path(new BezierPoint(new Pose(0, targetMovement)));
+                    goToSample.setConstantHeadingInterpolation(0);
                     follower.followPath(goToSample);
                 } else {
                     drive = false;
@@ -148,18 +156,43 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                 if (extension * ITDConstants.TICKS_PER_INCH >= 20) {
                     hslidesRunning = true;
                     robot.hslides.runToPosition((int) (extension * ITDConstants.TICKS_PER_INCH));
-                    delays.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
+                    delays.add(new Delay(() -> robot.hslides.isDeadzoned() && (!drive || follower.getTranslationalError().getMagnitude() < 0.5), () -> {
                         delays.add(new Delay(200, () -> robot.intake.setPower(1f)));
                         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
                         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
-                    }));
+                        delays.add(new Delay(1000, () -> {
+                            robot.intake.stop();
+                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_SNIPE);
+                            delays.add(new Delay(500, () -> {
+                                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+                                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                                robot.intake.setPower(1f);
+                                Pose current = follower.getPose();
+                                follower.followPath(new Path(new BezierPoint(new Point(current.getX(), current.getY() + 1))));
+                            }).setCancelation(() -> !firstTime));
+                        }).setCancelation(() -> !firstTime));
+                    }).setMaxTimeToRun(1000));
                 } else {
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
                     robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
                     robot.intake.setPower(1f);
+                    delays.add(new Delay(1000, () -> {
+                        robot.intake.stop();
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_SNIPE);
+                        delays.add(new Delay(500, () -> {
+                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+                            robot.intake.setPower(1f);
+                            Pose current = follower.getPose();
+                            follower.followPath(new Path(new BezierPoint(new Point(current.getX(), current.getY() + 1))));
+                        }).setCancelation(() -> !firstTime));
+                    }).setCancelation(() -> !firstTime));
                 }
 
                 delays.add(new Delay(() -> robot.colorSensor.getColor() != ITDColor.DetectionColor.None, () -> {
+                    firstTime = false;
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
                     delays.add(new Delay(200, () -> robot.intake.setPower(-0.7f)));
                     delays.add(new Delay(400, () -> {
@@ -171,143 +204,9 @@ public class LimelightCoordinateDetection extends LinearOpMode {
                 }));
             }
 
-            /*
-            if (yellowSamples) {
-                ALLOWED_SAMPLE_NAMES.add("yellow sample");
-            } else if (blueSamples) {
-                ALLOWED_SAMPLE_NAMES.add("blue sample");
-            } else if (redSamples) {
-                ALLOWED_SAMPLE_NAMES.add("red sample");
-            }
-
-             */
-
-            /*
-            LLResult result = limelight.getLatestResult();
-            if (result != null && result.isValid()) {
-                telemetry.addData("LLResult", "----- Valid LLResult Received -----");
-                RobotLog.d("LLResult: Valid target detected.");
-
-                List<LLResultTypes.DetectorResult> detectors = result.getDetectorResults();
-                if (detectors != null && !detectors.isEmpty()) {
-
-                    // Step 0: Filter detectors by allowed sample names.
-                    // The filtering occurs before any other selection/sorting.
-                    List<LLResultTypes.DetectorResult> allowedDetectors = new ArrayList<>();
-                    for (LLResultTypes.DetectorResult detector : detectors) {
-                        String sampleName = detector.getClassName();
-                        // Convert to lower case to allow case-insensitive matching.
-                        if (ALLOWED_SAMPLE_NAMES.contains(sampleName.toLowerCase(Locale.ROOT))) {
-                            allowedDetectors.add(detector);
-                        }
-                    }
-
-                    // Step 1: Find detectors within the sweet zone with confidence > threshold.
-                    List<LLResultTypes.DetectorResult> sweetZoneSamples = new ArrayList<>();
-                    for (LLResultTypes.DetectorResult detector : allowedDetectors) {
-                        double txp = detector.getTargetXPixels();
-                        double typ = detector.getTargetYPixels();
-                        if (txp >= SWEET_ZONE_MIN_X && txp <= SWEET_ZONE_MAX_X &&
-                                typ >= SWEET_ZONE_MIN_Y && typ <= SWEET_ZONE_MAX_Y &&
-                                detector.getConfidence() > CONFIDENCE_THRESHOLD) {
-                            sweetZoneSamples.add(detector);
-                        }
-                    }
-
-                    // Sort the sweet zone samples by descending confidence.
-                    sweetZoneSamples.sort((d1, d2) -> Double.compare(d2.getConfidence(), d1.getConfidence()));
-
-                    // Create a list to hold the chosen samples.
-                    List<LLResultTypes.DetectorResult> chosenSamples = new ArrayList<>();
-
-                    // If there are enough sweet zone samples, pick the top ones.
-                    if (sweetZoneSamples.size() >= SAMPLE_COUNT) {
-                        chosenSamples.addAll(sweetZoneSamples.subList(0, SAMPLE_COUNT));
-                    } else {
-                        // Add all sweet zone samples.
-                        chosenSamples.addAll(sweetZoneSamples);
-
-                        // Step 2: Sort all allowed detectors by descending confidence.
-                        allowedDetectors.sort((d1, d2) -> Double.compare(d2.getConfidence(), d1.getConfidence()));
-
-                        // Append the highest confidence samples until we have SAMPLE_COUNT items.
-                        for (LLResultTypes.DetectorResult detector : allowedDetectors) {
-                            if (chosenSamples.size() >= SAMPLE_COUNT) {
-                                break;
-                            }
-                            if (!chosenSamples.contains(detector)) {
-                                chosenSamples.add(detector);
-                            }
-                        }
-                    }
-
-                    // Build a list of pixel coordinate pairs and a list of ground coordinate pairs.
-                    List<double[]> pixelCoordinatesList = new ArrayList<>();
-                    List<double[]> groundCoordinatesList = new ArrayList<>();
-
-                    for (LLResultTypes.DetectorResult sample : chosenSamples) {
-                        double txp = sample.getTargetXPixels();
-                        double typ = sample.getTargetYPixels();
-                        pixelCoordinatesList.add(new double[]{txp, typ});
-
-                        // Convert pixel coordinates to ground coordinates using the inverse homography matrix.
-                        double[] groundCoords = multiplyMatrixAndPoint(INVERSE_HOMOGRAPHY, txp, typ);
-                        groundCoordinatesList.add(groundCoords);
-
-                        String logMsg = "Chosen Detector - Class: " + sample.getClassName() +
-//                                ", Confidence: " + sample.getConfidence() +
-//                                ", txp: " + txp +
-//                                ", typ: " + typ +
-                                ", GroundX (in): " + groundCoords[0] +
-                                ", GroundY (in): " + groundCoords[1];
-                        telemetry.addData("Chosen Detector", logMsg);
-                        RobotLog.d(logMsg);
-                    }
-
-                    if (!groundCoordinatesList.isEmpty()) {
-                        telemetry.addData("y", (int) ((groundCoordinatesList.get(0)[1] - 1) * ITDConstants.TICKS_PER_INCH));
-                        telemetry.addData("translation",groundCoordinatesList.get(0)[0] - 6.25);
-                    }
-
-                    // Output the ground coordinate list via telemetry.
-                    telemetry.addData("Ground Coord List", groundCoordinatesList.toString());
-                } else {
-                    telemetry.addData("Detector", "No detector results.");
-                    RobotLog.d("No Detector results.");
-                }
-            } else {
-                telemetry.addData("LLResult", "No valid target detected");
-                RobotLog.d("LLResult: No valid target detected.");
-            }
-            telemetry.update();
-
-            /*
-            if (sleep) {
-                sleep(200);
-            }
-             */
-
             if (isStopRequested()) {
                 limelight.pause();
             }
         }
-        RobotLog.d("LimeLightCoordinateReadings: OpMode ending.");
-    }
-
-    /**
-     * Multiplies a 3x3 matrix with a 3x1 point (in homogeneous coordinates).
-     * The input point is (u, v) with an implicit 1.
-     *
-     * @param matrix A 3x3 matrix.
-     * @param u      The x-coordinate in pixels.
-     * @param v      The y-coordinate in pixels.
-     * @return A double array where index 0 is the ground x-coordinate (in inches)
-     *         and index 1 is the ground y-coordinate (in inches).
-     */
-    private double[] multiplyMatrixAndPoint(double[][] matrix, double u, double v) {
-        double x = matrix[0][0] * u + matrix[0][1] * v + matrix[0][2];
-        double y = matrix[1][0] * u + matrix[1][1] * v + matrix[1][2];
-        double w = matrix[2][0] * u + matrix[2][1] * v + matrix[2][2];
-        return new double[]{ x / w, y / w };
     }
 }

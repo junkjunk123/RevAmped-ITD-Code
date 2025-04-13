@@ -22,6 +22,8 @@ public class ITDWebcamNew implements HwDevice {
         Red,
         Blue,
         Yellow,
+        RedAndYellow,
+        BlueAndYellow,
         None
     }
 
@@ -30,7 +32,7 @@ public class ITDWebcamNew implements HwDevice {
     private LLResult results = null;
     private String id;
     private Limelight3A webcam;
-    private String currentTarget = null;
+    private List<String> currentTarget = new ArrayList<>();
 
     private static final double CONFIDENCE_THRESHOLD = 0.3;    // Confidence threshold (30%)
 
@@ -44,9 +46,9 @@ public class ITDWebcamNew implements HwDevice {
     private final int SAMPLE_COUNT = 3;
 
     public static final double[][] inverseHomographyMatrix = {
-            { 9.37861834e-03,  4.65762465e-03, -1.82151145e+00 },
-            { 4.10463878e-04, -5.28115576e-03,  5.91028637e+00 },
-            { -1.65781764e-05,  7.08528133e-04,  2.20466197e-01 }
+            { 8.85728804e-03,  4.51413908e-03, -1.86994792e+00 },
+            { 2.56807770e-04, -4.77743914e-03,  5.75581472e+00 },
+            { -1.22625928e-05,  6.84917753e-04,  1.84446783e-01 }
     };
 
     private Telemetry telemetry;
@@ -74,14 +76,21 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     public void start(DetectionTarget detectionTarget) {
+        currentTarget.clear();
         this.targetColor = detectionTarget;
 
         if (detectionTarget == DetectionTarget.Red) {
-            currentTarget = "red sample";
+            currentTarget.add("red sample");
         } else if (detectionTarget == DetectionTarget.Yellow) {
-            currentTarget = "yellow sample";
+            currentTarget.add("yellow sample");
         } else if (detectionTarget == DetectionTarget.Blue) {
-            currentTarget = "blue sample";
+            currentTarget.add("blue sample");
+        } else if (detectionTarget == DetectionTarget.BlueAndYellow) {
+            currentTarget.add("blue sample");
+            currentTarget.add("yellow sample");
+        } else if (detectionTarget == DetectionTarget.RedAndYellow) {
+            currentTarget.add("red sample");
+            currentTarget.add("yellow sample");
         }
 
         webcam.start();
@@ -94,7 +103,9 @@ public class ITDWebcamNew implements HwDevice {
 
     public void updateTargetSample() {
         if (useTelemetry) {
-            telemetry.addData("currentTarget", currentTarget);
+            for (String target : currentTarget) {
+                telemetry.addData("currentTarget", target);
+            }
         }
 
         ArrayList<LLResultTypes.DetectorResult> coordinates = computeDetection();
@@ -153,7 +164,7 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     private boolean confirmSampleValidity(LLResultTypes.DetectorResult sample) {
-        if (!Objects.equals(sample.getClassName(), currentTarget)) {
+        if (currentTarget.contains(sample.getClassName())) {
             if (useTelemetry) {
                 telemetry.addData("sample", "wrongClass");
                 telemetry.addData("sample name", sample.getClassName());

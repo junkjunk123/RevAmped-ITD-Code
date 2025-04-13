@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
@@ -61,7 +61,7 @@ public class RedSampleAutoWithoutArm extends OpMode {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
         follower.setStartingPose(new Pose());
         //follower.setStartingPose(startPose);
@@ -91,7 +91,7 @@ public class RedSampleAutoWithoutArm extends OpMode {
     @Override
     public void stop() {
         try {
-            AllianceColorInstance.setStartPose(follower.getPose());
+            AutoTeleopCommunication.setStartPose(follower.getPose());
             scheduler.clear();
             robot.close();
         } catch (Exception e) {}

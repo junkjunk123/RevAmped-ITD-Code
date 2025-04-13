@@ -5,13 +5,13 @@ import com.pedropathing.localization.Pose;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
-public class AllianceColorInstance {
+public class AutoTeleopCommunication {
     private static RobotRevampedITD.AllianceColor allianceColor = RobotRevampedITD.AllianceColor.None;
     private static boolean cycling = true;
     private static Pose startPose = new Pose();
 
     public static void setAllianceColor(RobotRevampedITD.AllianceColor allianceColor) {
-        AllianceColorInstance.allianceColor = allianceColor;
+        AutoTeleopCommunication.allianceColor = allianceColor;
     }
 
     public static RobotRevampedITD.AllianceColor getAllianceColor() {
@@ -27,7 +27,7 @@ public class AllianceColorInstance {
     }
 
     public static void setStartPose(Pose startPose) {
-        AllianceColorInstance.startPose = startPose;
+        AutoTeleopCommunication.startPose = startPose;
     }
 
     public static void resetStartPose() {
@@ -39,8 +39,8 @@ public class AllianceColorInstance {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         } else if (robot.getAllianceColor() == RobotRevampedITD.AllianceColor.Red) {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
-        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
-            robot.setAllianceColor(AllianceColorInstance.getAllianceColor());
+        } else if (AutoTeleopCommunication.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+            robot.setAllianceColor(AutoTeleopCommunication.getAllianceColor());
         } else {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         }
@@ -54,8 +54,8 @@ public class AllianceColorInstance {
             alliance = RobotRevampedITD.AllianceColor.Red;
         } else if (alliance == RobotRevampedITD.AllianceColor.Red) {
             alliance = RobotRevampedITD.AllianceColor.Blue;
-        } else if (AllianceColorInstance.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
-            alliance = AllianceColorInstance.getAllianceColor();
+        } else if (AutoTeleopCommunication.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+            alliance = AutoTeleopCommunication.getAllianceColor();
         } else {
             alliance = RobotRevampedITD.AllianceColor.Red;
         }
@@ -68,6 +68,6 @@ public class AllianceColorInstance {
     }
 
     public static void setCycling(boolean cycling) {
-        AllianceColorInstance.cycling = cycling;
+        AutoTeleopCommunication.cycling = cycling;
     }
 }

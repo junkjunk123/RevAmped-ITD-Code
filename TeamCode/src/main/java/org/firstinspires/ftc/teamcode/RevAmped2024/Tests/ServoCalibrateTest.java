@@ -35,6 +35,7 @@ public class ServoCalibrateTest extends LinearOpMode {
     private DcMotor intake;
     private Telemetry telemetryA;
     private SelectLinear portSelection;
+    private boolean singleTickMode = false;
     private int selectedPort = 0;
 
     @Override
@@ -48,20 +49,51 @@ public class ServoCalibrateTest extends LinearOpMode {
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         intake = hardwareMap.get(DcMotor.class, "intake");
-        //portSelection = new SelectLinear(this);
-        //selectedPort = selectServo();
-
-        if (selectedPort != 0) {
-            port = selectedPort - 1;
-        }
-
         telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
 
+        while (opModeInInit()) {
+            gamepad_1.update();
+            telemetry.addData("port", selectedPort);
+            telemetry.addData("isControlHub",isControlHub);
+            telemetry.update();
+
+            if (gamepad_1.dpad_up.isPress()) {
+                selectedPort++;
+                selectedPort %= 6;
+
+                if (selectedPort < 0) {
+                    selectedPort += 6;
+                }
+            }
+
+            if (gamepad_1.dpad_down.isPress()) {
+                selectedPort--;
+                selectedPort %= 6;
+
+                if (selectedPort < 0) {
+                    selectedPort += 6;
+                }
+            }
+
+            if (gamepad_1.dpad_right.isPress()) {
+                isControlHub = !isControlHub;
+            }
+        }
+
         waitForStart();
-        int posJoy1 = denominator/2;
+        int initialPos = (int) servo.getPosition() * 255;
+        int posJoy1;
+
+        if (initialPos == 0) {
+            posJoy1 = denominator / 2;
+        } else {
+            posJoy1 = initialPos;
+        }
+
+        port = selectedPort;
         while (opModeIsActive()) {
             gamepad_1.update();
             long timeStamp = System.currentTimeMillis();
@@ -77,14 +109,22 @@ public class ServoCalibrateTest extends LinearOpMode {
             }
 
             //calibration
-            if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
-                posJoy1 -= TICK_CHANGE;
-            } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {
-                posJoy1 += TICK_CHANGE;
-            } else if (gamepad1.y && Button.BTN_MAX.canPress(timeStamp)) {
-                posJoy1 = 255;
-            } else if (gamepad1.a && Button.BTN_MIN.canPress(timeStamp)) {
-                posJoy1 = 0;
+            if (singleTickMode) {
+                if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
+                    posJoy1 -= TICK_CHANGE;
+                } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {
+                    posJoy1 += TICK_CHANGE;
+                }
+            } else {
+                if (gamepad1.x && Button.BTN_MINUS.canPress(timeStamp)) {
+                    posJoy1 -= TICK_CHANGE;
+                } else if (gamepad1.b && Button.BTN_PLUS.canPress(timeStamp)) {
+                    posJoy1 += TICK_CHANGE;
+                }
+            }
+
+            if (gamepad1.y && Button.BTN_MAX.canPress(timeStamp)) {
+                singleTickMode = !singleTickMode;
             } else if (gamepad1.right_stick_button && Button.BTN_MID.canPress(timeStamp)) {
                 posJoy1 = 128;
             }
@@ -108,7 +148,7 @@ public class ServoCalibrateTest extends LinearOpMode {
             }
 
             telemetryA.addData("Servo", "servo"+port);
-            telemetryA.addData("Adjust", "+: B -: X Max: Y Min: A Mid: RStick");
+            telemetryA.addData("singleTickMode",singleTickMode);
             telemetryA.addData("Position", Integer.toString(posJoy1));
             telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
             //telemetry.addData("PWM",

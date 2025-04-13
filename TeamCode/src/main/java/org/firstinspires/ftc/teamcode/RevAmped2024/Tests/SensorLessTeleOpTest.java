@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
@@ -75,7 +75,7 @@ public class SensorLessTeleOpTest extends ITDRevAmpedOpMode {
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
             gamepad_1.setLED(1, 1, 1, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (gamepad_1.dpad_down.isPress()) {
-            AllianceColorInstance.handleAllianceColor(robot, gamepad_1, gamepad_2);
+            AutoTeleopCommunication.handleAllianceColor(robot, gamepad_1, gamepad_2);
         }
 
         //Toggle Between Allowing Yellows
@@ -245,7 +245,7 @@ public class SensorLessTeleOpTest extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStop() {
         try {
-            AllianceColorInstance.reset();
+            AutoTeleopCommunication.reset();
             robot.drive.setPowers(0, 0, 0, 0);
 
             if (robot != null) {

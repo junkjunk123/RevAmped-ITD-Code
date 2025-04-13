@@ -12,7 +12,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
@@ -50,7 +50,7 @@ public class Triangle2 extends ITDRevAmpedOpMode {
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
         autoMethods = new AutoMethods(robot, scheduler.delays, intakeFourbar, depositionArm);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
 
         robot.vslides.resetPosition();

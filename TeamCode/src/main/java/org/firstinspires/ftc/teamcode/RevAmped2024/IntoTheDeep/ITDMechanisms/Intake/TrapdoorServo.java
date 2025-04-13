@@ -105,6 +105,18 @@ public class TrapdoorServo extends HwServo {
         }));
     }
 
+    public void spitSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
+        unlockSample();
+        intake.setPower(-0.5f);
+        delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {
+            delays.add(new Delay(200, () -> {
+                close();
+                intake.stop();
+                action.run();
+            }));
+        }).setMaxTimeToRun(600));
+    }
+
     public void spitSample(HwMotor intake, Runnable action) {
         unlockSample();
         intake.setPower(-0.5f);

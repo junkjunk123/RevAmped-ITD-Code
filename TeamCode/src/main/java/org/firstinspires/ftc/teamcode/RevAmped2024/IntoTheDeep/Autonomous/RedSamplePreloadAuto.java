@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.SubmersibleIntake;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
@@ -78,7 +78,7 @@ public class RedSamplePreloadAuto extends OpMode {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_AUTO, RobotRevampedITD.AllianceColor.Red, delays);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         cameraIntake = new SubmersibleIntake(delays,follower, robot);
 
         robot.vslides.resetPosition();
@@ -117,7 +117,7 @@ public class RedSamplePreloadAuto extends OpMode {
     @Override
     public void stop() {
         try {
-            AllianceColorInstance.setStartPose(follower.getPose());
+            AutoTeleopCommunication.setStartPose(follower.getPose());
             delays.clear();
             robot.vslides.stop();
             robot.close();

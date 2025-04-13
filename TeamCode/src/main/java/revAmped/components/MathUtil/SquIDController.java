@@ -12,6 +12,7 @@ public class SquIDController {
     private int zeroThreshold = 10;
     private double homedConstant;
     private boolean deadZoned = false;
+    private double previousError = 0;
 
     public SquIDController(double kP, double kL, double kF, int zeroThreshold) {
         this.kP = kP;
@@ -61,6 +62,7 @@ public class SquIDController {
         }
 
         double error = targetPosition - currentPosition;
+        previousError = error;
 
         if (homed) {
             if (currentPosition > zeroThreshold) {
@@ -134,5 +136,9 @@ public class SquIDController {
 
     public int getTargetPosition() {
         return targetPosition;
+    }
+
+    public double getError() {
+        return previousError;
     }
 }

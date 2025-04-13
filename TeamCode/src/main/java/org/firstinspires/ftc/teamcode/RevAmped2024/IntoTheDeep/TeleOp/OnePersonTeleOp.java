@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -43,7 +43,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
         gamepad1.reset();
         gamepad2.reset();
-        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
+        robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
     }
@@ -71,7 +71,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_down.isPress()) {
-            AllianceColorInstance.handleAllianceColor(robot, gamepad_1, gamepad_2);
+            AutoTeleopCommunication.handleAllianceColor(robot, gamepad_1, gamepad_2);
         }
 
         //Extend Hslide
@@ -201,7 +201,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStop() {
         try {
-            AllianceColorInstance.reset();
+            AutoTeleopCommunication.reset();
             robot.drive.setPowers(0, 0, 0, 0);
 
             if (robot != null) {

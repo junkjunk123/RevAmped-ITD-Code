@@ -257,4 +257,21 @@ public class hSlideMotor extends HwSlide {
     public boolean isDeadzoned() {
         return controller.isDeadZoned();
     }
+
+    public double getError() {
+        if (controller != null) {
+            return controller.getError();
+        } else {
+            return getTargetPosition() - getCurrentPosition();
+        }
+    }
+
+    @Override
+    public int getTargetPosition() {
+        if (controller != null) {
+            return controller.getTargetPosition();
+        }
+
+        return super.getTargetPosition();
+    }
 }
