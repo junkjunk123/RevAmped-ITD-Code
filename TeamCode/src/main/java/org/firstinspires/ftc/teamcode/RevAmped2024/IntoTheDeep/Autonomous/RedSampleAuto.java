@@ -64,6 +64,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean stop = false;
     private boolean PIDReset = false;
     private boolean overRideSubIntakeCondition = false;
+    private boolean webcam = false;
     private double translationalPIDFSwitch;
     private CustomPIDFCoefficients largeTranslational;
     private CustomPIDFCoefficients smallTranslational;
@@ -337,6 +338,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     public void intakeFromSub(PathChain nextChain) {
         if (pathJustCompleteSubIntake() || (overRideSubIntakeCondition && firstTime)) {
+            webcam = false;
             colorSensorEnabled = false;
             robot.depoClaw.open();
             robot.intakeTrapdoor.close();
@@ -386,6 +388,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             robot.intakeTrapdoor.close();
             limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
             int temp = pathState;
+            webcam = true;
             scheduler.add(new Delay(3000, () -> {overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;})
                     .setCancelation(() -> !firstTime1 || pathState != temp)
             );
@@ -601,7 +604,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(500, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> transfer(action, false, true));
-                        colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> transfer(failureAction, false, true))));
+                        colorSensorDelay.setCancelation(2000, () -> transfer(failureAction, false, true));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -750,21 +753,27 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         nextState(nextMovement);
 
-        if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
-            intakeFourbar.transfer();
-            scheduler.add(new Delay(200, robot.intake::stop));
-            scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> scheduler.add(new Delay(100, this::completeTransfer))));
+        if (webcam) {
+            if (robot.hslideLock.getCurrentState() == hSlideLockServo.LockState.DOWN) {
+                intakeFourbar.transfer();
+                scheduler.add(new Delay(200, robot.intake::stop));
+                scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> scheduler.add(new Delay(100, this::completeTransfer))));
+            } else {
+                scheduler.add(new Delay(150, () -> robot.intake.setPower(-1f)));
+                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                    robot.hslides.retract(() -> scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
+                        robot.intake.stop();
+                        completeTransfer();
+                    })));
+                }));
+            }
         } else {
-            scheduler.add(new Delay(150, () -> robot.intake.setPower(-1f)));
-            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
-                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                robot.hslides.retract(() -> scheduler.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
-                    robot.intake.stop();
-                    completeTransfer();
-                })));
-            }));
+
         }
+
+        webcam = true;
     }
 
     private void dropInBasket() {
