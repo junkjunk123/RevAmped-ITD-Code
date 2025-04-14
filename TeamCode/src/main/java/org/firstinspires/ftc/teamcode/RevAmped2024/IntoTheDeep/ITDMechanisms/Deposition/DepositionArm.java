@@ -285,6 +285,17 @@ public class DepositionArm {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
     }
 
+    public void resetDepoArmBasketAuto() {
+        stopGyro();
+        MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER);
+        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+        MGNServo.setCurrentState(VHSlides.MGNState.NEUTRAL);
+        delays.add(new Delay(armServo::belowBasketDepoForClaw, clawServo::close));
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+    }
+
     public void transfer() {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);

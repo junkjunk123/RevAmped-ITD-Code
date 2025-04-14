@@ -51,9 +51,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-13.5));
-    private Pose secondSampleIntake = new Pose(20, 132.5, Math.toRadians(-6.5));
-    private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(10));
+    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-12.5));
+    private Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-6.5));
+    private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(11));
     private Pose firstSubIntake = new Pose(59.7, 95.75, Math.toRadians(270));
     private Pose firstSubIntakeControlPoint = new Pose(58.5, 111.4, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
@@ -122,6 +122,11 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         telemetry.addData("pose",follower.getPose());
+        telemetry.addData("pathState",pathState);
+        telemetry.addData("drive",Follower.useDrive);
+        telemetry.addData("colorSensor",robot.colorSensor.getColor());
+        telemetry.addData("intakeArm",robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER));
+        telemetry.addData("hswitch",robot.hSwitch.isTouch());
         telemetry.update();
         robot.update();
         follower.update();
@@ -145,10 +150,10 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     public void autonomousPathUpdate() {
         switch (pathState) {
             case 0:
-                initialPreloadCycle(1, ITDConstants.HSLIDES_MAX, ITDConstants.DEPO_TURRET_AUTO_BASKET, scoreFirstSample, true);
+                initialPreloadCycle(1, ITDConstants.HSLIDES_MAX, ITDConstants.DEPO_TURRET_AUTO_BASKET_3, scoreFirstSample, true);
                 break;
             case 1:
-                initialPreloadCycle(2, ITDConstants.HSLIDES_MAX - 40, ITDConstants.DEPO_TURRET_AUTO_BASKET_2, scoreSecondSample, true);
+                initialPreloadCycle(2, ITDConstants.HSLIDES_MAX - 40, (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2)/2, scoreSecondSample, true);
                 break;
             case 2:
                 initialPreloadCycle(ITDConstants.DEPO_TURRET_AUTO_BASKET_3, () -> nextState(scoreThirdSample), () -> nextState(intakeFromSub1, 4), true);
@@ -375,6 +380,8 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSubWebcam(PathChain nextChain) {
+        telemetry.addData("firstTime",firstTime);
+
         if (pathJustCompleteSubIntake()) {
             robot.intakeTrapdoor.close();
             limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
@@ -382,46 +389,88 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             scheduler.add(new Delay(3000, () -> {overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;})
                     .setCancelation(() -> !firstTime1 || pathState != temp)
             );
+
+            telemetry.addData("foundSample",limelight.getTargetSample() != null);
         }
 
         if (!firstTime && firstTime1) {
-            telemetry.addData("state","reached");
             robot.hslides.setMult(1f);
             limelight.update();
             limelight.updateTargetSample();
+            telemetry.addData("foundSample",limelight.getTargetSample() != null);
 
             if (limelight.getTargetSample() != null) {
-                telemetry.addData("hasTarget","true");
                 firstTime1 = false;
                 Point targetSample = limelight.getTargetSample();
                 limelight.pause();
-                double targetMovement = 6.25 - targetSample.getX();
-                int extension = Math.max((int) ((targetSample.getY() - 8.5) * ITDConstants.TICKS_PER_INCH), 0);
+                double targetMovement = 6 - targetSample.getX();
+                double extension = targetSample.getY() - 8.5;
+                boolean drive;
 
                 if (Math.abs(targetMovement) > 0.5) {
-                    Follower.useDrive = false;
+                    drive = true;
+                    Path goToSample = new Path(new BezierPoint(new Pose(0, targetMovement)));
+                    goToSample.setConstantHeadingInterpolation(0);
+                    follower.followPath(goToSample);
                     follower.setTranslationalSwitch(15);
                     follower.setTranslationalPIDF(new CustomPIDFCoefficients(0.51, 0, 0.042, 0));
                     follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(0.51, 0, 0.042, 0));
                     PIDReset = true;
-                    Path goToSample = new Path(new BezierPoint(new Point(targetMovement + follower.getPose().getX(), firstSubIntake.getY())));
-                    goToSample.setConstantHeadingInterpolation(Math.toRadians(270));
-                    follower.followPath(goToSample);
+                } else {
+                    drive = false;
                 }
 
-                if (extension >= 20) {
-                    robot.hslides.runToPosition(extension);
-                    scheduler.add(new Delay(() -> robot.hslides.isDeadzoned(), () -> {
-                        scheduler.add(new Delay(200, () -> {
-                            robot.intake.setPower(1f);
-                            failSafeSubIntake(ITDConstants.INTAKE_ARM_SNIPE, ITDConstants.INTAKE_TILT_SNIPE, nextChain);
-                        }));
-                        intakeFourbar.snipe();
-                    }));
+                if (extension * ITDConstants.TICKS_PER_INCH >= 20) {
+                    robot.hslides.runToPosition((int) (extension * ITDConstants.TICKS_PER_INCH));
+                    scheduler.add(new Delay(() -> robot.hslides.isDeadzoned() && (!drive || follower.getTranslationalError().getMagnitude() < 0.5), () -> {
+                        scheduler.add(new Delay(200, () -> robot.intake.setPower(1f)));
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                        scheduler.add(new Delay(1000, () -> {
+                            robot.intake.stop();
+                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_SNIPE);
+                            scheduler.add(new Delay(500, () -> {
+                                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+                                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
+                                robot.intake.setPower(1f);
+                                Pose current = follower.getPose();
+                                follower.followPath(new Path(new BezierPoint(new Point(current.getX(), current.getY() + 1))));
+                                scheduler.add(new Delay(1000, () -> {
+                                    robot.hslides.retract(() -> {
+                                        limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
+                                        int temp = pathState;
+                                        scheduler.add(new Delay(3000, () -> {intakeFromSub(nextChain); overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;}).setCancelation(() -> !firstTime1 || pathState != temp));
+                                    });
+                                    robot.intake.stop();
+                                    intakeFourbar.limelightDetection();
+                                }).setCancelation(() -> !firstTime2));
+                            }).setCancelation(() -> !firstTime2));
+                        }).setCancelation(() -> !firstTime2));
+                    }).setMaxTimeToRun(1000));
                 } else {
                     robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
                     robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
-                    scheduler.add(new Delay(300, () -> {robot.intake.setPower(1f); failSafeSubIntake(ITDConstants.INTAKE_ARM_EDGE_SAMPLES, ITDConstants.INTAKE_TILT_EDGE_SAMPLES, nextChain);}));
+                    robot.intake.setPower(1f);
+                    scheduler.add(new Delay(1000, () -> {
+                        robot.intake.stop();
+                        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                        robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_SNIPE);
+                        scheduler.add(new Delay(500, () -> {
+                            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
+                            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
+                            robot.intake.setPower(1f);
+                            Pose current = follower.getPose();
+                            follower.followPath(new Path(new BezierPoint(new Point(current.getX(), current.getY() + 1))));
+                            scheduler.add(new Delay(1000, () -> {
+                                limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
+                                int temp = pathState;
+                                scheduler.add(new Delay(3000, () -> {intakeFromSub(nextChain); overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;}).setCancelation(() -> !firstTime1 || pathState != temp));
+                                intakeFourbar.limelightDetection();
+                                robot.intake.stop();
+                            }).setCancelation(() -> !firstTime2));
+                        }).setCancelation(() -> !firstTime2));
+                    }).setCancelation(() -> !firstTime2));
                 }
             }
         }
@@ -432,7 +481,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             if (robot.correctColor(color)) {
                 firstTime2 = false;
                 transferSub(nextChain);
-            } else if (robot.incorrectColor(color)) {
+            } else if (color != DetectionColor.None) {
                 firstTime2 = false;
                 intakeFourbar.middlePosition();
                 scheduler.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> {
@@ -493,7 +542,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             firstTime2 = false;
         }
 
-        if (pathJustComplete()) {
+        if (firstTime && follower.getCurrentTValue() >= 0.9) {
             firstTime = false;
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
@@ -688,7 +737,6 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
     public void transferSub(PathChain nextMovement) {
         if (PIDReset) {
-            Follower.useDrive = true;
             follower.setTranslationalSwitch(translationalPIDFSwitch);
             follower.setTranslationalPIDF(largeTranslational);
             follower.setSecondaryTranslationalPIDF(smallTranslational);
@@ -812,7 +860,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     private boolean pathJustCompleteSubIntake() {
-        boolean result = (follower.atParametricEnd() && follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint|| (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (MathFunctions.distance(follower.getPose(), firstSubIntake) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint) && firstTime;
+        boolean result = (follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (MathFunctions.distance(follower.getPose(), firstSubIntake) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint) && firstTime;
 
         if (result) {
             firstTime = false;

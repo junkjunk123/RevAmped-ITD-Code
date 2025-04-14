@@ -202,6 +202,18 @@ public class DepoArmServo extends HwServo {
         return reached;
     }
 
+    public boolean belowBasketDepoForClaw() {
+        if (currentState != ArmState.NEUTRAL && currentState != ArmState.TRANSFER) {
+            return false;
+        } else if (reached) {
+            return true;
+        } else {
+            reached = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
+        }
+
+        return reached;
+    }
+
     public boolean belowMGNS() {
         if (isExteriorState()) {
             belowMGNS = false;
