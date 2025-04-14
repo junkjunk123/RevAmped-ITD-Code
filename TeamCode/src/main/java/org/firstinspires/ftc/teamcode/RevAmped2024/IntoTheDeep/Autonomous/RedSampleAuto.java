@@ -402,7 +402,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
             limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
             int temp = pathState;
             webcam = true;
-            scheduler.add(new Delay(3000, () -> {overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;})
+            scheduler.add(new Delay(1000, () -> {overRideSubIntakeCondition = true; firstTime = true; firstTime1 = true; firstTime2 = true;})
                     .setCancelation(() -> !firstTime1 || pathState != temp || overRideSubIntakeCondition)
             );
 
