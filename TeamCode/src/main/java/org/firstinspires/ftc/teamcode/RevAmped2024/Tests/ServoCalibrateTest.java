@@ -9,13 +9,9 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-
 import java.text.DecimalFormat;
-import java.util.Arrays;
-
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.linear.util.SelectLinear;
@@ -38,6 +34,10 @@ public class ServoCalibrateTest extends LinearOpMode {
     private boolean singleTickMode = false;
     private int selectedPort = 0;
 
+    private Servo[] allServos;
+    private boolean lockOtherServos = false;
+    private double[] lockedPositions;
+
     @Override
     public void runOpMode() throws InterruptedException {
         if (isControlHub) {
@@ -51,19 +51,29 @@ public class ServoCalibrateTest extends LinearOpMode {
         intake = hardwareMap.get(DcMotor.class, "intake");
         telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
+        allServos = new Servo[6];
+        lockedPositions = new double[6];
+        for (int i = 0; i < 6; i++) {
+            if (isControlHub) {
+                allServos[i] = hardwareMap.get(Servo.class, "servo" + i);
+            } else {
+                allServos[i] = hardwareMap.get(Servo.class, "servo" + (i + 6));
+            }
+            lockedPositions[i] = allServos[i].getPosition();
+        }
+
         telemetry.addData(">>", "Press start to continue");
         telemetry.update();
 
         while (opModeInInit()) {
             gamepad_1.update();
             telemetry.addData("port", selectedPort);
-            telemetry.addData("isControlHub",isControlHub);
+            telemetry.addData("isControlHub", isControlHub);
             telemetry.update();
 
             if (gamepad_1.dpad_up.isPress()) {
                 selectedPort++;
                 selectedPort %= 6;
-
                 if (selectedPort < 0) {
                     selectedPort += 6;
                 }
@@ -72,7 +82,6 @@ public class ServoCalibrateTest extends LinearOpMode {
             if (gamepad_1.dpad_down.isPress()) {
                 selectedPort--;
                 selectedPort %= 6;
-
                 if (selectedPort < 0) {
                     selectedPort += 6;
                 }
@@ -86,13 +95,11 @@ public class ServoCalibrateTest extends LinearOpMode {
         waitForStart();
         int initialPos = (int) servo.getPosition() * 255;
         int posJoy1;
-
         if (initialPos == 0) {
             posJoy1 = denominator / 2;
         } else {
             posJoy1 = initialPos;
         }
-
         port = selectedPort;
         while (opModeIsActive()) {
             gamepad_1.update();
@@ -104,11 +111,10 @@ public class ServoCalibrateTest extends LinearOpMode {
                 } else {
                     servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
                 }
-                posJoy1 = denominator/2;
+                posJoy1 = denominator / 2;
                 prevPort = port;
             }
 
-            //calibration
             if (singleTickMode) {
                 if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
                     posJoy1 -= TICK_CHANGE;
@@ -128,8 +134,26 @@ public class ServoCalibrateTest extends LinearOpMode {
             } else if (gamepad1.right_stick_button && Button.BTN_MID.canPress(timeStamp)) {
                 posJoy1 = 128;
             }
+
             posJoy1 = Range.clip(posJoy1, 0, denominator);
             servo.setPosition((float) posJoy1 / denominator);
+
+            if (gamepad_1.left_trigger > 0.9) {
+                lockOtherServos = !lockOtherServos;
+                if (lockOtherServos) {
+                    for (int i = 0; i < 6; i++) {
+                        lockedPositions[i] = allServos[i].getPosition();
+                    }
+                }
+            }
+
+            if (lockOtherServos) {
+                for (int i = 0; i < 6; i++) {
+                    if (i != port) {
+                        allServos[i].setPosition(lockedPositions[i]);
+                    }
+                }
+            }
 
             if (gamepad_1.right_bumper.isPress()) {
                 TICK_CHANGE += 5;
@@ -151,8 +175,8 @@ public class ServoCalibrateTest extends LinearOpMode {
             telemetryA.addData("singleTickMode",singleTickMode);
             telemetryA.addData("Position", Integer.toString(posJoy1));
             telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
-            //telemetry.addData("PWM",
-            //        Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
+            telemetry.addData("PWM",
+                   Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
             telemetryA.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
             telemetryA.update();
             idle();
