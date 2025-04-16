@@ -88,6 +88,13 @@ public class IntakeFourbar {
         trapdoor.close();
     }
 
+    public void intakeSubAuto() {
+        currentState = FourbarState.INTAKE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_COLLECT - 10);
+        trapdoor.close();
+    }
+
     public void transfer() {
         currentState = FourbarState.TRANSFER;
 

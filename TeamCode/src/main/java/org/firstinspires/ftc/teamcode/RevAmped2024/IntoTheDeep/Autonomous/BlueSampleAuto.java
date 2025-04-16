@@ -399,7 +399,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
             telemetry.addData("state","reached");
             robot.hslides.setMult(1f);
             limelight.update();
-            limelight.updateTargetSample();
+            limelight.updateTargetSample(follower.getPose().getX());
 
             if (limelight.getTargetSample() != null) {
                 telemetry.addData("hasTarget","true");

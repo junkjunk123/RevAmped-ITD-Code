@@ -117,8 +117,11 @@ public class LimelightCoordinateDetection extends LinearOpMode {
             gamepad_1.update();
             delays.update();
 
+            telemetry.addData("pose",follower.getPose().getX());
+            double x = follower.getPose().getX();
+
             if (limelight.isActive()) {
-                limelight.updateTargetSample();
+                limelight.updateTargetSample(x);
             }
 
             telemetry.addData("hasTarget",limelight.getTargetSample() != null);

@@ -78,7 +78,7 @@ public class RedesignSubIntakeTest extends ITDRevAmpedOpMode {
             case 0:
                 if (limelight.isActive()) {
                     Pose currentPose = follower.getPose();
-                    limelight.updateTargetSample();
+                    limelight.updateTargetSample(follower.getPose().getX());
                     Point correctivePoint = limelight.getTargetSample();
 
                     if (correctivePoint != null) {

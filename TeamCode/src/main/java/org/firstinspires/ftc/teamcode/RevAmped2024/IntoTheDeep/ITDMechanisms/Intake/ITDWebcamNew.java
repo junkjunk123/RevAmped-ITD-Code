@@ -31,7 +31,7 @@ public class ITDWebcamNew implements HwDevice {
     private Point targetSample = new Point(0,0,1);
     private LLResult results = null;
     private String id;
-    private Limelight3A webcam;
+    public Limelight3A webcam;
     private List<String> currentTarget = new ArrayList<>();
 
     private static final double CONFIDENCE_THRESHOLD = 0.3;    // Confidence threshold (30%)
@@ -77,6 +77,7 @@ public class ITDWebcamNew implements HwDevice {
 
     public void start(DetectionTarget detectionTarget) {
         currentTarget.clear();
+        targetSample = null;
         this.targetColor = detectionTarget;
 
         if (detectionTarget == DetectionTarget.Red) {
@@ -101,14 +102,14 @@ public class ITDWebcamNew implements HwDevice {
         targetSample = null;
     }
 
-    public void updateTargetSample() {
+    public void updateTargetSample(double xvalue) {
         if (useTelemetry) {
             for (String target : currentTarget) {
                 telemetry.addData("currentTarget", target);
             }
         }
 
-        ArrayList<LLResultTypes.DetectorResult> coordinates = computeDetection();
+        ArrayList<LLResultTypes.DetectorResult> coordinates = computeDetection(xvalue);
 
         if (coordinates.isEmpty()) {
             if (useTelemetry) {
@@ -122,11 +123,17 @@ public class ITDWebcamNew implements HwDevice {
         coordinates.sort((d1, d2) -> Double.compare(d2.getConfidence(), d1.getConfidence()));
 
         List<Point> sampleCoordinates = new ArrayList<>();
+        int k = 0;
 
-        for (int i = 0; i < Math.min(SAMPLE_COUNT, coordinates.size()); i++) {
-            LLResultTypes.DetectorResult sample = coordinates.get(i);
+        while (k < sampleCoordinates.size() || sampleCoordinates.size() < Math.min(SAMPLE_COUNT, coordinates.size())) {
+            LLResultTypes.DetectorResult sample = coordinates.get(k);
             Point sampleCoords = new Point(sample.getTargetXPixels(), sample.getTargetYPixels());
-            sampleCoordinates.add(llPointToInches(sampleCoords));
+            k++;
+            Point pedroCoords = llPointToInches(sampleCoords);
+
+            if (xvalue + 6 - pedroCoords.getX() < 69) {
+                sampleCoordinates.add(pedroCoords);
+            }
         }
 
         if (useTelemetry) {
@@ -138,7 +145,7 @@ public class ITDWebcamNew implements HwDevice {
                 .orElse(null);
     }
 
-    public ArrayList<LLResultTypes.DetectorResult> computeDetection() {
+    public ArrayList<LLResultTypes.DetectorResult> computeDetection(double xpos) {
         ArrayList<LLResultTypes.DetectorResult> coordinates = new ArrayList<>();
 
         if (targetColor != DetectionTarget.None) {
@@ -149,7 +156,7 @@ public class ITDWebcamNew implements HwDevice {
                 }
 
                 for (LLResultTypes.DetectorResult sample : results.getDetectorResults()) {
-                    if (confirmSampleValidity(sample)) {
+                    if (confirmSampleValidity(sample, xpos)) {
                         coordinates.add(sample);
 
                         if (useTelemetry) {
@@ -163,7 +170,7 @@ public class ITDWebcamNew implements HwDevice {
         return coordinates;
     }
 
-    private boolean confirmSampleValidity(LLResultTypes.DetectorResult sample) {
+    private boolean confirmSampleValidity(LLResultTypes.DetectorResult sample, double xpos) {
         if (currentTarget.contains(sample.getClassName())) {
             if (useTelemetry) {
                 telemetry.addData("sample", "wrongClass");
@@ -173,11 +180,11 @@ public class ITDWebcamNew implements HwDevice {
             return false;
         }
 
-        double txp = sample.getTargetXPixels();
-        double typ = sample.getTargetXPixels();
+        //double txp = sample.getTargetXPixels();
+        //double typ = sample.getTargetXPixels();
 
-        if (!(txp >= SWEET_ZONE_MIN_X && txp <= SWEET_ZONE_MAX_X &&
-                typ >= SWEET_ZONE_MIN_Y && typ <= SWEET_ZONE_MAX_Y &&
+        if (!(//txp >= SWEET_ZONE_MIN_X && txp <= SWEET_ZONE_MAX_X &&
+                //typ >= SWEET_ZONE_MIN_Y && typ <= SWEET_ZONE_MAX_Y &&
                 sample.getConfidence() > CONFIDENCE_THRESHOLD)) {
             if (useTelemetry) {
                 telemetry.addData("sample", "didn't meet threshold");

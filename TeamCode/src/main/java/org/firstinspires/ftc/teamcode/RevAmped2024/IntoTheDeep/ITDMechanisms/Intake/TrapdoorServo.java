@@ -105,16 +105,24 @@ public class TrapdoorServo extends HwServo {
         }));
     }
 
-    public void spitSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
+    public void spitSample(ITDColor colorSensor, HwMotor intake, Runnable action, boolean fullPower) {
         unlockSample();
-        intake.setPower(-0.5f);
+        if (!fullPower) {
+            intake.setPower(-0.5f);
+        } else {
+            intake.setPower(-1f);
+        }
         delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> {
-            delays.add(new Delay(200, () -> {
+            delays.add(new Delay(750, () -> {
                 close();
                 intake.stop();
                 action.run();
             }));
         }).setMaxTimeToRun(600));
+    }
+
+    public void spitSample(ITDColor colorSensor, HwMotor intake, Runnable action) {
+        spitSample(colorSensor, intake, action, false);
     }
 
     public void spitSample(HwMotor intake, Runnable action) {
