@@ -38,7 +38,7 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private Follower follower;
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
-    private int pathState = 0;
+    private int pathState = -2;
     private int intakeZone = 0;
     private int hslideZone = 1;
     private boolean firstTime = true;
@@ -152,7 +152,6 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
                 .setConstantHeadingInterpolation(0)
                 .setNoDeceleration()
                 .setPathEndTimeoutConstraint(0)
-                .addParametricCallback(0.9, this::subIntake)
                 .build();
         subDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierLine(initialSpecimenDepositPose, firstSampleIntakePose))
@@ -269,6 +268,26 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
 
     public void autonomousPathUpdate() {
         switch (pathState) {
+            case -2:
+                if (pathJustComplete()) {
+                    scheduler.add(new Delay(300, () -> {
+                        robot.depoClaw.open();
+                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
+                        nextState(firstSampleIntake, -1);
+                        scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
+                    }));
+                }
+
+                break;
+            case -1:
+                if (pathJustComplete()) {
+                    intakeSample(ITDConstants.HSLIDES_MAX);
+                    Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == robot.allianceColorToDetectionColor(), () -> {nextState(firstSampleDropToHumanPlayer, 2); intakeFourbar.middlePosition();});
+                    colorSensorDelay.setCancelation(2000, () -> scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> nextState(secondSampleIntake, 3))));
+                    scheduler.add(colorSensorDelay);
+                }
+
+                break;
             case 0:
                 if (pathJustComplete()) {
                     scheduler.add(new Delay(300, () -> {
