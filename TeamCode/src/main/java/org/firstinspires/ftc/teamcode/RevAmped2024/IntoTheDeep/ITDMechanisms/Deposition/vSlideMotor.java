@@ -136,6 +136,7 @@ public class vSlideMotor {
     }
 
     public void retract() {
+        /*
         currentState = VSlideState.RETRACTION;
 
         if (!useSquID) {
@@ -149,6 +150,18 @@ public class vSlideMotor {
 
         transfer = false;
         targetPosition = 0;
+
+         */
+
+        vslideInit();
+    }
+
+    public void retractNoSquID() {
+        currentState = VSlideState.RETRACTION;
+        useSquID = false;
+        controller.runToPosition(-5, 5);
+        setPower(-1f);
+        delays.add(new Delay(limitSwitch::isTouch, () -> {useSquID = true; currentState = VSlideState.IN; resetPosition(); controller.setHomed(); setPower(0f);}));
     }
 
     public void retract(Runnable action) {
@@ -216,12 +229,7 @@ public class vSlideMotor {
 
     public void vslideInit() {
         if (!limitSwitch.isTouch()) {
-            if (useSquID) {
-                useSquID = false;
-                retract(() -> useSquID = true);
-            } else {
-                retract();
-            }
+            retractNoSquID();
         }
     }
 

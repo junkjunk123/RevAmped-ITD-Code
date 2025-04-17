@@ -60,7 +60,7 @@ public class DepoArmServo extends HwServo {
             pastMGNS = false;
         }
 
-        if (getPosition() != set && isExteriorState(this.currentState) && !isExteriorState(currentState)) {
+        if (currentState != ArmState.TRANSFER && currentState != ArmState.NEUTRAL) {
             belowMGNS = false;
         }
 
@@ -215,16 +215,7 @@ public class DepoArmServo extends HwServo {
     }
 
     public boolean belowMGNS() {
-        if (isExteriorState()) {
-            belowMGNS = false;
-            return false;
-        } else if (belowMGNS) {
-            return true;
-        } else {
-            belowMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
-        }
-
-        return belowMGNS;
+        return belowMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
     }
 
     @Override
