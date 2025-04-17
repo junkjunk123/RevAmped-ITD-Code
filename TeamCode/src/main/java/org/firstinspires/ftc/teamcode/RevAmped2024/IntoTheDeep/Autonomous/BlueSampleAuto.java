@@ -53,8 +53,8 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
     private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-12.5));
-    private Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-6.5));
-    private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(11));
+    private Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-5.5));
+    private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
     private Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
     private boolean firstTime3 = true;
@@ -281,8 +281,11 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 .build();
         intakeFromSub1 = follower.pathBuilder()
                 .addPath(new BezierCurve(thirdSampleIntake, new Pose(59.7, 113.3, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX(), firstSubIntake.getY())))
-                .setLinearHeadingInterpolation(Math.toRadians(thirdSampleIntake.getHeading()), Math.toRadians(firstSubIntake.getHeading()), 0.9)
-                .setPathEndTimeoutConstraint(200)
+                .setTangentHeadingInterpolation()
+                .setPathEndTimeoutConstraint(100)
+                .addPath(new BezierPoint(firstSubIntake))
+                .setPathEndTranslationalConstraint(200)
+                .setConstantHeadingInterpolation(Math.toRadians(270))
                 .setGlobalDeceleration()
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
@@ -295,7 +298,11 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 .build();
         intakeFromSub2 = follower.pathBuilder()
                 .addPath(new BezierCurve(firstSubDepo, new Pose(60.9, 109.6, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX() + 3, firstSubIntake.getY())))
-                .setLinearHeadingInterpolation(firstSubDepo.getHeading(), firstSubIntake.getHeading(), 0.9)
+                .setTangentHeadingInterpolation()
+                .setPathEndTranslationalConstraint(100)
+                .addPath(new BezierPoint(new Pose(firstSubIntake.getX() + 3, firstSubIntake.getY())))
+                .setPathEndTranslationalConstraint(200)
+                .setConstantHeadingInterpolation(Math.toRadians(270))
                 .setGlobalDeceleration()
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
@@ -307,8 +314,12 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         intakeFromSub3 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubDepo, new Pose(57.8, 112.9, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX() + 3, firstSubIntake.getY())))
-                .setLinearHeadingInterpolation(firstSubDepo.getHeading(), firstSubIntake.getHeading(), 0.9)
+                .addPath(new BezierCurve(firstSubDepo, new Pose(57.8, 112.9, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX() + 6, firstSubIntake.getY())))
+                .setTangentHeadingInterpolation()
+                .setPathEndTranslationalConstraint(100)
+                .addPath(new BezierPoint(new Pose(firstSubIntake.getX() + 6, firstSubIntake.getY())))
+                .setPathEndTranslationalConstraint(200)
+                .setConstantHeadingInterpolation(Math.toRadians(270))
                 .setGlobalDeceleration()
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
@@ -321,7 +332,11 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 .build();
         intakeFromSub4 = follower.pathBuilder()
                 .addPath(new BezierCurve(firstSubDepo, new Pose(60.3, 107.3, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX(), firstSubIntake.getY())))
-                .setLinearHeadingInterpolation(firstSubDepo.getHeading(), firstSubIntake.getHeading(), 0.9)
+                .setTangentHeadingInterpolation()
+                .setPathEndTranslationalConstraint(100)
+                .addPath(new BezierPoint(new Pose(firstSubIntake.getX(), firstSubIntake.getY())))
+                .setPathEndTranslationalConstraint(200)
+                .setConstantHeadingInterpolation(Math.toRadians(270))
                 .setGlobalDeceleration()
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
@@ -333,9 +348,13 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         intakeFromSub5 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubDepo, new Pose(60.9, 109.6, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX(), firstSubIntake.getY())))
-                .setLinearHeadingInterpolation(firstSubDepo.getHeading(), firstSubIntake.getHeading(), 0.9)
+                .addPath(new BezierCurve(firstSubDepo, new Pose(60.9, 109.6, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX() + 3, firstSubIntake.getY())))
+                .setTangentHeadingInterpolation()
                 .setGlobalDeceleration()
+                .setPathEndTranslationalConstraint(100)
+                .addPath(new BezierPoint(new Pose(firstSubIntake.getX() + 3, firstSubIntake.getY())))
+                .setPathEndTranslationalConstraint(200)
+                .setConstantHeadingInterpolation(Math.toRadians(270))
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         depoFromSub5 = follower.pathBuilder()
@@ -637,21 +656,21 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
             firstTime = false;
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                 if (depo) {
-                    scheduler.addOptionalDelay(pathState == 2, new Delay(250, () -> {
-                        dropInBasket();
-                        scheduler.add(new Delay(450, () -> {
-                            robot.vslides.retract();
-                            depositionArm.resetDepoArmAuto();
-                        }));
+                    dropInBasket();
+                    scheduler.add(new Delay(450, () -> {
+                        robot.vslides.retract(() -> robot.depoClaw.open());
+                        depositionArm.resetDepoArmAuto();
                     }));
                 }
 
                 if (intake) {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(200, () -> {
                         intake(hslidePos);
-                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> {transfer(() -> transferComplete = true, false); nextState(nextMovement);});
-                        colorSensorDelay.setCancelation(2000, () -> transfer(() -> nextState(nextMovement, false), false));
-                        scheduler.add(colorSensorDelay);
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> {
+                            transfer(() -> transferComplete = true, false); nextState(nextMovement);
+                        });
+                        colorSensorDelay.setCancelation(2000, () -> transferNew(() -> nextState(nextMovement, false), false));
+                        scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> scheduler.add(colorSensorDelay)));
                     }))));
                 }
             }));
@@ -694,7 +713,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                     scheduler.delays.addOptionalDelay(!depo, new Delay(600, () -> {
                         intake(ITDConstants.HSLIDES_MAX);
                         Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> transfer(action, false, true));
-                        colorSensorDelay.setCancelation(2000, () -> transfer(failureAction, false, true));
+                        colorSensorDelay.setCancelation(2000, () -> transferNew(failureAction, false, true));
                         scheduler.add(colorSensorDelay);
                     }));
                 }
@@ -729,26 +748,24 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.vslides.startTransfer();
         intakeFourbar.transfer();
-        depositionArm.transfer();
+        depositionArm.transfer(false);
+        scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, robot.depoClaw::open));
         robot.hslides.retract(() -> {scheduler.add(new Delay(150, () -> {
             if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-                scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                    scheduler.add(new Delay(150, () -> {
-                        robot.depoClaw.open();
-                        scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
-                            robot.intakeTrapdoor.open();
-                            robot.depoClaw.looseClose();
-                            if (useClawSwitch) {
-                                Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                                    scheduler.delays.add(new Delay(150, action));
-                                    robot.intake.stop();
-                                });
-                                clawDelay.setCancelation(400, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
-                                scheduler.add(clawDelay);
-                            } else {
-                                scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
-                            }
-                        }));
+                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                    scheduler.add(new Delay(200, () -> {
+                        robot.intakeTrapdoor.open();
+                        robot.depoClaw.looseClose();
+                        if (useClawSwitch) {
+                            Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                                scheduler.delays.add(new Delay(150, action));
+                                robot.intake.stop();
+                            });
+                            clawDelay.setCancelation(400, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
+                            scheduler.add(clawDelay);
+                        } else {
+                            scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
+                        }
                     }));
                 }));
             } else {
@@ -778,31 +795,68 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
         })); robot.intake.stop();}, false);
     }
 
-    public void transfer(Runnable action, boolean useClawSwitch, boolean closeLock) {
+    public void transferNew(Runnable action, boolean useClawSwitch, boolean closeLock) {
         robot.intakeTrapdoor.close();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.vslides.startTransfer();
         intakeFourbar.transfer();
-        depositionArm.transfer();
+        robot.hslides.retract(() -> {
+            scheduler.add(new Delay(150, () -> {
+                robot.intakeTrapdoor.open();
+                robot.depoClaw.looseClose();
+                if (useClawSwitch) {
+                    Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                        robot.intake.stop();
+                        scheduler.delays.add(new Delay(150, action));
+                    });
+                    clawDelay.setMaxTimeToRun(500);
+                    scheduler.add(clawDelay);
+                } else {
+                    scheduler.add(new Delay(250, () -> {
+                        robot.intake.stop();
+                        action.run();
+                    }));
+                }
+            }));
+            robot.intake.stop();
+        }, closeLock);
+    }
+
+    public void transferNew(Runnable action, boolean useClawSwitch) {
+        transferNew(action, useClawSwitch, true);
+    }
+
+    public void transfer(Runnable action, boolean useClawSwitch, boolean closeLock) {
+        robot.intakeTrapdoor.close();
+        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.vslides.startTransfer();
+
+        if (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
+            intakeFourbar.middlePosition();
+            scheduler.add(new Delay(() -> robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN, () -> {
+                intakeFourbar.transfer();
+            }));
+        } else {
+            intakeFourbar.transfer();
+        }
+
+        depositionArm.transfer(false);
         robot.hslides.retract(() -> {scheduler.add(new Delay(150, () -> {
             if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-                scheduler.add(new Delay(() -> robot.vslides.getCurrentPosition() < ITDConstants.VSLIDE_MIN, () -> {
-                    scheduler.add(new Delay(150, () -> {
-                        robot.depoClaw.open();
-                        scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
-                            robot.intakeTrapdoor.open();
-                            robot.depoClaw.looseClose();
-                            if (useClawSwitch) {
-                                Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                                    robot.intake.stop();
-                                    action.run();
-                                });
-                                clawDelay.setCancelation(400, () -> {intakeFourbar.middlePosition(); robot.intake.setPower(-0.5f); scheduler.add(new Delay(200, () -> {robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));}));});
-                                scheduler.add(clawDelay);
-                            } else {
-                                scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
-                            }
-                        }));
+                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                    scheduler.add(new Delay(200, () -> {
+                        robot.intakeTrapdoor.open();
+                        robot.depoClaw.looseClose();
+                        if (useClawSwitch) {
+                            Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+                                scheduler.delays.add(new Delay(150, action));
+                                robot.intake.stop();
+                            });
+                            clawDelay.setCancelation(400, () -> {intakeFourbar.intake(); robot.depoClaw.open(); scheduler.add(new Delay(150, () -> {action.run(); robot.intakeTrapdoor.spitSample(robot.intake);}));});
+                            scheduler.add(clawDelay);
+                        } else {
+                            scheduler.add(new Delay(250, () -> {robot.intake.stop(); action.run();}));
+                        }
                     }));
                 }));
             } else {
@@ -813,18 +867,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                         robot.intake.stop();
                         scheduler.delays.add(new Delay(150, action));
                     });
-                    clawDelay.setCancelation(4000, () -> {
-                        intakeFourbar.middlePosition();
-                        robot.intake.setPower(-0.5f);
-                        scheduler.add(new Delay(200, () -> {
-                            robot.intake.stop();
-                            robot.depoClaw.open();
-                            scheduler.add(new Delay(150, () -> {
-                                action.run();
-                                robot.intakeTrapdoor.spitSample(robot.intake);
-                            }));
-                        }));
-                    });
+                    clawDelay.setMaxTimeToRun(500);
                     scheduler.add(clawDelay);
                 } else {
                     scheduler.add(new Delay(250, () -> {
@@ -876,9 +919,19 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
                 scheduler.add(new Delay(150, () -> robot.intake.setPower(-1f)));
                 nextState(nextMovement);
                 robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+
+                int delay;
+                if (robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX/2) {
+                    delay = 200;
+                } else {
+                    delay = 300;
+                }
+
                 robot.hslides.retract(() -> scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.25, () -> {
-                    robot.intake.stop();
-                    completeTransfer();
+                    scheduler.add(new Delay(delay, () -> {
+                        robot.intake.stop();
+                        completeTransfer();
+                    }));
                 })));
             }));
         }

@@ -137,7 +137,7 @@ public class TrapdoorServo extends HwServo {
 
     public void spitSample(HwMotor intake, Runnable action, float newPower) {
         unlockSample();
-        intake.setPower(-0.5f);
+        intake.setPower(-0.7f);
         delays.add(new Delay(500, () -> {
             close();
             intake.setPower(newPower);

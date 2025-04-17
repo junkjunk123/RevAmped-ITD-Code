@@ -221,10 +221,10 @@ public class DepoArmServo extends HwServo {
         } else if (belowMGNS) {
             return true;
         } else {
-            pastMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
+            belowMGNS = depoArmVoltage.getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
         }
 
-        return pastMGNS;
+        return belowMGNS;
     }
 
     @Override

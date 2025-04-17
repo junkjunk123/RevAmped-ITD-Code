@@ -161,7 +161,7 @@ public class DepositionArm {
         }));
     }
 
-    public void specimenDepositStraightClipAutoTurret() {
+    public void specimenDepositStraightClipAutoTurret(BooleanSupplier turret) {
         stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL, ITDConstants.DEPO_TURRET_SAFE_POSITION);
@@ -169,7 +169,7 @@ public class DepositionArm {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
         delays.add(new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
             MGNServo.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
-            delays.add(new Delay(MGNServo::atSpecDepoForTurret, () -> turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG)));
+            //delays.add(new Delay(() -> MGNServo.atSpecDepoForTurret() && turret.getAsBoolean(), () -> turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG)));
         }));
     }
 
@@ -303,6 +303,20 @@ public class DepositionArm {
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER, ITDConstants.VH_MGN_TRANSFER + 5/255f);
         clawServo.open();
+        stopGyro();
+    }
+
+    public void transfer(boolean openClaw) {
+        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
+        MGNServo.setCurrentState(VHSlides.MGNState.TRANSFER, ITDConstants.VH_MGN_TRANSFER + 5/255f);
+
+        if (openClaw) {
+            clawServo.open();
+        }
+
         stopGyro();
     }
 
