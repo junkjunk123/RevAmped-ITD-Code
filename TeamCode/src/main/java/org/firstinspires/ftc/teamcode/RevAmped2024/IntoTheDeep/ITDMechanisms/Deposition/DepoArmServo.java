@@ -142,6 +142,10 @@ public class DepoArmServo extends HwServo {
         setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
     }
 
+    public void specDepoStraightClipFinal() {
+        setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DEPO_ARM_RUNG_FINAL);
+    }
+
     public boolean pastMGNsForWrist() {
         if (pastMGNS) {
             return true;

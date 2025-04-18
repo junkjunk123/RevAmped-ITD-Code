@@ -114,6 +114,23 @@ public class hSlideMotor extends HwSlide {
         }
     }
 
+    public void retract(boolean closeLock) {
+        currentState = HslideState.RETRACTION;
+
+        super.retract(-1, () -> {
+            currentState = HslideState.IN;
+            extensionState = ExtensionState.NONE;
+
+            if (closeLock) {
+                slideLock.close();
+            }
+        });
+
+        if (useSquID) {
+            controller.runToPosition(-5, 5);
+        }
+    }
+
     public void runToPosition(int position) {
         runToPosition(position, false);
     }
