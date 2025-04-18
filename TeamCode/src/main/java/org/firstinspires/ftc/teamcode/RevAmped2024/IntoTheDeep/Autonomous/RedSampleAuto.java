@@ -52,7 +52,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     private boolean firstTime2 = true;
     private boolean depo = true;
     private Pose startPose = new Pose(7.5, 114, 0);
-    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-13.5));
+    private Pose firstSampleIntake = new Pose(17.25,127, Math.toRadians(-12.5));
     private Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
     private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
     private Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
@@ -638,6 +638,10 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         return MathFunctions.addPoses(pose, startPose);
     }
 
+    public void firstCycle() {
+
+    }
+
     public void initialPreloadCycle(int cycle, int hslidePos, float turretPos, PathChain nextMovement, boolean intake) {
         if (firstTime2) {
             scheduler.add(new Delay(() -> transferComplete, () -> {
@@ -651,7 +655,9 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
 
                 if (depo) {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    raiseVSlides();
+                    if (pathState != 0) {
+                        raiseVSlides();
+                    }
                     depositionArm.autoBasketDepo(turretPos, () -> firstTime1 = true);
                 }
             }));
@@ -659,35 +665,37 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         }
 
         if (firstTime && follower.getCurrentTValue() >= 0.9) {
+            if (pathState == 0) {
+                raiseVSlides();
+            }
+
             firstTime = false;
             scheduler.delays.addOptionalDelay(!depo, new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
-                scheduler.addOptionalDelay(pathState != 0, new Delay(400, () -> {
-                    if (depo) {
-                        dropInBasket();
-                        scheduler.add(new Delay(450, () -> {
-                            robot.vslides.startTransfer();
-                            scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> robot.depoClaw.open()).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                                scheduler.add(new Delay(500, () -> robot.depoClaw.open()));
-                            }));
-                            depositionArm.resetDepoArmAuto();
-                        }));
-                    } else {
+                if (depo) {
+                    dropInBasket();
+                    scheduler.add(new Delay(450, () -> {
+                        robot.vslides.startTransfer();
                         scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> robot.depoClaw.open()).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
                             scheduler.add(new Delay(500, () -> robot.depoClaw.open()));
                         }));
-                    }
+                        depositionArm.resetDepoArmAuto();
+                    }));
+                } else {
+                    scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> robot.depoClaw.open()).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
+                        scheduler.add(new Delay(500, () -> robot.depoClaw.open()));
+                    }));
+                }
 
-                    if (intake) {
-                        scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(200, () -> {
-                            intake(hslidePos);
-                            Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> {
-                                transferNew(() -> transferComplete = true, false); nextState(nextMovement);
-                            });
-                            colorSensorDelay.setCancelation(2000, () -> transferNew(() -> nextState(nextMovement, false), false));
-                            scheduler.add(new Delay(() -> robot.depoClaw.isOpen(), () -> scheduler.add(colorSensorDelay)));
-                        }))));
-                    }
-                }));
+                if (intake) {
+                    scheduler.delays.addOptionalDelay(!depo, new Delay(200, () -> scheduler.delays.addOptionalDelay(cycle != 1, new Delay(200, () -> {
+                        intake(hslidePos);
+                        Delay colorSensorDelay = new Delay(() -> robot.colorSensor.getColor() == DetectionColor.Yellow, () -> {
+                            transferNew(() -> transferComplete = true, false); nextState(nextMovement);
+                        });
+                        colorSensorDelay.setCancelation(2000, () -> transferNew(() -> nextState(nextMovement, false), false));
+                        scheduler.add(new Delay(() -> robot.depoClaw.isOpen(), () -> scheduler.add(colorSensorDelay)));
+                    }))));
+                }
             }));
         }
     }

@@ -51,9 +51,9 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
     private int intakeState = 0;
     private final Pose startPose = new Pose(6.45, 66, 0);
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
-    private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(304.5));
-    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(298.5));
-    private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(299));
+    private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(305.5));
+    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(299.5));
+    private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(300));
     private final Pose intakeSpecPose = new Pose(15,40,Math.toRadians(30));
     private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(30));
     private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(30));
@@ -169,6 +169,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierPoint(firstSampleIntakePose))
                 .setConstantHeadingInterpolation(firstSampleIntakePose.getHeading())
                 .setPathEndTimeoutConstraint(100)
+                .setZeroPowerAccelerationMultiplier(3)
                 .build();
         firstSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(firstSampleIntakePose))
@@ -180,7 +181,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierLine(firstSampleIntakePose, secondSampleIntakePose))
                 .setConstantHeadingInterpolation(secondSampleIntakePose.getHeading())
                 .setPathEndTimeoutConstraint(100)
-                .setGlobalDeceleration()
+                .setZeroPowerAccelerationMultiplier(3)
                 .build();
         secondSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(secondSampleIntakePose))
@@ -193,7 +194,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 .setConstantHeadingInterpolation(thirdSampleIntakePose.getHeading())
                 .addParametricCallback(0.75, () -> {robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX); robot.intake.setPower(1f);})
                 .setPathEndTimeoutConstraint(100)
-                .setGlobalDeceleration()
+                .setZeroPowerAccelerationMultiplier(3)
                 .build();
         thirdSampleDropToHumanPlayer = follower.pathBuilder()
                 .addPath(new BezierPoint(thirdSampleIntakePose))
@@ -205,7 +206,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
         firstSpecimenIntake = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(thirdSampleIntakePose), new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY())))
                 .setLinearHeadingInterpolation(Math.toRadians(240), Math.toRadians(45))
-                .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY()), new Point(intakeSpecPose.getX() - 2.25, intakeSpecPose.getY())))
+                .addPath(new BezierLine(new Point(intakeSpecPose.getX() + 10.5, intakeSpecPose.getY()), new Point(intakeSpecPose.getX() - 3, intakeSpecPose.getY())))
                 .setConstantHeadingInterpolation(Math.toRadians(30))
                 .setGlobalDeceleration()
                 .setPathEndTimeoutConstraint(100)
@@ -247,7 +248,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierCurve(scorePose3, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX(), intakeSpecPose.getY() - 0.5, intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(30))
                 .setPathEndTimeoutConstraint(100)
-                .setGlobalDeceleration()
+                .setZeroPowerAccelerationMultiplier(3)
                 .build();
         fourthSpecimenDeposit = follower.pathBuilder()
                 .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, new Pose(scorePose4.getX() + 1, scorePose4.getY())))
@@ -260,7 +261,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 .addPath(new BezierCurve(scorePose4, scoreControlPose2, scoreControlPose1, new Pose(intakeSpecPose.getX(), intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setConstantHeadingInterpolation(Math.toRadians(30))
                 .setPathEndTimeoutConstraint(100)
-                .setGlobalDeceleration()
+                .setZeroPowerAccelerationMultiplier(3)
                 .build();
         fifthSpecimenDeposit = follower.pathBuilder()
                 .addPath(new BezierCurve(intakeSpecPose, scoreControlPose1, scoreControlPose2, new Pose(scorePose5.getX() + 1, scorePose5.getY())))

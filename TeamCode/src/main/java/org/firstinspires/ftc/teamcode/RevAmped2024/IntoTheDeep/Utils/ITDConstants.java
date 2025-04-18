@@ -27,7 +27,7 @@ public interface ITDConstants {
     float DEPO_ARM_RUNG_FINAL = 83/255f;
     float DEPO_ARM_HIGH_BASKET = 214/255f;
     float DEPO_ARM_BASKET_AUTO = 168/255f;
-    float DEPO_ARM_SPECIMEN_INTAKE = 211/255f;
+    float DEPO_ARM_SPECIMEN_INTAKE = 216/255f;
     float DEPO_ARM_AUTO_START = 83/255f;
     float DOWN_RUNG_ARM_INITIAL = 103/255f;
     float DOWN_RUNG_ARM_FINAL = 83/255f;
