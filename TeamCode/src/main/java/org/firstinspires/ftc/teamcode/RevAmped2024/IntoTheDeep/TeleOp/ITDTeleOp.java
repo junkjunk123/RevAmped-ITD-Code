@@ -43,6 +43,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     private IntakeFourbar intakeFourbar;
     private Telemetry telemetryA;
     public static boolean useTelemetry = false;
+    public boolean vswitchPressed = false;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -75,7 +76,14 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("armVoltage",robot.depoArm.getVoltage());
+        telemetry.addData("vslidePowerLeft",robot.vslides.leftMotor.motor.getPower());
+        telemetry.addData("vslidePowerRight",robot.vslides.rightMotor.motor.getPower());
+        telemetry.addData("vswitch",vswitchPressed);
+
+        if (robot.vSwitch.isTouch()) {
+            vswitchPressed = true;
+        }
+
         telemetry.update();
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
@@ -135,6 +143,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //High Basket Drop Depo
         if (gamepad_2.dpad_up.isPress() && !robot.isSpecimen()) {
+            vswitchPressed = false;
             sampleDepoMethods.highBasketDepo();
         }
 

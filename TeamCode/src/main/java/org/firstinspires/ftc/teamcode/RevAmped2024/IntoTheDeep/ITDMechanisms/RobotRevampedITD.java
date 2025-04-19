@@ -927,4 +927,10 @@ public class RobotRevampedITD {
             }
         }
     }
+
+    public void raiseVSlidesToBasket() {
+        intake.setPower(1f);
+        vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO + 15);
+        delays.add(new Delay(() -> vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> delays.add(new Delay(200, intake::stop))));
+    }
 }
