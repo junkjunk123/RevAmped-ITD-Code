@@ -110,7 +110,7 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        if (!stop && overallTimer.milliseconds() >= 29500) {
+        if (!stop && overallTimer.milliseconds() >= 28000) {
             limelight.pause();
             if (pathState >= 4 && pathState % 2 == 0 && !firstTime) {
                 stop = true;
@@ -171,7 +171,7 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
                     scheduler.delays.add(new Delay(() -> firstTime1 && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 25, () -> {
                         dropInBasket();
                         scheduler.add(new Delay(150, () -> {
-                            nextState(intakeFromSub1);
+                            nextState(intakeFromSub1, 14);
                             robot.vslides.retract();
                             depositionArm.resetDepoArmAuto();
                         }));
