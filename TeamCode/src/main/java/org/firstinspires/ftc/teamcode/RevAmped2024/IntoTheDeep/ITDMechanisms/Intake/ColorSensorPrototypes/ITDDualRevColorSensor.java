@@ -2,10 +2,10 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.In
 
 import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch;
 
-public class ITDDualRevColorSensor {
+public class ITDDualRevColorSensor implements ITDColor {
     public final ITDColorSensor leftColorSensor;
     public final ITDColorSensor rightColorSensor;
-    private ITDColorSensor.DetectionColor color = ITDColorSensor.DetectionColor.None;
+    private DetectionColor color = DetectionColor.None;
 
     public ITDDualRevColorSensor(ITDColorSensor leftColorSensor, ITDColorSensor rightColorSensor) {
         this.leftColorSensor = leftColorSensor;
@@ -20,7 +20,7 @@ public class ITDDualRevColorSensor {
         rightColorSensor.update();
     }
 
-    public ITDColorSensor.DetectionColor getColor() {
+    public DetectionColor getColor() {
         if (color == null) {
             color = updateColor();
         }
@@ -32,22 +32,22 @@ public class ITDDualRevColorSensor {
         return getColor().name();
     }
 
-    public ITDColorSensor.DetectionColor updateColor() {
-        ITDColorSensor.DetectionColor leftColor = leftColorSensor.getColor(11);
-        ITDColorSensor.DetectionColor rightColor = rightColorSensor.getColor(-11);
+    public DetectionColor updateColor() {
+        DetectionColor leftColor = leftColorSensor.getColor(11);
+        DetectionColor rightColor = rightColorSensor.getColor(-11);
 
-        if (leftColor == ITDColorSensor.DetectionColor.Red || rightColor == ITDColorSensor.DetectionColor.Red) {
-            return ITDColorSensor.DetectionColor.Red;
+        if (leftColor == DetectionColor.Red || rightColor == DetectionColor.Red) {
+            return DetectionColor.Red;
         }
 
-        if (leftColor == ITDColorSensor.DetectionColor.Blue || rightColor == ITDColorSensor.DetectionColor.Blue) {
-            return ITDColorSensor.DetectionColor.Blue;
+        if (leftColor == DetectionColor.Blue || rightColor == DetectionColor.Blue) {
+            return DetectionColor.Blue;
         }
 
-        if (leftColor == ITDColorSensor.DetectionColor.Yellow && rightColor == ITDColorSensor.DetectionColor.Yellow) {
-            return ITDColorSensor.DetectionColor.Yellow;
+        if (leftColor == DetectionColor.Yellow && rightColor == DetectionColor.Yellow) {
+            return DetectionColor.Yellow;
         }
 
-        return ITDColorSensor.DetectionColor.None;
+        return DetectionColor.None;
     }
 }

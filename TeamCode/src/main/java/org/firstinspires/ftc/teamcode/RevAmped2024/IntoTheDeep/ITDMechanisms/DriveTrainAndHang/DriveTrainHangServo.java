@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -8,11 +10,11 @@ import revAmped.components.Hardware.HwServo;
 
 public class DriveTrainHangServo extends HwServo {
     public enum DTHangState {
-        CLOSED,
-        FULLY_CLOSED,
+        LATCHED,
+        PULLING,
         UNLATCHED
     }
-    private DTHangState currentState = DTHangState.CLOSED;
+    private DTHangState currentState = DTHangState.LATCHED;
 
     public DriveTrainHangServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
         super(hardwareMap, id);
@@ -32,9 +34,9 @@ public class DriveTrainHangServo extends HwServo {
     }
 
     private float DTHangStateToPosition(DTHangState state) {
-        if (state == DTHangState.CLOSED) {
+        if (state == DTHangState.LATCHED) {
             return ITDConstants.DTHANGSERVO_CLOSED;
-        } else if (state == DTHangState.FULLY_CLOSED) {
+        } else if (state == DTHangState.PULLING) {
             return ITDConstants.DTHANGSERVO_FULLY_CLOSED;
         } else if (state == DTHangState.UNLATCHED) {
             return ITDConstants.DTHANGSERVO_UNLATCHED;
@@ -46,5 +48,11 @@ public class DriveTrainHangServo extends HwServo {
     public void setCurrentState(DTHangState currentState, float pos) {
         this.currentState = currentState;
         setPosition(pos);
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "HangServo";
     }
 }

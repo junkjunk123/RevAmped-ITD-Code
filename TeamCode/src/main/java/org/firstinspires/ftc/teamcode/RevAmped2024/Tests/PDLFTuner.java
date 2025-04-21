@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.pedropathing.util.CustomPIDFCoefficients;
-import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -12,6 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.MathUtil.PDLFController;
 
@@ -38,7 +37,7 @@ public class PDLFTuner extends OpMode {
         slides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         slides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        drive = new TeleOpMecanumDrive(hardwareMap);
+        drive = new TeleOpMecanumDrive(this, ITDConstants.DIRECTIONS);
     }
 
     @Override

@@ -1,15 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
-import static com.pedropathing.util.Constants.fConstants;
-import static com.pedropathing.util.Constants.lConstants;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.pathgen.Vector;
-import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -96,7 +92,6 @@ public class SubmersibleIntakeTest extends OpMode {
 
                 intake.update();
 
-                assert robot.limelight != null;
                 delays.add(new Delay(() -> robot.hslides.getPower() != 0, () -> {
                     Vector detectionVector = intake.getDetectionVector();
                     goToSample = follower.pathBuilder()

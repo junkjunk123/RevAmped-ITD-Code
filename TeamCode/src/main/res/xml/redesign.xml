@@ -17,14 +17,13 @@
             <AnalogInput name="turretVoltage" port="1"/>
             <AnalogInput name="MGNVoltage" port="2"/>
             <DigitalDevice name="vswitch" port="0"/>
-            <DigitalDevice name="clawSwitch" port="1"/>
-            <RevColorSensorV3 name="Color2" port="0" bus="1"/>
+            <AnalogInput name="clawVoltage" port="3"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
-            <goBILDA5202SeriesMotor name="motor_lb" port="0"/>
+            <goBILDA5202SeriesMotor name="motor_lb" port="0"/> <!--y-encoder-->
             <goBILDA5202SeriesMotor name="motor_rf" port="1"/>
             <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
-            <goBILDA5202SeriesMotor name="motor_rb" port="3"/>
+            <goBILDA5202SeriesMotor name="motor_rb" port="3"/> <!--x-encoder-->
             <Servo name="hlock" port="0"/>
             <Servo name="intakeTilt" port="1"/>
             <Servo name="intakeTrapdoor" port="2"/>
@@ -32,11 +31,12 @@
             <Servo name="VHSlide" port="4"/>
             <Servo name="depoClaw" port="5"/>
             <DigitalDevice name="hswitch" port="2"/>
+            <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
+            <!--RevColorSensorV3 name="Color" port="0" bus="3"/-->
             <DigitalDevice name="pin0" port="4"/>
             <DigitalDevice name="pin1" port="5"/>
-            <DigitalDevice name="pin2" port="0"/>
-            <DigitalDevice name="pin3" port="1"/>
-            <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>
+            <AnalogInput name="intakeArmVoltage" port="3"/>
         </LynxModule>
     </LynxUsbDevice>
+    <EthernetDevice serialNumber="EthernetOverUsb:eth0:172.29.0.21" name="limelight" port="0" ipAddress="172.29.0.1" />
 </Robot>

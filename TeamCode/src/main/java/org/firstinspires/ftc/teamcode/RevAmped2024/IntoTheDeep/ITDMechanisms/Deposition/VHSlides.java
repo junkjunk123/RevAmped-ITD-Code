@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.HwServo;
 
 public class VHSlides extends HwServo {
     public enum MGNState {
@@ -143,5 +145,11 @@ public class VHSlides extends HwServo {
     public void update() {
         MGNVoltage.update();
         super.update();
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "VHSlides";
     }
 }

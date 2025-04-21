@@ -1,5 +1,7 @@
 package revAmped.components.CommandScheduler;
 
+import java.util.function.BooleanSupplier;
+
 public class Scheduler {
     public final DelayManager delays;
     public final ActionManager actions;
@@ -22,8 +24,30 @@ public class Scheduler {
         delays.add(delay);
     }
 
+    public void addOptionalDelay(boolean runInstantly, Delay delay) {
+        delays.addOptionalDelay(runInstantly, delay);
+    }
+
     public void run(String identifier, Runnable action, int count) {
         actions.run(identifier, action, count);
+    }
+
+    public void run(Action action) {
+        actions.run(action);
+    }
+
+    public void run(Runnable action) {
+        actions.run(action);
+    }
+
+    public void run(Runnable action, int count) {
+        actions.run(action, count);
+    }
+
+    public void run(Runnable action, BooleanSupplier forgetAction) {
+        Action action1 = new Action(action);
+        actions.run(action1);
+        add(new Delay(forgetAction, () -> actions.remove(action1.getIdentifier())));
     }
 
     public void run(String identifier, Runnable action) {

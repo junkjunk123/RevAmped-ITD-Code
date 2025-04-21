@@ -7,13 +7,11 @@ import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
-import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
@@ -26,10 +24,11 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
  * @author Samarth Mahapatra - 1002 CircuitRunners Robotics Surge
  * @version 1.0, 12/30/2024
  */
-@Disabled
+
 @Autonomous(name = "Triangle", group = "Examples")
 public class Triangle extends OpMode {
     private Follower follower;
+    private RobotRevampedITD robot;
 
     private final Pose startPose = new Pose(0,0, Math.toRadians(0));
     private final Pose interPose = new Pose(24, -24, Math.toRadians(90));
@@ -60,14 +59,17 @@ public class Triangle extends OpMode {
      */
     @Override
     public void init() {
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST);
         follower = new Follower(hardwareMap,FConstants.class, LConstants.class);
         follower.setStartingPose(startPose);
 
         triangle = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(startPose), new Point(interPose)))
                 .setLinearHeadingInterpolation(startPose.getHeading(), interPose.getHeading())
+                //.addParametricCallback(0, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX))
                 .addPath(new BezierLine(new Point(interPose), new Point(endPose)))
                 .setLinearHeadingInterpolation(interPose.getHeading(), endPose.getHeading())
+                //.addParametricCallback(0, () -> robot.vslides.retract())
                 .addPath(new BezierLine(new Point(endPose), new Point(startPose)))
                 .setLinearHeadingInterpolation(endPose.getHeading(), startPose.getHeading())
                 .build();

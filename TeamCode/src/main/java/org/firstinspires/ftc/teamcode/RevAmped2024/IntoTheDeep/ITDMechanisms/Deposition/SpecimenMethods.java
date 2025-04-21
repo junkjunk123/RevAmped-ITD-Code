@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.De
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -33,9 +34,9 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.looseClose();
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
-            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-            depositionArm.specimenDepositDownClip(useVHSlides);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
+            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
+            depositionArm.specDepoStraightClip(useVHSlides);
         }
     }
 
@@ -44,13 +45,13 @@ public class SpecimenMethods {
         delays.add(new Delay(100, () -> robot.vslides.retractToPos(ITDConstants.VSLIDE_DOWN_CLIP_FINAL)));
     }
 
-    public void downClipToUpClip() {
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP);
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG + 50);
-        depositionArm.specimenDepositUpClip();
+    public void downClipToStraightClip() {
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
+        depositionArm.specimenDepositStraightClip();
     }
 
-    public void upClipToDownClip() {
+    public void straightClipToDownClip() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
         depositionArm.specimenDepositDownClip(false);
@@ -61,15 +62,16 @@ public class SpecimenMethods {
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
 
-        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
+        if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+            robot.depoWrist.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
             robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
-            depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::retract);
+            depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::startTransfer);
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
-            delays.add(new Delay(200, () -> depositionArm.specimenIntake(true)));
+            delays.add(new Delay(200, () -> depositionArm.specimenIntake(false)));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
             retractVSlides();
+            robot.depoClaw.open();
         }
 
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
@@ -82,12 +84,13 @@ public class SpecimenMethods {
     }
 
     public void giveToHumanPlayer() {
-        delays.add(new Delay(200, intakeFourbar::middlePosition));
-        robot.depoClaw.superLooseClose();
         gamepad1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad2.sendLEDS(robot.allianceColorToDetectionColor());
         robot.setCycleState(RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER);
-        depositionArm.giveToHumanPlayer();
+        delays.addOptionalDelay(robot.intakeTrapdoor.getCurrentState() == TrapdoorServo.TrapdoorState.OPEN && !robot.depoClaw.isOpen(), new Delay(150, depositionArm::giveToHumanPlayer));
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_MIN);
+        robot.intakeTrapdoor.open();
+        robot.depoClaw.close();
     }
 
     public void update() {
@@ -122,8 +125,8 @@ public class SpecimenMethods {
     }
 
     public void prepForSpecDepo() {
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
         robot.depoTilt.prepForSpecDepo();
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+        robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
     }
 }

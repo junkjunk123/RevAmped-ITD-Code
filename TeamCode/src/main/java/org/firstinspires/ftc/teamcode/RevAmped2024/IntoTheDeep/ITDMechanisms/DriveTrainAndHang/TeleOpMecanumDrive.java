@@ -2,139 +2,39 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dr
 
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 import com.qualcomm.robotcore.util.Range;
-import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.Hardware.Drivetrain;
 
-public class TeleOpMecanumDrive {
-    public final DcMotorEx leftFront, leftRear, rightRear, rightFront;
-    private final List<DcMotorEx> motors;
-    public volatile boolean prevVelZero = true;
+public class TeleOpMecanumDrive extends Drivetrain {
     public final PinpointGyro pinpoint;
 
-    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint) {
-        HardwareMap hardwareMap = op.hardwareMap;
+    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
+        this(op, pinpoint, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
+    }
 
-        int numberMissing = 0;
-
-        DcMotorEx rightFront = null;
-        try {
-            rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_rf" + e.getMessage());
-            op.telemetry.addLine("missing: motor_rf");
-            numberMissing++;
-        }
-        this.rightFront = rightFront;
-
-        DcMotorEx rightRear = null;
-        try {
-            rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_rb" + e.getMessage());
-            op.telemetry.addLine("missing: motor_rb");
-            numberMissing++;
-        }
-        this.rightRear = rightRear;
-
-        DcMotorEx leftFront = null;
-        try {
-            leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_lf" + e.getMessage());
-            op.telemetry.addLine("missing: motor_lf");
-            numberMissing++;
-        }
-        this.leftFront = leftFront;
-
-        DcMotorEx leftRear = null;
-        try {
-            leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        } catch (Exception e) {
-            RobotLog.e("missing: motor_lf" + e.getMessage());
-            op.telemetry.addLine("missing: motor_lb");
-            numberMissing++;
-        }
-        this.leftRear = leftRear;
-
+    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint, List<DcMotorSimple.Direction> directions) {
+        super(op, directions);
         this.pinpoint = pinpoint;
-
-        leftFront.setDirection(DcMotorSimple.Direction.REVERSE);
-        leftRear.setDirection(DcMotorSimple.Direction.REVERSE);
-
-        motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
-
-        for (DcMotorEx motor : motors) {
-            MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
-            motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
-            motor.setMotorType(motorConfigurationType);
-        }
-
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        setPowers(0,0,0,0);
-
-        if (numberMissing > 0) {
-            op.telemetry.addData("drive number missing", numberMissing);
-            op.telemetry.update();
-        }
     }
 
-    public TeleOpMecanumDrive(HardwareMap hardwareMap) {
+    public TeleOpMecanumDrive(OpMode opMode, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
+        this(opMode, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
+    }
+
+    public TeleOpMecanumDrive(OpMode opMode, List<DcMotorSimple.Direction> directions) {
+        super(opMode, directions);
         pinpoint = null;
-        leftFront = hardwareMap.get(DcMotorEx.class, "motor_lf");
-        leftRear = hardwareMap.get(DcMotorEx.class, "motor_lb");
-        rightRear = hardwareMap.get(DcMotorEx.class, "motor_rb");
-        rightFront = hardwareMap.get(DcMotorEx.class, "motor_rf");
-        motors = Arrays.asList(leftFront, leftRear, rightRear, rightFront);
-    }
-
-    public void setMode(DcMotor.RunMode runMode) {
-        for (DcMotorEx motor : motors) {
-            motor.setMode(runMode);
-        }
-    }
-
-    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
-        for (DcMotorEx motor : motors) {
-            motor.setZeroPowerBehavior(zeroPowerBehavior);
-        }
-    }
-
-    /**
-     * Sets the power levels for each of the four motors in the system.
-     *
-     * @param lf the power level for the left front motor, must be between -1.0 and 1.0
-     * @param lr the power level for the left rear motor, must be between -1.0 and 1.0
-     * @param rf the power level for the right front motor, must be between -1.0 and 1.0
-     * @param rr the power level for the right rear motor, must be between -1.0 and 1.0
-     */
-
-    public void setPowers(double lf, double lr, double rf, double rr) {
-        leftFront.setPower(lf);
-        leftRear.setPower(lr);
-        rightFront.setPower(rf);
-        rightRear.setPower(rr);
-
-        if (lf == lr && lr == rf && rf == rr && lf == 0) {
-            prevVelZero = true;
-        } else {
-            prevVelZero = false;
-        }
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
@@ -255,5 +155,15 @@ public class TeleOpMecanumDrive {
                 }
             }
         }
+    }
+
+    public void turnOffForPTO() {
+        MotorConfigurationType motorConfigurationTypeRear = leftRear.getMotorType().clone();
+        motorConfigurationTypeRear.setAchieveableMaxRPMFraction(0f);
+        leftRear.setMotorType(motorConfigurationTypeRear);
+
+        MotorConfigurationType motorConfigurationTypeFront = leftFront.getMotorType().clone();
+        motorConfigurationTypeFront.setAchieveableMaxRPMFraction(0f);
+        leftFront.setMotorType(motorConfigurationTypeFront);
     }
 }

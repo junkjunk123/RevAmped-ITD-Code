@@ -88,10 +88,27 @@ public class IntakeFourbar {
         trapdoor.close();
     }
 
+    public void intakeSubAuto() {
+        currentState = FourbarState.INTAKE;
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_COLLECT - 10);
+        trapdoor.close();
+    }
+
     public void transfer() {
         currentState = FourbarState.TRANSFER;
+
+        if (fourbarArm.getCurrentState() != IntakeFourbarArmServo.IntakeArmState.MIDDLE && fourbarArm.getCurrentState() != IntakeFourbarArmServo.IntakeArmState.TRANSFER) {
+            fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+            delays.add(new Delay(200, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
+        }
+        trapdoor.close();
+    }
+
+    public void transfer(double tiltDelay) {
+        currentState = FourbarState.TRANSFER;
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-        delays.add(new Delay(200, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
+        delays.add(new Delay(tiltDelay, () -> fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
         trapdoor.close();
     }
 
@@ -100,13 +117,6 @@ public class IntakeFourbar {
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
         trapdoor.close();
-    }
-
-    public void edgeSamplesAuto() {
-        currentState = FourbarState.EDGE_SAMPLES;
-        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES);
-        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES);
-        trapdoor.open();
     }
 
     public void edgeSampleClearing() {
@@ -128,6 +138,13 @@ public class IntakeFourbar {
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
     }
 
+    public void limelightDetection() {
+        currentState = FourbarState.TRANSFER;
+        trapdoor.close();
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER, ITDConstants.INTAKE_ARM_LIMELIGHT_DETECTION);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_LIMELIGHT_DETECTION);
+    }
+
     public void setCurrentState(FourbarState fourbarState) {
         if (fourbarState == FourbarState.INTAKE) {
             intake();
@@ -145,5 +162,10 @@ public class IntakeFourbar {
         fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE, ITDConstants.INTAKE_ARM_SUB_CLEARING);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         trapdoor.close();
+    }
+
+    public void snipe() {
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.EDGE_SAMPLES, ITDConstants.INTAKE_ARM_SNIPE);
+        fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.EDGE_SAMPLES, ITDConstants.INTAKE_TILT_SNIPE);
     }
 }

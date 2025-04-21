@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwAnalogEncoder;
+import revAmped.components.Hardware.HwServo;
 
 public class DepoTurretServo extends HwServo {
     public enum TurretState {
@@ -15,6 +17,7 @@ public class DepoTurretServo extends HwServo {
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,
         AUTO_BASKET,
+        GYRO_BASKET
     }
     private TurretState currentState;
     private final HwAnalogEncoder turretVoltage;
@@ -88,9 +91,19 @@ public class DepoTurretServo extends HwServo {
         return currentlyAtNeutral;
     }
 
+    public float timeToNeutral() {
+        return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15;
+    }
+
     @Override
     public void update() {
         turretVoltage.update();
         super.update();
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return "depoTurret";
     }
 }

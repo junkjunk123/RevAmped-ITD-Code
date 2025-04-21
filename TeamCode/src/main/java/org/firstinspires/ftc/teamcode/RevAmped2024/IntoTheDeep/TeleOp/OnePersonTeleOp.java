@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
@@ -9,14 +8,14 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SpecimenMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.HangMethods;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -44,7 +43,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
         gamepad1.reset();
         gamepad2.reset();
-        robot = new RobotRevampedITD(this, AllianceColorInstance.getAllianceColor(), AllianceColorInstance.getStartPose());
+        robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
     }
@@ -71,22 +70,8 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         robot.drive.arcadeDrive(gamepad_1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, gamepad_1.y.isToggled());
 
         //Change alliance colors (for intake)
-        if (gamepad_1.dpad_up.isToggled()) {
-            robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
-            gamepad_1.setLED(1, 1, 1, Gamepad.LED_DURATION_CONTINUOUS);
-        } else if (gamepad_1.dpad_down.isPress()) {
-            AllianceColorInstance.handleAllianceColor(robot, gamepad_1, gamepad_2);
-        }
-
-        //Toggle Between Allowing Yellows
-        if (gamepad_1.dpad_left.isPress()) {
-            robot.swapAllianceSpecificIntakeOnly();
-            gamepad_1.rumble();
-            gamepad_2.rumble();
-        }
-
-        if (gamepad_1.x.isPress()) {
-            robot.pinpoint.resetHeading();
+        if (gamepad_1.dpad_down.isPress()) {
+            AutoTeleopCommunication.handleAllianceColor(robot, gamepad_1, gamepad_2);
         }
 
         //Extend Hslide
@@ -94,17 +79,8 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
             intake.fullExtend();
         }
 
-        //Transfer
-        if (gamepad_1.right_bumper.isPress()) {
-            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
-                intake.extend(ITDConstants.HSLIDES_MAX/2);
-            } else {
-                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
-            }
-        }
-
         //Intake Goes Down
-        if (gamepad_2.b.isPress() && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
+        if (gamepad_1.b.isPress() && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             if (intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE) {
                 intake.intakeDown();
             } else {
@@ -114,40 +90,34 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         }
 
         //High Basket Drop Depo
-        if (gamepad_2.dpad_up.isPress() && !robot.isSpecimen()) {
+        if (gamepad_1.dpad_up.isPress() && !robot.isSpecimen()) {
             sampleDepoMethods.highBasketDepo();
         }
 
         //Low Basket Drop Depo
-        else if (gamepad_2.dpad_right.isPress() && !robot.isSpecimen()) {
+        else if (gamepad_1.dpad_right.isPress() && !robot.isSpecimen()) {
             sampleDepoMethods.lowBasketDepo();
         }
 
         //Specimen Deposit
-        else if (gamepad_2.dpad_left.isPress()) {
+        else if (gamepad_1.dpad_left.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
                 specimenMethods.specimenRungDepo(true);
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-                specimenMethods.downClipToUpClip();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
-                specimenMethods.upClipToDownClip();
+                specimenMethods.downClipToStraightClip();
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
+                specimenMethods.straightClipToDownClip();
+            } else {
+                robot.swapAllianceSpecificIntakeOnly();
+                gamepad_1.rumble();
+                gamepad_2.rumble();
             }
-        } else if (gamepad_2.dpad_down.isPress()) {
+        } else if (gamepad_1.dpad_down.isPress()) {
             specimenMethods.giveToHumanPlayer();
         }
 
-        //Toggle Wrist Override
-        if (gamepad_1.dpad_right.isPress()) {
-            sampleDepoMethods.gyroToggle();
-        }
-
-        //Vslide Finetune
-        if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            robot.vslides.runToPosition(3*gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)/10+robot.vslides.getTargetPosition());
-        }
-
         //Toggle Claw
-        if (gamepad_2.a.isPress()) {
+        if (gamepad_1.a.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                 specimenMethods.downClip();
             } else {
@@ -167,23 +137,24 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Specimen Intake
-        if (gamepad_2.x.isPress()) {
+        if (gamepad_1.x.isPress() && (robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE)) {
             if (robot.getCycleState() != RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
                 specimenMethods.specimenIntake();
             } else {
                 robot.vslides.retract();
                 robot.depoClaw.open();
             }
+        } else if (gamepad_1.x.isPress()) {
+            specimenMethods.giveToHumanPlayer();
         }
 
         //Transfer/Collapse
-        if (gamepad_2.y.isPress()) {
-            sampleDepoMethods.stopGyro();
+        if (gamepad_1.y.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
                 intake.transfer();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
                 sampleDepoMethods.collapseFromBasketDeposit();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
                 specimenMethods.collapseFromRungDeposit();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
                 specimenMethods.giveToHumanPlayerToNeutral();
@@ -192,66 +163,21 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
             }
         }
 
-        //Hslide Finetune Downwards
-        if (gamepad_2.right_trigger_button.isPress()) {
+        if (gamepad_1.right_trigger_button.isPress()) {
             intake.edgeSampleIntake();
         }
 
         //Outtake
-        if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
+        if (gamepad_1.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
             robot.intakeTrapdoor.unlockSample();
             robot.intake.setPower(-0.7f);
-        } else if (gamepad_2.left_bumper.isReleased()) {
+        } else if (gamepad_1.left_bumper.isReleased()) {
             robot.intake.setPower(0f);
             robot.intakeTrapdoor.close();
         }
 
-        //Trapdoor
-        if (gamepad_2.right_bumper.isPress()) {
-            intake.toggleAtSideOfSub();
-        }
-
-        //Intake-
-
-        if (gamepad_2.left_trigger_button.isTrue()) {
-            robot.intake.setPower(1f);
-        }
-
-        if (gamepad_2.left_trigger_button.isReleased()) {
-            robot.intake.setPower(0f);
-        }
-
-        if (gamepad_1.left_trigger_button.isPress() && gamepad_1.right_trigger_button.isPress()) {
-            hang.hangStage1();
-        } else if (gamepad_1.right_trigger_button.isPress()) {
-            intake.transfer(10/255f);
-        }
-
-        if (gamepad_1.a.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.HANG) {
-                hang.resetStage1();
-            } else {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-                    specimenMethods.downClip();
-                } else {
-                    robot.clawToggle();
-
-                    if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.OPEN) {
-                        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
-                    } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
-                        Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
-                            specimenMethods.prepForSpecDepo();
-                            scheduler.delays.add(750, () -> specimenMethods.specimenRungDepo(true));
-                        });
-                        clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
-                        scheduler.delays.add(clawDelay);
-                    }
-                }
-            }
-        }
-
-        if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
-            intake.extend(robot.hslides.getCurrentPosition() + Math.round(-gamepad_2.left_stick_y * 50), intakeFourbar.getCurrentState());
+        if (gamepad_1.left_trigger_button.isPress()) {
+            sampleDepoMethods.toggleBasketFull();
         }
     }
 
@@ -259,20 +185,23 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
         robot.update(true);
+        telemetry.addData("alliance",robot.getAllianceColor().name());
+        telemetry.addData("allianceSpecificIntakeOnly",robot.isAllianceSpecificIntakeOnly());
         gamepad_1.update();
         gamepad_2.update();
         intake.update();
         sampleDepoMethods.update();
         specimenMethods.update();
-        gyro.update();
-        telemetry.addData("hslides",robot.hslides.getPower());
+        if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
+            gyro.update();
+        }
         telemetry.update();
     }
 
     @Override
     public void RevAmpedStop() {
         try {
-            AllianceColorInstance.reset();
+            AutoTeleopCommunication.reset();
             robot.drive.setPowers(0, 0, 0, 0);
 
             if (robot != null) {

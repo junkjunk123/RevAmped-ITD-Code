@@ -12,6 +12,7 @@ public class SquIDController {
     private int zeroThreshold = 10;
     private double homedConstant;
     private boolean deadZoned = false;
+    private double previousError = 0;
 
     public SquIDController(double kP, double kL, double kF, int zeroThreshold) {
         this.kP = kP;
@@ -52,11 +53,16 @@ public class SquIDController {
     }
 
     public double run(double currentPosition) {
+        return run(currentPosition, false);
+    }
+
+    public double run(double currentPosition, boolean usePForDeadzone) {
         if (homedTrue != null) {
             homed = homedTrue.getAsBoolean();
         }
 
         double error = targetPosition - currentPosition;
+        previousError = error;
 
         if (homed) {
             if (currentPosition > zeroThreshold) {
@@ -68,38 +74,15 @@ public class SquIDController {
 
         if (Math.abs(error) < deadzoneTolerance) {
             deadZoned = true;
-            return 0;
-        }
 
-        deadZoned = false;
-        double p = sqrt(error);
-        double f = kF;
-        double l = lowerLimit(error);
-
-        return p + f + l;
-    }
-
-    public double run(double currentPosition, boolean usePForDeadzone) {
-        if (homedTrue != null) {
-            homed = homedTrue.getAsBoolean();
-        }
-
-        double error = targetPosition - currentPosition;
-
-        if (homed) {
-            if (currentPosition > zeroThreshold) {
-                return homedConstant;
+            if (usePForDeadzone) {
+                return sqrt(error);
             } else {
                 return 0;
             }
         }
 
         double p = sqrt(error);
-
-        if (Math.abs(error) < deadzoneTolerance && usePForDeadzone) {
-            deadZoned = true;
-            return p;
-        }
 
         deadZoned = false;
         double f = kF;
@@ -153,5 +136,9 @@ public class SquIDController {
 
     public int getTargetPosition() {
         return targetPosition;
+    }
+
+    public double getError() {
+        return previousError;
     }
 }

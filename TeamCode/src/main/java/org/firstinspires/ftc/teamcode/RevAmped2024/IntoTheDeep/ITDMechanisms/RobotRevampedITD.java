@@ -20,17 +20,13 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dri
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDDualRevColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDI2CBrushlandSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Webcam.ITDWebcam;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
@@ -39,11 +35,11 @@ import java.util.List;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
+import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwAnalogEncoder;
 
 public class RobotRevampedITD {
     public enum OpModeType {
@@ -54,7 +50,7 @@ public class RobotRevampedITD {
         AUTO_TEST
     }
 
-    protected Telemetry telemetry;
+    public Telemetry telemetry;
 
     public List<LynxModule> allHubs;
 
@@ -80,13 +76,12 @@ public class RobotRevampedITD {
     public DepoTurretServo depoTurret;
 
     public PTOServo ptoServo;
-    public SlideHangServo slideHangServo;
+    public SlideHangServo slideHang;
+    //public DriveTrainHangServo hang;
 
     public PinpointGyro pinpoint;
 
-    public ITDI2CBrushlandSensor colorSensor;
-
-    public final ITDWebcam limelight = null;
+    public ITDBrushlandColorSensor colorSensor;
 
     public TeleOpMecanumDrive drive;
 
@@ -111,7 +106,7 @@ public class RobotRevampedITD {
         GIVE_TO_HUMAN_PLAYER,
         SPECIMEN_INTAKE,
         SPECIMEN_DEPO_DOWN_CLIP,
-        SPECIMEN_DEPO_UP_CLIP,
+        SPECIMEN_DEPO_STRAIGHT_CLIP,
         HANG
     }
 
@@ -120,6 +115,7 @@ public class RobotRevampedITD {
 
     private ITDRevAmpedOpMode opMode;
     private OpModeType opModeType;
+    private final DelayManager delays;
 
     public RobotRevampedITD(OpMode op) {
         this(op, new DelayManager());
@@ -149,6 +145,7 @@ public class RobotRevampedITD {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
+        this.delays = delays;
         this.telemetry = op.telemetry;
         opMode = null;
         this.opModeType = opModeType;
@@ -174,6 +171,7 @@ public class RobotRevampedITD {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
+        delays = op.scheduler.delays;
         this.telemetry = op.telemetry;
         opMode = op;
         opModeType = opMode.getOpModeType();
@@ -200,7 +198,7 @@ public class RobotRevampedITD {
     }
 
     public int autoInit(int numberMissing, OpMode op, Pose startPose, boolean useI2C) {
-        if (useI2C) {
+        if (useI2C && opModeType != OpModeType.SAMPLE_AUTO && opModeType != OpModeType.SPECIMEN_AUTO) {
             PinpointGyro pinpoint = null;
             try {
                 pinpoint = new PinpointGyro(op.hardwareMap, "pinpoint", startPose);
@@ -215,7 +213,7 @@ public class RobotRevampedITD {
         if (isAuto()) {
             drive = null;
         } else {
-            drive = new TeleOpMecanumDrive(op, pinpoint);
+            drive = new TeleOpMecanumDrive(op, pinpoint, ITDConstants.DIRECTIONS);
         }
 
         return numberMissing;
@@ -255,7 +253,7 @@ public class RobotRevampedITD {
         if (opModeType != OpModeType.TELEOP) {
             hSlideMotor hslides = null;
             try {
-                hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, delays, true, hslideLock);
+                hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, vslides::getCurrentState, intakeArm::getCurrentState, this.depoClaw, delays,true, hslideLock);
             } catch (Exception e) {
                 RobotLog.e("missing: hslides" + e.getMessage());
                 telemetry.addLine("missing: hslides");
@@ -271,6 +269,7 @@ public class RobotRevampedITD {
         this.allianceColor = AllianceColor.None;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
+        delays = op.scheduler.delays;
         this.telemetry = op.telemetry;
         opMode = op;
         opModeType = opMode.getOpModeType();
@@ -323,60 +322,25 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        /*
         HwSwitch pin0 = null;
         try {
-            pin0 = new HwSwitch(hardwareMap, "pin0",true, false);
+            pin0 = new HwSwitch(hardwareMap, "pin0",true,false);
         } catch (Exception e) {
-            RobotLog.e("missing: colorpin0" + e.getMessage());
-            telemetry.addLine("missing: colorpin0");
+            RobotLog.e("missing: colorPin0" + e.getMessage());
+            telemetry.addLine("missing: colorPin0");
             numberMissing++;
         }
 
         HwSwitch pin1 = null;
         try {
-            pin1 = new HwSwitch(hardwareMap, "pin1",true, false);
+            pin1 = new HwSwitch(hardwareMap, "pin1",true,false);
         } catch (Exception e) {
-            RobotLog.e("missing: colorpin1" + e.getMessage());
-            telemetry.addLine("missing: colorpin1");
+            RobotLog.e("missing: colorPin1" + e.getMessage());
+            telemetry.addLine("missing: colorPin1");
             numberMissing++;
         }
 
-        ITDBrushlandColorSensor primaryColor = new ITDBrushlandColorSensor(pin0, pin1);
-
-        HwSwitch pin2 = null;
-        try {
-            pin2 = new HwSwitch(hardwareMap, "pin2",true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: colorpin2" + e.getMessage());
-            telemetry.addLine("missing: colorpin2");
-            numberMissing++;
-        }
-
-        HwSwitch pin3 = null;
-        try {
-            pin3 = new HwSwitch(hardwareMap, "pin3",true, false);
-        } catch (Exception e) {
-            RobotLog.e("missing: colorpin3" + e.getMessage());
-            telemetry.addLine("missing: colorpin3");
-            numberMissing++;
-        }
-
-        ITDBrushlandColorSensor secondaryColor = new ITDBrushlandColorSensor(pin2, pin3);
-
-         */
-
-        if (useI2C) {
-            ITDI2CBrushlandSensor rightColorSensor = null;
-            try {
-                rightColorSensor = new ITDI2CBrushlandSensor(hardwareMap, "Color2");
-            } catch (Exception e) {
-                RobotLog.e("missing: colorSensor2" + e.getMessage());
-                telemetry.addLine("missing: colorSensor2");
-                numberMissing++;
-            }
-            this.colorSensor = rightColorSensor;
-        }
+        colorSensor = new ITDBrushlandColorSensor(pin0, pin1);
 
         return numberMissing;
     }
@@ -398,7 +362,7 @@ public class RobotRevampedITD {
 
                 hSlideMotor hslides = null;
                 try {
-                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
+                    hslides = new hSlideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, this.hSwitch, this::getCycleState, vslides::getCurrentState, intakeArm::getCurrentState, this.depoClaw, opMode.scheduler.delays, true, hslideLock);
                 } catch (Exception e) {
                     RobotLog.e("missing: hslides" + e.getMessage());
                     telemetry.addLine("missing: hslides");
@@ -408,10 +372,11 @@ public class RobotRevampedITD {
         }
 
         hslides.hslideInit();
-        vslides.vslideInit();
+        //vslides.vslideInit();
         intake.stop();
 
         if (opModeType == OpModeType.TELEOP) {
+            slideHang.setCurrentState(SlideHangServo.SlideHangState.INACTIVE);
             hslideLock.close();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
@@ -423,10 +388,6 @@ public class RobotRevampedITD {
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        }
-
-        if (limelight != null) {
-            limelight.webcam.pause();
         }
     }
 
@@ -445,9 +406,18 @@ public class RobotRevampedITD {
         this.hslideLock = slideLock;
         servos.add(hslideLock);
 
+        HwAnalogEncoder intakeArmVoltage = null;
+        try {
+            intakeArmVoltage = new HwAnalogEncoder(hardwareMap, "intakeArmVoltage");
+        } catch (Exception e) {
+            RobotLog.e("missing: intakeArmVoltage" + e.getMessage());
+            telemetry.addLine("missing: intakeArmVoltage");
+            numberMissing++;
+        }
+
         IntakeFourbarArmServo intakeFourbarArm = null;
         try {
-            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm");
+            intakeFourbarArm = new IntakeFourbarArmServo(hardwareMap, "intakeArm",intakeArmVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: twobar" + e.getMessage());
             telemetry.addLine("missing: twobar");
@@ -488,18 +458,17 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwSwitch clawSwitch = null;
+        HwAnalogEncoder clawVoltage = null;
         try {
-            clawSwitch = new HwSwitch(hardwareMap, "clawSwitch", true, true);
+            clawVoltage = new HwAnalogEncoder(hardwareMap, "clawVoltage");
         } catch (Exception e) {
-            RobotLog.e("missing: clawSwitch" + e.getMessage());
-            telemetry.addLine("missing: clawSwitch");
-            numberMissing++;
+            RobotLog.e("missing: clawVoltage" + e.getMessage());
+            telemetry.addLine("missing : clawVoltage");
         }
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawSwitch);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", clawVoltage);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");
@@ -598,10 +567,11 @@ public class RobotRevampedITD {
             telemetry.addLine("missing: slideHangServo");
             numberMissing++;
         }
-        this.slideHangServo = slideHangServo;
+        this.slideHang = slideHangServo;
         servos.add(slideHangServo);
 
         if (opModeType != OpModeType.TELEOP) {
+            slideHang.setCurrentState(SlideHangServo.SlideHangState.INACTIVE);
             hslideLock.open();
             ptoServo.stop();
             intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
@@ -658,13 +628,13 @@ public class RobotRevampedITD {
     }
 
     public void close() {
-        if (limelight != null) {
-            limelight.pause();
-        }
-
         vslides.stop();
         hslides.stop();
-        drive.setPowers(0,0,0,0);
+
+        if (drive != null) {
+            drive.setPowers(0, 0, 0, 0);
+        }
+
         intake.stop();
 
         RobotLog.vv("Close", "Stopped");
@@ -676,7 +646,7 @@ public class RobotRevampedITD {
     }
 
     public void prepareForTeleOp(Pose endPose) {
-        AllianceColorInstance.setStartPose(endPose);
+        AutoTeleopCommunication.setStartPose(endPose);
         prepareForTeleOp();
     }
 
@@ -715,7 +685,9 @@ public class RobotRevampedITD {
 
     public void update(boolean usePinpoint) {
         clearBulkCache();
-        pinpoint.update();
+        if (usePinpoint) {
+            pinpoint.update();
+        }
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();
@@ -801,25 +773,33 @@ public class RobotRevampedITD {
         return cycleStateToString(cycleState);
     }
 
-    public boolean correctColor(ITDColorSensor.DetectionColor detectionColor) {
-        if (detectionColor == ITDColorSensor.DetectionColor.Yellow) {
+    public boolean correctColor(DetectionColor detectionColor) {
+        if (detectionColor == DetectionColor.Yellow) {
             return true;
-        } else if (detectionColor == ITDColorSensor.DetectionColor.None) {
+        } else if (detectionColor == DetectionColor.None) {
             return false;
-        } else return (detectionColor == ITDColorSensor.DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == ITDColorSensor.DetectionColor.Blue && allianceColor == AllianceColor.Blue);
+        } else return (detectionColor == DetectionColor.Red && allianceColor == AllianceColor.Red) || (detectionColor == DetectionColor.Blue && allianceColor == AllianceColor.Blue);
     }
 
     public boolean correctColor() {
         return correctColor(colorSensor.getColor());
     }
 
-    public ITDColorSensor.DetectionColor allianceColorToDetectionColor() {
+    public boolean incorrectColor(DetectionColor detectionColor) {
+        if (detectionColor == DetectionColor.Yellow) {
+            return false;
+        } else if (detectionColor == DetectionColor.None) {
+            return false;
+        } else return (detectionColor == DetectionColor.Red && allianceColor == AllianceColor.Blue) || (detectionColor == DetectionColor.Blue && allianceColor == AllianceColor.Red);
+    }
+
+    public DetectionColor allianceColorToDetectionColor() {
         if (allianceColor == AllianceColor.Red) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (allianceColor == AllianceColor.Blue) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 
@@ -840,7 +820,7 @@ public class RobotRevampedITD {
     }
 
     public void intake() {
-        intakeTrapdoor.open();
+        intakeTrapdoor.close();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);
@@ -849,7 +829,7 @@ public class RobotRevampedITD {
 
     public void intake(int hslidePos) {
         hslides.runToPosition(hslidePos);
-        intakeTrapdoor.open();
+        intakeTrapdoor.close();
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.INTAKE);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.INTAKE);
         setCycleState(CycleState.SAMPLE_INTAKE);
@@ -865,16 +845,14 @@ public class RobotRevampedITD {
         VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-        if (opMode != null) {
-            opMode.scheduler.add(new Delay(150, () -> hslides.retract(() -> {
-                opMode.scheduler.add(new Delay(50, () -> intake.setPower(0f)));
-                opMode.scheduler.add(new Delay(200, () -> {
-                    depoClaw.looseClose();
-                    setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    action.run();
-                }));
-            })));
-        }
+        delays.add(new Delay(150, () -> hslides.retract(() -> {
+            delays.add(new Delay(50, () -> intake.setPower(0f)));
+            delays.add(new Delay(200, () -> {
+                depoClaw.looseClose();
+                setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                action.run();
+            }));
+        })));
     }
 
     public void transfer() {
@@ -886,20 +864,20 @@ public class RobotRevampedITD {
         VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-        if (opMode != null) {
-            opMode.scheduler.add(new Delay(150, () -> hslides.retract(() -> {
-                opMode.scheduler.add(new Delay(50, () -> intake.setPower(0f)));
-                opMode.scheduler.add(new Delay(200, () -> {
-                    depoClaw.looseClose();
-                    setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                }));
-            })));
-        }
+        delays.add(new Delay(150, () -> hslides.retract(() -> {
+            delays.add(new Delay(50, () -> intake.setPower(0f)));
+            delays.add(new Delay(200, () -> {
+                depoClaw.looseClose();
+                setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+            }));
+        })));
     }
 
     public void spitToHumanPlayer() {
         intakeTrapdoor.unlockSample();
         intake.setPower(-0.5f);
+        intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.MIDDLE);
+        intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
     }
 
     public void giveToHumanPlayer() {
@@ -948,5 +926,11 @@ public class RobotRevampedITD {
                 depoClaw.looseClose();
             }
         }
+    }
+
+    public void raiseVSlidesToBasket() {
+        intake.setPower(1f);
+        vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO + 15);
+        delays.add(new Delay(() -> vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> delays.add(new Delay(200, intake::stop))));
     }
 }

@@ -17,11 +17,11 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AllianceColorInstance;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
@@ -51,6 +51,7 @@ public class BlueSpecimenAuto extends OpMode {
     private final Pose secondSpecimenDepositPose = new Pose(30.5, 68, 0);
     private final Pose thirdSpecimenDepositPose = new Pose(30, 66, 0);
     private final Pose fourthSpecimenDepositPose = new Pose(28.75, 64, 0);
+    private final Pose parkPose = new Pose(15.75,50,Math.toRadians(250));
     private PathChain presetScore, firstSampleIntake, firstSpecimenDeposit, secondSampleIntake, firstSpecimenIntake, secondSpecimenIntake, secondSpecimenDeposit, thirdSpecimenIntake, thirdSpecimenDeposit, thirdSampleIntake, fourthSpecimenIntake, fourthSpecimenDeposit;
     private PathChain goBack1, goBack2, goBack3;
     private final ElapsedTime intakeTimer = new ElapsedTime();
@@ -60,7 +61,7 @@ public class BlueSpecimenAuto extends OpMode {
         delays = new DelayManager();
         robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SPECIMEN_AUTO, RobotRevampedITD.AllianceColor.Blue, delays);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-        AllianceColorInstance.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
+        AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Blue);
 
         robot.vslides.resetPosition();
         robot.hslides.resetPosition();
@@ -171,7 +172,7 @@ public class BlueSpecimenAuto extends OpMode {
 
     @Override
     public void stop() {
-        AllianceColorInstance.setStartPose(follower.getPose());
+        AutoTeleopCommunication.setStartPose(follower.getPose());
 
         delays.clear();
     }
@@ -203,7 +204,7 @@ public class BlueSpecimenAuto extends OpMode {
                     intakeTimer.reset();
                 }
 
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
                     transfer(() -> delays.add(new Delay(200, () -> {
                         giveToHumanPlayer(() -> {
                             giveToHumanPlayerToNeutral();
@@ -220,7 +221,7 @@ public class BlueSpecimenAuto extends OpMode {
                     intakeTimer.reset();
                 }
 
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
                     transfer(() -> delays.add(new Delay(200, () -> giveToHumanPlayer(() -> {
                         giveToHumanPlayerToNeutral();
                         intakeSampleLess();
@@ -236,7 +237,7 @@ public class BlueSpecimenAuto extends OpMode {
                     delays.add(new Delay(200, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX)));
                 }
 
-                if (firstTime1 && ((robot.colorSensor.getColor() != ITDColorSensor.DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
+                if (firstTime1 && ((robot.colorSensor.getColor() != DetectionColor.None && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) || (intakeTimer.milliseconds() > 4000 && !firstTime))) {
                     transfer(() -> delays.add(new Delay(200, () -> giveToHumanPlayer(() -> {
                         nextState(firstSpecimenIntake);
                         robot.depoClaw.specimenIntake();

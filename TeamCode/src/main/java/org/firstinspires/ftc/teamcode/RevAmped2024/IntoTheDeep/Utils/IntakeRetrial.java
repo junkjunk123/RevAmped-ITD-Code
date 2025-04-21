@@ -6,7 +6,7 @@ import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -76,7 +76,7 @@ public class IntakeRetrial {
 
     private void update() {
         if (retrialNeeded) {
-            ITDColorSensor.DetectionColor detectionColor = robot.colorSensor.getColor();
+            DetectionColor detectionColor = robot.colorSensor.getColor();
 
             if (robot.correctColor(detectionColor)) {
                 retrialNeeded = false;

@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import revAmped.components.GamepadDevices.Button2;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
@@ -24,7 +24,7 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
         this.trigger0 = trigger0;
     }
 
-    public void sendGamepadSignals(ITDColorSensor.DetectionColor color) {
+    public void sendGamepadSignals(DetectionColor color) {
         rumble(0.5, 0.5, 500);
         sendLEDS(color);
     }
@@ -38,14 +38,14 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
         rumble(0.5, 0.5, 500);
     }
 
-    public void sendLEDS(ITDColorSensor.DetectionColor color) {
-        if (color == ITDColorSensor.DetectionColor.Yellow) {
+    public void sendLEDS(DetectionColor color) {
+        if (color == DetectionColor.Yellow) {
             setLED(1, 1, 0, Gamepad.LED_DURATION_CONTINUOUS);
-        } else if (color == ITDColorSensor.DetectionColor.Red) {
+        } else if (color == DetectionColor.Red) {
             setLED(1, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
-        } else if (color == ITDColorSensor.DetectionColor.Blue) {
+        } else if (color == DetectionColor.Blue) {
             setLED(0, 0, 1, Gamepad.LED_DURATION_CONTINUOUS);
-        } else if (color == ITDColorSensor.DetectionColor.None) {
+        } else if (color == DetectionColor.None) {
             setLED(0, 0, 0, Gamepad.LED_DURATION_CONTINUOUS);
         }
     }

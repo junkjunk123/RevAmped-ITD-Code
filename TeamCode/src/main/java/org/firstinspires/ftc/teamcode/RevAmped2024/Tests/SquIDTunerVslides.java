@@ -3,19 +3,18 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwVoltageSensor;
 import revAmped.components.MathUtil.SquIDController;
 
-@Disabled
 @Config
 @TeleOp(name = "SquIDTunerVslides", group = "Test")
 public class SquIDTunerVslides extends OpMode {
@@ -40,7 +39,7 @@ public class SquIDTunerVslides extends OpMode {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         left.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         right.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        drive = new TeleOpMecanumDrive(hardwareMap);
+        drive = new TeleOpMecanumDrive(this, ITDConstants.DIRECTIONS);
         controller.runToPosition(targetPosition, deadZoneTolerance);
     }
 

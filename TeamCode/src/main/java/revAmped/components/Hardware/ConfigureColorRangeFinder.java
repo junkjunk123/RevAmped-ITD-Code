@@ -12,7 +12,8 @@ import revAmped.util.ColorRangeFinder;
 public class ConfigureColorRangeFinder extends LinearOpMode {
     public static int brightness = 20;
     public static boolean secondary = false;
-    public static int offset = 0;
+    public static double blueMin = 155.0, blueMax = 180.0, yellowMin = 50.0, yellowMax = 75.0, redMin = 10.0, redMax = 40.0;
+    public static double distance = 35;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -31,14 +32,15 @@ public class ConfigureColorRangeFinder extends LinearOpMode {
         neither   --> no object
          */
 
-        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 185 + offset, 210 + offset); // blue
-        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, 55 + offset, 110 + offset); // yellow
-        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 10 + offset, 40 + offset); //red
-        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 235 + offset, 242 + offset);
-        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 55 + offset, 110 + offset); //yellow
-        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
-        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, 20);
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, blueMin, blueMax); // blue
+        crf.setPin0Digital(ColorRangeFinder.DigitalMode.HSV, yellowMin, yellowMax); // yellow
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, redMin, redMax); //red
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, 240.0, 250.0);
+        crf.setPin1Digital(ColorRangeFinder.DigitalMode.HSV, yellowMin, yellowMax); //yellow
+        crf.setPin0DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
+        crf.setPin1DigitalMaxDistance(ColorRangeFinder.DigitalMode.HSV, distance);
         crf.setLedBrightness(brightness);
+        //crf.setPin0Analog(ColorRangeFinder.AnalogMode.HSV);
 
         waitForStart();
         stop();

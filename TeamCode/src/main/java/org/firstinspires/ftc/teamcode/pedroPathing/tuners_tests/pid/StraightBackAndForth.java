@@ -3,20 +3,18 @@ package org.firstinspires.ftc.teamcode.pedroPathing.tuners_tests.pid;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.MathFunctions;
-import com.pedropathing.util.Constants;
+import com.pedropathing.pathgen.BezierLine;
+import com.pedropathing.pathgen.BezierPoint;
+import com.pedropathing.pathgen.Path;
+import com.pedropathing.pathgen.Point;
+import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.Path;
-import com.pedropathing.pathgen.Point;
-
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
@@ -39,7 +37,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 public class StraightBackAndForth extends OpMode {
     private Telemetry telemetryA;
 
-    public static double DISTANCE = 40;
+    public static double DISTANCE = 2;
 
     private boolean forward = true;
 
@@ -48,6 +46,11 @@ public class StraightBackAndForth extends OpMode {
     private Path forwards;
     private Path backwards;
 
+    public static double P;
+    public static double D;
+    public static double I;
+    public static double F;
+
     /**
      * This initializes the Follower and creates the forward and backward Paths. Additionally, this
      * initializes the FTC Dashboard telemetry.
@@ -55,11 +58,10 @@ public class StraightBackAndForth extends OpMode {
     @Override
     public void init() {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-
-        forwards = new Path(new BezierLine(new Point(0,0, Point.CARTESIAN), new Point(DISTANCE,0, Point.CARTESIAN)));
+        forwards = new Path(new BezierPoint(new Point(0,DISTANCE)));
         forwards.setConstantHeadingInterpolation(0);
-        backwards = new Path(new BezierLine(new Point(DISTANCE,0, Point.CARTESIAN), new Point(0,0, Point.CARTESIAN)));
-        backwards.setConstantHeadingInterpolation(0);
+        //backwards = new Path(new BezierPoint(new Point(0,0)));
+        //backwards.setConstantHeadingInterpolation(0);
 
         follower.followPath(forwards);
 
@@ -67,8 +69,15 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.addLine("This will run the robot in a straight line going " + DISTANCE
                             + " inches forward. The robot will go forward and backward continuously"
                             + " along the path. Make sure you have enough room.");
-        follower.poseUpdater.getLocalizer().setStartPose(new Pose(7.5, 114, 0));
+        follower.poseUpdater.getLocalizer().setStartPose(new Pose(0, 0, 0));
         telemetryA.update();
+
+        Follower.useCentripetal = false;
+    }
+
+    @Override
+    public void start() {
+        follower.setTranslationalSwitch(15);
     }
 
     /**
@@ -77,21 +86,15 @@ public class StraightBackAndForth extends OpMode {
      */
     @Override
     public void loop() {
+        follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
+        follower.setTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
         telemetry.addData("pose",follower.getPose());
-        //follower.update();
-        if (!follower.isBusy()) {
-            if (forward) {
-                forward = false;
-                follower.followPath(backwards);
-            } else {
-                forward = true;
-                follower.followPath(forwards);
-            }
-        }
+        telemetryA.addData("error",follower.getTranslationalError().getMagnitude());
+        follower.update();
 
         /*
-        if (follower.getTranslationalError().getMagnitude() < 1) {
+        if (follower.getTranslationalError().getMagnitude() < 1/2) {
             Follower.useTranslational = false;
         } else {
             Follower.useTranslational = true;
@@ -105,13 +108,7 @@ public class StraightBackAndForth extends OpMode {
 
          */
 
-        Follower.useTranslational = true;
-        Follower.useHeading = true;
-        Follower.useCentripetal = false;
-        Follower.useDrive = false;
-        Follower.drawOnDashboard = false;
-
         telemetryA.addData("going forward", forward);
-        follower.telemetryDebug(telemetryA);
+        //follower.telemetryDebug(telemetryA);
     }
 }

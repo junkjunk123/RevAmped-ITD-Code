@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
 import com.qualcomm.robotcore.util.RobotLog;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 
 import revAmped.components.MathUtil.RGBValue;
 
@@ -15,16 +16,16 @@ import revAmped.components.MathUtil.RGBValue;
 @TeleOp(name = "BrushlandI2CTest", group = "Test")
 //@Disabled
 public class BrushlandI2CTest extends OpMode {
-    private ColorSensor colorSensor;
+    private RevColorSensorV3 colorSensor;
     public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
     public static double yellowMin = 55, yellowMax = 110;
     public static double blueMin = 185, blueMax = 210;
 
     @Override
     public void init() {
-        ColorSensor colorSensor = null;
+        RevColorSensorV3 colorSensor = null;
         try {
-            colorSensor = hardwareMap.get(ColorSensor.class,"Color");
+            colorSensor = hardwareMap.get(RevColorSensorV3.class,"Color");
         } catch (Exception e) {
             RobotLog.e("missing: color" + e.getMessage());
             telemetry.addLine("missing: color");
@@ -44,23 +45,24 @@ public class BrushlandI2CTest extends OpMode {
         telemetry.addData("red",red);
         telemetry.addData("blue",blue);
         telemetry.addData("yellow",yellow);
+        telemetry.addData("distance",colorSensor.getDistance(DistanceUnit.MM));
         telemetry.update();
     }
 
-    public ITDColorSensor.DetectionColor getPrimaryColor() {
-        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH() + 11; //scale to 163 at normal
+    public DetectionColor getPrimaryColor() {
+        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH(); //scale to 163 at normal
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
 
         if (red) {
-            return ITDColorSensor.DetectionColor.Red;
+            return DetectionColor.Red;
         } else if (blue) {
-            return ITDColorSensor.DetectionColor.Blue;
+            return DetectionColor.Blue;
         } else if (yellow) {
-            return ITDColorSensor.DetectionColor.Yellow;
+            return DetectionColor.Yellow;
         } else {
-            return ITDColorSensor.DetectionColor.None;
+            return DetectionColor.None;
         }
     }
 }
