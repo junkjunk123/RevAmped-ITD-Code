@@ -110,6 +110,10 @@ public class DepoArmServo extends HwServoWithVoltage {
         setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
     }
 
+    public void specDepoStraightClipFinal() {
+        setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DEPO_ARM_RUNG_FINAL);
+    }
+
     public boolean pastMGNsForWrist() {
         return getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
     }
