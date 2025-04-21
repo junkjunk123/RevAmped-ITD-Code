@@ -41,6 +41,18 @@ public class DelayManager {
         }
     }
 
+    public void addOptionalDelay(boolean runInstantly, double millis, Runnable action) {
+        if (runInstantly) {
+            action.run();
+        } else {
+            add(millis, action);
+        }
+    }
+
+    public void addMinTimeToRunDelay(double minTime, BooleanSupplier condition, Runnable action) {
+        add(new Delay(minTime, () -> add(new Delay(condition, action))));
+    }
+
     /**
      * Removes a Delay object from the set.
      */
