@@ -35,6 +35,10 @@ public class IntakeFourbarTiltServo extends HwServo2 {
         super(hardwareMap, id, setPosition, tiltState);
     }
 
+    public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, float setPosition, IntakeTiltState tiltState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, tiltState);
+    }
+
     @Override
     public IntakeTiltState getInitialState() {
         return (IntakeTiltState) super.getInitialState();

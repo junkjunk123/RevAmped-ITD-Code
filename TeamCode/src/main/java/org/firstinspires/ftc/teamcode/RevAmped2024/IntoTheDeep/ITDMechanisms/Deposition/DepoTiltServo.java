@@ -46,6 +46,10 @@ public class DepoTiltServo extends HwServo2 {
         super(hardwareMap, id, setPosition, initialState);
     }
 
+    public DepoTiltServo(HardwareMap hardwareMap, String id, float setPosition, TiltState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
+    }
+
     public void setCurrentState(TiltState currentState, float position) {
         super.setCurrentState(currentState, position);
     }

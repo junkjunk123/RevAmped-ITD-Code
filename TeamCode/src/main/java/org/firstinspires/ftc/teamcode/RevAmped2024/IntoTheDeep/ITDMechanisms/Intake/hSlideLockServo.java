@@ -34,6 +34,10 @@ public class hSlideLockServo extends HwServo2 {
     public hSlideLockServo(HardwareMap hardwareMap, String id, boolean setPosition, LockState initialState) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, initialState);
     }
+    public hSlideLockServo(HardwareMap hardwareMap, String id, float setPosition, LockState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
+    }
+
 
     public void setCurrentState(LockState currentState, float position) {
         super.setCurrentState(currentState, position);

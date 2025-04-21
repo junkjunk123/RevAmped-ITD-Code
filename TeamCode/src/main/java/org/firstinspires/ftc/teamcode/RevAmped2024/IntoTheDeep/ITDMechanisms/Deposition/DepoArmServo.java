@@ -16,6 +16,10 @@ public class DepoArmServo extends HwServoWithVoltage {
         super(hardwareMap, id, setPosition, initialState, voltage);
     }
 
+    public DepoArmServo(HardwareMap hardwareMap, String id, float setPosition, ArmState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, voltage);
+    }
+
     public enum ArmState implements HwServo2.ServoState {
         LOW_BASKET,
         HIGH_BASKET,
@@ -133,6 +137,22 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public boolean reached(ArmVoltageState state) {
         return super.reached(state);
+    }
+
+    public boolean atBasketDepoForWrist() {
+        return reached(ArmVoltageState.AT_BASKET_DEPO_FOR_WRIST);
+    }
+
+    public boolean atBasketDepoForTurret() {
+        return reached(ArmVoltageState.AT_BASKET_DEPO_FOR_TURRET);
+    }
+
+    public boolean atSpecIntakeForTurret() {
+        return reached(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET);
+    }
+
+    public boolean belowBasketDepoForClaw() {
+        return reached(ArmVoltageState.BELOW_BASKET_DEPO_FOR_CLAW);
     }
 
     @NonNull

@@ -17,16 +17,27 @@ public abstract class HwServo2 implements HwDevice {
     private final String id;
     protected float position;
     private final ServoState initialState;
+    private float initialPosition;
 
     protected HwServo2(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState) throws IllegalArgumentException {
         this.id = id;
         currentState = initialState;
         this.initialState = initialState;
         this.servo = hardwareMap.get(ServoImplEx.class, id);
+        initialPosition = initialState.getPosition();
 
         if (setPosition) {
             setCurrentState(currentState);
         }
+    }
+
+    protected HwServo2(HardwareMap hardwareMap, String id, float initialPosition, ServoState initialState) throws IllegalArgumentException {
+        this.id = id;
+        currentState = initialState;
+        this.initialState = initialState;
+        this.servo = hardwareMap.get(ServoImplEx.class, id);
+        this.initialPosition = initialPosition;
+        setCurrentState(initialState, initialPosition);
     }
 
     protected float stateToPos(ServoState state) {
@@ -89,6 +100,6 @@ public abstract class HwServo2 implements HwDevice {
     }
 
     public float getInitialPosition() {
-        return initialState.getPosition();
+        return initialPosition;
     }
 }

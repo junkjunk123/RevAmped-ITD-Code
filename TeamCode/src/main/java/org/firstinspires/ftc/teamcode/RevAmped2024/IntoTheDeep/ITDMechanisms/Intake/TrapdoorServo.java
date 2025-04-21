@@ -12,59 +12,45 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
+import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class TrapdoorServo extends HwServo {
-    public enum TrapdoorState {
+public class TrapdoorServo extends HwServo2 {
+    public enum TrapdoorState implements ServoState{
         OPEN,
         CLOSE,
-        SAMPLE_UNLOCKED
+        SAMPLE_UNLOCKED;
+
+        @Override
+        public float getPosition() {
+            if (this == TrapdoorState.OPEN) {
+                return ITDConstants.INTAKE_TRAPDOOR_OPEN;
+            } else if (this == TrapdoorState.CLOSE){
+                return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
+            } else {
+                return ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED;
+            }
+        }
     }
 
-    private TrapdoorState currentState = TrapdoorState.CLOSE;
     private final DelayManager delays;
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, DelayManager delays) {
-        super(hardwareMap, id);
-        this.delays = delays;
-
-        if (trapdoorState == TrapdoorState.OPEN) {
-            open();
-        } else {
-            close();
-        }
-
-        setInitialPosition(trapdoorStateToPosition(trapdoorState));
-    }
-
-    public TrapdoorServo(HardwareMap hardwareMap, String id, TrapdoorState trapdoorState, float initialPosition, DelayManager delays) {
-        super(hardwareMap, id, initialPosition);
-        currentState = trapdoorState;
+    public TrapdoorServo(HardwareMap hardwareMap, String id, boolean setPosition, TrapdoorState trapdoorState, DelayManager delays) {
+        super(hardwareMap, id, setPosition, trapdoorState);
         this.delays = delays;
     }
 
-    public TrapdoorServo(HardwareMap hardwareMap, String id, DelayManager delays) {
-        super(hardwareMap, id);
+    public TrapdoorServo(HardwareMap hardwareMap, String id, float setPosition, TrapdoorState trapdoorState, DelayManager delays) {
+        super(hardwareMap, id, setPosition, trapdoorState);
         this.delays = delays;
-    }
-
-    public float trapdoorStateToPosition(TrapdoorState state) {
-        if (state == TrapdoorState.OPEN) {
-            return ITDConstants.INTAKE_TRAPDOOR_OPEN;
-        } else if (state == TrapdoorState.CLOSE){
-            return ITDConstants.INTAKE_TRAPDOOR_CLOSED;
-        } else {
-            return ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED;
-        }
     }
 
     public void close() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_CLOSED);
-        currentState = TrapdoorState.CLOSE;
+        setCurrentState(TrapdoorState.CLOSE);
     }
 
     public void open() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_OPEN);
-        currentState = TrapdoorState.OPEN;
+        setCurrentState(TrapdoorState.OPEN);
     }
 
     public void passThrough() {
@@ -72,12 +58,11 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void unlockSample() {
-        setPosition(ITDConstants.INTAKE_TRAPDOOR_SAMPLE_UNLOCKED);
-        currentState = TrapdoorState.SAMPLE_UNLOCKED;
+        setCurrentState(TrapdoorState.SAMPLE_UNLOCKED);
     }
 
     public TrapdoorState getCurrentState() {
-        return currentState;
+        return (TrapdoorState) super.getCurrentState();
     }
 
     public void dropSample() {
@@ -146,16 +131,7 @@ public class TrapdoorServo extends HwServo {
     }
 
     public void setCurrentState(TrapdoorState state, float position) {
-        this.currentState = state;
-        setPosition(position);
-    }
-
-    public String trapdoorStateToString(TrapdoorState state) {
-        return state.name();
-    }
-
-    public String trapdoorStateToString() {
-        return trapdoorStateToString(currentState);
+        super.setCurrentState(state, position);
     }
 
     public void toggleLock() {
@@ -166,9 +142,14 @@ public class TrapdoorServo extends HwServo {
         }
     }
 
+    @Override
+    protected TrapdoorState getInitialState() {
+        return (TrapdoorState) super.getInitialState();
+    }
+
     @NonNull
     @Override
     public String toString() {
-        return "Trapdoor";
+        return "trapdoor";
     }
 }

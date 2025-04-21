@@ -7,44 +7,47 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 
-public class SlideHangServo extends HwServo {
-    public enum SlideHangState {
+public class SlideHangServo extends HwServo2 {
+    public enum SlideHangState implements ServoState{
         ACTIVE,
-        INACTIVE
-    }
-    private SlideHangState currentState = SlideHangState.INACTIVE;
+        INACTIVE;
 
-    public SlideHangServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
-        super(hardwareMap, id);
+        @Override
+        public float getPosition() {
+            if (this == SlideHangState.ACTIVE) {
+                return ITDConstants.SLIDEHANGSERVO_ACTIVE;
+            } else if (this == SlideHangState.INACTIVE) {
+                return ITDConstants.SLIDEHANGSERVO_INACTIVE;
+            } else {
+                return -1f;
+            }
+        }
+    }
+
+    public SlideHangServo(HardwareMap hardwareMap, String id, boolean setPosition, SlideHangState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
+    }
+
+    public SlideHangServo(HardwareMap hardwareMap, String id, float setPosition, SlideHangState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState);
     }
 
     public SlideHangState getCurrentState() {
-        return currentState;
+        return (SlideHangState) super.getCurrentState();
+    }
+
+    public SlideHangState getInitialState() {
+        return (SlideHangState) super.getInitialState();
     }
 
     public void setCurrentState(SlideHangState currentState) {
-        this.currentState = currentState;
-        float set = SlideHangStateToPosition(currentState);
-
-        if (set != -1f) {
-            setPosition(set);
-        }
-    }
-
-    private float SlideHangStateToPosition(SlideHangState state) {
-        if (state == SlideHangState.ACTIVE) {
-            return ITDConstants.SLIDEHANGSERVO_ACTIVE;
-        } else if (state == SlideHangState.INACTIVE) {
-            return ITDConstants.SLIDEHANGSERVO_INACTIVE;
-        } else {
-            return -1f;
-        }
+        super.setCurrentState(currentState);
     }
 
     public void setCurrentState(SlideHangState currentState, float pos) {
-        this.currentState = currentState;
-        setPosition(pos);
+        super.setCurrentState(currentState, pos);
     }
 
     @NonNull

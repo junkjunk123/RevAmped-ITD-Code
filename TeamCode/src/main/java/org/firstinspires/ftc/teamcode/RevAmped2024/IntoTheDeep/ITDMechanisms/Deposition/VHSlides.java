@@ -78,6 +78,10 @@ public class VHSlides extends HwServoWithVoltage {
         super(hardwareMap, id, setPosition, initialState, mgnVoltage);
     }
 
+    public VHSlides(HardwareMap hardwareMap, String id, float setPosition, MGNState initialState, HwAnalogEncoder mgnVoltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, mgnVoltage);
+    }
+
     public MGNState getCurrentState() {
         return (MGNState) super.getCurrentState();
     }
@@ -111,6 +115,18 @@ public class VHSlides extends HwServoWithVoltage {
         reachedMap.put(MGNVoltageState.AT_SPEC_INTAKE_FOR_TURRET, false);
         reachedMap.put(MGNVoltageState.AT_SPEC_INTAKE_FOR_VSLIDES, false);
         reachedMap.put(MGNVoltageState.AT_BASKET_DEPO, false);
+    }
+
+    public boolean atSpecDepoForTurret() {
+        return reached(MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET);
+    }
+
+    public boolean atSpecIntakeForTurret() {
+        return reached(MGNVoltageState.AT_SPEC_INTAKE_FOR_TURRET);
+    }
+
+    public boolean atSpecIntakeForVslides() {
+        return reached(MGNVoltageState.AT_SPEC_INTAKE_FOR_VSLIDES);
     }
 
     @NonNull

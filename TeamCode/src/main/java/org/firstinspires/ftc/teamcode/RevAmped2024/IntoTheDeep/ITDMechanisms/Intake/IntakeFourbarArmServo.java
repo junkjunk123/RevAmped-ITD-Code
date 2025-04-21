@@ -11,16 +11,32 @@ import java.util.HashMap;
 
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class IntakeFourbarArmServo extends HwServo {
-    public enum IntakeArmState {
+public class IntakeFourbarArmServo extends HwServoWithVoltage {
+    public enum IntakeArmState implements ServoState{
         INTAKE,
         TRANSFER,
         EDGE_SAMPLES,
-        MIDDLE
+        MIDDLE;
+
+        @Override
+        public float getPosition() {
+            if (this == TRANSFER) {
+                return ITDConstants.INTAKE_ARM_UP;
+            } else if (this == INTAKE) {
+                return ITDConstants.INTAKE_ARM_COLLECT;
+            } else if (this == EDGE_SAMPLES) {
+                return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
+            } else if (this == MIDDLE) {
+                return ITDConstants.INTAKE_ARM_MIDDLE;
+            } else {
+                return -1f;
+            }
+        }
     }
 
-    public enum IntakeVoltageState {
+    public enum IntakeVoltageState implements ServoVoltageState {
         TRANSFER,
         PAST_MIDDLE_UP;
 
@@ -41,114 +57,34 @@ public class IntakeFourbarArmServo extends HwServo {
         }
     }
 
-    private IntakeArmState currentState = IntakeArmState.TRANSFER;
-    private HashMap<IntakeVoltageState, Boolean> reachedMap = new HashMap<>();
-    private HwAnalogEncoder intakeArmVoltage;
-
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        setCurrentState(state);
-        setInitialPosition(fourBarStateToPosition(state));
-        intakeArmVoltage = analogEncoder;
-        initReachedMap();
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, boolean setPosition, IntakeArmState state, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, state, analogEncoder);
     }
 
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
-        super(hardwareMap, id);
-        intakeArmVoltage = analogEncoder;
-        initReachedMap();
-    }
-
-    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, IntakeArmState state, float position, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
-        super(hardwareMap, id, position);
-        this.currentState = state;
-        intakeArmVoltage = analogEncoder;
-        initReachedMap();
+    public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, float setPosition, IntakeArmState state, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, state, analogEncoder);
     }
 
     public void setCurrentState(IntakeArmState state) {
-        this.currentState = state;
-        float set = fourBarStateToPosition(state);
-
-        if (state != currentState) {
-            reachedMap.forEach((voltageState, reached) -> {
-                if (!Arrays.asList(voltageState.getState()).contains(state)) {
-                    reachedMap.replace(voltageState, false);
-                }
-            });
-        }
-
-        if (set != -1f) {
-            setPosition(set);
-        }
-    }
-
-    private float fourBarStateToPosition(IntakeArmState state) {
-        if (state == IntakeArmState.TRANSFER) {
-            return ITDConstants.INTAKE_ARM_UP;
-        } else if (state == IntakeArmState.INTAKE) {
-            return ITDConstants.INTAKE_ARM_COLLECT;
-        } else if (state == IntakeArmState.EDGE_SAMPLES) {
-            return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
-        } else if (state == IntakeArmState.MIDDLE) {
-            return ITDConstants.INTAKE_ARM_MIDDLE;
-        } else {
-            return -1f;
-        }
+        super.setCurrentState(state);
     }
 
     public void setCurrentState(IntakeArmState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
+        super.setCurrentState(currentState, position);
     }
 
     public IntakeArmState getCurrentState() {
-        return currentState;
+        return (IntakeArmState) super.getCurrentState();
     }
 
     public boolean reached(IntakeVoltageState servoVoltageState) {
-        if (!Arrays.asList(servoVoltageState.getState()).contains(currentState)) {
-            reachedMap.replace(servoVoltageState, false);
-            return false;
-        }
-
-        if (reachedMap.get(servoVoltageState)) {
-            return true;
-        }
-
-        if (servoVoltageState.reached(getVoltage())) {
-            if (servoVoltageState == IntakeVoltageState.TRANSFER) {
-                reachedMap.replace(IntakeVoltageState.PAST_MIDDLE_UP, true);
-            }
-
-            reachedMap.replace(servoVoltageState, true);
-            return true;
-        }
-
-        return false;
-    }
-
-    public static String intakeTwobarStateToString(IntakeArmState state) {
-        return state.name();
-    }
-
-    public String intakeTwobarStateToString() {
-        return intakeTwobarStateToString(currentState);
-    }
-
-    private void initReachedMap() {
-        reachedMap.put(IntakeVoltageState.TRANSFER, true);
-        reachedMap.put(IntakeVoltageState.PAST_MIDDLE_UP, true);
-    }
-
-    public double getVoltage() {
-        return intakeArmVoltage.getVoltage();
+        return super.reached(servoVoltageState);
     }
 
     @Override
-    public void update() {
-        intakeArmVoltage.update();
-        super.update();
+    public void initHashMap() {
+        reachedMap.put(IntakeVoltageState.TRANSFER, true);
+        reachedMap.put(IntakeVoltageState.PAST_MIDDLE_UP, true);
     }
 
     @NonNull
@@ -156,5 +92,4 @@ public class IntakeFourbarArmServo extends HwServo {
     public String toString() {
         return "IntakeArm";
     }
-
 }

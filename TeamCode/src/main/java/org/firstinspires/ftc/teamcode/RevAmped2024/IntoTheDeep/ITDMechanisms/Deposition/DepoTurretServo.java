@@ -8,97 +8,77 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
+import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class DepoTurretServo extends HwServo {
-    public enum TurretState {
+public class DepoTurretServo extends HwServoWithVoltage {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, boolean setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, voltage);
+    }
+
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, voltage);
+    }
+
+    public enum TurretState implements ServoState {
         NEUTRAL,
         GYRO_RUNG,
         GYRO_SPECIMEN_INTAKE,
         AUTO_SPECIMEN_INTAKE,
         AUTO_RUNG,
         AUTO_BASKET,
-        GYRO_BASKET
-    }
-    private TurretState currentState;
-    private final HwAnalogEncoder turretVoltage;
-    private boolean currentlyAtNeutral = true;
+        GYRO_BASKET;
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id);
-        this.turretVoltage = turretVoltage;
-    }
+        @Override
+        public float getPosition() {
+            if (this == TurretState.AUTO_BASKET) {
+                return ITDConstants.DEPO_TURRET_AUTO_BASKET;
+            } else if (this == TurretState.NEUTRAL) {
+                return ITDConstants.DEPO_TURRET_NEUTRAL;
+            } else if (this == TurretState.AUTO_RUNG) {
+                return ITDConstants.DEPO_TURRET_AUTO_RUNG;
+            } else if (this == TurretState.AUTO_SPECIMEN_INTAKE) {
+                return ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE;
+            }
 
-    /**
-     * initialize servos
-     *
-     * @param hardwareMap     HardwareMap to get servos from
-     * @param id              name of servo
-     * @param initialPosition starting servo position
-     * @throws IllegalArgumentException exception
-     */
-
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id, initialPosition);
-        this.turretVoltage = turretVoltage;
+            return -1f;
+        }
     }
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float initialPosition, TurretState turretState, HwAnalogEncoder turretVoltage) {
-        super(hardwareMap, id, initialPosition);
-        this.currentState = turretState;
-        this.turretVoltage = turretVoltage;
-    }
+    public enum TurretVoltageState implements ServoVoltageState {
+        AT_NEUTRAL;
 
-    public TurretState getCurrentState() {
-        return currentState;
+        @Override
+        public boolean reached(double voltage) {
+            return voltage >= ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && voltage < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
+        }
+
+        @Override
+        public TurretState[] getState() {
+            if (this == AT_NEUTRAL) {
+                return new TurretState[] {TurretState.NEUTRAL};
+            }
+
+            return null;
+        }
     }
 
     public void setCurrentState(TurretState currentState) {
-        this.currentState = currentState;
-
-        if (currentState != TurretState.NEUTRAL) {
-            currentlyAtNeutral = false;
-        }
-
-        if (currentState == TurretState.AUTO_BASKET) {
-            setPosition(ITDConstants.DEPO_TURRET_AUTO_BASKET);
-        } else if (currentState == TurretState.NEUTRAL) {
-            setPosition(ITDConstants.DEPO_TURRET_NEUTRAL);
-        } else if (currentState == TurretState.AUTO_RUNG) {
-            setPosition(ITDConstants.DEPO_TURRET_AUTO_RUNG);
-        } else if (currentState == TurretState.AUTO_SPECIMEN_INTAKE) {
-            setPosition(ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE);
-        }
+        super.setCurrentState(currentState);
     }
 
     public void setCurrentState(TurretState currentState, float position) {
-        this.currentState = currentState;
-        setPosition(position);
-
-        if (currentState != TurretState.NEUTRAL) {
-            currentlyAtNeutral = false;
-        }
-    }
-
-    public boolean reachedRest() {
-        if (currentState != TurretState.NEUTRAL) {
-            return false;
-        } else if (currentlyAtNeutral) {
-            return true;
-        } else {
-            currentlyAtNeutral = turretVoltage.getVoltage() < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && turretVoltage.getVoltage() > ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
-        }
-
-        return currentlyAtNeutral;
-    }
-
-    public float timeToNeutral() {
-        return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15;
+        super.setCurrentState(currentState, position);
     }
 
     @Override
-    public void update() {
-        turretVoltage.update();
-        super.update();
+    protected TurretState getCurrentState() {
+        return (TurretState) super.getCurrentState();
+    }
+
+    @Override
+    protected void initHashMap() {
+        reachedMap.put(TurretVoltageState.AT_NEUTRAL, false);
     }
 
     @NonNull
