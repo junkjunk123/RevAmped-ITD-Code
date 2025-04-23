@@ -109,14 +109,6 @@ public class VHSlides extends HwServoWithVoltage {
         return super.reached(state);
     }
 
-    @Override
-    protected void initHashMap() {
-        reachedMap.put(MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET, false);
-        reachedMap.put(MGNVoltageState.AT_SPEC_INTAKE_FOR_TURRET, false);
-        reachedMap.put(MGNVoltageState.AT_SPEC_INTAKE_FOR_VSLIDES, false);
-        reachedMap.put(MGNVoltageState.AT_BASKET_DEPO, false);
-    }
-
     public boolean atSpecDepoForTurret() {
         return reached(MGNVoltageState.AT_SPEC_DEPO_FOR_TURRET);
     }

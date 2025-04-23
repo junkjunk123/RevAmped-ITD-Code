@@ -131,14 +131,6 @@ public class DepoArmServo extends HwServoWithVoltage {
         return getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
     }
 
-    @Override
-    protected void initHashMap() {
-        reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_WRIST, false);
-        reachedMap.put(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET, false);
-        reachedMap.put(ArmVoltageState.AT_BASKET_DEPO_FOR_TURRET, false);
-        reachedMap.put(ArmVoltageState.BELOW_BASKET_DEPO_FOR_CLAW, false);
-    }
-
     public boolean reached(ArmVoltageState state) {
         return super.reached(state);
     }

@@ -81,12 +81,6 @@ public class IntakeFourbarArmServo extends HwServoWithVoltage {
         return super.reached(servoVoltageState);
     }
 
-    @Override
-    public void initHashMap() {
-        reachedMap.put(IntakeVoltageState.TRANSFER, true);
-        reachedMap.put(IntakeVoltageState.PAST_MIDDLE_UP, true);
-    }
-
     @NonNull
     @Override
     public String toString() {

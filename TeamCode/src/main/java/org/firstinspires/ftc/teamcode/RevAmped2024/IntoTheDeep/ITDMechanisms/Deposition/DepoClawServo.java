@@ -48,9 +48,9 @@ public class DepoClawServo extends HwServoWithVoltage {
 
         public boolean reached(double voltage) {
             if (this == GRABBED_TRANSFER) {
-                return voltage > ITDConstants.VOLTAGE_CLAW_TRANSFER_CLOSED;
+                return voltage < ITDConstants.VOLTAGE_CLAW_TRANSFER_CLOSED;
             } else if (this == FULL_CLOSED) {
-                return voltage > ITDConstants.VOLTAGE_CLAW_FULL_CLOSED;
+                return voltage < ITDConstants.VOLTAGE_CLAW_FULL_CLOSED;
             } else if (this == OPENED) {
                 return voltage > ITDConstants.VOLTAGE_CLAW_OPENED;
             } else {
@@ -116,14 +116,7 @@ public class DepoClawServo extends HwServoWithVoltage {
     }
 
     public boolean hasSample() {
-        return reachedMap.get(ClawVoltageState.FULL_CLOSED) || reached(ClawVoltageState.GRABBED_TRANSFER);
-    }
-
-    @Override
-    public void initHashMap() {
-        reachedMap.put(ClawVoltageState.FULL_CLOSED, false);
-        reachedMap.put(ClawVoltageState.OPENED, false);
-        reachedMap.put(ClawVoltageState.GRABBED_TRANSFER, false);
+        return reached(ClawVoltageState.GRABBED_TRANSFER);
     }
 
     public boolean reached(ClawVoltageState servoVoltageState) {

@@ -358,12 +358,6 @@ public class BlueSpecimenAuto extends OpMode {
         }
     }
 
-    private void extendFurther() {
-        int currentPos = robot.hslides.getCurrentPosition();
-        currentPos = Range.clip(currentPos + 50, ITDConstants.HSLIDES_MAX - 200, ITDConstants.HSLIDES_MAX);
-        robot.hslides.runToPosition(currentPos);
-    }
-
     private void intakeSample() {
         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
         robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);

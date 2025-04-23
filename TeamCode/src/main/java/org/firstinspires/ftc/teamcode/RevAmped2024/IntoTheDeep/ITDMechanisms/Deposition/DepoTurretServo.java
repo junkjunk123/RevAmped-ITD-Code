@@ -76,11 +76,6 @@ public class DepoTurretServo extends HwServoWithVoltage {
         return (TurretState) super.getCurrentState();
     }
 
-    @Override
-    protected void initHashMap() {
-        reachedMap.put(TurretVoltageState.AT_NEUTRAL, false);
-    }
-
     public float timeToNeutral() {
         return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15;
     }

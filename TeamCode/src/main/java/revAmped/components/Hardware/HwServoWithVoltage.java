@@ -7,7 +7,7 @@ import java.util.HashMap;
 
 public abstract class HwServoWithVoltage extends HwServo2 {
     private final HwAnalogEncoder voltageSensor;
-    protected HashMap<ServoVoltageState, Boolean> reachedMap = new HashMap<>();
+    private Double previousVoltage = null;
 
     protected interface ServoVoltageState {
         default boolean usesVoltage() {
@@ -15,9 +15,6 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         }
         boolean reached(double voltage);
         ServoState[] getState();
-        default ServoVoltageState[] getStrongerConditions() {
-            return new ServoVoltageState[] {};
-        }
     }
 
     protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
@@ -34,8 +31,15 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         return voltageSensor.getVoltage();
     }
 
+    public double getVoltage(boolean update) {
+        double voltage = getVoltage();
+        if (update) previousVoltage = voltage;
+        return voltage;
+    }
+
     protected boolean reached(ServoVoltageState servoVoltageState) {
         boolean correctState = false;
+        boolean voltageUpdated = false;
 
         for (ServoState state : servoVoltageState.getState()) {
             if (state == currentState) {
@@ -44,25 +48,24 @@ public abstract class HwServoWithVoltage extends HwServo2 {
             }
         }
 
-        for (ServoVoltageState state : servoVoltageState.getStrongerConditions()) {
-            if (reachedMap.get(state)) {
-                reachedMap.replace(servoVoltageState, true);
-                return true;
-            }
-        }
-
         if (!correctState) {
-            reachedMap.replace(servoVoltageState, false);
             return false;
         }
 
-        if (reachedMap.get(servoVoltageState)) {
+        if (previousVoltage == null) {
+            previousVoltage = getVoltage();
+            voltageUpdated = true;
+        }
+
+        boolean voltageSufficient = servoVoltageState.reached(previousVoltage);
+
+        if (voltageSufficient) {
             return true;
         }
 
-        if (servoVoltageState.reached(getVoltage())) {
-            reachedMap.replace(servoVoltageState, true);
-            return true;
+        if (!voltageUpdated) {
+            previousVoltage = getVoltage();
+            return servoVoltageState.reached(previousVoltage);
         }
 
         return false;
@@ -71,7 +74,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     @Override
     public void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
-            reachedMap.replaceAll((k,v) -> false);
+            previousVoltage = null;
             servo.setPosition(position);
             this.position = position;
         }
@@ -81,6 +84,4 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     public void update() {
         voltageSensor.update();
     }
-
-    protected abstract void initHashMap();
 }
