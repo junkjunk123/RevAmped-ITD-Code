@@ -15,6 +15,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         }
         boolean reached(double voltage);
         ServoState[] getState();
+        double getVoltage();
     }
 
     protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {

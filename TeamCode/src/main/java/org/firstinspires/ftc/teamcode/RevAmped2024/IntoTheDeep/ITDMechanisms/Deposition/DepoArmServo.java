@@ -1,6 +1,8 @@
 
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
+
 import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -51,37 +53,41 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public enum ArmVoltageState implements HwServoWithVoltage.ServoVoltageState {
-        AT_BASKET_DEPO_FOR_WRIST,
-        AT_SPEC_INTAKE_FOR_TURRET,
-        AT_BASKET_DEPO_FOR_TURRET,
-        BELOW_BASKET_DEPO_FOR_CLAW;
+        AT_BASKET_DEPO_FOR_WRIST(VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST, false, new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET}),
+        AT_SPEC_INTAKE_FOR_TURRET(ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
+        AT_BASKET_DEPO_FOR_TURRET(ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO}),
+        BELOW_BASKET_DEPO_FOR_CLAW(ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET, true, new ArmState[] {ArmState.TRANSFER, ArmState.NEUTRAL});
 
         @Override
         public boolean reached(double voltage) {
-            if (this == AT_BASKET_DEPO_FOR_WRIST) {
-                return voltage <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST && voltage > ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST_MIN;
-            } else if (this == AT_SPEC_INTAKE_FOR_TURRET) {
-                return voltage < ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
-            } else if (this == AT_BASKET_DEPO_FOR_TURRET) {
-                return voltage <= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
-            } else if (this == BELOW_BASKET_DEPO_FOR_CLAW) {
-                return voltage >= ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
+            if (greaterThan) {
+                return voltage >= getVoltage();
+            } else {
+                return voltage <= getVoltage();
             }
+        }
 
-            return true;
+        private final double voltage;
+        private final boolean greaterThan;
+        private final ArmState[] states;
+
+        ArmVoltageState(double voltage, boolean greaterThan, ArmState[] states) {
+            this.voltage = voltage;
+            this.greaterThan = greaterThan;
+            this.states = states;
+        }
+
+        public double getVoltage() {
+            return voltage;
+        }
+
+        private boolean greaterThan() {
+            return greaterThan;
         }
 
         @Override
         public ArmState[] getState() {
-            if (this == AT_BASKET_DEPO_FOR_WRIST) {
-                return new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET};
-            } else if (this == AT_SPEC_INTAKE_FOR_TURRET) {
-                return new ArmState[] {ArmState.SPECIMEN_INTAKE};
-            } else if (this == AT_BASKET_DEPO_FOR_TURRET) {
-                return new ArmState[] {ArmState.HIGH_BASKET_AUTO};
-            }
-
-            return null;
+            return states;
         }
     }
 
@@ -115,7 +121,7 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public boolean pastMGNsForWrist() {
-        return getVoltage() <= ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
+        return getVoltage() <= VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
     }
 
     public boolean isExteriorState(ArmState state) {
