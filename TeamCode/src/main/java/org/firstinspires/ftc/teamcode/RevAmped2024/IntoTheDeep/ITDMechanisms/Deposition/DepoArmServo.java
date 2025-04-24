@@ -1,6 +1,11 @@
 
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_HIGH_BASKET;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_HIGH_RUNG;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_NEUTRAL;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_TRANSFER;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
 
 import androidx.annotation.NonNull;
@@ -23,32 +28,24 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public enum ArmState implements HwServo2.ServoState {
-        LOW_BASKET,
-        HIGH_BASKET,
-        HIGH_RUNG,
-        NEUTRAL,
-        TRANSFER,
-        SPECIMEN_INTAKE,
-        GIVE_TO_HUMAN_PLAYER,
-        HIGH_BASKET_AUTO;
+        LOW_BASKET(DEPO_ARM_HIGH_BASKET),
+        HIGH_BASKET(DEPO_ARM_HIGH_BASKET),
+        HIGH_RUNG(DEPO_ARM_HIGH_RUNG),
+        NEUTRAL(DEPO_ARM_NEUTRAL),
+        TRANSFER(DEPO_ARM_TRANSFER),
+        SPECIMEN_INTAKE(DEPO_ARM_SPECIMEN_INTAKE),
+        GIVE_TO_HUMAN_PLAYER(DEPO_ARM_SPECIMEN_INTAKE),
+        HIGH_BASKET_AUTO(ITDConstants.DEPO_ARM_BASKET_AUTO);
 
         @Override
         public float getPosition() {
-            if (this == ArmState.LOW_BASKET || this == ArmState.HIGH_BASKET) {
-                return ITDConstants.DEPO_ARM_HIGH_BASKET;
-            } else if (this == ArmState.SPECIMEN_INTAKE || this == ArmState.GIVE_TO_HUMAN_PLAYER) {
-                return ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
-            } else if (this == ArmState.TRANSFER) {
-                return ITDConstants.DEPO_ARM_TRANSFER;
-            } else if (this == ArmState.NEUTRAL) {
-                return ITDConstants.DEPO_ARM_NEUTRAL;
-            } else if (this == ArmState.HIGH_RUNG){
-                return ITDConstants.DEPO_ARM_HIGH_RUNG;
-            } else if (this == ArmState.HIGH_BASKET_AUTO) {
-                return ITDConstants.DEPO_ARM_BASKET_AUTO;
-            } else {
-                return -1f;
-            }
+            return position;
+        }
+
+        private final float position;
+
+        ArmState(float position) {
+            this.position = position;
         }
     }
 
