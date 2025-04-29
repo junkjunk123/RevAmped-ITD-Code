@@ -1,12 +1,15 @@
 
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_BASKET_AUTO;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_HIGH_BASKET;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_HIGH_RUNG;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_NEUTRAL;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_SPECIMEN_INTAKE;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.DEPO_ARM_TRANSFER;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
 
 import androidx.annotation.NonNull;
 
@@ -35,7 +38,7 @@ public class DepoArmServo extends HwServoWithVoltage {
         TRANSFER(DEPO_ARM_TRANSFER),
         SPECIMEN_INTAKE(DEPO_ARM_SPECIMEN_INTAKE),
         GIVE_TO_HUMAN_PLAYER(DEPO_ARM_SPECIMEN_INTAKE),
-        HIGH_BASKET_AUTO(ITDConstants.DEPO_ARM_BASKET_AUTO);
+        HIGH_BASKET_AUTO(DEPO_ARM_BASKET_AUTO);
 
         @Override
         public float getPosition() {
@@ -51,9 +54,9 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public enum ArmVoltageState implements HwServoWithVoltage.ServoVoltageState {
         AT_BASKET_DEPO_FOR_WRIST(VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST, false, new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET}),
-        AT_SPEC_INTAKE_FOR_TURRET(ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
-        AT_BASKET_DEPO_FOR_TURRET(ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO}),
-        BELOW_BASKET_DEPO_FOR_CLAW(ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET, true, new ArmState[] {ArmState.TRANSFER, ArmState.NEUTRAL});
+        AT_SPEC_INTAKE_FOR_TURRET(VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
+        AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO}),
+        BELOW_BASKET_DEPO_FOR_CLAW(VOLTAGE_DEPO_ARM_AUTO_TURRET, true, new ArmState[] {ArmState.TRANSFER, ArmState.NEUTRAL});
 
         @Override
         public boolean reached(double voltage) {

@@ -280,7 +280,7 @@ public class DepositionArm {
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
         MGNServo.setCurrentState(VHSlides.MGNState.NEUTRAL);
-        clawServo.close();
+        clawServo.open();
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
     }

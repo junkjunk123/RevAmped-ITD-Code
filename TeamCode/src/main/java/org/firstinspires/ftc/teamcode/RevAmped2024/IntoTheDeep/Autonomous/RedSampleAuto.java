@@ -367,7 +367,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSub(PathChain nextChain) {
-        if (pathJustCompleteSubIntake() || (overRideSubIntakeCondition && firstTime)) {
+        if (finishedDrivingToSub() || (overRideSubIntakeCondition && firstTime)) {
             int temp = pathState;
             webcam = false;
             colorSensorEnabled = true;
@@ -412,7 +412,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     }
 
     public void intakeFromSubBlind(PathChain nextChain) {
-        if (pathJustCompleteSubIntake()) {
+        if (finishedDrivingToSub()) {
             int temp = pathState;
             webcam = false;
             colorSensorEnabled = true;
@@ -491,7 +491,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     public void intakeFromSubWebcam(PathChain nextChain) {
         telemetry.addData("firstTime",firstTime);
 
-        if (pathJustCompleteSubIntake() || !firstTime3) {
+        if (finishedDrivingToSub() || !firstTime3) {
             robot.intakeTrapdoor.close();
             robot.depoClaw.open();
             limelight.start(ITDWebcamNew.DetectionTarget.RedAndYellow);
@@ -1059,7 +1059,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
         scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> scheduler.add(new Delay(200, robot.intake::stop))));
     }
 
-    private boolean pathJustCompleteSubIntake() {
+    private boolean finishedDrivingToSub() {
         boolean result = (override || (follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.atParametricEnd() || (follower.getPose().getY() <= firstSubIntake.getY() && follower.getPose().getX() >= firstSubIntake.getX())) || (MathFunctions.distance(follower.getPose(), follower.getCurrentPath().getLastControlPoint()) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && firstTime;
 
         if (result) {
