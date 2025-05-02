@@ -47,6 +47,7 @@ public class SampleAutonomousActions {
     private final ITDWebcamNew limelight;
     private final CustomPIDFCoefficients translationalCoefficients = new CustomPIDFCoefficients(0.51, 0, 0.042, 0);
     private boolean driving = true;
+    private boolean depo = true;
     private ElapsedTime overallTimer = new ElapsedTime();
     private Map<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
 
@@ -76,6 +77,7 @@ public class SampleAutonomousActions {
         this.limelight = limelight;
 
         actions.put(AutoState.DEPOSIT_PRELOAD, generateInitialPreloadDeposit());
+        actions.put(AutoState.DEPOSIT_FIRST_SAMPLE, generateFirstPreloadDepo());
         actions.put(AutoState.INTAKE_FROM_SUB_1, generateSubmersibleIntake());
         actions.put(AutoState.INTAKE_FROM_SUB_2, generateSubmersibleIntake());
         actions.put(AutoState.INTAKE_FROM_SUB_3, generateSubmersibleIntake());
@@ -242,7 +244,7 @@ public class SampleAutonomousActions {
 
     public AutonomousEnumeratedAction generateInitialPreloadDeposit() {
         return new AutonomousEnumeratedAction() {
-            private boolean depositionComplete = true;
+            private boolean depositionComplete = false;
             private boolean transfer = false;
             private boolean turretMovementComplete = false;
 
@@ -302,7 +304,78 @@ public class SampleAutonomousActions {
                 robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION, false);
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true));
+                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                        .setCancelation(2000, () -> {depo = false; completed = true;}));
+            }
+        };
+    }
+
+    public AutonomousEnumeratedAction generateFirstPreloadDepo() {
+        return new AutonomousEnumeratedAction() {
+            private boolean depositionComplete = !depo;
+            private boolean transfer = false;
+            private boolean turretMovementComplete = false;
+
+            @Override
+            protected void init() {
+                if (!depo) {
+                    scheduler.delays.add(new Delay(450, () -> {
+                        if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+                            robot.hslides.runToPositionAuto((ITDConstants.HSLIDES_MAX - 25) / 2, false);
+                        }
+
+                        intakeFourbar.middlePosition();
+                    }));
+
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                }
+            }
+
+            @Override
+            protected void loop() {
+                if (driving) {
+                    finishedDriving();
+                } else {
+                    if (!depositionComplete) {
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
+                            robot.depoClaw.open();
+                            robot.depoTilt.sampleDepoAutoDownFinal();
+
+                            scheduler.add(new Delay(450, () -> {
+                                setDepositionComplete();
+                                robot.vslides.startTransfer();
+                                depositionArm.resetDepoArmAuto();
+                            }));
+                        }
+                    } else if (transfer) {
+                        transfer = false;
+                        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> completed = true));
+                        //transfer
+                    }
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = !follower.isBusy() && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+
+            public void setDepositionComplete() {
+                depositionComplete = true;
+                intakeFourbar.intakePreloadAuto();
+                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION - 25, false);
+                robot.intake.setPower(1f);
+                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                        .setCancelation(2000, () -> {depo = false; completed = true;}));
             }
         };
     }
@@ -322,6 +395,7 @@ public class SampleAutonomousActions {
     public void setAutoState(AutoState state) {
         this.autoState = state;
         driving = true;
+        depo = true;
     }
 
     public AutonomousEnumeratedAction getAutoStateAction(AutoState state) {
@@ -332,5 +406,7 @@ public class SampleAutonomousActions {
         return driving;
     }
 
-
+    public boolean isDepo() {
+        return depo;
+    }
 }
