@@ -14,9 +14,7 @@ public abstract class AutonomousEnumeratedAction {
         if (!initCompleted) {
             init();
             initCompleted = true;
-        }
-
-        if (!completed) {
+        } else if (!completed) {
             loop();
         }
 

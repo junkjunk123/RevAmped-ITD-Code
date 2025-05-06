@@ -7,12 +7,13 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
+import com.pedropathing.pathgen.Point;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public class FollowerManager {
+public class FollowerManagerSampleAuto {
     private Follower follower;
     private Pose startPose = new Pose(7.5, 114, 0);
     private Pose firstSampleIntake = new Pose(17.25,127.5, Math.toRadians(-12.5));
@@ -24,7 +25,7 @@ public class FollowerManager {
     private List<PathChain> pathChains = new ArrayList<>();
     private int currentChainIndex = 0;
 
-    public FollowerManager(Follower follower) {
+    public FollowerManagerSampleAuto(Follower follower) {
         this.follower = follower;
         follower.setStartingPose(startPose);
         buildPaths();
@@ -185,5 +186,21 @@ public class FollowerManager {
         if (currentChainIndex < pathChains.size()) {
             follower.followPath(pathChains.get(currentChainIndex), holdEnd);
         }
+    }
+
+    public PathChain getCurrentPathChain() {
+        return pathChains.get(currentChainIndex);
+    }
+
+    public int getCurrentChainIndex() {
+        return currentChainIndex;
+    }
+
+    public double distanceFromTarget() {
+        return new Point(follower.getPose()).distanceFrom(follower.getCurrentPathChain().getLastPoint());
+    }
+
+    public Follower getFollower() {
+        return follower;
     }
 }

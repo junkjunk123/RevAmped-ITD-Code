@@ -14,22 +14,19 @@ import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -40,6 +37,7 @@ import revAmped.util.Range;
 
 public class SampleAutonomousActions {
     private final RobotRevampedITD robot;
+    private final FollowerManagerSampleAuto followerManager;
     private final Follower follower;
     private final Scheduler scheduler;
     private final IntakeFourbar intakeFourbar;
@@ -49,7 +47,7 @@ public class SampleAutonomousActions {
     private boolean driving = true;
     private boolean depo = true;
     private ElapsedTime overallTimer = new ElapsedTime();
-    private Map<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
+    private HashMap<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
 
     public enum AutoState {
         DEPOSIT_PRELOAD,
@@ -68,9 +66,10 @@ public class SampleAutonomousActions {
     }
     private AutoState autoState = AutoState.DEPOSIT_PRELOAD;
 
-    public SampleAutonomousActions(RobotRevampedITD robot, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ITDWebcamNew limelight) {
+    public SampleAutonomousActions(RobotRevampedITD robot, FollowerManagerSampleAuto follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ITDWebcamNew limelight) {
         this.robot = robot;
-        this.follower = follower;
+        this.followerManager = follower;
+        this.follower = follower.getFollower();
         this.scheduler = scheduler;
         this.intakeFourbar = intakeFourbar;
         this.depositionArm = depositionArm;
@@ -78,13 +77,20 @@ public class SampleAutonomousActions {
 
         actions.put(AutoState.DEPOSIT_PRELOAD, generateInitialPreloadDeposit());
         actions.put(AutoState.DEPOSIT_FIRST_SAMPLE, generateFirstPreloadDepo());
-        actions.put(AutoState.INTAKE_FROM_SUB_1, generateSubmersibleIntake());
-        actions.put(AutoState.INTAKE_FROM_SUB_2, generateSubmersibleIntake());
-        actions.put(AutoState.INTAKE_FROM_SUB_3, generateSubmersibleIntake());
-        actions.put(AutoState.INTAKE_FROM_SUB_4, generateSubmersibleIntake());
+        actions.put(AutoState.DEPOSIT_SECOND_SAMPLE, generateSecondPreloadDepo());
+        actions.put(AutoState.DEPOSIT_THIRD_SAMPLE, generateThirdSampleDepo());
+        actions.put(AutoState.INTAKE_FROM_SUB_1, generateSubmersibleIntake(false));
+        actions.put(AutoState.DEPOSIT_FROM_SUB_1, generateSubCycleDepo());
+        actions.put(AutoState.INTAKE_FROM_SUB_2, generateSubmersibleIntake(true));
+        actions.put(AutoState.DEPOSIT_FROM_SUB_2, generateSubCycleDepo());
+        actions.put(AutoState.INTAKE_FROM_SUB_3, generateSubmersibleIntake(true));
+        actions.put(AutoState.DEPOSIT_FROM_SUB_3, generateSubCycleDepo());
+        actions.put(AutoState.INTAKE_FROM_SUB_4, generateSubmersibleIntake(true));
+        actions.put(AutoState.DEPOSIT_FROM_SUB_4, generateSubCycleDepo());
+        actions.put(AutoState.PARK, generateSubmersibleIntake(true));
     }
 
-    public AutonomousEnumeratedAction generateSubmersibleIntake() {
+    public AutonomousEnumeratedAction generateSubmersibleIntake(boolean retract) {
         return new AutonomousEnumeratedAction() {
             private enum SubIntakeState {
                 WAIT,
@@ -103,7 +109,12 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
-                pathChain = follower.getCurrentPathChain();
+                if (retract) {
+                    robot.vslides.startTransfer();
+                    depositionArm.resetDepoArmAuto();
+                }
+
+                pathChain = followerManager.getPathChain(autoState);
                 robot.intakeTrapdoor.close();
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
             }
@@ -318,7 +329,7 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
-                if (!depo) {
+                if (!depositionComplete) {
                     scheduler.delays.add(new Delay(450, () -> {
                         if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
                             robot.hslides.runToPositionAuto((ITDConstants.HSLIDES_MAX - 25) / 2, false);
@@ -330,6 +341,8 @@ public class SampleAutonomousActions {
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
                     depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                } else {
+                    setDepositionComplete();
                 }
             }
 
@@ -380,12 +393,185 @@ public class SampleAutonomousActions {
         };
     }
 
+    public AutonomousEnumeratedAction generateSecondPreloadDepo() {
+        return new AutonomousEnumeratedAction() {
+            private boolean depositionComplete = !depo;
+            private boolean transfer = false;
+            private boolean turretMovementComplete = false;
+
+            @Override
+            protected void init() {
+                if (!depositionComplete) {
+                    scheduler.delays.add(new Delay(200, () -> {
+                        if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+                            robot.hslides.runToPositionAuto((ITDConstants.HSLIDES_MAX - 25) / 2, false);
+                        }
+
+                        intakeFourbar.middlePosition();
+                    }));
+
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                } else {
+                    setDepositionComplete();
+                }
+            }
+
+            @Override
+            protected void loop() {
+                if (driving) {
+                    finishedDriving();
+                } else {
+                    if (!depositionComplete) {
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
+                            robot.depoClaw.open();
+                            robot.depoTilt.sampleDepoAutoDownFinal();
+
+                            scheduler.add(new Delay(450, () -> {
+                                setDepositionComplete();
+                                robot.vslides.startTransfer();
+                                depositionArm.resetDepoArmAuto();
+                            }));
+                        }
+                    } else if (transfer) {
+                        transfer = false;
+                        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> completed = true));
+                        //transfer
+                    }
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = follower.getCurrentTValue() > 0.75 && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+
+            public void setDepositionComplete() {
+                depositionComplete = true;
+                intakeFourbar.intakePreloadAuto();
+                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION - 25, false);
+                robot.intake.setPower(1f);
+                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                        .setCancelation(2000, () -> {
+                            depo = false;
+                            completed = true;
+                        }));
+            }
+        };
+    }
+
+    public AutonomousEnumeratedAction generateThirdSampleDepo() {
+        return new AutonomousEnumeratedAction() {
+            private boolean depositionComplete = !depo;
+            private boolean turretMovementComplete = false;
+
+            @Override
+            protected void init() {
+                if (!depositionComplete) {
+                    scheduler.delays.add(new Delay(200, () -> {
+                        if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
+                            robot.hslides.runToPositionAuto((ITDConstants.HSLIDES_MAX - 25) / 2, false);
+                        }
+
+                        intakeFourbar.middlePosition();
+                    }));
+
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                } else {
+                    setDepositionComplete();
+                }
+            }
+
+            @Override
+            protected void loop() {
+                if (driving) {
+                    finishedDriving();
+                } else {
+                    if (!depositionComplete) {
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
+                            robot.depoClaw.open();
+                            robot.depoTilt.sampleDepoAutoDownFinal();
+
+                            scheduler.add(new Delay(450, () -> {
+                                setDepositionComplete();
+                                robot.vslides.startTransfer();
+                                depositionArm.resetDepoArmAuto();
+                            }));
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = follower.getCurrentTValue() > 0.75 && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+
+            public void setDepositionComplete() {
+                depositionComplete = true;
+                completed = true;
+            }
+        };
+    }
+
+    public AutonomousEnumeratedAction generateSubCycleDepo() {
+        return new AutonomousEnumeratedAction() {
+            private boolean depositionRaised = false;
+
+            @Override
+            protected void init() {
+                //transfer
+                scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35 && followerManager.getCurrentChainIndex() == autoState.ordinal(), () -> {
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> depositionRaised = true);
+                }));
+            }
+
+            @Override
+            protected void loop() {
+                if (depositionRaised && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20) {
+                    robot.depoClaw.open();
+                    scheduler.add(new Delay(100, () -> {
+                        completed = true;
+                        scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                            scheduler.add(new Delay(100, () -> {
+                                completed = true;
+                            }));
+                        }));
+                    }));
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                return follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == autoState.ordinal() && followerManager.distanceFromTarget() <= 4 && driving;
+            }
+        };
+    }
+
     private Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size()).getLastControlPoint();
     }
 
-    public void update() {
-
+    public boolean update() {
+        return actions.get(autoState).update();
     }
 
     public AutoState getAutoState() {
@@ -400,6 +586,12 @@ public class SampleAutonomousActions {
 
     public AutonomousEnumeratedAction getAutoStateAction(AutoState state) {
         return actions.get(state);
+    }
+
+    public AutoState getNextState() {
+        int currentState = autoState.ordinal();
+        int nextState = (currentState + 1) % AutoState.values().length;
+        return AutoState.values()[nextState];
     }
 
     public boolean isDriving() {

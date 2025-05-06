@@ -1,8 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.localization.Pose;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
@@ -20,7 +18,7 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
     private Follower follower;
     private ITDWebcamNew limelight;
     private SampleAutonomousActions pathActions;
-    private FollowerManager followerManager;
+    private FollowerManagerSampleAuto followerManager;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -35,21 +33,22 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-        pathActions = new SampleAutonomousActions(robot, follower, scheduler, intakeFourbar, depositionArm, limelight);
+        followerManager = new FollowerManagerSampleAuto(follower);
+        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, limelight);
         robot.init();
-        followerManager = new FollowerManager(follower);
     }
 
     @Override
     public void RevAmpedLoop() {
-
+        if (pathActions.update()) {
+            setNextState();
+        }
     }
 
     @Override
     public void update() {
         robot.update();
         followerManager.update();
-        pathActions.update();
     }
 
     @Override
@@ -63,5 +62,14 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
         AutoTeleopCommunication.setStartPose(follower.getPose());
         scheduler.clear();
         robot.close();
+    }
+
+    private void setAutoState(SampleAutonomousActions.AutoState autoState) {
+        followerManager.followPath(autoState);
+        pathActions.setAutoState(autoState);
+    }
+
+    private void setNextState() {
+        setAutoState(pathActions.getNextState());
     }
 }
