@@ -2,6 +2,8 @@ package revAmped.components.GamepadDevices;
 
 import android.util.Log;
 
+import revAmped.components.MathUtil.MathUtil;
+
 /**
  * General Button definitions
  */
@@ -222,15 +224,15 @@ public class Button
         return isToggled;
     }
 
-    long startOfButtonHeld = System.currentTimeMillis();
+    long startOfButtonHeld = MathUtil.currentTimeMonotonicMillis();
 
     public boolean isHeld(boolean button, double milliseconds) {
         if (button) {
-            if (System.currentTimeMillis() - startOfButtonHeld > milliseconds) {
+            if (MathUtil.currentTimeMonotonicMillis() - startOfButtonHeld > milliseconds) {
                 return true;
             }
         } else {
-            startOfButtonHeld = System.currentTimeMillis();
+            startOfButtonHeld = MathUtil.currentTimeMonotonicMillis();
         }
         return false;
     }

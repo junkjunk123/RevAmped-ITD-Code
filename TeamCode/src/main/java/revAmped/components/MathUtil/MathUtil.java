@@ -30,4 +30,12 @@ public class MathUtil {
         double w = matrix[2][0] * u + matrix[2][1] * v + matrix[2][2];
         return new double[]{ x / w, y / w };
     }
+
+    public static long currentTimeMonotonicMillis() {
+        return System.nanoTime() / (long) Math.pow(10, 6);
+    }
+
+    public static long currentWallTimeMillis() {
+        return System.currentTimeMillis();
+    }
 }

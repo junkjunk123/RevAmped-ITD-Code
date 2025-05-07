@@ -7,6 +7,8 @@ import static revAmped.components.Hardware.HwLed.ELedStatus.LED_ON;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import revAmped.components.MathUtil.MathUtil;
+
 
 /**
  * Created by zwang status 2/16/2016.
@@ -17,7 +19,7 @@ public class HwLed implements HwDevice {
 
     private ELedStatus status = LED_OFF;
 
-    private long blinkStartTime = System.currentTimeMillis();;
+    private long blinkStartTime = MathUtil.currentTimeMonotonicMillis();
     private boolean isBlinkOn = true;
     public final String id;
 
@@ -62,7 +64,7 @@ public class HwLed implements HwDevice {
         switch (this.status) {
             case LED_BLINK: {
                 channel.setState(isBlinkOn);
-                long timeStamp = System.currentTimeMillis();
+                long timeStamp = MathUtil.currentTimeMonotonicMillis();
                 if (timeStamp - blinkStartTime > BLINK_DURATION) {
                     blinkStartTime = timeStamp;
                     isBlinkOn = !isBlinkOn;

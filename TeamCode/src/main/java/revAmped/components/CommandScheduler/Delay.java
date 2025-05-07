@@ -2,6 +2,8 @@ package revAmped.components.CommandScheduler;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
+import revAmped.components.MathUtil.MathUtil;
+
 public class Delay {
     private final Runnable action;
     protected boolean completed;
@@ -18,9 +20,9 @@ public class Delay {
      * @param wait millis
      */
     public Delay(double wait, Runnable action) {
-        long initialTime = System.currentTimeMillis();
+        long initialTime = MathUtil.currentTimeMonotonicMillis();
         this.action = action;
-        condition = () -> (System.currentTimeMillis() - initialTime) >= wait;
+        condition = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= wait;
     }
 
     public Delay setCancelation(BooleanSupplier canceler) {
@@ -29,14 +31,14 @@ public class Delay {
     }
 
     public Delay setCancelation(double activePeriod) {
-        final long initialTime = System.currentTimeMillis();
-        canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
+        final long initialTime = MathUtil.currentTimeMonotonicMillis();
+        canceler = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod;
         return this;
     }
 
     public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
-        final long initialTime = System.currentTimeMillis();
-        canceler = () -> (System.currentTimeMillis() - initialTime) >= activePeriod;
+        final long initialTime = MathUtil.currentTimeMonotonicMillis();
+        canceler = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod;
         this.cancelationAction = cancelationAction;
         return this;
     }
