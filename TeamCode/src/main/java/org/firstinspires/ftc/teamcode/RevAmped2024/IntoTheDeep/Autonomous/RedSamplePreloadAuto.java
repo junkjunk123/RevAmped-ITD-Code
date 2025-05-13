@@ -71,7 +71,7 @@ public class RedSamplePreloadAuto extends OpMode {
     public ElapsedTime overallTimer = new ElapsedTime();
     public ElapsedTime intakeTimer = new ElapsedTime();
     public SubmersibleIntake cameraIntake;
-    private boolean colorSensorEnabled = true;
+    private boolean useColorSensor = true;
 
     @Override
     public void init() {
@@ -92,26 +92,20 @@ public class RedSamplePreloadAuto extends OpMode {
 
     @Override
     public void init_loop() {
-
+        follower.followPath(presetScore, true);
+        firstTime = true;
     }
 
     public void start() {
-        follower.followPath(presetScore, true);
         overallTimer.reset();
     }
 
     @Override
     public void loop() {
-        //robot.update();
+        robot.update();
         follower.update();
         delays.update();
-        //autonomousPathUpdate();
-         telemetry.addData("translation",follower.getTranslationalError().getMagnitude());
-                telemetry.addData("headingError",follower.getHeadingVector().getMagnitude());
-                telemetry.addData("vel",follower.getVelocity().getMagnitude());
-                telemetry.addData("t",follower.getCurrentTValue());
-                telemetry.addData("getPose",follower.getPose());
-                telemetry.addData("busy",follower.isBusy());
+        autonomousPathUpdate();
     }
 
     @Override
@@ -308,7 +302,6 @@ public class RedSamplePreloadAuto extends OpMode {
                         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
                         robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
                     }));
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 }
 
                 break;
@@ -320,7 +313,7 @@ public class RedSamplePreloadAuto extends OpMode {
             cameraIntake.blindIntake(millis);
         }
 
-        if (firstTime1 && colorSensorEnabled) {
+        if (firstTime1 && useColorSensor) {
             DetectionColor color = robot.colorSensor.getColor();
             if (color == robot.allianceColorToDetectionColor() || color == DetectionColor.Yellow || overallTimer.milliseconds() > 29000) {
                 firstTime1 = false;
@@ -337,7 +330,8 @@ public class RedSamplePreloadAuto extends OpMode {
                     }
                 });
             } else if (color != DetectionColor.None) {
-                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> colorSensorEnabled = true);
+                useColorSensor = false;
+                robot.intakeTrapdoor.dropSample(robot.colorSensor, robot.intake, () -> useColorSensor = true);
                 intakeTimer.reset();
             } else {
                 cameraIntake.update();
@@ -391,7 +385,6 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
@@ -410,7 +403,6 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         robot.hslides.retract(() -> {
@@ -422,30 +414,6 @@ public class RedSamplePreloadAuto extends OpMode {
             }));
             robot.intake.setPower(-0.4f);
         });
-    }
-
-    private void transfer(Runnable action, PathChain turnFirst) {
-        follower.followPath(turnFirst, true);
-        AtomicBoolean run = new AtomicBoolean(false);
-        delays.add(new Delay(750, () -> run.set(true)));
-        delays.add(new Delay(() -> !follower.isBusy() || run.get(), () -> {
-            robot.depoClaw.open();
-            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-            robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-            robot.depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
-            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-            robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-            delays.add(new Delay(200, () -> robot.hslides.retract(() -> {
-                delays.add(new Delay(100, () -> robot.intake.setPower(0f)));
-                delays.add(new Delay(250, () -> {
-                    robot.depoClaw.close();
-                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
-                    action.run();
-                }));
-            })));
-        }));
     }
 
     private void highBasketDeposition(Runnable action, int cycle) {
@@ -460,7 +428,6 @@ public class RedSamplePreloadAuto extends OpMode {
             robot.depoClaw.close();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_HIGH_BASKET_AUTO);
             delays.add(new Delay(() -> Math.abs(robot.vslides.getCurrentPosition() - ITDConstants.VSLIDE_HIGH_BASKET) < 20, () -> {
                 if (cycle == 1) {
                     delays.add(new Delay(475, () -> {
@@ -504,7 +471,6 @@ public class RedSamplePreloadAuto extends OpMode {
         robot.depoClaw.close();
         robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.BASKET_DEPO, ITDConstants.VH_MGN_HIGH_BASKET_AUTO);
     }
 
     private void depo(int cycle, Runnable action) {
@@ -528,7 +494,6 @@ public class RedSamplePreloadAuto extends OpMode {
         delays.add(new Delay(180, () -> {
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.NEUTRAL);
             delays.add(new Delay(200, () -> robot.vslides.retract()));
             if (!(robot.intakeArm.getCurrentState() == IntakeFourbarArmServo.IntakeArmState.INTAKE)) {
                 robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);

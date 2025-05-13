@@ -67,9 +67,6 @@ public class RobotRevampedITD {
 
     public HwSwitch hSwitch;
     public HwSwitch vSwitch;
-
-    public VHSlides VHSlide;
-
     public DepoArmServo depoArm; //Primary arm motion - changes between basket and specimen position
     public DepoTiltServo depoTilt; //Up and down motion
     public DepoWristServo depoWrist; //Side to side motion
@@ -388,7 +385,6 @@ public class RobotRevampedITD {
             depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         }
     }
 
@@ -538,17 +534,6 @@ public class RobotRevampedITD {
             numberMissing++;
         }
 
-        VHSlides VHSlide = null;
-        try {
-            VHSlide = new VHSlides(hardwareMap, "VHSlide", false, VHSlides.MGNState.TRANSFER, MGNVoltage);
-        } catch (Exception e) {
-            RobotLog.e("missing: VHSlide" + e.getMessage());
-            telemetry.addLine("missing : VHSlide");
-            numberMissing++;
-        }
-        this.VHSlide = VHSlide;
-        servos.add(this.VHSlide);
-
         PTOServo ptoServo = null;
         try {
             ptoServo = new PTOServo(hardwareMap, "pto", false, PTOServo.PTOState.INACTIVE);
@@ -581,7 +566,6 @@ public class RobotRevampedITD {
             depoClaw.close();
             depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
 
             if (!isTest()) {
                 depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL, ITDConstants.DEPO_ARM_AUTO_START);
@@ -826,7 +810,6 @@ public class RobotRevampedITD {
         setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(150, () -> hslides.retract(() -> {
@@ -845,7 +828,6 @@ public class RobotRevampedITD {
         setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         depoArm.setCurrentState(DepoArmServo.ArmState.TRANSFER);
         depoTilt.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
-        VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
         intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
         delays.add(new Delay(150, () -> hslides.retract(() -> {

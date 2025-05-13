@@ -65,7 +65,6 @@ public class SpecimenDepoTest extends OpMode {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
             scheduler.delays.add(new Delay(500, () -> {
                 robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-                robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 robot.depoArm.specDepoDownInitial();
                 robot.depoTilt.specDepoDownInitial();
             }));
@@ -75,7 +74,6 @@ public class SpecimenDepoTest extends OpMode {
             robot.depoTilt.specDepoDownFinal();
             robot.depoArm.specDepoDownFinal();
             robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO, ITDConstants.VHSLIDE_FINAL_RUNG_DEPO);
             robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP_FINAL);
         }
     }

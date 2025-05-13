@@ -51,7 +51,6 @@ public class ClipVelTest extends ITDRevAmpedOpMode {
         if (follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint && new Point(follower.getPose()).distanceFrom(follower.getCurrentPath().getLastControlPoint()) < 4 && clipped) {
             clipped = false;
             robot.depoClaw.open();
-            robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
             initialVelocity = follower.getVelocity().getXComponent();
             follower.breakFollowing();
         }

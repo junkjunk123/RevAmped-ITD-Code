@@ -57,7 +57,7 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
     private Pose firstSampleIntake = new Pose(17.25,127.5, Math.toRadians(-12.5));
     private Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
     private Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
-    private Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
+    private Pose firstSubIntake = new Pose(59.7, 94.25, Math.toRadians(270));
     private Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
     private boolean firstTime3 = true;
     private boolean colorSensorEnabled = true;
@@ -75,6 +75,7 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
     private int intakeState = 0;
     private boolean override = false;
     public static double waitTime = 500;
+    private boolean park = false;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -88,6 +89,8 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
         limelight = new ITDWebcamNew(hardwareMap, "limelight",telemetry);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
+
+
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         buildPaths();
 
@@ -112,7 +115,7 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
     public void RevAmpedLoop() {
         if (!stop && overallTimer.milliseconds() >= 28000) {
             limelight.pause();
-            if (pathState >= 4 && pathState % 2 == 0 && !firstTime) {
+            if (pathState >= 4 && pathState % 2 == 0 && park) {
                 stop = true;
                 scheduler.add(new Delay(200, () -> robot.hslides.retract()));
                 intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
@@ -121,7 +124,6 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
                     robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
                     robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                    robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                 }));
             }
         }
@@ -255,6 +257,11 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
                 //}
 
                 break;
+            case 14:
+                if (pathJustCompleteSubIntake()) {
+                    follower.breakFollowing();
+                    park = true;
+                }
         }
     }
 
@@ -673,16 +680,13 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
                         dropInBasket();
 
                         scheduler.add(new Delay(450, () -> {
-                            scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> {robot.depoClaw.open(); robot.vslides.startTransfer();}).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                                scheduler.add(new Delay(500, () -> {robot.depoClaw.open(); robot.vslides.startTransfer();}));
-                            }));
+                            robot.depoClaw.open();
+                            robot.vslides.startTransfer();
                             depositionArm.resetDepoArmAuto();
                         }));
                     }));
                 } else {
-                    scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> robot.depoClaw.open()).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                        scheduler.add(new Delay(500, () -> robot.depoClaw.open()));
-                    }));
+                    robot.depoClaw.open();
                 }
 
                 if (intake) {
@@ -727,15 +731,12 @@ public class RedFourSampleAuto extends ITDRevAmpedOpMode {
                 if (depo) {
                     dropInBasket();
                     scheduler.add(new Delay(450, () -> {
-                        scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> {robot.depoClaw.open(); robot.vslides.startTransfer();}).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                            scheduler.add(new Delay(500, () -> {robot.depoClaw.open(); robot.vslides.startTransfer();}));
-                        }));
+                        robot.depoClaw.open();
+                        robot.vslides.startTransfer();
                         depositionArm.resetDepoArmAuto();
                     }));
                 } else {
-                    scheduler.add(new Delay(robot.depoArm::belowMGNS, () -> robot.depoClaw.open()).setCancelation(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, () -> {
-                        scheduler.add(new Delay(500, () -> robot.depoClaw.open()));
-                    }));
+                    robot.depoClaw.open();
                 }
 
                 if (intake) {

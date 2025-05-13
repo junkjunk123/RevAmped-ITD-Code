@@ -69,6 +69,11 @@ public class DepoClawServo extends HwServoWithVoltage {
                 return null;
             }
         }
+
+        @Override
+        public double getVoltage() {
+            return 0;
+        }
     }
 
     public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition, ClawState clawState, HwAnalogEncoder clawVoltage) throws IllegalArgumentException {

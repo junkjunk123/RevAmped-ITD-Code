@@ -133,7 +133,6 @@ public class SampleAutonomousActions {
                             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
                             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
                             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                            robot.VHSlide.setCurrentState(VHSlides.MGNState.RUNG_DEPO);
                         }));
                     }
                 }

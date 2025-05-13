@@ -52,7 +52,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     public void RevAmpedStart() {
         robot.init();
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.VHSlide, robot.depoTurret, scheduler.delays);
+        DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.depoTurret, scheduler.delays);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
@@ -102,7 +102,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         //Specimen Deposit
         else if (gamepad_1.dpad_left.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
-                specimenMethods.specimenRungDepo(true);
+                specimenMethods.specimenRungDepo();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                 specimenMethods.downClipToStraightClip();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
@@ -128,7 +128,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
                 } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE && robot.depoClaw.getCurrentState() == DepoClawServo.ClawState.CLOSED) {
                     Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
                         specimenMethods.prepForSpecDepo();
-                        scheduler.delays.add(400, () -> specimenMethods.specimenRungDepo(true));
+                        scheduler.delays.add(400, () -> specimenMethods.specimenRungDepo());
                     });
                     clawDelay.setCancelation(500, robot.depoClaw::specimenIntake);
                     scheduler.delays.add(clawDelay);

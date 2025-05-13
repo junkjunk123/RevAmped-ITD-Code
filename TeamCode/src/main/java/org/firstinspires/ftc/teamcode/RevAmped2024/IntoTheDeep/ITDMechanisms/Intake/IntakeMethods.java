@@ -207,7 +207,7 @@ public class IntakeMethods {
     }
 
     public void clawOpenForIntake() {
-        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN && !robot.depoArm.belowMGNS()) {
+        if (robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN) {
             robot.depoClaw.open();
         }
     }

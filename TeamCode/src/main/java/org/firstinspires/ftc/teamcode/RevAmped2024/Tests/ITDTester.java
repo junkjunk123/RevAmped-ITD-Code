@@ -112,10 +112,6 @@ public class ITDTester extends LinearOpMode {
                         ITDConstants.DEPO_WRIST_RUNG,
                         ITDConstants.DEPO_WRIST_TRANSFER),
 
-
-                new ServoTestInfo(robot.VHSlide, ITDConstants.VH_MGN_SPECIMEN_DEPO,
-                        ITDConstants.VH_MGN_TRANSFER),
-
                 new ServoTestInfo(robot.depoTurret, ITDConstants.DEPO_TURRET_AUTO_BASKET_SCORE,
                         ITDConstants.DEPO_TURRET_NEUTRAL),
 

@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import java.util.Arrays;
 import java.util.HashMap;
 
+import kotlin.Suppress;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwServoWithVoltage;
@@ -54,6 +55,11 @@ public class IntakeFourbarArmServo extends HwServoWithVoltage {
             } else {
                 return new IntakeArmState[] {IntakeArmState.TRANSFER, IntakeArmState.MIDDLE};
             }
+        }
+
+        @Override
+        public double getVoltage() {
+            return 0;
         }
     }
 

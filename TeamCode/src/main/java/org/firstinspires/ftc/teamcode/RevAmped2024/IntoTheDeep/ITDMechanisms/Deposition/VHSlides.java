@@ -72,6 +72,11 @@ public class VHSlides extends HwServoWithVoltage {
 
             return null;
         }
+
+        @Override
+        public double getVoltage() {
+            return 0;
+        }
     }
 
     public VHSlides(HardwareMap hardwareMap, String id, boolean setPosition, MGNState initialState, HwAnalogEncoder mgnVoltage) throws IllegalArgumentException {

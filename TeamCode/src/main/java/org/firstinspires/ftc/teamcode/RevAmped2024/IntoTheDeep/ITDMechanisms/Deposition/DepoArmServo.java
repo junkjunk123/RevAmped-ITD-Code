@@ -55,8 +55,7 @@ public class DepoArmServo extends HwServoWithVoltage {
     public enum ArmVoltageState implements HwServoWithVoltage.ServoVoltageState {
         AT_BASKET_DEPO_FOR_WRIST(VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST, false, new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET}),
         AT_SPEC_INTAKE_FOR_TURRET(VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
-        AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO}),
-        BELOW_BASKET_DEPO_FOR_CLAW(VOLTAGE_DEPO_ARM_AUTO_TURRET, true, new ArmState[] {ArmState.TRANSFER, ArmState.NEUTRAL});
+        AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO});
 
         @Override
         public boolean reached(double voltage) {
@@ -120,10 +119,6 @@ public class DepoArmServo extends HwServoWithVoltage {
         setCurrentState(ArmState.HIGH_RUNG, ITDConstants.DEPO_ARM_RUNG_FINAL);
     }
 
-    public boolean pastMGNsForWrist() {
-        return getVoltage() <= VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
-    }
-
     public boolean isExteriorState(ArmState state) {
         return state == ArmState.LOW_BASKET || state == ArmState.HIGH_BASKET || state == ArmState.HIGH_RUNG || state == ArmState.SPECIMEN_INTAKE
                 || state == ArmState.GIVE_TO_HUMAN_PLAYER;
@@ -131,10 +126,6 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public boolean isExteriorState() {
         return isExteriorState((ArmState) currentState);
-    }
-
-    public boolean belowMGNS() {
-        return getVoltage() >= ITDConstants.VOLTAGE_DEPO_ARM_BELOW_MGNS;
     }
 
     public boolean reached(ArmVoltageState state) {
@@ -151,10 +142,6 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public boolean atSpecIntakeForTurret() {
         return reached(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET);
-    }
-
-    public boolean belowBasketDepoForClaw() {
-        return reached(ArmVoltageState.BELOW_BASKET_DEPO_FOR_CLAW);
     }
 
     @NonNull

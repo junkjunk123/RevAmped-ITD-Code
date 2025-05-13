@@ -285,7 +285,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 if (pathJustComplete()) {
                     scheduler.add(new Delay(300, () -> {
                         robot.depoClaw.open();
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         nextState(firstSampleIntake, -1);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -306,7 +305,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                 if (pathJustComplete()) {
                     scheduler.add(new Delay(300, () -> {
                         robot.depoClaw.open();
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         firstTime1 = false;
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -397,7 +395,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(secondSpecimenIntake);
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -415,7 +412,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(thirdSpecimenIntake);
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -433,7 +429,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(fourthSpecimenIntake);
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -451,7 +446,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(fifthSpecimenIntake);
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -469,7 +463,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(150, () -> {
                         robot.depoClaw.open();
                         nextState(park);
-                        robot.VHSlide.setCurrentState(VHSlides.MGNState.SPECIMEN_INTAKE);
                         robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
                         scheduler.add(new Delay(200, this::specIntakeFromRungDepo));
                     }));
@@ -566,16 +559,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
         robot.depoClaw.open();
     }
 
-    public void collapseFromRungFirst() {
-        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-        robot.intakeTrapdoor.close();
-        robot.depoClaw.close();
-        depositionArm.resetDepoArm();
-        robot.VHSlide.setCurrentState(VHSlides.MGNState.TRANSFER);
-        scheduler.add(new Delay(500, () -> robot.vslides.retract()));
-        robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-    }
-
     public void outtake(Runnable action) {
         intakeFourbar.middlePosition();
         robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, action);
@@ -609,14 +592,6 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
             depositionArm.specimenDepositStraightClipAutoTurret(() -> follower.getCurrentTValue() >= 0.9 && follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(scorePose1)) < 4);
             action.run();
         }));
-    }
-
-    private void rungDepo() {
-        robot.depoClaw.looseClose();
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-        depositionArm.specimenDepositDownClip(true);
-        robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG);
     }
 
     public void subIntake() {

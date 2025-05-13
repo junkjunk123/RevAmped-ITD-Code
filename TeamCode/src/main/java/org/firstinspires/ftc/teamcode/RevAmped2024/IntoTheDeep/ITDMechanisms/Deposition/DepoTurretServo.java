@@ -61,6 +61,11 @@ public class DepoTurretServo extends HwServoWithVoltage {
 
             return null;
         }
+
+        @Override
+        public double getVoltage() {
+            return 0;
+        }
     }
 
     public void setCurrentState(TurretState currentState) {
