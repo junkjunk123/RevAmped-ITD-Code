@@ -12,42 +12,32 @@ import revAmped.components.Hardware.HwServo2;
 
 public class DepoTiltServo extends HwServo2 {
     public enum TiltState implements ServoState {
-        SPECIMEN_INTAKE,
-        GIVE_TO_HUMAN_PLAYER,
-        HIGH_BASKET,
-        LOW_BASKET,
-        NEUTRAL,
-        TRANSFER,
-        HIGH_RUNG;
+        SPECIMEN_INTAKE(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE),
+        GIVE_TO_HUMAN_PLAYER(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE),
+        HIGH_BASKET(ITDConstants.DEPO_TILT_HIGH_BASKET),
+        LOW_BASKET(ITDConstants.DEPO_TILT_HIGH_BASKET),
+        NEUTRAL(ITDConstants.DEPO_TILT_NEUTRAL),
+        TRANSFER(ITDConstants.DEPO_TILT_TRANSFER),
+        HIGH_RUNG(ITDConstants.DEPO_TILT_HIGH_RUNG);
+
+        final float position;
+
+        TiltState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == SPECIMEN_INTAKE) {
-                return ITDConstants.DEPO_TILT_SPECIMEN_INTAKE;
-            } else if (this == GIVE_TO_HUMAN_PLAYER) {
-                return ITDConstants.DEPO_TILT_SPECIMEN_INTAKE;
-            } else if (this == HIGH_BASKET) {
-                return ITDConstants.DEPO_TILT_HIGH_BASKET;
-            } else if (this == LOW_BASKET) {
-                return ITDConstants.DEPO_TILT_HIGH_BASKET;
-            } else if (this == NEUTRAL) {
-                return ITDConstants.DEPO_TILT_NEUTRAL;
-            } else if (this == TRANSFER) {
-                return ITDConstants.DEPO_TILT_TRANSFER;
-            } else if (this == HIGH_RUNG) {
-                return ITDConstants.DEPO_TILT_HIGH_RUNG;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public DepoTiltServo(HardwareMap hardwareMap, String id, boolean setPosition, TiltState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MAX);
     }
 
     public DepoTiltServo(HardwareMap hardwareMap, String id, float setPosition, TiltState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MAX);
     }
 
     public void setCurrentState(TiltState currentState, float position) {
@@ -78,7 +68,7 @@ public class DepoTiltServo extends HwServo2 {
     }
 
     public TiltState getCurrentState() {
-        return (TiltState) currentState;
+        return (TiltState) super.getCurrentState();
     }
 
     @Override
@@ -90,5 +80,13 @@ public class DepoTiltServo extends HwServo2 {
     @Override
     public String toString() {
         return "depoTilt";
+    }
+
+    public boolean reached(TiltState state) {
+        return super.reached(state);
+    }
+
+    public boolean reached(TiltState[] states) {
+        return super.reached(states);
     }
 }

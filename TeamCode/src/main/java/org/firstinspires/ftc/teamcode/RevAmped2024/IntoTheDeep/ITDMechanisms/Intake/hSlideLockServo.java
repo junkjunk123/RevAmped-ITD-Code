@@ -15,27 +15,27 @@ import revAmped.components.Hardware.HwServo2;
 
 public class hSlideLockServo extends HwServo2 {
     public enum LockState implements ServoState {
-        DOWN,
-        UP,
-        DOWN_SLIDES_OUT;
+        DOWN(ITDConstants.HSLIDE_LOCK_DOWN),
+        UP(ITDConstants.HSLIDE_LOCK_UP),
+        DOWN_SLIDES_OUT(ITDConstants.HSLIDE_LOCK_DOWN);
+
+        final float position;
+
+        LockState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == DOWN || this == DOWN_SLIDES_OUT) {
-                return ITDConstants.HSLIDE_LOCK_DOWN;
-            } else if (this == UP) {
-                return ITDConstants.HSLIDE_LOCK_UP;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public hSlideLockServo(HardwareMap hardwareMap, String id, boolean setPosition, LockState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MICRO);
     }
     public hSlideLockServo(HardwareMap hardwareMap, String id, float setPosition, LockState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MICRO);
     }
 
 
@@ -61,6 +61,14 @@ public class hSlideLockServo extends HwServo2 {
 
     public LockState getCurrentState() {
         return (hSlideLockServo.LockState) super.getCurrentState();
+    }
+
+    public boolean reached(LockState state) {
+        return super.reached(state);
+    }
+
+    public boolean reached(LockState[] states) {
+        return super.reached(states);
     }
 
     @NonNull

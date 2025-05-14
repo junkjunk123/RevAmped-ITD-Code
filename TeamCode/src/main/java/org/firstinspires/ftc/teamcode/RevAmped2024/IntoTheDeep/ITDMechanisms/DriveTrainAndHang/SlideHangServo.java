@@ -11,27 +11,27 @@ import revAmped.components.Hardware.HwServo2;
 
 public class SlideHangServo extends HwServo2 {
     public enum SlideHangState implements ServoState{
-        ACTIVE,
-        INACTIVE;
+        ACTIVE(ITDConstants.SLIDEHANGSERVO_ACTIVE),
+        INACTIVE(ITDConstants.SLIDEHANGSERVO_INACTIVE);
+
+        final float position;
+
+        SlideHangState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == SlideHangState.ACTIVE) {
-                return ITDConstants.SLIDEHANGSERVO_ACTIVE;
-            } else if (this == SlideHangState.INACTIVE) {
-                return ITDConstants.SLIDEHANGSERVO_INACTIVE;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public SlideHangServo(HardwareMap hardwareMap, String id, boolean setPosition, SlideHangState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MICRO);
     }
 
     public SlideHangServo(HardwareMap hardwareMap, String id, float setPosition, SlideHangState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MICRO);
     }
 
     public SlideHangState getCurrentState() {
@@ -48,6 +48,14 @@ public class SlideHangServo extends HwServo2 {
 
     public void setCurrentState(SlideHangState currentState, float pos) {
         super.setCurrentState(currentState, pos);
+    }
+
+    public boolean reached(SlideHangState state) {
+        return super.reached(state);
+    }
+
+    public boolean reached(SlideHangState[] states) {
+        return super.reached(states);
     }
 
     @NonNull

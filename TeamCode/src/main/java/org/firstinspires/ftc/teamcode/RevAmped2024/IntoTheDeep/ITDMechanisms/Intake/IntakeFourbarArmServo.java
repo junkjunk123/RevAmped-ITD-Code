@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import java.util.Arrays;
@@ -16,59 +17,57 @@ import revAmped.components.Hardware.HwServoWithVoltage;
 
 public class IntakeFourbarArmServo extends HwServoWithVoltage {
     public enum IntakeArmState implements ServoState{
-        INTAKE,
-        TRANSFER,
-        EDGE_SAMPLES,
-        MIDDLE;
+        INTAKE(ITDConstants.INTAKE_ARM_COLLECT),
+        TRANSFER(ITDConstants.INTAKE_ARM_UP),
+        EDGE_SAMPLES(ITDConstants.INTAKE_ARM_EDGE_SAMPLES),
+        MIDDLE(ITDConstants.INTAKE_ARM_MIDDLE);
+
+        private final float pos;
+
+        IntakeArmState(float pos) {
+            this.pos = pos;
+        }
 
         @Override
         public float getPosition() {
-            if (this == TRANSFER) {
-                return ITDConstants.INTAKE_ARM_UP;
-            } else if (this == INTAKE) {
-                return ITDConstants.INTAKE_ARM_COLLECT;
-            } else if (this == EDGE_SAMPLES) {
-                return ITDConstants.INTAKE_ARM_EDGE_SAMPLES;
-            } else if (this == MIDDLE) {
-                return ITDConstants.INTAKE_ARM_MIDDLE;
-            } else {
-                return -1f;
-            }
+            return pos;
         }
     }
 
     public enum IntakeVoltageState implements ServoVoltageState {
-        TRANSFER,
-        PAST_MIDDLE_UP;
+        TRANSFER(ITDConstants.VOLTAGE_INTAKE_ARM_TRANSFER, true, new IntakeArmState[] {IntakeArmState.TRANSFER}),
+        PAST_MIDDLE_UP(ITDConstants.VOLTAGE_INTAKE_ARM_MIDDLE, true, new IntakeArmState[] {IntakeArmState.TRANSFER, IntakeArmState.MIDDLE});
 
-        public boolean reached(double voltage) {
-            if (this == TRANSFER) {
-                return voltage > ITDConstants.VOLTAGE_INTAKE_ARM_TRANSFER;
-            } else {
-                return voltage > ITDConstants.VOLTAGE_INTAKE_ARM_MIDDLE;
-            }
+        private final double voltage;
+        private final boolean greaterThan;
+        private final IntakeArmState[] states;
+
+        IntakeVoltageState(double voltage1, boolean greaterThan1, IntakeArmState[] states1) {
+            this.voltage = voltage1;
+            this.greaterThan = greaterThan1;
+            this.states = states1;
         }
 
-        public IntakeArmState[] getState() {
-            if (this == TRANSFER) {
-                return new IntakeArmState[] {IntakeArmState.TRANSFER};
-            } else {
-                return new IntakeArmState[] {IntakeArmState.TRANSFER, IntakeArmState.MIDDLE};
-            }
+        public double getVoltage() {
+            return voltage;
+        }
+
+        public boolean isGreater() {
+            return greaterThan;
         }
 
         @Override
-        public double getVoltage() {
-            return 0;
+        public IntakeArmState[] getState() {
+            return states;
         }
     }
 
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, boolean setPosition, IntakeArmState state, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, state, analogEncoder);
+        super(hardwareMap, id, setPosition, state, analogEncoder, ServoBrand.AXON_MINI);
     }
 
     public IntakeFourbarArmServo(HardwareMap hardwareMap, String id, float setPosition, IntakeArmState state, HwAnalogEncoder analogEncoder) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, state, analogEncoder);
+        super(hardwareMap, id, setPosition, state, analogEncoder, ServoBrand.AXON_MINI);
     }
 
     public void setCurrentState(IntakeArmState state) {

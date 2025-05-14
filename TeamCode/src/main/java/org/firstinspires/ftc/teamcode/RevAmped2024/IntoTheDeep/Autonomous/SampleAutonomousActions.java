@@ -549,7 +549,7 @@ public class SampleAutonomousActions {
                     robot.depoClaw.open();
                     scheduler.add(new Delay(100, () -> {
                         completed = true;
-                        scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                        scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
                             scheduler.add(new Delay(100, () -> {
                                 completed = true;
                             }));

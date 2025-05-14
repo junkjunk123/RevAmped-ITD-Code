@@ -8,9 +8,6 @@ import com.qualcomm.robotcore.hardware.ServoImplEx;
  */
 public class HwServo implements HwDevice {
     public final ServoImplEx servo;
-    private static final float axonMaxSpeed = 2.9f;
-    private static final float axonMiniSpeed = 3.03f;
-    private static final float axonMicroSpeed = 4.44f;
     private final String id;
 
     private float initialPosition;
@@ -79,6 +76,10 @@ public class HwServo implements HwDevice {
 
     @Override
     public void update() {
+
+    }
+
+    protected void reached(HwServo2.ServoState servoState) {
 
     }
 

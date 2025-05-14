@@ -23,11 +23,11 @@ import revAmped.components.Hardware.HwServoWithVoltage;
 
 public class DepoArmServo extends HwServoWithVoltage {
     public DepoArmServo(HardwareMap hardwareMap, String id, boolean setPosition, ArmState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage);
+        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
     }
 
     public DepoArmServo(HardwareMap hardwareMap, String id, float setPosition, ArmState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage);
+        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
     }
 
     public enum ArmState implements HwServo2.ServoState {
@@ -57,15 +57,6 @@ public class DepoArmServo extends HwServoWithVoltage {
         AT_SPEC_INTAKE_FOR_TURRET(VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
         AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO});
 
-        @Override
-        public boolean reached(double voltage) {
-            if (greaterThan) {
-                return voltage >= getVoltage();
-            } else {
-                return voltage <= getVoltage();
-            }
-        }
-
         private final double voltage;
         private final boolean greaterThan;
         private final ArmState[] states;
@@ -80,7 +71,7 @@ public class DepoArmServo extends HwServoWithVoltage {
             return voltage;
         }
 
-        private boolean greaterThan() {
+        public boolean isGreater() {
             return greaterThan;
         }
 
@@ -99,7 +90,7 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public ArmState getCurrentState() {
-        return (ArmState) currentState;
+        return (ArmState) super.getCurrentState();
     }
 
     @Override
@@ -125,7 +116,7 @@ public class DepoArmServo extends HwServoWithVoltage {
     }
 
     public boolean isExteriorState() {
-        return isExteriorState((ArmState) currentState);
+        return isExteriorState(getCurrentState());
     }
 
     public boolean reached(ArmVoltageState state) {

@@ -438,7 +438,7 @@ This is a bug fix only release to address the following four issues.
 * Adds `terminateOpModeNow()` method to allow OpModes to cleanly self-exit immediately.
 * Adds `opModeInInit()` method to `LinearOpMode` to facilitate init-loops. Similar to `opModeIsActive()` but for the init phase.
 * Warns user if they have a Logitech F310 gamepad connected that is set to DirectInput mode.
-* Allows SPARKmini motor controllers to react more quickly to speed changes.
+* Allows SPARKmini motor controllers to react more quickly to hertz changes.
 * Hides the version number of incorrectly installed sister app (i.e. DS installed on RC device or vice-versa) on inspection screen.
 * Adds support for allowing the user to edit the comment for the runOpMode block.
 * Adds parameterDefaultValues field to @ExportToBlocks. This provides the ability for a java method with an @ExportToBlocks annotation to specify default values for method parameters when it is shown in the block editor.
@@ -707,7 +707,7 @@ Version 5.5 requires Android Studio 4.0 or later.
 * Adds landscape user interface to Driver Station
     * New feature: practice timer with audio cues
     * New feature (Control Hub only): wireless network connection strength indicator (0-5 bars)
-    * New feature (Control Hub only): tapping on the ping/channel display will switch to an alternate display showing radio RX dBm and link speed (tap again to switch back)
+    * New feature (Control Hub only): tapping on the ping/channel display will switch to an alternate display showing radio RX dBm and link hertz (tap again to switch back)
     * The layout will NOT autorotate. You can switch the layout from the Driver Station's settings menu.
 ### Breaking changes
 * Removes support for Android versions 4.4 through 5.1 (KitKat and Lollipop). The minSdkVersion is now 23.
@@ -723,7 +723,7 @@ Version 5.5 requires Android Studio 4.0 or later.
     * The user can now choose between all available firmware update files
     * Version 1.8.2 of the REV Hub firmware is bundled into the Robot Controller app.
     * Text was added to clarify that Expansion Hubs can only be updated via USB.
-    * Firmware update speed was reduced to improve reliability
+    * Firmware update hertz was reduced to improve reliability
     * Allows REV Hub firmware to be updated directly from the Manage webpage
 * Improves log viewer on Robot Controller
     * Horizontal scrolling support (no longer word wrapped)
@@ -855,11 +855,11 @@ Version 5.5 requires Android Studio 4.0 or later.
 * Adds goBILDA 5201 and 5202 motors to Robot Configurator
 * Adds PIDF Annotation values to AndyMark, goBILDA and TETRIX motor configurations.
     This has the effect of causing the RUN_USING_ENCODERS and RUN_TO_POSITION modes to use
-    PIDF vs PID closed loop control on these motors.  This should provide more responsive, yet stable, speed control.
+    PIDF vs PID closed loop control on these motors.  This should provide more responsive, yet stable, hertz control.
     PIDF adds Feedforward control to the basic PID control loop.
-    Feedforward is useful when controlling a motor's speed because it "anticipates" how much the control voltage
-    must change to achieve a new speed set-point, rather than requiring the integrated error to change sufficiently.
-    The PIDF values were chosen to provide responsive, yet stable, speed control on a lightly loaded motor.
+    Feedforward is useful when controlling a motor's hertz because it "anticipates" how much the control voltage
+    must change to achieve a new hertz set-point, rather than requiring the integrated error to change sufficiently.
+    The PIDF values were chosen to provide responsive, yet stable, hertz control on a lightly loaded motor.
     The more heavily a motor is loaded (drag or friction), the more noticable the PIDF improvement will be.
 * Fixes startup crash on Android 10
 * Fixes [ftc_app issue #712](https://github.com/ftctechnh/ftc_app/issues/712) (thanks to FROGbots-4634)
@@ -1189,7 +1189,7 @@ Additional Notes Regarding Version 3.00 (built on 17.04.13)
 In addition to the release changes listed below (see section labeled "Version 3.00 (built on 17.04.013)"), version 3.00 has the following important changes:
 
 1. Version 3.00 software uses a new version of the FTC Robocol (robot protocol).  If you upgrade to v3.0 on the Robot Controller and/or Android Studio side, you must also upgrade the Driver Station software to match the new Robocol.
-2. Version 3.00 software removes the setMaxSpeed and getMaxSpeed methods from the DcMotor class.  If you have an OpMode that formerly used these methods, you will need to remove the references/calls to these methods.  Instead, v3.0 provides the max speed information through the use of motor profiles that are selected by the user during robot configuration.
+2. Version 3.00 software removes the setMaxSpeed and getMaxSpeed methods from the DcMotor class.  If you have an OpMode that formerly used these methods, you will need to remove the references/calls to these methods.  Instead, v3.0 provides the max hertz information through the use of motor profiles that are selected by the user during robot configuration.
 3. Version 3.00 software currently does not have a mechanism to disable extra i2c sensors.  We hope to re-introduce this function with a release in the near future.
 
 **************************************************************************************

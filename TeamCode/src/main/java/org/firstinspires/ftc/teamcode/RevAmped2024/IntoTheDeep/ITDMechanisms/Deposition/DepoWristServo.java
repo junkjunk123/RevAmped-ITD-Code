@@ -11,44 +11,38 @@ import revAmped.components.Hardware.HwServo2;
 
 public class DepoWristServo extends HwServo2 {
     public DepoWristServo(HardwareMap hardwareMap, String id, boolean setPosition, WristState initialState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MINI);
     }
 
     public enum WristState implements ServoState{
-        LEFT_BASKET,
-        LEFT_RUNG,
-        RIGHT_BASKET,
-        RIGHT_RUNG,
-        HIGH_RUNG,
-        BASKET,
-        TRANSFER,
-        GYRO_BASKET,
-        GYRO_RUNG_DOWN,
-        GYRO_RUNG_UP,
-        DOWN_CLIP,
-        GYRO_SPECIMEN_INTAKE,
-        SPEC_INTAKE;
+        LEFT_BASKET(ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET),
+        LEFT_RUNG(ITDConstants.DEPO_TURRET_RUNG_LEFT),
+        RIGHT_BASKET(ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET),
+        RIGHT_RUNG(ITDConstants.DEPO_TURRET_RUNG_RIGHT),
+        HIGH_RUNG(ITDConstants.DEPO_WRIST_RUNG),
+        BASKET(ITDConstants.DEPO_WRIST_BASKET),
+        TRANSFER(ITDConstants.DEPO_WRIST_TRANSFER),
+        GYRO_BASKET(ITDConstants.DEPO_WRIST_BASKET),
+        GYRO_RUNG_DOWN(ITDConstants.DEPO_WRIST_RUNG),
+        GYRO_RUNG_UP(ITDConstants.WRIST_SPECIMEN_INTAKE),
+        DOWN_CLIP(ITDConstants.WRIST_DOWN_CLIP_POSITION),
+        GYRO_SPECIMEN_INTAKE(ITDConstants.WRIST_SPECIMEN_INTAKE),
+        SPEC_INTAKE(ITDConstants.WRIST_SPECIMEN_INTAKE);
+
+        final float position;
+
+        WristState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == WristState.RIGHT_BASKET) {
-                return ITDConstants.DEPO_WRIST_RIGHT_DIAGONAL_BASKET;
-            } else if (this == WristState.LEFT_BASKET) {
-                return ITDConstants.DEPO_WRIST_LEFT_DIAGONAL_BASKET;
-            } else if (this == WristState.TRANSFER || this == WristState.GYRO_RUNG_DOWN || this == WristState.DOWN_CLIP || this == WristState.HIGH_RUNG) {
-                return ITDConstants.DEPO_WRIST_TRANSFER;
-            } else if (this == WristState.GYRO_RUNG_UP || this == WristState.GYRO_SPECIMEN_INTAKE || this == WristState.SPEC_INTAKE) {
-                return ITDConstants.WRIST_SPECIMEN_INTAKE;
-            } else if (this == WristState.BASKET || this == WristState.GYRO_BASKET) {
-                return ITDConstants.DEPO_WRIST_BASKET;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public WristState getCurrentState() {
-        return (WristState) currentState;
+        return (WristState) super.getCurrentState();
     }
 
     public void setCurrentState(WristState currentState) {
@@ -57,6 +51,14 @@ public class DepoWristServo extends HwServo2 {
 
     public void setCurrentState(WristState currentState, float position) {
         super.setCurrentState(currentState, position);
+    }
+
+    public boolean reached(WristState servoState) {
+        return super.reached(servoState);
+    }
+
+    public boolean reached(WristState[] servoStates) {
+        return super.reached(servoStates);
     }
 
     @NonNull

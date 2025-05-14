@@ -10,33 +10,29 @@ import revAmped.components.Hardware.HwServo2;
 
 public class IntakeFourbarTiltServo extends HwServo2 {
     public enum IntakeTiltState implements ServoState {
-        INTAKE,
-        TRANSFER,
-        EDGE_SAMPLES,
-        MIDDLE;
+        INTAKE(ITDConstants.INTAKE_TILT_COLLECT),
+        TRANSFER(ITDConstants.INTAKE_TILT_UP),
+        EDGE_SAMPLES(ITDConstants.INTAKE_TILT_EDGE_SAMPLES),
+        MIDDLE(ITDConstants.INTAKE_TILT_MIDDLE);
+
+        final float position;
+
+        IntakeTiltState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == INTAKE) {
-                return ITDConstants.INTAKE_TILT_COLLECT;
-            } else if (this == TRANSFER) {
-                return ITDConstants.INTAKE_TILT_UP;
-            } else if (this == EDGE_SAMPLES) {
-                return ITDConstants.INTAKE_TILT_EDGE_SAMPLES;
-            } else if (this == MIDDLE) {
-                return ITDConstants.INTAKE_TILT_MIDDLE;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, boolean setPosition, IntakeTiltState tiltState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, tiltState);
+        super(hardwareMap, id, setPosition, tiltState, ServoBrand.AXON_MINI);
     }
 
     public IntakeFourbarTiltServo(HardwareMap hardwareMap, String id, float setPosition, IntakeTiltState tiltState) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, tiltState);
+        super(hardwareMap, id, setPosition, tiltState, ServoBrand.AXON_MINI);
     }
 
     @Override
@@ -59,6 +55,14 @@ public class IntakeFourbarTiltServo extends HwServo2 {
 
     public void autoPreloadIntake() {
         setCurrentState(IntakeTiltState.INTAKE, ITDConstants.INTAKE_TILT_AUTO_PRELOAD);
+    }
+
+    public boolean reached(IntakeTiltState state) {
+        return super.reached(state);
+    }
+
+    public boolean reached(IntakeTiltState[] states) {
+        return super.reached(states);
     }
 
     @NonNull

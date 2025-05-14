@@ -13,40 +13,41 @@ import revAmped.components.Hardware.HwServoWithVoltage;
 
 public class DepoTurretServo extends HwServoWithVoltage {
     public DepoTurretServo(HardwareMap hardwareMap, String id, boolean setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage);
+        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
     }
 
     public DepoTurretServo(HardwareMap hardwareMap, String id, float setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage);
+        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
     }
 
     public enum TurretState implements ServoState {
-        NEUTRAL,
-        GYRO_RUNG,
-        GYRO_SPECIMEN_INTAKE,
-        AUTO_SPECIMEN_INTAKE,
-        AUTO_RUNG,
-        AUTO_BASKET,
-        GYRO_BASKET;
+        NEUTRAL(ITDConstants.DEPO_TURRET_NEUTRAL),
+        GYRO_RUNG(-1f),
+        GYRO_SPECIMEN_INTAKE(-1f),
+        AUTO_SPECIMEN_INTAKE(ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE),
+        AUTO_RUNG(ITDConstants.DEPO_TURRET_AUTO_RUNG),
+        AUTO_BASKET(ITDConstants.DEPO_TURRET_AUTO_BASKET),
+        GYRO_BASKET(-1f);
+
+        final float position;
+
+        TurretState(float position1) {
+            this.position = position1;
+        }
 
         @Override
         public float getPosition() {
-            if (this == TurretState.AUTO_BASKET) {
-                return ITDConstants.DEPO_TURRET_AUTO_BASKET;
-            } else if (this == TurretState.NEUTRAL) {
-                return ITDConstants.DEPO_TURRET_NEUTRAL;
-            } else if (this == TurretState.AUTO_RUNG) {
-                return ITDConstants.DEPO_TURRET_AUTO_RUNG;
-            } else if (this == TurretState.AUTO_SPECIMEN_INTAKE) {
-                return ITDConstants.DEPO_TURRET_AUTO_SPECIMEN_INTAKE;
-            }
-
-            return -1f;
+            return position;
         }
     }
 
     public enum TurretVoltageState implements ServoVoltageState {
-        AT_NEUTRAL;
+        AT_NEUTRAL();
+
+        @Override
+        public boolean isGreater() {
+            return true;
+        }
 
         @Override
         public boolean reached(double voltage) {
@@ -64,7 +65,7 @@ public class DepoTurretServo extends HwServoWithVoltage {
 
         @Override
         public double getVoltage() {
-            return 0;
+            return ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX;
         }
     }
 

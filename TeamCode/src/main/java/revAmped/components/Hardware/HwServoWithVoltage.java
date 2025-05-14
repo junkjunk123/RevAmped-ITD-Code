@@ -10,21 +10,21 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     private Double previousVoltage = null;
 
     protected interface ServoVoltageState {
-        default boolean usesVoltage() {
-            return true;
+        boolean isGreater();
+        default boolean reached(double voltage) {
+            return (getVoltage() >= voltage && isGreater()) || (getVoltage() <= voltage && !isGreater());
         }
-        boolean reached(double voltage);
         ServoState[] getState();
         double getVoltage();
     }
 
-    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, servoBrand);
         this.voltageSensor = voltage;
     }
 
-    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, float setPosition, ServoState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState);
+    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, float setPosition, ServoState initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, servoBrand);
         this.voltageSensor = voltage;
     }
 
@@ -43,7 +43,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
         boolean voltageUpdated = false;
 
         for (ServoState state : servoVoltageState.getState()) {
-            if (state == currentState) {
+            if (state == super.getCurrentState()) {
                 correctState = true;
                 break;
             }

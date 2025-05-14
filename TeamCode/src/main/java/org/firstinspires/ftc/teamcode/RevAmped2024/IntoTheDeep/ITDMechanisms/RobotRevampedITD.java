@@ -465,7 +465,7 @@ public class RobotRevampedITD {
 
         DepoClawServo depoClaw = null;
         try {
-            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", false, DepoClawServo.ClawState.OPEN, clawVoltage);
+            depoClaw = new DepoClawServo(hardwareMap, "depoClaw", false, DepoClawServo.ClawState.OPEN);
         } catch (Exception e) {
             RobotLog.e("missing: depoClaw" + e.getMessage());
             telemetry.addLine("missing: depoClaw");

@@ -12,76 +12,42 @@ import java.util.HashMap;
 
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwServo;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwServoWithVoltage;
 import revAmped.components.Hardware.HwSwitch;
 
-public class DepoClawServo extends HwServoWithVoltage {
-    public enum ClawState implements ServoState {
-        OPEN,
-        CLOSED,
-        LOOSE_CLOSED,
-        SUPER_LOOSE_CLOSED,
-        SPECIMEN_INTAKE_OPEN;
+public class DepoClawServo extends HwServo2 {
+    public enum ClawState implements HwServo2.ServoState {
+        OPEN(ITDConstants.DEPO_CLAW_OPEN, true),
+        CLOSED(ITDConstants.DEPO_CLAW_CLOSED, false),
+        LOOSE_CLOSED(ITDConstants.DEPO_CLAW_LOOSE_CLOSED, false),
+        SUPER_LOOSE_CLOSED(ITDConstants.DEPO_CLAW_SUPER_LOOSE, false),
+        SPECIMEN_INTAKE_OPEN(ITDConstants.SPEC_OPEN, true);
+
+        final boolean isOpen;
+        final float position;
+
+        ClawState (float position, boolean isOpen) {
+            this.isOpen = isOpen;
+            this.position = position;
+        }
+
+        public boolean isOpen() {
+            return isOpen;
+        }
 
         @Override
         public float getPosition() {
-            if (this == ClawState.OPEN) {
-                return ITDConstants.DEPO_CLAW_OPEN;
-            } else if (this == ClawState.CLOSED) {
-                return ITDConstants.DEPO_CLAW_CLOSED;
-            } else if (this == ClawState.LOOSE_CLOSED) {
-                return ITDConstants.DEPO_CLAW_LOOSE_CLOSED;
-            } else if (this == ClawState.SPECIMEN_INTAKE_OPEN) {
-                return ITDConstants.SPEC_OPEN;
-            } else if (this == ClawState.SUPER_LOOSE_CLOSED) {
-                return ITDConstants.DEPO_CLAW_SUPER_LOOSE;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
-    public enum ClawVoltageState implements ServoVoltageState{
-        FULL_CLOSED,
-        GRABBED_TRANSFER,
-        OPENED;
-
-        public boolean reached(double voltage) {
-            if (this == GRABBED_TRANSFER) {
-                return voltage < ITDConstants.VOLTAGE_CLAW_TRANSFER_CLOSED;
-            } else if (this == FULL_CLOSED) {
-                return voltage < ITDConstants.VOLTAGE_CLAW_FULL_CLOSED;
-            } else if (this == OPENED) {
-                return voltage > ITDConstants.VOLTAGE_CLAW_OPENED;
-            } else {
-                return true;
-            }
-        }
-
-        public ClawState[] getState() {
-            if (this == GRABBED_TRANSFER) {
-                return new ClawState[] {ClawState.LOOSE_CLOSED, ClawState.CLOSED, ClawState.SUPER_LOOSE_CLOSED};
-            } else if (this == FULL_CLOSED) {
-                return new ClawState[] {ClawState.CLOSED};
-            } else if (this == OPENED) {
-                return new ClawState[] {ClawState.OPEN, ClawState.SPECIMEN_INTAKE_OPEN};
-            } else {
-                return null;
-            }
-        }
-
-        @Override
-        public double getVoltage() {
-            return 0;
-        }
+    public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition, ClawState clawState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, clawState, ServoBrand.AXON_MINI);
     }
 
-    public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition, ClawState clawState, HwAnalogEncoder clawVoltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, clawState, clawVoltage);
-    }
-
-    public DepoClawServo(HardwareMap hardwareMap, String id, float setPosition, ClawState clawState, HwAnalogEncoder clawVoltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, clawState, clawVoltage);
+    public DepoClawServo(HardwareMap hardwareMap, String id, float setPosition, ClawState clawState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, clawState, ServoBrand.AXON_MINI);
     }
 
     public void open() {
@@ -117,15 +83,35 @@ public class DepoClawServo extends HwServoWithVoltage {
     }
 
     public boolean isOpen() {
-        return currentState != ClawState.LOOSE_CLOSED && currentState != ClawState.CLOSED && currentState != ClawState.SUPER_LOOSE_CLOSED;
+        return getCurrentState().isOpen();
     }
 
     public boolean hasSample() {
-        return reached(ClawVoltageState.GRABBED_TRANSFER);
+        return super.reached() && !isOpen();
     }
 
-    public boolean reached(ClawVoltageState servoVoltageState) {
-        return super.reached(servoVoltageState);
+    public boolean reached(ClawState clawState) {
+        return super.reached(clawState);
+    }
+
+    public boolean reached(ClawState[] states) {
+        return super.reached(states);
+    }
+
+    public boolean reachedOpenState() {
+        return super.reached() && getCurrentState().isOpen();
+    }
+
+    public boolean reachedClosedState() {
+        return super.reached() && !getCurrentState().isOpen();
+    }
+
+    public ClawState[] openStates() {
+        return new ClawState[] {ClawState.OPEN, ClawState.SPECIMEN_INTAKE_OPEN};
+    }
+
+    public ClawState[] closedStates() {
+        return new ClawState[] {ClawState.CLOSED, ClawState.LOOSE_CLOSED, ClawState.SUPER_LOOSE_CLOSED};
     }
 
     @NonNull

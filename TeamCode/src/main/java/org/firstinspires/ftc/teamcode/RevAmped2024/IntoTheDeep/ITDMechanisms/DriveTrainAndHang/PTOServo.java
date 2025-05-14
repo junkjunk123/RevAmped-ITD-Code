@@ -11,27 +11,27 @@ import revAmped.components.Hardware.HwServo2;
 
 public class PTOServo extends HwServo2 {
     public enum PTOState implements ServoState{
-        ACTIVE,
-        INACTIVE;
+        ACTIVE(ITDConstants.PTO_ACTIVE),
+        INACTIVE(ITDConstants.PTO_INACTIVE);
+
+        final float position;
+
+        PTOState(float position) {
+            this.position = position;
+        }
 
         @Override
         public float getPosition() {
-            if (this == PTOState.ACTIVE) {
-                return ITDConstants.PTO_ACTIVE;
-            } else if (this == PTOState.INACTIVE) {
-                return ITDConstants.PTO_INACTIVE;
-            } else {
-                return -1f;
-            }
+            return position;
         }
     }
 
     public PTOServo(HardwareMap hardwareMap, String id, boolean setPosition, PTOState state) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, state);
+        super(hardwareMap, id, setPosition, state, ServoBrand.AXON_MAX);
     }
 
     public PTOServo(HardwareMap hardwareMap, String id, float setPosition, PTOState state) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, state);
+        super(hardwareMap, id, setPosition, state, ServoBrand.AXON_MAX);
     }
 
     public PTOState getCurrentState() {
@@ -55,11 +55,19 @@ public class PTOServo extends HwServo2 {
     }
 
     public void toggle() {
-        if (currentState == PTOState.ACTIVE) {
+        if (getCurrentState() == PTOState.ACTIVE) {
             setCurrentState(PTOState.INACTIVE);
-        } else if (currentState == PTOState.INACTIVE) {
+        } else if (getCurrentState() == PTOState.INACTIVE) {
             setCurrentState(PTOState.ACTIVE);
         }
+    }
+
+    public boolean reached(PTOState state) {
+        return super.reached(state);
+    }
+
+    public boolean reached(PTOState[] states) {
+        return super.reached(states);
     }
 
     @NonNull

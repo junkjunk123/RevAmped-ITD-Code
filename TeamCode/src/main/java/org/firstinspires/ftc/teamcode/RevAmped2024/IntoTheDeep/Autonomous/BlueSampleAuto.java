@@ -620,7 +620,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
             robot.depoClaw.open();
             scheduler.add(new Delay(100, () -> {
                 nextState(next);
-                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
                     scheduler.add(new Delay(100, () -> {
                         robot.vslides.retractNoSquID();
                         depositionArm.resetDepoArmAuto();
@@ -775,7 +775,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
         scheduler.add(new Delay(() -> robot.vslides.getCurrentState() == vSlideMotor.VSlideState.IN, robot.depoClaw::open));
         robot.hslides.retract(() -> {scheduler.add(new Delay(150, () -> {
             if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
                     scheduler.add(new Delay(200, () -> {
                         robot.intakeTrapdoor.open();
                         robot.depoClaw.looseClose();
@@ -866,7 +866,7 @@ public class BlueSampleAuto extends ITDRevAmpedOpMode {
         depositionArm.transfer(false);
         robot.hslides.retract(() -> {scheduler.add(new Delay(150, () -> {
             if (robot.depoClaw.getCurrentState() != DepoClawServo.ClawState.OPEN) {
-                scheduler.add(new Delay(() -> robot.depoClaw.reached(DepoClawServo.ClawVoltageState.OPENED), () -> {
+                scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
                     scheduler.add(new Delay(200, () -> {
                         robot.intakeTrapdoor.open();
                         robot.depoClaw.looseClose();
