@@ -10,6 +10,7 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDC
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_AUTO_TURRET;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_SPEC_INTAKE;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants.VOLTAGE_DEPO_ARM_TRANSFER;
 
 import androidx.annotation.NonNull;
 
@@ -55,7 +56,8 @@ public class DepoArmServo extends HwServoWithVoltage {
     public enum ArmVoltageState implements HwServoWithVoltage.ServoVoltageState {
         AT_BASKET_DEPO_FOR_WRIST(VOLTAGE_DEPO_ARM_BASKET_DEPO_FOR_WRIST, false, new ArmState[] {ArmState.HIGH_BASKET, ArmState.LOW_BASKET}),
         AT_SPEC_INTAKE_FOR_TURRET(VOLTAGE_DEPO_ARM_SPEC_INTAKE, false, new ArmState[] {ArmState.SPECIMEN_INTAKE}),
-        AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO});
+        AT_BASKET_DEPO_FOR_TURRET(VOLTAGE_DEPO_ARM_AUTO_TURRET, false, new ArmState[] {ArmState.HIGH_BASKET_AUTO}),
+        TRANSFER(VOLTAGE_DEPO_ARM_TRANSFER, true, new ArmState[] {ArmState.TRANSFER, ArmState.NEUTRAL});
 
         private final double voltage;
         private final boolean greaterThan;
@@ -133,6 +135,10 @@ public class DepoArmServo extends HwServoWithVoltage {
 
     public boolean atSpecIntakeForTurret() {
         return reached(ArmVoltageState.AT_SPEC_INTAKE_FOR_TURRET);
+    }
+
+    public boolean reachedTimeBased(ArmState state) {
+        return super.reached(state);
     }
 
     @NonNull

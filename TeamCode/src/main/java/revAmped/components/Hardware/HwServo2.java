@@ -168,4 +168,12 @@ public abstract class HwServo2 implements HwDevice {
     public float getInitialPosition() {
         return initialPosition;
     }
+
+    public double millisSinceTravelStart() {
+        return timer.millis();
+    }
+
+    public double getApproxTravelTime() {
+        return approxTravelTime;
+    }
 }

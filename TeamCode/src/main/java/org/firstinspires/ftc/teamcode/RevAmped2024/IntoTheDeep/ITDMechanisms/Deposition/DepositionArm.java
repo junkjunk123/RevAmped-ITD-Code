@@ -28,6 +28,11 @@ public class DepositionArm {
         this.gyro = gyro;
     }
 
+    public DepositionArm(DepoClawServo clawServo, DepoTiltServo tiltServo, DepoArmServo armServo, DepoWristServo wristServo, DepoTurretServo turretServo, DelayManager delays) {
+        this(null, clawServo, tiltServo, armServo, wristServo, turretServo, delays);
+        useGyro = false;
+    }
+
     public DepositionArm(RobotRevampedITD robot, DelayManager delays) {
         this(new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret), robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.depoTurret, delays);
     }

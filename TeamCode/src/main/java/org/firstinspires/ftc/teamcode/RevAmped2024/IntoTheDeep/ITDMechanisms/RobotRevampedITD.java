@@ -14,7 +14,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.PinpointGyro;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
@@ -37,7 +36,6 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
@@ -505,7 +503,7 @@ public class RobotRevampedITD {
 
         DepoTurretServo depoTurret = null;
         try {
-            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", false, DepoTurretServo.TurretState.NEUTRAL, turretVoltage);
+            depoTurret = new DepoTurretServo(hardwareMap, "depoTurret", false, DepoTurretServo.TurretState.NEUTRAL);
         } catch (Exception e) {
             RobotLog.e("missing: depoTurret" + e.getMessage());
             telemetry.addLine("missing: depoTurret");

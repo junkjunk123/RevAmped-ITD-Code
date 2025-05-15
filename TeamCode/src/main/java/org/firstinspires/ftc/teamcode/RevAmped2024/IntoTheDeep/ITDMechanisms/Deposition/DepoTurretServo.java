@@ -6,18 +6,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwAnalogEncoder;
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwServo2;
-import revAmped.components.Hardware.HwServoWithVoltage;
 
-public class DepoTurretServo extends HwServoWithVoltage {
-    public DepoTurretServo(HardwareMap hardwareMap, String id, boolean setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
+public class DepoTurretServo extends HwServo2 {
+    public DepoTurretServo(HardwareMap hardwareMap, String id, boolean setPosition, TurretState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MAX);
     }
 
-    public DepoTurretServo(HardwareMap hardwareMap, String id, float setPosition, TurretState initialState, HwAnalogEncoder voltage) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, initialState, voltage, ServoBrand.AXON_MAX);
+    public DepoTurretServo(HardwareMap hardwareMap, String id, float setPosition, TurretState initialState) throws IllegalArgumentException {
+        super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MAX);
     }
 
     public enum TurretState implements ServoState {
@@ -41,34 +38,6 @@ public class DepoTurretServo extends HwServoWithVoltage {
         }
     }
 
-    public enum TurretVoltageState implements ServoVoltageState {
-        AT_NEUTRAL();
-
-        @Override
-        public boolean isGreater() {
-            return true;
-        }
-
-        @Override
-        public boolean reached(double voltage) {
-            return voltage >= ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX && voltage < ITDConstants.VOLTAGE_DEPO_TURRET_REST_MIN;
-        }
-
-        @Override
-        public TurretState[] getState() {
-            if (this == AT_NEUTRAL) {
-                return new TurretState[] {TurretState.NEUTRAL};
-            }
-
-            return null;
-        }
-
-        @Override
-        public double getVoltage() {
-            return ITDConstants.VOLTAGE_DEPO_TURRET_REST_MAX;
-        }
-    }
-
     public void setCurrentState(TurretState currentState) {
         super.setCurrentState(currentState);
     }
@@ -83,7 +52,15 @@ public class DepoTurretServo extends HwServoWithVoltage {
     }
 
     public float timeToNeutral() {
-        return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15;
+        return (getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/45;
+    }
+
+    public boolean reached(TurretState[] servoState) {
+        return super.reached(servoState);
+    }
+
+    public boolean reached(TurretState state) {
+        return super.reached(state);
     }
 
     @NonNull
