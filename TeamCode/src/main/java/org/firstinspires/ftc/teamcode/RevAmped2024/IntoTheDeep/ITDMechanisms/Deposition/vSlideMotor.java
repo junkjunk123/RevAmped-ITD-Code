@@ -32,7 +32,7 @@ public class vSlideMotor {
     private boolean useSquID = false;
     private DelayManager delays;
     private boolean transfer = false;
-    private CustomSquIDConstants basketSquIDConstants = new CustomSquIDConstants(0.1, 0, 0.1);
+    private CustomSquIDConstants basketSquIDConstants = new CustomSquIDConstants(0.06, 0, 0);
     private CustomSquIDConstants rungSquIDConstants = new CustomSquIDConstants(0.06, 0.15, 0);
     private int targetPosition = 0;
 

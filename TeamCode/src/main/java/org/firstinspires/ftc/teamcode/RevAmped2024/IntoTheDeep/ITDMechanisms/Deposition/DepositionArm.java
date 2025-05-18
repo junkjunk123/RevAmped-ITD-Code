@@ -56,12 +56,11 @@ public class DepositionArm {
     }
 
     public void basketDeposition() {
-        stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         clawServo.close();
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_BASKET);
-        delays.add(new Delay(armServo::atBasketDepoForWrist, () -> startGyro(GyroHandler.GyroState.BASKET)));
+        startGyro(GyroHandler.GyroState.BASKET);
     }
 
     public void autoBasketDepo(float turretPos) {
@@ -93,11 +92,11 @@ public class DepositionArm {
     }
 
     public void teleopInitialBasketDepo() {
-        stopGyro();
         clawServo.close();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         tiltServo.sampleDepoAutoDownInitial();
+        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> startGyro(GyroHandler.GyroState.BASKET_TURRET)));
     }
 
     public void startGyro(GyroHandler.GyroState state) {
@@ -240,9 +239,9 @@ public class DepositionArm {
     public void resetDepoArm() {
         stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET, new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/5, () -> {
-            armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
-        }));
+        delays.addOptionalDelay(turretServo.getCurrentState() == DepoTurretServo.TurretState.NEUTRAL
+                        || turretServo.getCurrentState() == DepoTurretServo.TurretState.AUTO_BASKET,
+                new Delay(turretServo.timeToNeutral(), () -> armServo.setCurrentState(DepoArmServo.ArmState.NEUTRAL)));
         clawServo.close();
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
@@ -276,14 +275,6 @@ public class DepositionArm {
             clawServo.open();
         }
 
-        stopGyro();
-    }
-
-    public void transfer(float MGNFinetune) {
-        wristServo.setCurrentState(DepoWristServo.WristState.TRANSFER);
-        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-        armServo.setCurrentState(DepoArmServo.ArmState.TRANSFER);
-        tiltServo.setCurrentState(DepoTiltServo.TiltState.TRANSFER);
         stopGyro();
     }
 

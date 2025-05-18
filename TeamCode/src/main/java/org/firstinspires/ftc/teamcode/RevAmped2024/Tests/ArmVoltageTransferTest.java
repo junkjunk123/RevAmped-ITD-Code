@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -12,6 +14,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 
 import revAmped.components.Hardware.HwAnalogEncoder;
 
+@TeleOp(name = "ArmVoltageTransferTest", group = "Test")
 public class ArmVoltageTransferTest extends ITDRevAmpedOpMode {
     private DepoArmServo armServo;
     private DepoWristServo wristServo;

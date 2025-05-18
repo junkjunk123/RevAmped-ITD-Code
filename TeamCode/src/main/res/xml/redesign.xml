@@ -15,7 +15,6 @@
             <Servo name="depoTurret" port="5"/>
             <AnalogInput name="armVoltage" port="0"/>
             <AnalogInput name="turretVoltage" port="1"/>
-            <AnalogInput name="MGNVoltage" port="2"/>
             <DigitalDevice name="vswitch" port="0"/>
             <AnalogInput name="clawVoltage" port="3"/>
         </LynxModule>
@@ -28,7 +27,6 @@
             <Servo name="intakeTilt" port="1"/>
             <Servo name="intakeTrapdoor" port="2"/>
             <Servo name="intakeArm" port="3"/>
-            <Servo name="VHSlide" port="4"/>
             <Servo name="depoClaw" port="5"/>
             <DigitalDevice name="hswitch" port="2"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="3"/>

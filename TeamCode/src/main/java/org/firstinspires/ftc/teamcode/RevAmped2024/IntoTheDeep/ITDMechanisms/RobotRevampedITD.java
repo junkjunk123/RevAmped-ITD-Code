@@ -94,16 +94,34 @@ public class RobotRevampedITD {
     public List<HwServo2> servos = new ArrayList<>();
 
     public enum CycleState {
-        NEUTRAL,
-        SAMPLE_INTAKE,
-        TRANSFER,
-        LOW_BASKET_DEPO,
-        HIGH_BASKET_DEPO,
-        GIVE_TO_HUMAN_PLAYER,
-        SPECIMEN_INTAKE,
-        SPECIMEN_DEPO_DOWN_CLIP,
-        SPECIMEN_DEPO_STRAIGHT_CLIP,
-        HANG
+        NEUTRAL(true),
+        SAMPLE_INTAKE(true),
+        TRANSFER(true),
+        LOW_BASKET_DEPO(true),
+        HIGH_BASKET_DEPO(true),
+        GIVE_TO_HUMAN_PLAYER(false),
+        SPECIMEN_INTAKE(false),
+        SPECIMEN_DEPO_DOWN_CLIP(false),
+        SPECIMEN_DEPO_STRAIGHT_CLIP(false),
+        HANG(false);
+
+        public boolean isBasketDepo() {
+            return this == HIGH_BASKET_DEPO || this == LOW_BASKET_DEPO;
+        }
+
+        public boolean isSpecimenDepo() {
+            return this == SPECIMEN_DEPO_DOWN_CLIP || this == SPECIMEN_DEPO_STRAIGHT_CLIP;
+        }
+
+        boolean isSample;
+
+        CycleState(boolean isSample) {
+            this.isSample = isSample;
+        }
+
+        public boolean isSample() {
+            return isSample;
+        }
     }
 
     private CycleState cycleState = CycleState.NEUTRAL;

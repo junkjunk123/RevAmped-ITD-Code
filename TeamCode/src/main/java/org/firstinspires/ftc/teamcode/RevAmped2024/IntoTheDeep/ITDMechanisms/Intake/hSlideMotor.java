@@ -34,7 +34,7 @@ public class hSlideMotor extends HwSlide {
     private CustomSquIDConstants halfExtension = new CustomSquIDConstants(0.12, 0, 0);
 
     public static final int MAX_ETENSION = ITDConstants.HSLIDES_MAX;
-    public static final int MAX_EXTENSION_SNIPE = ITDConstants.HSLIDES_MAX;
+    public static final int MAX_EXTENSION_SNIPE = ITDConstants.HSLIDES_MAX_SNIPING;
     public static final int HALF_EXTENSION = ITDConstants.HSLIDES_MAX/2;
 
     public enum HslideState {

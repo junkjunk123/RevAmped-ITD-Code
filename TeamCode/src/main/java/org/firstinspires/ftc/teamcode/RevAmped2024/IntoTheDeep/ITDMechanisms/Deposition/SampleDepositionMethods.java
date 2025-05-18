@@ -92,8 +92,7 @@ public class SampleDepositionMethods {
         float x = gamepad2.left_stick_x;
         float y = gamepad2.left_stick_y;
 
-        if (robot.getCycleState() != RobotRevampedITD.CycleState.SAMPLE_INTAKE && robot.getCycleState() != RobotRevampedITD.CycleState.TRANSFER
-                && robot.getCycleState() != RobotRevampedITD.CycleState.NEUTRAL) {
+        if (robot.getCycleState().isBasketDepo()) {
             if (y >= 0.85f) {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
@@ -101,7 +100,8 @@ public class SampleDepositionMethods {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
                 }
 
-                gyro.stop();
+                if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET)
+                    gyro.stop();
             } else if (y <= -0.85f) {
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             } else if (x <= -0.85f) {
@@ -111,8 +111,10 @@ public class SampleDepositionMethods {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_BASKET);
                 }
 
-                gyro.stop();
+                if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET)
+                    gyro.stop();
             }
+
             if (x >= 0.85f) {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_RUNG);
@@ -120,7 +122,8 @@ public class SampleDepositionMethods {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);
                 }
 
-                gyro.stop();
+                if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET)
+                    gyro.stop();
             }
         }
     }

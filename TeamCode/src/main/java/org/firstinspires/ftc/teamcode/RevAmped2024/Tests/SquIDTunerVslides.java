@@ -79,21 +79,8 @@ public class SquIDTunerVslides extends OpMode {
         telemetry.addData("sqrt",controller.sqrt(targetPosition - currentPos));
         telemetry.addData("lowerLim",controller.lowerLimit(targetPosition - currentPos));
         telemetry.addData("deadzonetolerance",controller.getDeadzoneTolerance());
-        telemetry.addData("lowLim",lowerLimit(targetPosition - currentPos));
         telemetry.addData("kl",controller.getkL());
         telemetry.addData("kf",controller.getkF());
         telemetry.update();
     }
-
-    private double lowerLimit(double error) {
-        double l = 0;
-        if (Math.abs(error) > 2){
-            l = Math.signum(error) * L;
-        }
-
-        return l;
-    }
-
-    //F = 0, L = 0.15, P = 0.06, Deadzone = 20 -> Rung Depo
-    //F = 0.10, L = 0, P = 0.10, Deadzone = 20 -> Basket Depo
 }

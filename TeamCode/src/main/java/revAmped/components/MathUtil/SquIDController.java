@@ -1,7 +1,5 @@
 package revAmped.components.MathUtil;
 
-import com.qualcomm.robotcore.util.ElapsedTime;
-
 import java.util.function.BooleanSupplier;
 
 public class SquIDController {
@@ -9,7 +7,7 @@ public class SquIDController {
     private int deadzoneTolerance, targetPosition = 0;
     private boolean homed = false;
     private BooleanSupplier homedTrue;
-    private int zeroThreshold = 10;
+    private int zeroThreshold;
     private double homedConstant;
     private boolean deadZoned = false;
     private double previousError = 0;
@@ -78,7 +76,7 @@ public class SquIDController {
             if (usePForDeadzone) {
                 return sqrt(error);
             } else {
-                return 0;
+                return kF;
             }
         }
 
@@ -140,5 +138,17 @@ public class SquIDController {
 
     public double getError() {
         return previousError;
+    }
+
+    public void setHomedConstant(double homedConstant) {
+        this.homedConstant = homedConstant;
+    }
+
+    public void setDeadzoneTolerance(int deadzoneTolerance) {
+        this.deadzoneTolerance = deadzoneTolerance;
+    }
+
+    public void setZeroThreshold(int zeroThreshold) {
+        this.zeroThreshold = zeroThreshold;
     }
 }
