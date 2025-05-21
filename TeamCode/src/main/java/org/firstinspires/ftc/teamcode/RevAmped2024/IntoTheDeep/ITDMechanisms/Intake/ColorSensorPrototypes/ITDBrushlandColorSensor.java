@@ -34,11 +34,11 @@ public class ITDBrushlandColorSensor implements HwDevice, ITDColor {
     }
 
     public static DetectionColor HSVToDetectionColor(float hue) {
-        if (hue > 10 && hue < 40) {
+        if (hue >= 25 && hue <= 45) {
             return DetectionColor.Red;
-        } else if (hue > 50 && hue < 75) {
+        } else if (hue >= 57 && hue < 80) {
             return DetectionColor.Yellow;
-        } else if (hue > 155 && hue < 185) {
+        } else if (hue >= 85 && hue < 120) {
             return DetectionColor.Blue;
         }
 

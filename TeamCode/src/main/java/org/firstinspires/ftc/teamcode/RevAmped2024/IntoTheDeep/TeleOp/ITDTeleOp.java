@@ -28,6 +28,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.MathUtil.MathUtil;
 
 @Config
 @TeleOp(name = "ITD TeleOp", group = "Game")
@@ -41,9 +42,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
-    private Telemetry telemetryA;
-    public static boolean useTelemetry = false;
-    public boolean vswitchPressed = false;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -59,7 +57,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
-        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
     }
 
     @Override
@@ -76,14 +73,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("vslidePowerLeft",robot.vslides.leftMotor.motor.getPower());
-        telemetry.addData("vslidePowerRight",robot.vslides.rightMotor.motor.getPower());
-        telemetry.addData("vswitch",vswitchPressed);
-
-        if (robot.vSwitch.isTouch()) {
-            vswitchPressed = true;
-        }
-
+        telemetry.addData("armVoltage",robot.depoArm.getVoltage());
+        telemetry.addData("armReached",robot.depoArm.atBasketDepoForTurret());
+        telemetry.addData("turretState",robot.depoTurret.getCurrentState());
+        telemetry.addData("gyroState",gyro.getCurrentState());
+        telemetry.addData("pos",gyro.angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(gyro.findAngleToTarget(gyro.pinpoint.getHeading(), 7 * Math.PI / 4)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
         telemetry.update();
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
@@ -143,7 +137,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //High Basket Drop Depo
         if (gamepad_2.dpad_up.isPress() && !robot.isSpecimen()) {
-            vswitchPressed = false;
             sampleDepoMethods.highBasketDepo();
         }
 
@@ -212,7 +205,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_2.y.isPress()) {
             sampleDepoMethods.stopGyro();
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
-                intake.transfer();
+                if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
+                    intake.transfer();
+                } else {
+                    intake.transferNoHslides();
+                }
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
                 sampleDepoMethods.collapseFromBasketDeposit();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
@@ -271,7 +268,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.right_trigger_button.isPress()) {
+            if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT)
             intake.transfer();
+            else intake.transferNoHslides();
         }
 
         if (gamepad_1.a.isPress()) {
@@ -318,12 +317,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.INACTIVE) {
             gyro.update();
-        }
-
-        if (useTelemetry) {
-            telemetryA.addData("gyroState", gyro.getCurrentState().name());
-            telemetryA.addData("currentDraw",robot.vslides.leftMotor.motor.getCurrent(CurrentUnit.AMPS));
-            telemetryA.update();
         }
     }
 

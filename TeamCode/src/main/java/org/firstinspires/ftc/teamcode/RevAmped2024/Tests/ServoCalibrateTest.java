@@ -85,7 +85,11 @@ public class ServoCalibrateTest extends LinearOpMode {
         } else {
             posJoy1 = initialPos;
         }
-        port = selectedPort;
+
+        if (port == 0) {
+            port = selectedPort;
+        }
+
         while (opModeIsActive()) {
             gamepad_1.update();
             long timeStamp = System.currentTimeMillis();
@@ -100,7 +104,7 @@ public class ServoCalibrateTest extends LinearOpMode {
                 prevPort = port;
             }
 
-            if (singleTickMode) {
+            if (!singleTickMode) {
                 if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {
                     posJoy1 -= TICK_CHANGE;
                 } else if (gamepad1.b && Button.BTN_PLUS.canPress4Short(timeStamp)) {

@@ -13,6 +13,7 @@ import com.pedropathing.pathgen.Point;
 import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
@@ -23,12 +24,14 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 
 import revAmped.components.PedroEnhancements.AutonomousEnumeratedAction;
 import revAmped.components.CommandScheduler.Delay;
@@ -43,10 +46,11 @@ public class SampleAutonomousActions {
     private final IntakeFourbar intakeFourbar;
     private final DepositionArm depositionArm;
     private final ITDWebcamNew limelight;
-    private final CustomPIDFCoefficients translationalCoefficients = new CustomPIDFCoefficients(0.51, 0, 0.042, 0);
     private boolean driving = true;
     private boolean depo = true;
     private ElapsedTime overallTimer = new ElapsedTime();
+    private ElapsedTime preloadDriveTimer = new ElapsedTime();
+    private Telemetry telemetry;
     private HashMap<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
 
     public enum AutoState {
@@ -66,7 +70,7 @@ public class SampleAutonomousActions {
     }
     private AutoState autoState = AutoState.DEPOSIT_PRELOAD;
 
-    public SampleAutonomousActions(RobotRevampedITD robot, FollowerManagerSampleAuto follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ITDWebcamNew limelight) {
+    public SampleAutonomousActions(RobotRevampedITD robot, FollowerManagerSampleAuto follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ITDWebcamNew limelight, Telemetry telemetry) {
         this.robot = robot;
         this.followerManager = follower;
         this.follower = follower.getFollower();
@@ -74,6 +78,7 @@ public class SampleAutonomousActions {
         this.intakeFourbar = intakeFourbar;
         this.depositionArm = depositionArm;
         this.limelight = limelight;
+        this.telemetry = telemetry;
 
         actions.put(AutoState.DEPOSIT_PRELOAD, generateInitialPreloadDeposit());
         actions.put(AutoState.DEPOSIT_FIRST_SAMPLE, generateFirstPreloadDepo());
@@ -99,7 +104,8 @@ public class SampleAutonomousActions {
                 FAILSAFE_UPDATE,
                 RE_INTAKE,
                 PARK,
-                INTAKE;
+                INTAKE,
+                COMPLETE;
             }
             private SubIntakeState subIntakeState = SubIntakeState.DRIVING;
             private ElapsedTime intakeTimer = new ElapsedTime();
@@ -109,6 +115,8 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
+                robot.hslideLock.close();
+
                 if (retract) {
                     robot.vslides.startTransfer();
                     depositionArm.resetDepoArmAuto();
@@ -121,29 +129,13 @@ public class SampleAutonomousActions {
 
             @Override
             protected void loop() {
-                if (overallTimer.milliseconds() >= 28000 && subIntakeState != SubIntakeState.PARK) {
-                    limelight.pause();
-
-                    if (!driving) {
-                        subIntakeState = SubIntakeState.PARK;
-                        scheduler.add(new Delay(200, () -> robot.hslides.retract()));
-                        intakeFourbar.setCurrentState(IntakeFourbar.FourbarState.MIDDLE);
-                        robot.vslides.runToPosition(182);
-                        scheduler.delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > 100, () -> {
-                            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG, ITDConstants.DOWN_RUNG_ARM_FINAL);
-                            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG, ITDConstants.DOWN_RUNG_TILT_FINAL);
-                            robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
-                        }));
-                    }
-                }
-
                 switch (subIntakeState) {
                     case DRIVING:
                         if (finishedDriving()) {
                             robot.depoClaw.open();
                             intakeFourbar.edgeSampleClearing();
                             robot.intake.setPower(-0.8f);
-                            robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION/8);
+                            robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION/8, true);
 
                             scheduler.add(new Delay(500, () -> {
                                 intakeFourbar.intake();
@@ -161,7 +153,7 @@ public class SampleAutonomousActions {
                     case FAILSAFE_INITIAL:
                         intakeFourbar.transfer();
                         robot.intake.stop();
-                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX/8);
+                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/8, true);
                         follower.followPath(strafeFailsafe(), true);
                         subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
                         break;
@@ -177,7 +169,7 @@ public class SampleAutonomousActions {
                         intakeFourbar.intake();
                         robot.intake.setPower(1f);
                         scheduler.add(new Delay(200, () -> {
-                            robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, true);
                             subIntakeState = SubIntakeState.INTAKE;
                             intakeTimer.reset();
                         }));
@@ -188,16 +180,16 @@ public class SampleAutonomousActions {
 
                             if (robot.correctColor(color)) {
                                 colorSensorEnabled = false;
-                                robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-                                completed = true;
-                                subIntakeState = SubIntakeState.WAIT;
+                                transferInitialization();
+                                subIntakeState = SubIntakeState.COMPLETE;
                             } else {
                                 if (color != ITDColor.DetectionColor.None) {
+                                    intakeFourbar.middlePosition();
                                     colorSensorEnabled = false;
                                     robot.hslides.setMult(0);
                                     robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
                                         colorSensorEnabled = true;
-                                        intakeFourbar.intakeAuto();
+                                        intakeFourbar.intake();
                                         scheduler.add(new Delay(200, () -> robot.hslides.setMult(1f)));
                                     }, true);
                                 }
@@ -212,6 +204,10 @@ public class SampleAutonomousActions {
                         break;
                     case WAIT:
                         break;
+                    case COMPLETE:
+                        scheduler.add(new Delay(150, () -> completed = true));
+                        subIntakeState = SubIntakeState.WAIT;
+                        break;
                     case PARK:
                         break;
                 }
@@ -222,7 +218,7 @@ public class SampleAutonomousActions {
                 Pose currentPos = follower.getPose();
                 Path advance;
 
-                if (pathChain.getPath(pathChain.size()).getLastControlPoint().getX() < 64) {
+                if (pathChain.getPath(pathChain.size() - 1).getLastControlPoint().getX() < 64) {
                     if (currentPos.getX() < 67) {
                         advance = new Path(new BezierPoint(new Point(Range.clip(currentPos.getX() + 3, 0, 69), currentPos.getY())));
                     } else {
@@ -260,6 +256,7 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
+                preloadDriveTimer.reset();
                 scheduler.delays.add(new Delay(450, () -> {
                     if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
                         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 2, false);
@@ -268,8 +265,8 @@ public class SampleAutonomousActions {
                     intakeFourbar.middlePosition();
                 }));
 
-                scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.5, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO)));
-                depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> turretMovementComplete = true);
+                scheduler.add(new Delay(() -> follower.getHeadingError() <= 0.25, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO)));
+                scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> turretMovementComplete = true)));
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
             }
 
@@ -279,27 +276,36 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
-                            robot.depoClaw.open();
-                            robot.depoTilt.sampleDepoAutoDownFinal();
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                            turretMovementComplete = false;
 
-                            scheduler.add(new Delay(450, () -> {
-                                setDepositionComplete();
-                                robot.vslides.startTransfer();
-                                depositionArm.resetDepoArmAuto();
+                            scheduler.add(new Delay(100, () -> {
+                                robot.depoTilt.sampleDepoAutoDownFinal();
+                                scheduler.add(new Delay(75, () -> {
+                                    robot.depoClaw.open();
+
+                                    scheduler.add(new Delay(450, () -> {
+                                        setDepositionComplete();
+                                        robot.vslides.startTransfer();
+                                        depositionArm.resetDepoArmAuto();
+                                    }));
+                                }));
                             }));
                         }
                     } else if (transfer) {
                         transfer = false;
-                        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> completed = true));
-                        //transfer
+                        robot.intakeTrapdoor.close();
+                        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+                        robot.vslides.startTransfer();
+                        intakeFourbar.transfer();
+                        robot.hslides.retract(() -> scheduler.add(new Delay(150, () -> clawGrabSample(() -> completed = true))));
                     }
                 }
             }
 
             @Override
             public boolean finishedDriving() {
-                boolean result = !follower.isBusy() && driving;
+                boolean result = (!follower.isBusy() || preloadDriveTimer.milliseconds() > 2500) && driving;
 
                 if (result) {
                     driving = false;
@@ -328,6 +334,8 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
+                depo = true;
+                preloadDriveTimer.reset();
                 if (!depositionComplete) {
                     scheduler.delays.add(new Delay(450, () -> {
                         if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
@@ -338,7 +346,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -351,27 +359,36 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
-                            robot.depoClaw.open();
-                            robot.depoTilt.sampleDepoAutoDownFinal();
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                            turretMovementComplete = false;
 
-                            scheduler.add(new Delay(450, () -> {
-                                setDepositionComplete();
-                                robot.vslides.startTransfer();
-                                depositionArm.resetDepoArmAuto();
+                            scheduler.add(new Delay(200, () -> {
+                                robot.depoTilt.sampleDepoAutoDownFinal();
+                                scheduler.add(new Delay(75, () -> {
+                                    robot.depoClaw.open();
+
+                                    scheduler.add(new Delay(450, () -> {
+                                        setDepositionComplete();
+                                        robot.vslides.startTransfer();
+                                        depositionArm.resetDepoArmAuto();
+                                    }));
+                                }));
                             }));
                         }
                     } else if (transfer) {
                         transfer = false;
-                        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> completed = true));
-                        //transfer
+                        robot.intakeTrapdoor.close();
+                        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+                        robot.vslides.startTransfer();
+                        intakeFourbar.transfer();
+                        robot.hslides.retract(() -> scheduler.add(new Delay(150, () -> clawGrabSample(() -> completed = true))));
                     }
                 }
             }
 
             @Override
             public boolean finishedDriving() {
-                boolean result = !follower.isBusy() && driving;
+                boolean result = (!follower.isBusy() || preloadDriveTimer.milliseconds() > 1500) && driving;
 
                 if (result) {
                     driving = false;
@@ -400,6 +417,8 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
+                depo = true;
+                preloadDriveTimer.reset();
                 if (!depositionComplete) {
                     scheduler.delays.add(new Delay(200, () -> {
                         if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
@@ -410,7 +429,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -423,27 +442,36 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
-                            robot.depoClaw.open();
-                            robot.depoTilt.sampleDepoAutoDownFinal();
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                            turretMovementComplete = false;
 
-                            scheduler.add(new Delay(450, () -> {
-                                setDepositionComplete();
-                                robot.vslides.startTransfer();
-                                depositionArm.resetDepoArmAuto();
+                            scheduler.add(new Delay(200, () -> {
+                                robot.depoTilt.sampleDepoAutoDownFinal();
+                                scheduler.add(new Delay(75, () -> {
+                                    robot.depoClaw.open();
+
+                                    scheduler.add(new Delay(450, () -> {
+                                        setDepositionComplete();
+                                        robot.vslides.startTransfer();
+                                        depositionArm.resetDepoArmAuto();
+                                    }));
+                                }));
                             }));
                         }
                     } else if (transfer) {
                         transfer = false;
-                        scheduler.add(new Delay(robot.depoClaw::hasSample, () -> completed = true));
-                        //transfer
+                        robot.intakeTrapdoor.close();
+                        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+                        robot.vslides.startTransfer();
+                        intakeFourbar.transfer();
+                        robot.hslides.retract(() -> scheduler.add(new Delay(150, () -> clawGrabSample(() -> completed = true))));
                     }
                 }
             }
 
             @Override
             public boolean finishedDriving() {
-                boolean result = follower.getCurrentTValue() > 0.75 && driving;
+                boolean result = (follower.getHeadingError() < 0.025 || preloadDriveTimer.milliseconds() > 1500) && driving;
 
                 if (result) {
                     driving = false;
@@ -474,17 +502,13 @@ public class SampleAutonomousActions {
 
             @Override
             protected void init() {
+                depo = true;
+                preloadDriveTimer.reset();
                 if (!depositionComplete) {
-                    scheduler.delays.add(new Delay(200, () -> {
-                        if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.OUT) {
-                            robot.hslides.runToPositionAuto((ITDConstants.HSLIDES_MAX - 25) / 2, false);
-                        }
-
-                        intakeFourbar.middlePosition();
-                    }));
+                    scheduler.delays.add(new Delay(200, intakeFourbar::middlePosition));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true);
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -497,14 +521,20 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20 && turretMovementComplete) {
-                            robot.depoClaw.open();
-                            robot.depoTilt.sampleDepoAutoDownFinal();
+                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                            turretMovementComplete = false;
 
-                            scheduler.add(new Delay(450, () -> {
-                                setDepositionComplete();
-                                robot.vslides.startTransfer();
-                                depositionArm.resetDepoArmAuto();
+                            scheduler.add(new Delay(200, () -> {
+                                robot.depoTilt.sampleDepoAutoDownFinal();
+                                scheduler.add(new Delay(75, () -> {
+                                    robot.depoClaw.open();
+
+                                    scheduler.add(new Delay(450, () -> {
+                                        setDepositionComplete();
+                                        robot.vslides.startTransfer();
+                                        depositionArm.resetDepoArmAuto();
+                                    }));
+                                }));
                             }));
                         }
                     }
@@ -513,7 +543,7 @@ public class SampleAutonomousActions {
 
             @Override
             public boolean finishedDriving() {
-                boolean result = follower.getCurrentTValue() > 0.75 && driving;
+                boolean result = (follower.getHeadingError() <= 0.02 || preloadDriveTimer.milliseconds() > 1500) && driving;
 
                 if (result) {
                     driving = false;
@@ -531,22 +561,25 @@ public class SampleAutonomousActions {
 
     public AutonomousEnumeratedAction generateSubCycleDepo() {
         return new AutonomousEnumeratedAction() {
-            private boolean depositionRaised = false;
+            private boolean deposition = false;
 
             @Override
             protected void init() {
-                //transfer
-                scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.35 && followerManager.getCurrentChainIndex() == autoState.ordinal(), () -> {
+                transferCompletion(new Delay(() -> follower.getCurrentTValue() >= 0.45 && followerManager.getCurrentChainIndex() == autoState.ordinal(), () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> depositionRaised = true);
+                    depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> deposition = true);
                 }));
             }
 
             @Override
             protected void loop() {
-                if (depositionRaised && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 20) {
+                telemetry.addData("path",followerManager.getCurrentChainIndex());
+                telemetry.addData("ordinal",autoState.ordinal());
+
+                if (deposition && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
                     robot.depoClaw.open();
+                    deposition = false;
                     scheduler.add(new Delay(100, () -> {
                         completed = true;
                         scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
@@ -566,7 +599,7 @@ public class SampleAutonomousActions {
     }
 
     private Point getLastPoint(PathChain pathChain) {
-        return pathChain.getPath(pathChain.size()).getLastControlPoint();
+        return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
     }
 
     public boolean update() {
@@ -580,7 +613,7 @@ public class SampleAutonomousActions {
     public void setAutoState(AutoState state) {
         this.autoState = state;
         driving = true;
-        depo = true;
+        preloadDriveTimer.reset();
     }
 
     public AutonomousEnumeratedAction getAutoStateAction(AutoState state) {
@@ -591,6 +624,49 @@ public class SampleAutonomousActions {
         int currentState = autoState.ordinal();
         int nextState = (currentState + 1) % AutoState.values().length;
         return AutoState.values()[nextState];
+    }
+
+    private void transferInitialization() {
+        robot.vslides.startTransfer();
+        robot.depoClaw.open();
+        robot.intakeTrapdoor.close();
+        depositionArm.transfer();
+        robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+        robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+    }
+
+    private boolean transferInitComplete() {
+        return robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP);
+    }
+
+    private void transferCompletion(Delay raise) {
+        scheduler.add(new Delay(150, () -> {
+            robot.intake.setPower(-1f);
+            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+
+            int delay;
+            if (robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX/2) {
+                delay = 200;
+            } else {
+                delay = 400;
+            }
+
+            robot.hslides.retract(() -> scheduler.add(new Delay(delay, () -> clawGrabSample(raise))));
+        }));
+    }
+
+    private void clawGrabSample(Delay raise) {
+        clawGrabSample(() -> scheduler.add(raise));
+    }
+
+    private void clawGrabSample(Runnable action) {
+        robot.depoClaw.looseClose();
+        scheduler.add(new Delay(150, () -> {
+            robot.intake.stop();
+            telemetry.addData("state1","reached");
+            action.run();
+        }));
+        scheduler.add(new Delay(75, robot.intakeTrapdoor::open));
     }
 
     public boolean isDriving() {

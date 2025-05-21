@@ -47,7 +47,7 @@ public class DepoTurretServo extends HwServo2 {
     }
 
     @Override
-    protected TurretState getCurrentState() {
+    public TurretState getCurrentState() {
         return (TurretState) super.getCurrentState();
     }
 

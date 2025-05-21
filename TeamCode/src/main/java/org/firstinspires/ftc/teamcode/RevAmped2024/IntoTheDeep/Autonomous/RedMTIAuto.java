@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.pedropathing.follower.Follower;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
@@ -11,6 +12,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
+@Autonomous(name = "RedMTISampleAuto",group = "Game")
 public class RedMTIAuto extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private DepositionArm depositionArm;
@@ -34,7 +36,7 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         followerManager = new FollowerManagerSampleAuto(follower);
-        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, limelight);
+        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, limelight, telemetry);
         robot.init();
     }
 
@@ -47,6 +49,9 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
+        telemetry.addData("tvalue",follower.getCurrentTValue());
+        telemetry.addData("headingError",follower.getHeadingError());
+        telemetry.update();
         robot.update();
         followerManager.update();
     }
@@ -65,6 +70,7 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
     }
 
     private void setAutoState(SampleAutonomousActions.AutoState autoState) {
+        scheduler.clear();
         followerManager.followPath(autoState);
         pathActions.setAutoState(autoState);
     }

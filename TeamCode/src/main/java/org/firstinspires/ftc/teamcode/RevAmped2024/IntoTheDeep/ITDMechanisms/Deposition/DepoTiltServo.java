@@ -16,6 +16,7 @@ public class DepoTiltServo extends HwServo2 {
         GIVE_TO_HUMAN_PLAYER(ITDConstants.DEPO_TILT_SPECIMEN_INTAKE),
         HIGH_BASKET(ITDConstants.DEPO_TILT_HIGH_BASKET),
         LOW_BASKET(ITDConstants.DEPO_TILT_HIGH_BASKET),
+        BASKET_INITIAL(ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL),
         NEUTRAL(ITDConstants.DEPO_TILT_NEUTRAL),
         TRANSFER(ITDConstants.DEPO_TILT_TRANSFER),
         HIGH_RUNG(ITDConstants.DEPO_TILT_HIGH_RUNG);
@@ -60,7 +61,7 @@ public class DepoTiltServo extends HwServo2 {
         setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL);
     }
     public void sampleDepoAutoDownInitial() {
-        setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
+        setCurrentState(TiltState.BASKET_INITIAL);
     }
 
     public void prepForSpecDepo() {

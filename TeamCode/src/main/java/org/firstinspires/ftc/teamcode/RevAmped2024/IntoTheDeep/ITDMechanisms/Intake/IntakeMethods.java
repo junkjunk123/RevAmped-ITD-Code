@@ -60,7 +60,6 @@ public class IntakeMethods {
 
     public void transfer() {
         colorSensor = true;
-        robot.vslides.startTransfer();
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
 
@@ -68,11 +67,11 @@ public class IntakeMethods {
             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
                 robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(100, () -> {
+                robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
                     robot.intake.setPower(0.4f);
                     clawGrabSample(false);
                     delays.add(new Delay(50, robot.intakeTrapdoor::open));
-                })))));
+                })));
             }));
         } else {
             intakeFourbar.middlePosition();
@@ -85,14 +84,13 @@ public class IntakeMethods {
 
     public void transferNoHslides() {
         colorSensor = true;
-        robot.vslides.startTransfer();
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
 
         if (atSideOfSub) {
             intakeFourbar.transfer();
             delays.add(new Delay(200, robot.intake::stop));
-            delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(100, this::clawGrabSample))));
+            delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> delays.add(new Delay(300, this::clawGrabSample))));
         } else {
             intakeFourbar.middlePosition();
             delays.add(new Delay(200, robot.intake::stop));
@@ -104,6 +102,7 @@ public class IntakeMethods {
     }
 
     public void clawGrabSample(boolean openTrapdoor) {
+        robot.vslides.startTransfer();
         atSideOfSub = true;
         robot.depoClaw.looseClose();
         Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
@@ -145,7 +144,7 @@ public class IntakeMethods {
                 }
 
                 if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(150, () -> robot.intake.setPower(-1f)));
+                    delays.add(new Delay(250, () -> robot.intake.setPower(-1f)));
                     transfer();
                 } else {
                     transferNoHslides();
@@ -169,7 +168,7 @@ public class IntakeMethods {
                 }
 
                 if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(150, () -> robot.intake.setPower(-1f)));
+                    delays.add(new Delay(250, () -> robot.intake.setPower(-1f)));
                     transfer();
                 } else {
                     transferNoHslides();

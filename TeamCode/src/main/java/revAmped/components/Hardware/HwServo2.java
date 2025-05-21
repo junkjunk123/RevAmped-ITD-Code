@@ -161,6 +161,10 @@ public abstract class HwServo2 implements HwDevice {
         return false;
     }
 
+    public ServoBrand getBrand() {
+        return brand;
+    }
+
     protected boolean reached() {
         return reached;
     }

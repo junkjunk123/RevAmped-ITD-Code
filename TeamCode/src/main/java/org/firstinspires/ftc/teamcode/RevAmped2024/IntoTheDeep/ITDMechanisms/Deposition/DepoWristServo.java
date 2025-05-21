@@ -6,7 +6,6 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
-import revAmped.components.Hardware.HwServo;
 import revAmped.components.Hardware.HwServo2;
 
 public class DepoWristServo extends HwServo2 {
@@ -21,6 +20,7 @@ public class DepoWristServo extends HwServo2 {
         RIGHT_RUNG(ITDConstants.DEPO_TURRET_RUNG_RIGHT),
         HIGH_RUNG(ITDConstants.DEPO_WRIST_RUNG),
         BASKET(ITDConstants.DEPO_WRIST_BASKET),
+        BASKET_INITIAL(ITDConstants.DEPO_WRIST_BASKET_DEPO_INITIAL),
         TRANSFER(ITDConstants.DEPO_WRIST_TRANSFER),
         GYRO_BASKET(ITDConstants.DEPO_WRIST_BASKET),
         GYRO_RUNG_DOWN(ITDConstants.DEPO_WRIST_RUNG),

@@ -7,7 +7,7 @@ import revAmped.components.MathUtil.MathUtil;
 import revAmped.util.Range;
 
 public class GyroHandler {
-    private final PinpointGyro pinpoint;
+    public final PinpointGyro pinpoint;
     private final DepoWristServo wristServo;
     private final DepoTurretServo turretServo;
     private double targetHeading = 0;
@@ -87,9 +87,7 @@ public class GyroHandler {
     }
 
     public void update() {
-        if (!(wristServo.getCurrentState() == DepoWristServo.WristState.GYRO_BASKET) && !(turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE || turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG)) {
-            currentState = GyroState.UNACTIVATED;
-        } else if (currentState != GyroState.UNACTIVATED) {
+        if (currentState != GyroState.UNACTIVATED) {
             if (currentState == GyroState.BASKET) {
                 updateBasket();
             } else if (currentState == GyroState.RUNG_DOWN) {
