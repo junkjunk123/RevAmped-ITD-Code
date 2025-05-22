@@ -195,7 +195,7 @@ public class SampleAutonomousActions {
                                 }
                             }
 
-                            if (intakeTimer.milliseconds() > 2000) {
+                            if (intakeTimer.milliseconds() > 1500) {
                                 subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                             }
                         }
@@ -276,7 +276,7 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                        if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1500) {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(100, () -> {
@@ -309,6 +309,7 @@ public class SampleAutonomousActions {
 
                 if (result) {
                     driving = false;
+                    preloadDriveTimer.reset();
                 }
 
                 return result;
@@ -359,7 +360,7 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                        if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
@@ -442,7 +443,7 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                        if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
@@ -521,7 +522,7 @@ public class SampleAutonomousActions {
                     finishedDriving();
                 } else {
                     if (!depositionComplete) {
-                        if (turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                        if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
@@ -613,7 +614,6 @@ public class SampleAutonomousActions {
     public void setAutoState(AutoState state) {
         this.autoState = state;
         driving = true;
-        preloadDriveTimer.reset();
     }
 
     public AutonomousEnumeratedAction getAutoStateAction(AutoState state) {
