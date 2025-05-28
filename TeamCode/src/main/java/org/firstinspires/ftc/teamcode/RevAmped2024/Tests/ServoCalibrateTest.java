@@ -86,8 +86,8 @@ public class ServoCalibrateTest extends LinearOpMode {
             posJoy1 = initialPos;
         }
 
-        if (port == 0) {
-            port = selectedPort;
+        if (selectedPort == 0) {
+            port = prevPort;
         }
 
         while (opModeIsActive()) {

@@ -17,9 +17,10 @@ import revAmped.components.MathUtil.RGBValue;
 //@Disabled
 public class BrushlandI2CTest extends OpMode {
     private RevColorSensorV3 colorSensor;
-    public static double redMin = 290, redMax = 340, red1Min = 10, red1Max = 40;
-    public static double yellowMin = 55, yellowMax = 110;
+    public static double redMin = 290, redMax = 340, red1Min = 40, red1Max = 65;
+    public static double yellowMin = 80, yellowMax = 95;
     public static double blueMin = 185, blueMax = 210;
+    public static double distance = 46, blueDistance = 54;
 
     @Override
     public void init() {
@@ -39,13 +40,16 @@ public class BrushlandI2CTest extends OpMode {
         boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
+        double distance = colorSensor.getDistance(DistanceUnit.MM);
 
-        telemetry.addData("color",getPrimaryColor());
-        telemetry.addData("hue",hue);
-        telemetry.addData("red",red);
-        telemetry.addData("blue",blue);
-        telemetry.addData("yellow",yellow);
-        telemetry.addData("distance",colorSensor.getDistance(DistanceUnit.MM));
+        if (distance <= BrushlandI2CTest.distance || (distance <= blueDistance && blue)) {
+            telemetry.addData("color", getPrimaryColor());
+            telemetry.addData("hue", hue);
+            telemetry.addData("red", red);
+            telemetry.addData("blue", blue);
+            telemetry.addData("yellow", yellow);
+        }
+        telemetry.addData("distance", colorSensor.getDistance(DistanceUnit.MM));
         telemetry.update();
     }
 
