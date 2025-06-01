@@ -73,12 +73,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("armVoltage",robot.depoArm.getVoltage());
-        telemetry.addData("armReached",robot.depoArm.atBasketDepoForTurret());
-        telemetry.addData("turretState",robot.depoTurret.getCurrentState());
-        telemetry.addData("gyroState",gyro.getCurrentState());
-        telemetry.addData("pos",gyro.angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(gyro.findAngleToTarget(gyro.pinpoint.getHeading(), 7 * Math.PI / 4)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
-        telemetry.update();
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.

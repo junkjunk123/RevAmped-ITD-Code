@@ -6,10 +6,10 @@ import revAmped.components.Hardware.HwColorSensor;
 
 public class ITDColorSensor extends HwColorSensor implements ITDColor {
     private DetectionColor detectionColor = DetectionColor.None;
-    public static double redMin = 290, redMax = 340, red1Min = 40, red1Max = 65;
-    public static double yellowMin = 80, yellowMax = 95;
+    public static double redMin = 40, redMax = 50;
+    public static double yellowMin = 77, yellowMax = 86;
     public static double blueMin = 185, blueMax = 210;
-    public static double maxDistance = 46, maxBlueDistance = 54;
+    public static double maxDistance = 55, maxBlueDistance = 69;
     private int offset = 0;
 
     public ITDColorSensor(HardwareMap hardwareMap, String id) {
@@ -56,7 +56,7 @@ public class ITDColorSensor extends HwColorSensor implements ITDColor {
     public static DetectionColor HSVToDetectionColor(float hue, float offset) {
         hue = hue + offset;
 
-        if ((hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max)) {
+        if (hue >= redMin && hue <= redMax) {
             return DetectionColor.Red;
         } else if (hue >= blueMin && hue <= blueMax) {
             return DetectionColor.Blue;
