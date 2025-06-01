@@ -290,17 +290,14 @@ public class SampleAutonomousActions {
                     if (!depositionComplete) {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1500) {
                             turretMovementComplete = false;
+                            robot.depoTilt.sampleDepoAutoDownFinal();
+                            scheduler.add(new Delay(75, () -> {
+                                robot.depoClaw.open();
 
-                            scheduler.add(new Delay(100, () -> {
-                                robot.depoTilt.sampleDepoAutoDownFinal();
-                                scheduler.add(new Delay(75, () -> {
-                                    robot.depoClaw.open();
-
-                                    scheduler.add(new Delay(450, () -> {
-                                        setDepositionComplete();
-                                        robot.vslides.startTransfer();
-                                        depositionArm.resetDepoArmAuto();
-                                    }));
+                                scheduler.add(new Delay(450, () -> {
+                                    setDepositionComplete();
+                                    robot.vslides.startTransfer();
+                                    depositionArm.resetDepoArmAuto();
                                 }));
                             }));
                         }
@@ -442,7 +439,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(95/255f, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
