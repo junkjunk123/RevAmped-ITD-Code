@@ -20,7 +20,7 @@ public class BrushlandI2CTest extends OpMode {
     public static double redMin = 290, redMax = 340, red1Min = 40, red1Max = 65;
     public static double yellowMin = 80, yellowMax = 95;
     public static double blueMin = 185, blueMax = 210;
-    public static double distance = 46, blueDistance = 54;
+    public static double distance = 49, blueDistance = 59.5;
 
     @Override
     public void init() {

@@ -25,23 +25,16 @@ public class ServoCalibrateTest extends LinearOpMode {
     private AnalogInput analog;
     public static int TICK_CHANGE = 1;
     private final static DecimalFormat numberFormatter = new DecimalFormat("#.###");
-    public static int port = 0;
-    private int prevPort = 0;
+    private int port = 0;
+    public static int prevPort = 0;
     public static boolean isControlHub = true;
     private DcMotor intake;
     private Telemetry telemetryA;
-    private SelectLinear portSelection;
     private boolean singleTickMode = false;
     private int selectedPort = 0;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        if (isControlHub) {
-            servo = hardwareMap.get(Servo.class, "servo" + port);
-        } else {
-            servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
-        }
-        prevPort = port;
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         intake = hardwareMap.get(DcMotor.class, "intake");
@@ -78,6 +71,13 @@ public class ServoCalibrateTest extends LinearOpMode {
         }
 
         waitForStart();
+        port = selectedPort;
+        if (isControlHub) {
+            servo = hardwareMap.get(Servo.class, "servo" + port);
+        } else {
+            servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
+        }
+        prevPort = port;
         int initialPos = (int) servo.getPosition() * 255;
         int posJoy1;
         if (initialPos == 0) {
@@ -86,23 +86,9 @@ public class ServoCalibrateTest extends LinearOpMode {
             posJoy1 = initialPos;
         }
 
-        if (selectedPort == 0) {
-            port = prevPort;
-        }
-
         while (opModeIsActive()) {
             gamepad_1.update();
             long timeStamp = System.currentTimeMillis();
-
-            if (port != prevPort) {
-                if (isControlHub) {
-                    servo = hardwareMap.get(Servo.class, "servo" + port);
-                } else {
-                    servo = hardwareMap.get(Servo.class, "servo" + (port + 6));
-                }
-                posJoy1 = denominator / 2;
-                prevPort = port;
-            }
 
             if (!singleTickMode) {
                 if (gamepad1.x && Button.BTN_MINUS.canPress4Short(timeStamp)) {

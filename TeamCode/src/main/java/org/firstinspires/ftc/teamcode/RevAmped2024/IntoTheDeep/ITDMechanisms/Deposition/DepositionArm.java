@@ -73,8 +73,23 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         tiltServo.sampleDepoAutoDownInitial();
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
-            action.run();
+            delays.add(new Delay(100, () -> {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
+                action.run();
+            }));
+        }));
+    }
+
+    public void autoBasketDepoDelayed(float turretPos, Runnable action) {
+        clawServo.close();
+        wristServo.setCurrentState(DepoWristServo.WristState.BASKET_INITIAL);
+        armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
+        tiltServo.sampleDepoAutoDownInitial();
+        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {
+            delays.add(new Delay(100, () -> {
+                turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
+                action.run();
+            }));
         }));
     }
 

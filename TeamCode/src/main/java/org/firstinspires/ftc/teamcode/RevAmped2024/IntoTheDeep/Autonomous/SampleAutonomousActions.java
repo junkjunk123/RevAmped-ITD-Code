@@ -111,6 +111,7 @@ public class SampleAutonomousActions {
             private ElapsedTime intakeTimer = new ElapsedTime();
 
             private boolean colorSensorEnabled = true;
+            private boolean aborted = false;
             private PathChain pathChain;
 
             @Override
@@ -129,87 +130,98 @@ public class SampleAutonomousActions {
 
             @Override
             protected void loop() {
-                switch (subIntakeState) {
-                    case DRIVING:
-                        if (finishedDriving()) {
-                            robot.depoClaw.open();
-                            intakeFourbar.edgeSampleClearing();
-                            robot.intake.setPower(-0.8f);
-                            robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION/8, true);
+                if (overallTimer.milliseconds() > 29000 && !aborted) {
+                    if (robot.intake.getPower() != 0) {
+                        robot.intake.setPower(-0.4f);
+                    }
+                    robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                    subIntakeState = SubIntakeState.WAIT;
+                    aborted = true;
+                } else {
+                    switch (subIntakeState) {
+                        case DRIVING:
+                            if (finishedDriving()) {
+                                robot.depoClaw.open();
+                                intakeFourbar.edgeSampleClearing();
+                                robot.intake.setPower(-0.8f);
+                                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
 
-                            scheduler.add(new Delay(500, () -> {
-                                intakeFourbar.intake();
-                                robot.intake.setPower(1f);
-                            }));
+                                scheduler.add(new Delay(500, () -> {
+                                    intakeFourbar.intake();
+                                    robot.intake.setPower(1f);
+                                }));
 
-                            scheduler.add(new Delay(700, () -> {
-                                robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                                scheduler.add(new Delay(700, () -> {
+                                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                                    subIntakeState = SubIntakeState.INTAKE;
+                                    robot.vslides.startTransfer();
+                                    intakeTimer.reset();
+                                }));
+                            }
+
+                            break;
+                        case FAILSAFE_INITIAL:
+                            intakeFourbar.transfer();
+                            robot.intake.stop();
+                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
+                            follower.followPath(strafeFailsafe(), true);
+                            subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
+                            break;
+                        case FAILSAFE_UPDATE:
+                            if (robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX + 5) {
+                                subIntakeState = SubIntakeState.WAIT;
+                                scheduler.add(new Delay(200, () -> subIntakeState = SubIntakeState.RE_INTAKE));
+                            }
+
+                            break;
+                        case RE_INTAKE:
+                            subIntakeState = SubIntakeState.WAIT;
+                            intakeFourbar.intake();
+                            robot.intake.setPower(1f);
+                            scheduler.add(new Delay(200, () -> {
+                                robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, true);
                                 subIntakeState = SubIntakeState.INTAKE;
                                 intakeTimer.reset();
                             }));
-                        }
+                            break;
+                        case INTAKE:
+                            if (colorSensorEnabled) {
+                                ITDColor.DetectionColor color = robot.colorSensor.getColor();
 
-                        break;
-                    case FAILSAFE_INITIAL:
-                        intakeFourbar.transfer();
-                        robot.intake.stop();
-                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX/8, true);
-                        follower.followPath(strafeFailsafe(), true);
-                        subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
-                        break;
-                    case FAILSAFE_UPDATE:
-                        if (robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX+5) {
-                            subIntakeState = SubIntakeState.WAIT;
-                            scheduler.add(new Delay(200, () -> subIntakeState = SubIntakeState.RE_INTAKE));
-                        }
-
-                        break;
-                    case RE_INTAKE:
-                        subIntakeState = SubIntakeState.WAIT;
-                        intakeFourbar.intake();
-                        robot.intake.setPower(1f);
-                        scheduler.add(new Delay(200, () -> {
-                            robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, true);
-                            subIntakeState = SubIntakeState.INTAKE;
-                            intakeTimer.reset();
-                        }));
-                        break;
-                    case INTAKE:
-                        if (colorSensorEnabled) {
-                            ITDColor.DetectionColor color = robot.colorSensor.getColor();
-
-                            if (robot.correctColor(color)) {
-                                colorSensorEnabled = false;
-                                transferInitialization();
-                                subIntakeState = SubIntakeState.COMPLETE;
-                            } else {
-                                if (color != ITDColor.DetectionColor.None) {
-                                    intakeFourbar.middlePosition();
+                                if (robot.correctColor(color)) {
                                     colorSensorEnabled = false;
-                                    robot.hslides.setMult(0);
-                                    robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
-                                        colorSensorEnabled = true;
-                                        intakeFourbar.intake();
-                                        scheduler.add(new Delay(200, () -> robot.hslides.setMult(1f)));
-                                    }, true);
+                                    transferInitialization();
+                                    subIntakeState = SubIntakeState.COMPLETE;
+                                } else {
+                                    if (color != ITDColor.DetectionColor.None) {
+                                        intakeFourbar.middlePosition();
+                                        colorSensorEnabled = false;
+                                        robot.hslides.setMult(0);
+                                        robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
+                                            colorSensorEnabled = true;
+                                            intakeFourbar.intake();
+                                            scheduler.add(new Delay(200, () -> robot.hslides.setMult(1f)));
+                                        }, true);
+                                    }
+                                }
+
+                                if (intakeTimer.milliseconds() > 1500) {
+                                    subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                 }
                             }
 
-                            if (intakeTimer.milliseconds() > 1500) {
-                                subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
-                            }
-                        }
 
-
-                        break;
-                    case WAIT:
-                        break;
-                    case COMPLETE:
-                        scheduler.add(new Delay(150, () -> completed = true));
-                        subIntakeState = SubIntakeState.WAIT;
-                        break;
-                    case PARK:
-                        break;
+                            break;
+                        case WAIT:
+                            break;
+                        case COMPLETE:
+                            scheduler.add(new Delay(150, () -> completed = true));
+                            subIntakeState = SubIntakeState.WAIT;
+                            break;
+                        case PARK:
+                            break;
+                    }
                 }
             }
 
@@ -266,7 +278,7 @@ public class SampleAutonomousActions {
                 }));
 
                 scheduler.add(new Delay(() -> follower.getHeadingError() <= 0.25, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO)));
-                scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1, () -> turretMovementComplete = true)));
+                scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1 - 5/255f, () -> turretMovementComplete = true)));
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
             }
 
@@ -322,7 +334,7 @@ public class SampleAutonomousActions {
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                 scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
-                        .setCancelation(2000, () -> {depo = false; completed = true;}));
+                        .setCancelation(2000, () -> {depo = false; robot.hslides.retract(() -> completed = true);}));
             }
         };
     }
@@ -405,7 +417,7 @@ public class SampleAutonomousActions {
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                 scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
-                        .setCancelation(2000, () -> {depo = false; completed = true;}));
+                        .setCancelation(2000, () -> {depo = false; robot.hslides.retract(() -> completed = true);}));
             }
         };
     }
@@ -430,7 +442,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_2, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -490,7 +502,7 @@ public class SampleAutonomousActions {
                 scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
                         .setCancelation(2000, () -> {
                             depo = false;
-                            completed = true;
+                            robot.hslides.retract(() -> completed = true);
                         }));
             }
         };
@@ -603,7 +615,8 @@ public class SampleAutonomousActions {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
     }
 
-    public boolean update() {
+    public boolean update(ElapsedTime overallTimer) {
+        this.overallTimer = overallTimer;
         return actions.get(autoState).update();
     }
 
@@ -640,7 +653,7 @@ public class SampleAutonomousActions {
     }
 
     private void transferCompletion(Delay raise) {
-        scheduler.add(new Delay(150, () -> {
+        scheduler.add(new Delay(200, () -> {
             robot.intake.setPower(-1f);
             robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
 

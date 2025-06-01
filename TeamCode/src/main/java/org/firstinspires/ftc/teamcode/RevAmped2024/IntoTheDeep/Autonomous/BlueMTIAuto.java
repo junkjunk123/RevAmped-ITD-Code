@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
@@ -21,6 +22,7 @@ public class BlueMTIAuto extends ITDRevAmpedOpMode {
     private ITDWebcamNew limelight;
     private SampleAutonomousActions pathActions;
     private FollowerManagerSampleAuto followerManager;
+    private ElapsedTime overallTimer = new ElapsedTime();
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -42,7 +44,7 @@ public class BlueMTIAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        if (pathActions.update()) {
+        if (pathActions.update(overallTimer)) {
             setNextState();
         }
     }
@@ -59,6 +61,7 @@ public class BlueMTIAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStart() {
         followerManager.followPath(SampleAutonomousActions.AutoState.DEPOSIT_PRELOAD);
+        overallTimer.reset();
     }
 
     @Override

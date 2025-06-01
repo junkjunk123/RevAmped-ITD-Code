@@ -5,6 +5,7 @@ import static android.graphics.Color.red;
 import android.graphics.Color;
 import android.graphics.ColorSpace;
 
+import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -88,6 +89,10 @@ public class HwColorSensor implements HwDevice {
         }
 
         return distance;
+    }
+
+    public void setBrandBrushlands() {
+        ((LynxI2cDeviceSynch) getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
     }
 
     public RevColorSensorV3 getColorSensor() {
