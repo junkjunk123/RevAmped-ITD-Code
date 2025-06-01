@@ -96,7 +96,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.x.isPress()) {
-            robot.pinpoint.resetHeading();
+            robot.vslides.resetPosition();
         }
 
         if (gamepad_1.left_trigger_button.isPress()) {

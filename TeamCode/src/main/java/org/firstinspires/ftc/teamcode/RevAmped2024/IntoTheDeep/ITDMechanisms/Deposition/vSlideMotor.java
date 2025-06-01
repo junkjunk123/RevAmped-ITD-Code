@@ -93,7 +93,7 @@ public class vSlideMotor {
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {
-        int finalposition = Range.clip(position, 0, ITDConstants.VSLIDE_MAX);
+        int finalposition = Range.clip(position, -100000, ITDConstants.VSLIDE_MAX);
 
         boolean squid = this.useSquID;
 
@@ -161,7 +161,12 @@ public class vSlideMotor {
         useSquID = false;
         controller.runToPosition(-5, 5);
         setPower(-1f);
-        delays.add(new Delay(() -> leftMotor.getCurrentPosition() < 10, () -> {useSquID = true; currentState = VSlideState.IN; controller.setHomed(); setPower(0f);}));
+        delays.add(new Delay(() -> leftMotor.getCurrentPosition() < 10, () -> {
+            useSquID = true;
+            currentState = VSlideState.IN;
+            controller.setHomed();
+            setPower(0f);
+        }));
     }
 
     public void retract(Runnable action) {
@@ -223,7 +228,6 @@ public class vSlideMotor {
 
     public void resetPosition() {
         leftMotor.resetPosition();
-        rightMotor.resetPosition();
         startPos = -1;
     }
 
