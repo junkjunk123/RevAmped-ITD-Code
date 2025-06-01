@@ -66,18 +66,24 @@ public class IntakeMethods {
         if (atSideOfSub) {
             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
-                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
-                robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
-                    robot.intake.setPower(0.4f);
-                    clawGrabSample(false);
-                    delays.add(new Delay(50, robot.intakeTrapdoor::open));
-                })));
+                delays.add(new Delay(50, () -> {
+                    robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
+                    robot.hslides.retract(() -> delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.TRANSFER), () -> {
+                        delays.add(new Delay(50, () -> {
+                            robot.intake.setPower(0.4f);
+                            clawGrabSample(false);
+                            delays.add(new Delay(50, robot.intakeTrapdoor::open));
+                        }));
+                    })));
+                }));
             }));
         } else {
             intakeFourbar.middlePosition();
             delays.add(new Delay(() -> robot.intakeArm.reached(IntakeFourbarArmServo.IntakeVoltageState.PAST_MIDDLE_UP), () -> {
-                robot.intake.setPower(-0.6f);
-                delays.add(new Delay(400, robot.intake::stop));
+                delays.add(new Delay(50, () -> {
+                    robot.intake.setPower(-0.6f);
+                    delays.add(new Delay(400, robot.intake::stop));
+                }));
             }));
         }
     }
@@ -144,7 +150,7 @@ public class IntakeMethods {
                 }
 
                 if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(250, () -> robot.intake.setPower(-1f)));
+                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
                     transfer();
                 } else {
                     transferNoHslides();
@@ -164,7 +170,7 @@ public class IntakeMethods {
                 }
 
                 if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(250, () -> robot.intake.setPower(-1f)));
+                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
                     transfer();
                 } else {
                     transferNoHslides();

@@ -439,7 +439,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(95/255f, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(75/255f, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
