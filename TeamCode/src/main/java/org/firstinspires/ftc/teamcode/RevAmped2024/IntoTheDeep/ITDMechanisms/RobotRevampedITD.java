@@ -319,7 +319,7 @@ public class RobotRevampedITD {
     public int initSensors(HardwareMap hardwareMap, int numberMissing, boolean useI2C) {
         HwSwitch vSwitch = null;
         try {
-            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, false);
+            vSwitch = new HwSwitch(hardwareMap, "vswitch", true, true);
         } catch (Exception e) {
             RobotLog.e("missing: vSwitch" + e.getMessage());
             telemetry.addLine("missing: vSwitch");

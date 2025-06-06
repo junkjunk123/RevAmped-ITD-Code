@@ -112,6 +112,7 @@ public class SampleAutonomousActions {
 
             private boolean colorSensorEnabled = true;
             private boolean aborted = false;
+            private boolean initialExtension = false;
             private PathChain pathChain;
 
             @Override
@@ -142,10 +143,7 @@ public class SampleAutonomousActions {
                     switch (subIntakeState) {
                         case DRIVING:
                             if (finishedDriving()) {
-                                robot.depoClaw.open();
-                                intakeFourbar.edgeSampleClearing();
                                 robot.intake.setPower(-0.8f);
-                                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
 
                                 scheduler.add(new Delay(500, () -> {
                                     intakeFourbar.intake();
@@ -158,6 +156,10 @@ public class SampleAutonomousActions {
                                     robot.vslides.startTransfer();
                                     intakeTimer.reset();
                                 }));
+                            } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
+                                robot.depoClaw.open();
+                                intakeFourbar.edgeSampleClearing();
+                                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
                             }
 
                             break;

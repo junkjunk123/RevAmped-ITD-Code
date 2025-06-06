@@ -34,15 +34,15 @@ public class SpecimenMethods {
 
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
             robot.depoClaw.looseClose();
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG, true, 10);
-            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
-            depositionArm.specDepoStraightClip();
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP, true, 10);
+            robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+            depositionArm.specimenDepositDownClip();
         }
     }
 
     public void downClip() {
         depositionArm.clipSpec();
-        delays.add(new Delay(100, () -> robot.vslides.retractToPos(ITDConstants.VSLIDE_DOWN_CLIP_FINAL)));
+        //delays.add(new Delay(100, robot.vslides::fullRetract));
     }
 
     public void downClipToStraightClip() {

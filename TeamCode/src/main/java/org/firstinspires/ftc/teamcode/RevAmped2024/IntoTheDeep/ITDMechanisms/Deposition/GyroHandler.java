@@ -140,13 +140,13 @@ public class GyroHandler {
 
     private void updateRung() {
         if (turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_RUNG) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_RUNG, angleToServoPos(Math.PI/3,MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 0)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
+            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_RUNG, angleToServoPos(Math.toRadians(Math.abs(ITDConstants.DEPO_TURRET_RUNG_LEFT-ITDConstants.DEPO_TURRET_NEUTRAL)*355),MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), Math.PI)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT));
         }
     }
 
     private void updateSpecimenIntake() {
         if (turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE, angleToServoPos(Math.PI/3,MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 0)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
+            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_SPECIMEN_INTAKE, angleToServoPos(Math.toRadians(Math.abs(ITDConstants.DEPO_TURRET_RUNG_RIGHT - ITDConstants.DEPO_TURRET_NEUTRAL)*355),MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 0)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL + 10/255f));
         }
     }
 

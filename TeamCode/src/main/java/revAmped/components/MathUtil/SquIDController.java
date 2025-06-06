@@ -151,4 +151,8 @@ public class SquIDController {
     public void setZeroThreshold(int zeroThreshold) {
         this.zeroThreshold = zeroThreshold;
     }
+
+    public boolean isHomed() {
+        return homed;
+    }
 }

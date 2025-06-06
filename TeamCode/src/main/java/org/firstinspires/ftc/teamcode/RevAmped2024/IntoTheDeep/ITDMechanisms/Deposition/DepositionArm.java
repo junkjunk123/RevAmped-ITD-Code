@@ -153,10 +153,10 @@ public class DepositionArm {
     public void specimenDepositDownClip() {
         stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
-        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL, ITDConstants.DEPO_TURRET_SAFE_POSITION);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         armServo.specDepoDownInitial();
         tiltServo.specDepoDownInitial();
-        delays.add(new Delay((turretServo.getPosition() - ITDConstants.DEPO_TURRET_SAFE_POSITION)*255/15, () -> {
+        delays.add(new Delay(200, () -> {
             if (useGyro) {
                 startGyro(GyroHandler.GyroState.RUNG_DOWN);
             }

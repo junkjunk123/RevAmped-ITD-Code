@@ -51,7 +51,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         gamepad_1 = new ITDRevAmpedGamepad(gamepad1, 0.3f);
-        gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.3f);
+        gamepad_2 = new ITDRevAmpedGamepad(gamepad2, 0.1f);
         gamepad1.reset();
         gamepad2.reset();
         robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
@@ -146,10 +146,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             } else {
                 if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE || robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {
                     specimenMethods.specimenRungDepo();
-                } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-                    specimenMethods.downClipToStraightClip();
-                } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
-                    specimenMethods.straightClipToDownClip();
                 }
             }
         } else if (gamepad_2.dpad_down.isPress()) {
@@ -302,6 +298,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
+        telemetry.addData("gyroState",gyro.getCurrentState());
+        telemetry.addData("turretState",robot.depoTurret.getCurrentState());
+        telemetry.update();
         robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();
