@@ -42,27 +42,25 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     private int pathState = -2;
-    private int intakeZone = 0;
-    private int hslideZone = 1;
     private boolean firstTime = true;
     private boolean firstTime1 = true;
     private boolean firstTime2 = false;
     private boolean colorSensorEnabled = true;
     private int intakeState = 0;
-    private final Pose startPose = new Pose(6.45, 66, 0);
+    private final Pose startPose = new Pose(6.45, 66, Math.toRadians(270));
     private final Pose initialSpecimenDepositPose = new Pose(37.5, 72, Math.toRadians(0));
     private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(305.5));
     private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(299.5));
     private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(300));
-    private final Pose intakeSpecPose = new Pose(15,40,Math.toRadians(30));
-    private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(30));
-    private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(30));
-    private final Pose scorePose1 = new Pose(33.5,63.5,Math.toRadians(20));
-    private final Pose scorePose2 = new Pose(33.5,63.5,Math.toRadians(20));
-    private final Pose scorePose3 = new Pose(33.5,63.75,Math.toRadians(20));
-    private final Pose scorePose4 = new Pose(33.5,63.5,Math.toRadians(20));
-    private final Pose scorePose5 = new Pose(33.5,63.5,Math.toRadians(20));
-    private final Pose parkPose = new Pose(10.75,30,Math.toRadians(200));
+    private final Pose intakeSpecPose = new Pose(15,40,Math.toRadians(270));
+    private final Pose scoreControlPose1 = new Pose(20,41, Math.toRadians(270));
+    private final Pose scoreControlPose2 = new Pose(28,64,Math.toRadians(270));
+    private final Pose scorePose1 = new Pose(33.5,63.5,Math.toRadians(270));
+    private final Pose scorePose2 = new Pose(33.5,63.5,Math.toRadians(270));
+    private final Pose scorePose3 = new Pose(33.5,63.75,Math.toRadians(270));
+    private final Pose scorePose4 = new Pose(33.5,63.5,Math.toRadians(270));
+    private final Pose scorePose5 = new Pose(33.5,63.5,Math.toRadians(270));
+    private final Pose parkPose = new Pose(10.75,30,Math.toRadians(270));
     private double stuckVelocityMax = 10;
     private RevAmpedGamepad gamepad_1;
     private ElapsedTime elapsedTime = new ElapsedTime();
@@ -79,49 +77,6 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
         buildPaths();
         follower.setStartingPose(startPose);
         robot.init();
-    }
-
-    @Override
-    public void RevAmpedInitLoop() {
-        gamepad_1.update();
-        scheduler.update();
-
-        if (gamepad_1.dpad_right.isPress()) {
-            intakeZone += 1;
-            if (intakeZone <= 0) {
-                intakeZone += 6;
-            }
-            intakeZone %= 6;
-        }
-
-        if (gamepad_1.dpad_left.isPress()) {
-            intakeZone -= 1;
-            intakeZone %= 6;
-        }
-
-        if (gamepad_1.dpad_up.isPress()) {
-            hslideZone += 1;
-            hslideZone %= 3;
-        }
-
-        if (gamepad_1.b.isPress()) {
-            gamepad_1.rumble(200);
-
-            presetScore = follower.pathBuilder()
-                    .addPath(new BezierLine(startPose, new Pose(initialSpecimenDepositPose.getX(), convertZonesToYCoordinates(intakeZone))))
-                    .setConstantHeadingInterpolation(0)
-                    .setNoDeceleration()
-                    .setPathEndTimeoutConstraint(0)
-                    .addParametricCallback(0.9, this::subIntake)
-                    .build();
-
-            scheduler.add(new Delay(300, () -> telemetry.addData("state","ready")));
-        }
-
-        telemetry.addData("Press", "gamepad1 start to initialize");
-        telemetry.addData("intakeZone",intakeZone);
-        telemetry.addData("hslideZone",hslideZone);
-        telemetry.update();
     }
 
     @Override
@@ -144,9 +99,9 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     public void RevAmpedStart() {
         follower.followPath(presetScore, true);
         robot.depoClaw.looseClose();
-        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG - 12);
-        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP);
-        depositionArm.specimenDepositStraightClipAuto();
+        robot.vslides.runToPosition(ITDConstants.VSLIDE_DOWN_CLIP);
+        robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+        depositionArm.specimenDepositDownClipAuto();
         elapsedTime.reset();
         robot.hslideLock.close();
     }
@@ -573,14 +528,14 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
     public void specIntakeFromRungDepo() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
         //intakeFourbar.middlePosition();
-        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(robot.depoArm::atSpecIntakeForTurret, robot.vslides::startTransfer)));
+        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(robot.depoArm::atSpecIntakeForTurret, robot.vslides::fullRetract)));
     }
 
     public void grabIntoSpecDepo(Runnable action) {
         robot.depoClaw.close();
         scheduler.add(new Delay(300, () -> {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
-            depositionArm.specimenDepositStraightClipAutoTurret(() -> follower.getCurrentTValue() >= 0.9 && follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(scorePose1)) < 4);
+            depositionArm.specimenDepositDownClipAuto();
             action.run();
         }));
     }
@@ -592,22 +547,6 @@ public class BlueSpecAuto extends ITDRevAmpedOpMode {
             depositionArm.specimenDepositStraightClipAutoTurret(() -> follower.getCurrentTValue() >= 0.9 && follower.getCurrentPath().getLastControlPoint().distanceFrom(new Point(scorePose1)) < 4);
             action.run();
         }));
-    }
-
-    public void subIntake() {
-        intakeState = 1;
-        intakeFourbar.snipe();
-        robot.intake.setPower(1f);
-
-        if (hslideZone == 1) {
-            robot.hslides.setMult(0.45f);
-        } else if (hslideZone == 2) {
-            scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() > ITDConstants.HSLIDES_MAX/3, () -> robot.hslides.setMult(0.45f)).setCancelation(() -> intakeState > 3));
-        }
-
-        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
-        scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX/6, () -> {intakeFourbar.intakeAuto(); intakeState = 2;}).setCancelation(() -> intakeState > 3));
-        scheduler.add(new Delay(3500, () -> robot.hslides.retract(() -> nextState(firstSampleIntake))).setCancelation(() -> intakeState == 3));
     }
 
     public void checkSampleColor() {

@@ -163,6 +163,17 @@ public class DepositionArm {
         }));
     }
 
+    public void specimenDepositDownClipAuto() {
+        stopGyro();
+        wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        armServo.specDepoDownInitial();
+        tiltServo.specDepoDownInitial();
+        delays.add(new Delay(200, () -> {
+            turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG);
+        }));
+    }
+
     public void specDepoStraightClip() {
         stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
@@ -203,7 +214,6 @@ public class DepositionArm {
             wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
             tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
             clawServo.specimenIntake();
-            startGyro(GyroHandler.GyroState.SPECIMEN_INTAKE);
         }));
         clawServo.close();
     }

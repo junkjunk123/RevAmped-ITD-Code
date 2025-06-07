@@ -65,7 +65,7 @@ public class SpecimenMethods {
         if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
-            depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::startTransfer);
+            depositionArm.specimenIntake(true, robot.depoArm::atSpecIntakeForTurret, robot.vslides::fullRetract);
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL || robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER) {
             delays.add(new Delay(200, () -> depositionArm.specimenIntake(false)));
         } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER) {

@@ -108,7 +108,7 @@ public class IntakeMethods {
     }
 
     public void clawGrabSample(boolean openTrapdoor) {
-        robot.vslides.startTransfer();
+        robot.vslides.fullRetract();
         atSideOfSub = true;
         robot.depoClaw.looseClose();
         Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
