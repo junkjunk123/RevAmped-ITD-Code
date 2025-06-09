@@ -58,4 +58,13 @@ public class RunNode implements Node {
             failsafe.update(true);
         }
     }
+
+    @Override
+    public int nextState(int state) {
+        if (failsafe != null && failsafe.needToJump()) {
+            return failsafe.getJumpState();
+        }
+
+        return state+1;
+    }
 }

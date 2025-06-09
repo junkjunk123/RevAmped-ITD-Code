@@ -335,6 +335,7 @@ public class vSlideMotor {
                 atBottom = limitSwitch.isTouch() && leftMotor.getCurrentPosition() < 10;
                 resetPosition();
             }
+
             else atBottom = leftMotor.getCurrentPosition() < 10;
         }
 

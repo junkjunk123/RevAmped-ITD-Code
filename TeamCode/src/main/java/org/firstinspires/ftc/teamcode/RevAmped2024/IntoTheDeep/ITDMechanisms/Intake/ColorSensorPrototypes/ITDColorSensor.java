@@ -1,15 +1,17 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes;
 
+import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.Hardware.HwColorSensor;
 
+@Config
 public class ITDColorSensor extends HwColorSensor implements ITDColor {
     private DetectionColor detectionColor = DetectionColor.None;
-    public static double redMin = 40, redMax = 65;
-    public static double yellowMin = 80, yellowMax = 95;
-    public static double blueMin = 185, blueMax = 210;
-    public static double maxDistance = 48.5, maxBlueDistance = 59.5;
+    public static double redMin = 10, redMax = 40;
+    public static double yellowMin = 75, yellowMax = 95;
+    public static double blueMin = 205, blueMax = 235;
+    public static double maxDistance = 35, maxBlueDistance = 59.5;
     private int offset = 0;
 
     public ITDColorSensor(HardwareMap hardwareMap, String id) {

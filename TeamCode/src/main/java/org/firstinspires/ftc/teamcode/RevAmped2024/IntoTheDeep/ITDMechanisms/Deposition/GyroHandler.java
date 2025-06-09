@@ -152,7 +152,7 @@ public class GyroHandler {
 
     public void updateBasketTurret() {
         if (turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_BASKET) {
-            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 7 * Math.PI / 4)), ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_RUNG_LEFT, ITDConstants.DEPO_TURRET_RUNG_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
+            turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 7 * Math.PI / 4)), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT, ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
         }
     }
 

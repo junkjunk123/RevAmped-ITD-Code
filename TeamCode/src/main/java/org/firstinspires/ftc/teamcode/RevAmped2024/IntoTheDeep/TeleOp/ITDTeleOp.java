@@ -197,6 +197,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
                 if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
                     intake.transfer();
+                    if ((intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES)) scheduler.add(new Delay(300, () -> robot.intake.setPower(-1f)));
                 } else {
                     intake.transferNoHslides();
                 }
