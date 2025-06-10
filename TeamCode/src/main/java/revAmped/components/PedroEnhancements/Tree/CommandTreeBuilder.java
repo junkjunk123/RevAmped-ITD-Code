@@ -43,6 +43,8 @@ public class CommandTreeBuilder {
                 return timer.millis() >= millis;
             }
         };
+
+        nodes.add(node);
     }
 
     public void waitForDriveNode() {
@@ -63,6 +65,8 @@ public class CommandTreeBuilder {
                 return complete;
             }
         };
+
+        nodes.add(node);
     }
 
     public void waitForDriveNode(BooleanSupplier complete) {
@@ -89,6 +93,12 @@ public class CommandTreeBuilder {
 
     public void addDriveNode(PathChain pathChain, BooleanSupplier isComplete) {
         Node node = new DriveNode(follower, pathChain, isComplete);
+        nodes.add(node);
+        prevDriveNodeIndex = nodes.size()-1;
+    }
+
+    public void addDriveNode(PathChain pathChain, BooleanSupplier isComplete, double maxMillisToComplete) {
+        Node node = new DriveNode(follower, pathChain, isComplete, maxMillisToComplete);
         nodes.add(node);
         prevDriveNodeIndex = nodes.size()-1;
     }

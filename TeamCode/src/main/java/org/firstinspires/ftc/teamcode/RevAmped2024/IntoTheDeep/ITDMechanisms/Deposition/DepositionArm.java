@@ -200,7 +200,8 @@ public class DepositionArm {
 
     public void specimenDepositStraightClipAuto() {
         stopGyro();
-        wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        wristServo.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
     }
@@ -252,7 +253,6 @@ public class DepositionArm {
         stopGyro();
         tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
         wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
-        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
         armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
         delays.add(new Delay(startTurret, () -> {
             action.run();
