@@ -51,8 +51,8 @@ public class BlueMTIAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void update() {
-        telemetry.addData("tvalue",follower.getCurrentTValue());
-        telemetry.addData("headingError",follower.getHeadingError());
+        telemetry.addData("vswitch",robot.vSwitch.isTouch());
+        telemetry.addData("leftMotor",robot.vslides.getCurrentPosition());
         telemetry.update();
         robot.update();
         followerManager.update();

@@ -7,8 +7,6 @@ import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
-import com.pedropathing.pathgen.MathFunctions;
-import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -19,7 +17,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
@@ -573,7 +570,7 @@ public class RedSpecAuto extends ITDRevAmpedOpMode {
     public void specIntakeFromRungDepo() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
         //intakeFourbar.middlePosition();
-        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(robot.depoArm::atSpecIntakeForTurret, robot.vslides::startTransfer)));
+        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto()));
     }
 
     public void grabIntoSpecDepo(Runnable action) {

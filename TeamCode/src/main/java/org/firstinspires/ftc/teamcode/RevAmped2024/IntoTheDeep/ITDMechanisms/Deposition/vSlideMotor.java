@@ -275,7 +275,7 @@ public class vSlideMotor {
 
     public void startTransfer() {
         transfer = true;
-        controller.updateConstants(rungSquIDConstants);
+        //controller.updateConstants(rungSquIDConstants);
         fullRetract(() -> controller.runToPosition(-5, 5));
     }
 
@@ -296,15 +296,15 @@ public class vSlideMotor {
 
     public void fullRetract(Runnable action) {
         currentState = VSlideState.RETRACTION;
-        useSquID = false;
-        setPower(-1f);
-        delays.add(new Delay(this::atBottom, () -> {
+        leftMotor.retract(1f, () -> {
             useSquID = true;
             currentState = VSlideState.IN;
-            //resetPosition();
             controller.setHomed();
             action.run();
-        }));
+        });
+        rightMotor.retract(1f);
+        useSquID = false;
+        setPower(-1f);
         controller.runToPosition(-5, 5);
     }
 

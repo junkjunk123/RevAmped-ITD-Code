@@ -84,18 +84,18 @@ public class SampleAutonomousActions {
         actions.put(AutoState.DEPOSIT_FIRST_SAMPLE, generateFirstPreloadDepo());
         actions.put(AutoState.DEPOSIT_SECOND_SAMPLE, generateSecondPreloadDepo());
         actions.put(AutoState.DEPOSIT_THIRD_SAMPLE, generateThirdSampleDepo());
-        actions.put(AutoState.INTAKE_FROM_SUB_1, generateSubmersibleIntake(false));
+        actions.put(AutoState.INTAKE_FROM_SUB_1, generateSubmersibleIntake());
         actions.put(AutoState.DEPOSIT_FROM_SUB_1, generateSubCycleDepo());
-        actions.put(AutoState.INTAKE_FROM_SUB_2, generateSubmersibleIntake(true));
+        actions.put(AutoState.INTAKE_FROM_SUB_2, generateSubmersibleIntake());
         actions.put(AutoState.DEPOSIT_FROM_SUB_2, generateSubCycleDepo());
-        actions.put(AutoState.INTAKE_FROM_SUB_3, generateSubmersibleIntake(true));
+        actions.put(AutoState.INTAKE_FROM_SUB_3, generateSubmersibleIntake());
         actions.put(AutoState.DEPOSIT_FROM_SUB_3, generateSubCycleDepo());
-        actions.put(AutoState.INTAKE_FROM_SUB_4, generateSubmersibleIntake(true));
+        actions.put(AutoState.INTAKE_FROM_SUB_4, generateSubmersibleIntake());
         actions.put(AutoState.DEPOSIT_FROM_SUB_4, generateSubCycleDepo());
-        actions.put(AutoState.PARK, generateSubmersibleIntake(true));
+        actions.put(AutoState.PARK, generateSubmersibleIntake());
     }
 
-    public AutonomousEnumeratedAction generateSubmersibleIntake(boolean retract) {
+    public AutonomousEnumeratedAction generateSubmersibleIntake() {
         return new AutonomousEnumeratedAction() {
             private enum SubIntakeState {
                 WAIT,
@@ -119,10 +119,8 @@ public class SampleAutonomousActions {
             protected void init() {
                 robot.hslideLock.close();
 
-                if (retract) {
-                    robot.vslides.startTransfer();
-                    depositionArm.resetDepoArmAuto();
-                }
+                robot.vslides.fullRetract();
+                depositionArm.resetDepoArmAuto();
 
                 pathChain = followerManager.getPathChain(autoState);
                 robot.intakeTrapdoor.close();
@@ -143,14 +141,14 @@ public class SampleAutonomousActions {
                     switch (subIntakeState) {
                         case DRIVING:
                             if (finishedDriving()) {
-                                robot.intake.setPower(-0.8f);
+                                //robot.intake.setPower(-0.8f);
 
-                                scheduler.add(new Delay(500, () -> {
+                                //scheduler.add(new Delay(500, () -> {
                                     intakeFourbar.intake();
                                     robot.intake.setPower(1f);
-                                }));
+                               // }));
 
-                                scheduler.add(new Delay(700, () -> {
+                                scheduler.add(new Delay(200, () -> {
                                     robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
                                     subIntakeState = SubIntakeState.INTAKE;
                                     robot.vslides.startTransfer();
@@ -158,7 +156,8 @@ public class SampleAutonomousActions {
                                 }));
                             } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
                                 robot.depoClaw.open();
-                                intakeFourbar.edgeSampleClearing();
+                                //intakeFourbar.edgeSampleClearing();
+                                intakeFourbar.middlePosition();
                                 robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
                             }
 
@@ -376,7 +375,7 @@ public class SampleAutonomousActions {
 
                             scheduler.add(new Delay(200, () -> {
                                 robot.depoTilt.sampleDepoAutoDownFinal();
-                                scheduler.add(new Delay(75, () -> {
+                                scheduler.add(new Delay(125, () -> {
                                     robot.depoClaw.open();
 
                                     scheduler.add(new Delay(450, () -> {
@@ -543,7 +542,7 @@ public class SampleAutonomousActions {
 
                                     scheduler.add(new Delay(450, () -> {
                                         setDepositionComplete();
-                                        robot.vslides.startTransfer();
+                                        robot.vslides.fullRetract();
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
@@ -594,11 +593,6 @@ public class SampleAutonomousActions {
                     deposition = false;
                     scheduler.add(new Delay(100, () -> {
                         completed = true;
-                        scheduler.add(new Delay(() -> robot.depoClaw.reachedOpenState(), () -> {
-                            scheduler.add(new Delay(100, () -> {
-                                completed = true;
-                            }));
-                        }));
                     }));
                 }
             }

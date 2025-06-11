@@ -509,7 +509,7 @@ public class BlueMTISpecAuto extends ITDRevAmpedOpMode {
     public void specIntakeFromRungDepo() {
         robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_INTAKE);
         //intakeFourbar.middlePosition();
-        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto(robot.depoArm::atSpecIntakeForTurret, robot.vslides::fullRetract)));
+        scheduler.add(new Delay(200, () -> depositionArm.specimenIntakeAuto()));
     }
 
     public void grabIntoSpecDepo(Runnable action) {

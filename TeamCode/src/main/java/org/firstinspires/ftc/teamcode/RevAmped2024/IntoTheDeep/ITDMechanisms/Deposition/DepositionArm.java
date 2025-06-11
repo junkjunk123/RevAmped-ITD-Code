@@ -219,20 +219,6 @@ public class DepositionArm {
         clawServo.close();
     }
 
-    public void specimenIntakeAuto() {
-        stopGyro();
-        delays.add(new Delay(clawServo::reachedOpenState, () -> {
-            tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
-            wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
-            turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-            armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
-            tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
-            clawServo.specimenIntake();
-            turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_SPECIMEN_INTAKE);
-        }));
-        clawServo.close();
-    }
-
     public void specimenIntake(boolean forceClawOpen, BooleanSupplier startTurret, Runnable action) {
         stopGyro();
         delays.add(new Delay(() -> clawServo.reachedOpenState() || !forceClawOpen, () -> {
@@ -249,18 +235,13 @@ public class DepositionArm {
         }));
     }
 
-    public void specimenIntakeAuto(BooleanSupplier startTurret, Runnable action) {
+    public void specimenIntakeAuto() {
         stopGyro();
-        tiltServo.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
         wristServo.setCurrentState(DepoWristServo.WristState.SPEC_INTAKE);
         armServo.setCurrentState(DepoArmServo.ArmState.SPECIMEN_INTAKE);
-        delays.add(new Delay(startTurret, () -> {
-            action.run();
-            tiltServo.setCurrentState(DepoTiltServo.TiltState.SPECIMEN_INTAKE);
-            clawServo.specimenIntake();
-            turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_SPECIMEN_INTAKE);
-        }));
-        clawServo.close();
+        turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_SPECIMEN_INTAKE);
+        clawServo.specimenIntake();
     }
 
     public void giveToHumanPlayer() {

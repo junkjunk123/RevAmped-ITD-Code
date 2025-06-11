@@ -543,15 +543,6 @@ public class RobotRevampedITD {
         this.depoTilt = depoTilt;
         servos.add(this.depoTilt);
 
-        HwAnalogEncoder MGNVoltage = null;
-        try {
-            MGNVoltage = new HwAnalogEncoder(hardwareMap, "MGNVoltage");
-        } catch (Exception e) {
-            RobotLog.e("missing: MGNVoltage" + e.getMessage());
-            telemetry.addLine("missing : MGNVoltage");
-            numberMissing++;
-        }
-
         PTOServo ptoServo = null;
         try {
             ptoServo = new PTOServo(hardwareMap, "pto", false, PTOServo.PTOState.INACTIVE);

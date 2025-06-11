@@ -64,4 +64,8 @@ public class Failsafe {
     public boolean needToJump() {
         return jump;
     }
+
+    public void setJumpState(int jumpState) {
+        this.jumpState = jumpState;
+    }
 }

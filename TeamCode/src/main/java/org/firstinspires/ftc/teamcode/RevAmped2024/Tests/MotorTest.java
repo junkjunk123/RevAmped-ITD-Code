@@ -13,6 +13,7 @@ public class MotorTest extends OpMode {
     public static boolean isControlHub = false;
     public static boolean isReversed;
     public static boolean stopped = false;
+    public static float power = 1f;
 
     @Override
     public void init() {
@@ -29,9 +30,9 @@ public class MotorTest extends OpMode {
 
         if (!stopped) {
             if (!isReversed) {
-                power = 1f;
+                power = MotorTest.power;
             } else {
-                power = -1f;
+                power = -1 * MotorTest.power;
             }
         }
 

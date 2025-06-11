@@ -22,11 +22,15 @@ public class CommandTreeBuilder {
         this.follower = follower;
     }
 
-    public void addRunNode(RunNode node) {
+    public CommandTreeBuilder addRunNode(RunNode node) {
+        if (node.failsafe != null && node.failsafe.getJumpState() == 0) {
+            node.failsafe.setJumpState(nodes.size() + 1);
+        }
         nodes.add(node);
+        return this;
     }
 
-    public void waitNode(double millis) {
+    public CommandTreeBuilder waitNode(double millis) {
         Node node = new Node() {
             RevAmpedTimer timer = new RevAmpedTimer(false);
 
@@ -45,9 +49,10 @@ public class CommandTreeBuilder {
         };
 
         nodes.add(node);
+        return this;
     }
 
-    public void waitForDriveNode() {
+    public CommandTreeBuilder waitForDriveNode() {
         Node node = new Node() {
             boolean complete = false;
             @Override
@@ -67,9 +72,10 @@ public class CommandTreeBuilder {
         };
 
         nodes.add(node);
+        return this;
     }
 
-    public void waitForDriveNode(BooleanSupplier complete) {
+    public CommandTreeBuilder waitForDriveNode(BooleanSupplier complete) {
         Node node = new Node() {
             boolean isComplete = false;
             @Override
@@ -89,18 +95,21 @@ public class CommandTreeBuilder {
         };
 
         nodes.add(node);
+        return this;
     }
 
-    public void addDriveNode(PathChain pathChain, BooleanSupplier isComplete) {
+    public CommandTreeBuilder addDriveNode(PathChain pathChain, BooleanSupplier isComplete) {
         Node node = new DriveNode(follower, pathChain, isComplete);
         nodes.add(node);
         prevDriveNodeIndex = nodes.size()-1;
+        return this;
     }
 
-    public void addDriveNode(PathChain pathChain, BooleanSupplier isComplete, double maxMillisToComplete) {
+    public CommandTreeBuilder addDriveNode(PathChain pathChain, BooleanSupplier isComplete, double maxMillisToComplete) {
         Node node = new DriveNode(follower, pathChain, isComplete, maxMillisToComplete);
         nodes.add(node);
         prevDriveNodeIndex = nodes.size()-1;
+        return this;
     }
 
     public CommandTree build() {
