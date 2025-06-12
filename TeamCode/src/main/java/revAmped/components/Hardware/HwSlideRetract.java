@@ -45,7 +45,7 @@ public class HwSlideRetract {
 
     public void update() {
         if (retract) {
-            if (limitSwitch.isTouch() && (atBottom != null && atBottom.getAsBoolean())) {
+            if (limitSwitch.isTouch() && (atBottom == null || atBottom.getAsBoolean())) {
                 retract = false;
                 action.run();
                 action = null;

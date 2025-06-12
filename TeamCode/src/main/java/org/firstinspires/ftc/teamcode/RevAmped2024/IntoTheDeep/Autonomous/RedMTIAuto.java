@@ -38,7 +38,7 @@ public class RedMTIAuto extends ITDRevAmpedOpMode {
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         followerManager = new FollowerManagerSampleAuto(follower);
-        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, limelight, telemetry);
+        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
         robot.init();
     }
 

@@ -73,6 +73,11 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
+        telemetry.addData("getPower",robot.hslides.getPower());
+        telemetry.addData("error",robot.hslides.getError());
+        telemetry.addData("controller",robot.hslides.getController().run(robot.hslides.getCurrentPosition()));
+        telemetry.addData("currentPos",robot.hslides.getCurrentPosition());
+        telemetry.update();
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.

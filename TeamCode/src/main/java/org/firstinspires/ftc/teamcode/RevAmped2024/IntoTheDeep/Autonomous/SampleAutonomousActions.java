@@ -45,13 +45,17 @@ public class SampleAutonomousActions {
     private final Scheduler scheduler;
     private final IntakeFourbar intakeFourbar;
     private final DepositionArm depositionArm;
-    private final ITDWebcamNew limelight;
     private boolean driving = true;
     private boolean depo = true;
     private ElapsedTime overallTimer = new ElapsedTime();
     private ElapsedTime preloadDriveTimer = new ElapsedTime();
     private Telemetry telemetry;
     private HashMap<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
+    private final float TURRET_POS_PRELOAD = ITDConstants.DEPO_TURRET_AUTO_BASKET_1 - 5/255f;
+    private final float TURRET_POS1 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
+    private final float TURRET_POS2 = (75/255f + ITDConstants.DEPO_TURRET_NEUTRAL)/2;
+    private final float TURRET_POS3 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
+    private final float TURRET_POS_SUB = 10/255f+ITDConstants.DEPO_TURRET_AUTO_BASKET;
 
     public enum AutoState {
         DEPOSIT_PRELOAD,
@@ -70,14 +74,13 @@ public class SampleAutonomousActions {
     }
     private AutoState autoState = AutoState.DEPOSIT_PRELOAD;
 
-    public SampleAutonomousActions(RobotRevampedITD robot, FollowerManagerSampleAuto follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ITDWebcamNew limelight, Telemetry telemetry) {
+    public SampleAutonomousActions(RobotRevampedITD robot, FollowerManagerSampleAuto follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, Telemetry telemetry) {
         this.robot = robot;
         this.followerManager = follower;
         this.follower = follower.getFollower();
         this.scheduler = scheduler;
         this.intakeFourbar = intakeFourbar;
         this.depositionArm = depositionArm;
-        this.limelight = limelight;
         this.telemetry = telemetry;
 
         actions.put(AutoState.DEPOSIT_PRELOAD, generateInitialPreloadDeposit());
@@ -141,24 +144,14 @@ public class SampleAutonomousActions {
                     switch (subIntakeState) {
                         case DRIVING:
                             if (finishedDriving()) {
-                                //robot.intake.setPower(-0.8f);
+                                robot.intake.setPower(-0.6f);
 
-                                //scheduler.add(new Delay(500, () -> {
-                                    intakeFourbar.intake();
-                                    robot.intake.setPower(1f);
-                               // }));
-
-                                scheduler.add(new Delay(200, () -> {
-                                    robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
-                                    subIntakeState = SubIntakeState.INTAKE;
-                                    robot.vslides.startTransfer();
-                                    intakeTimer.reset();
-                                }));
+                                scheduler.add(new Delay(500, () -> subIntakeState = SubIntakeState.RE_INTAKE));
                             } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
                                 robot.depoClaw.open();
-                                //intakeFourbar.edgeSampleClearing();
-                                intakeFourbar.middlePosition();
-                                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
+                                intakeFourbar.edgeSampleClearing();
+                                //intakeFourbar.middlePosition();
+                                //robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
                             }
 
                             break;
@@ -279,7 +272,7 @@ public class SampleAutonomousActions {
                 }));
 
                 scheduler.add(new Delay(() -> follower.getHeadingError() <= 0.25, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO)));
-                scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(ITDConstants.DEPO_TURRET_AUTO_BASKET_1 - 5/255f, () -> turretMovementComplete = true)));
+                scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(TURRET_POS_PRELOAD, () -> turretMovementComplete = true)));
                 robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
             }
 
@@ -357,7 +350,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(TURRET_POS1, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -440,7 +433,7 @@ public class SampleAutonomousActions {
                     }));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(75/255f, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(TURRET_POS2, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -519,7 +512,7 @@ public class SampleAutonomousActions {
                     scheduler.delays.add(new Delay(200, intakeFourbar::middlePosition));
 
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo((ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2, () -> turretMovementComplete = true)));
+                    scheduler.add(new Delay(100, () -> depositionArm.autoBasketDepo(TURRET_POS3, () -> turretMovementComplete = true)));
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                 } else {
                     setDepositionComplete();
@@ -579,7 +572,7 @@ public class SampleAutonomousActions {
                 transferCompletion(new Delay(() -> follower.getCurrentTValue() >= 0.45 && followerManager.getCurrentChainIndex() == autoState.ordinal(), () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepoSub(ITDConstants.DEPO_TURRET_AUTO_BASKET, () -> deposition = true);
+                    depositionArm.autoBasketDepoSub(TURRET_POS_SUB, () -> deposition = true);
                 }));
             }
 

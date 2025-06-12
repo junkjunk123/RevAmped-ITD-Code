@@ -135,10 +135,6 @@ public class hSlideMotor extends HwSlide {
         runToPosition(position, false);
     }
 
-    public void runToPositionWithLockAuto(int position) {
-
-    }
-
     public void runToPosition(int position, boolean useIntakeArmState) {
         final int positionFinal = clipPos(position, useIntakeArmState);
 
@@ -294,5 +290,9 @@ public class hSlideMotor extends HwSlide {
         }
 
         return super.getTargetPosition();
+    }
+
+    public SquIDController getController() {
+        return controller;
     }
 }
