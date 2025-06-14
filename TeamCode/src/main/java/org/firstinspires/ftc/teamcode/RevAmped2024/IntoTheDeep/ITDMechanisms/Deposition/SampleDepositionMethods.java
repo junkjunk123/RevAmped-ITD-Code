@@ -84,7 +84,7 @@ public class SampleDepositionMethods {
         robot.setSpecimen(false);
         robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
         robot.intakeTrapdoor.close();
-        robot.vslides.retract();
+        robot.vslides.fullRetract();
         depositionArm.resetDepoArm();
     }
 

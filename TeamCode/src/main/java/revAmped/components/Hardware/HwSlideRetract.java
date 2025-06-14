@@ -50,11 +50,7 @@ public class HwSlideRetract {
                 action.run();
                 action = null;
             } else {
-                float currentPower = power.get();
-
-                if (Math.signum(currentPower) > 0) {
-                    currentPower = -currentPower;
-                }
+                float currentPower = -1 * Math.abs(power.get());
 
                 motor.setPower(currentPower);
             }

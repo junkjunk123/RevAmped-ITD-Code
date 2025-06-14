@@ -42,6 +42,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
+    private Telemetry telemetryA;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -57,6 +58,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
+        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
     }
 
     @Override
@@ -73,11 +75,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("getPower",robot.hslides.getPower());
-        telemetry.addData("error",robot.hslides.getError());
-        telemetry.addData("controller",robot.hslides.getController().run(robot.hslides.getCurrentPosition()));
-        telemetry.addData("currentPos",robot.hslides.getCurrentPosition());
-        telemetry.update();
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -304,9 +301,13 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        telemetry.addData("gyroState",gyro.getCurrentState());
-        telemetry.addData("turretState",robot.depoTurret.getCurrentState());
-        telemetry.update();
+        telemetryA.addData("vswitch",robot.vSwitch.isTouch());
+        telemetryA.addData("pos",robot.vslides.getCurrentPosition());
+        telemetryA.addData("vslideState",robot.vslides.getCurrentState().name());
+        telemetryA.addData("leftMotor",robot.vslides.leftMotor.motor.getPower());
+        telemetryA.addData("rightMotor",robot.vslides.rightMotor.motor.getPower());
+        telemetryA.addData("isSquid",robot.vslides.isUseSquID());
+        telemetryA.update();
         robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();

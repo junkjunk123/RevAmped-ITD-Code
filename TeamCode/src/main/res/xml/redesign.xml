@@ -29,10 +29,10 @@
             <Servo name="intakeArm" port="3"/>
             <Servo name="depoClaw" port="5"/>
             <DigitalDevice name="hswitch" port="2"/>
-            <goBILDAPinpoint name="pinpoint" port="0" bus="2"/>
-            <RevColorSensorV3 name="Color" port="0" bus="1"/>
-            <DigitalDevice name="pin0" port="4"/>
-            <DigitalDevice name="pin1" port="5"/>
+            <goBILDAPinpoint name="pinpoint" port="0" bus="1"/>
+            <RevColorSensorV3 name="Color" port="0" bus="2"/>
+            <!--DigitalDevice name="pin0" port="4"-->
+            <!--DigitalDevice name="pin1" port="5"-->
             <AnalogInput name="intakeArmVoltage" port="3"/>
         </LynxModule>
     </LynxUsbDevice>

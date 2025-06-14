@@ -154,7 +154,7 @@ public class vSlideMotor {
 
          */
 
-        vslideInit();
+        fullRetract();
     }
 
     public void retractNoSquID() {
@@ -296,13 +296,13 @@ public class vSlideMotor {
 
     public void fullRetract(Runnable action) {
         currentState = VSlideState.RETRACTION;
-        leftMotor.retract(1f, () -> {
+        leftMotor.retract(-1f, () -> {
             useSquID = true;
             currentState = VSlideState.IN;
             controller.setHomed();
             action.run();
         });
-        rightMotor.retract(1f);
+        rightMotor.retract(-1f);
         useSquID = false;
         setPower(-1f);
         controller.runToPosition(-5, 5);
@@ -330,15 +330,22 @@ public class vSlideMotor {
     }
 
     public boolean atBottom() {
+        /*
         if (atBottom == null) {
             if (currentState == VSlideState.IN) {
-                atBottom = limitSwitch.isTouch() && leftMotor.getCurrentPosition() < 10;
+                atBottom = true;
                 resetPosition();
             }
 
             else atBottom = leftMotor.getCurrentPosition() < 10;
         }
 
-        return atBottom;
+         */
+
+        return leftMotor.getCurrentPosition() < 10 && limitSwitch.isTouch();
+    }
+
+    public boolean isUseSquID() {
+        return useSquID;
     }
 }
