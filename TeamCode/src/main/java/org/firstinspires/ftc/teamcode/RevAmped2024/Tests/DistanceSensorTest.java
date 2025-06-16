@@ -41,19 +41,21 @@ public class DistanceSensorTest extends LinearOpMode {
         avg = new MovingAverage(100);
 
         while(opModeIsActive()) {
-            if (trials < 100 && go) {
+            scheduler.update();
+
+            if (trials < 40 && go) {
                 go = false;
                 trials++;
                 dist = sensor.getVoltage();
 
-                if (dist > maxDistance) maxDistance = dist;
-                if (dist < minDistance) minDistance = dist;
-                avg.addData(dist);
+                if (dist > maxDistance) {maxDistance = dist;}
+                else if (dist < minDistance) {minDistance = dist;}
 
+                avg.addData(dist);
                 scheduler.add(new Delay(200, () -> go = true));
             }
 
-            telemetryA.addData("complete", trials >= 100);
+            telemetryA.addData("complete", trials >= 40);
             telemetryA.addData("Distance", sensor.getVoltage());
             telemetryA.addData("min", minDistance);
             telemetryA.addData("max",maxDistance);
