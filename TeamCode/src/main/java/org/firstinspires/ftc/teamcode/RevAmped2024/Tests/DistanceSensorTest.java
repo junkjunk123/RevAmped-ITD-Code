@@ -19,24 +19,18 @@ import revAmped.components.MathUtil.MovingAverage;
 @TeleOp(name = "DistanceSensorTester", group = "Test")
 //@Disabled
 public class DistanceSensorTest extends LinearOpMode {
-    public static boolean left = true;
     private AnalogInput sensor;
     private double minDistance, maxDistance;
     private int trials = 0;
     private double dist = 0;
-    private boolean go = false;
+    private boolean go = true;
     private Scheduler scheduler;
     private Telemetry telemetryA;
     private MovingAverage avg;
 
     @Override
     public void runOpMode() throws InterruptedException {
-        if (left) {
-            sensor = hardwareMap.get(AnalogInput.class, "leftUltrasonic");
-        } else {
-            sensor = hardwareMap.get(AnalogInput.class, "rightUltrasonic");
-        }
-
+        sensor = hardwareMap.get(AnalogInput.class, "ultrasonic");
         scheduler = new Scheduler();
         telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 

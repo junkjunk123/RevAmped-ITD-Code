@@ -22,6 +22,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDUltrasonic;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
@@ -84,8 +85,7 @@ public class RobotRevampedITD {
 
     public TeleOpMecanumDrive drive;
 
-    public HwUltrasonicSensor leftUltrasonic;
-    public HwUltrasonicSensor rightUltrasonic;
+    public ITDUltrasonic ultrasonic;
 
     public enum AllianceColor {
         None,
@@ -354,23 +354,15 @@ public class RobotRevampedITD {
             this.colorSensor = colorSensor;
         }
 
-        HwUltrasonicSensor leftUltrasonic = null;
+        ITDUltrasonic ultrasonic = null;
         try {
-            leftUltrasonic = new HwUltrasonicSensor(hardwareMap, "leftUltrasonic");
+            ultrasonic = new ITDUltrasonic(hardwareMap, "ultrasonic");
         } catch (Exception e) {
-            RobotLog.e("missing: leftUltrasonic" + e.getMessage());
-            telemetry.addLine("missing: leftUltrasonic");
+            RobotLog.e("missing: ultrasonic" + e.getMessage());
+            telemetry.addLine("missing: ultrasonic");
+            numberMissing++;
         }
-        this.leftUltrasonic = leftUltrasonic;
-
-        HwUltrasonicSensor rightUltrasonic = null;
-        try {
-            rightUltrasonic = new HwUltrasonicSensor(hardwareMap, "rightUltrasonic");
-        } catch (Exception e) {
-            RobotLog.e("missing: rightUltrasonic" + e.getMessage());
-            telemetry.addLine("missing: rightUltrasonic");
-        }
-        this.rightUltrasonic = rightUltrasonic;
+        this.ultrasonic = ultrasonic;
 
         return numberMissing;
     }
@@ -679,6 +671,7 @@ public class RobotRevampedITD {
 
     public void update() {
         clearBulkCache();
+        ultrasonic.update();
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();
@@ -697,6 +690,7 @@ public class RobotRevampedITD {
         if (usePinpoint) {
             pinpoint.update();
         }
+        ultrasonic.update();
         hSwitch.update();
         vSwitch.update();
         colorSensor.update();

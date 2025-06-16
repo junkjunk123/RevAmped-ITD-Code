@@ -150,8 +150,6 @@ public class SampleAutonomousActions {
                             } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
                                 robot.depoClaw.open();
                                 intakeFourbar.edgeSampleClearing();
-                                //intakeFourbar.middlePosition();
-                                //robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION / 8, true);
                             }
 
                             break;
@@ -190,13 +188,11 @@ public class SampleAutonomousActions {
                                 } else {
                                     if (color != ITDColor.DetectionColor.None) {
                                         intakeFourbar.middlePosition();
-                                        colorSensorEnabled = false;
-                                        robot.hslides.setMult(0);
+                                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
+                                        follower.followPath(strafeFailsafe(), true);
                                         robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
-                                            colorSensorEnabled = true;
-                                            intakeFourbar.intake();
-                                            scheduler.add(new Delay(200, () -> robot.hslides.setMult(1f)));
-                                        }, true);
+                                            subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
+                                        }, -0.7);
                                     }
                                 }
 
@@ -284,8 +280,9 @@ public class SampleAutonomousActions {
                     if (!depositionComplete) {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1500) {
                             turretMovementComplete = false;
+                            robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                             robot.depoTilt.sampleDepoAutoDownFinal();
-                            scheduler.add(new Delay(75, () -> {
+                            scheduler.add(new Delay(200, () -> {
                                 robot.depoClaw.open();
 
                                 scheduler.add(new Delay(450, () -> {
@@ -367,6 +364,7 @@ public class SampleAutonomousActions {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
+                                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(125, () -> {
                                     robot.depoClaw.open();
@@ -450,6 +448,7 @@ public class SampleAutonomousActions {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
+                                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
                                     robot.depoClaw.open();
@@ -529,6 +528,7 @@ public class SampleAutonomousActions {
                             turretMovementComplete = false;
 
                             scheduler.add(new Delay(200, () -> {
+                                robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
                                     robot.depoClaw.open();

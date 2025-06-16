@@ -42,6 +42,7 @@ public class vSlideMotor {
     public static final int LOW_BASKET = ITDConstants.VSLIDE_LOW_BASKET;
     public static final int DOWN_CLIP_INITAL = ITDConstants.VSLIDE_DOWN_CLIP;
     public static final int DOWN_CLIP_FINAL = ITDConstants.VSLIDE_DOWN_CLIP_FINAL;
+    public static final int MAX_POS = ITDConstants.VSLIDE_MAX;
 
     public vSlideMotor(OpMode op, String idLeft, String idRight, DcMotorSimple.Direction directionLeft, DcMotorSimple.Direction directionRight) {
         HwSlide leftMotor = null;

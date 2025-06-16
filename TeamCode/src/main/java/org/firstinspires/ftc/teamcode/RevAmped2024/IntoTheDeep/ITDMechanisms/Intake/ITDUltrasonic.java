@@ -5,25 +5,23 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import revAmped.components.Hardware.HwUltrasonicSensor;
 import revAmped.components.MathUtil.LinearEquation;
 
-public class ITDUltrasonic {
-    private HwUltrasonicSensor left;
-    private HwUltrasonicSensor right;
+public class ITDUltrasonic extends HwUltrasonicSensor {
     private static double MAX_DIST_TO_SUB = 0;
+    private static double BRAKE_DISTANCE = 0;
 
-    public double getDistance() {
-        return (left.getDistance() + right.getDistance())/2;
+    public ITDUltrasonic(HardwareMap hardwareMap, String id) {
+        super(hardwareMap, id);
     }
 
-    public double getVariance() {
-        return Math.abs(left.getDistance() - right.getDistance());
+    public ITDUltrasonic(HardwareMap hardwareMap, String id, LinearEquation sensorConversion) {
+        super(hardwareMap, id, sensorConversion);
     }
 
     public boolean atSub() {
         return getDistance() < MAX_DIST_TO_SUB;
     }
 
-    public void update() {
-        left.update();
-        right.update();
+    public boolean brake() {
+        return getDistance() < BRAKE_DISTANCE;
     }
 }

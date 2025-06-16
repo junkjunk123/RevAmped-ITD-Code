@@ -64,7 +64,7 @@ public class FollowerManagerSampleAuto {
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         depoFromSub1 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 1, firstSubDepo.getY() + 1, firstSubDepo.getHeading())))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 3, firstSubDepo.getY() + 3, firstSubDepo.getHeading())))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
@@ -81,7 +81,7 @@ public class FollowerManagerSampleAuto {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub2 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 1, firstSubDepo.getY() + 2)))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 3, firstSubDepo.getY() + 4)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
@@ -98,14 +98,14 @@ public class FollowerManagerSampleAuto {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub3 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(56.8, 116.2, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 1, firstSubDepo.getY() + 2)))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(56.8, 116.2, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 3, firstSubDepo.getY() + 4)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         intakeFromSub4 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubDepo, new Pose(60.3, 107.3, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX(), firstSubIntake.getY() + 4)))
+                .addPath(new BezierCurve(firstSubDepo, new Pose(60.3, 107.3, firstSubIntake.getHeading()), new Pose(firstSubIntake.getX(), firstSubIntake.getY() + 5)))
                 .setLinearHeadingInterpolation(depoFromSub3.getPath(depoFromSub3.size() - 1).getHeadingGoal(1), Math.toRadians(270))
                 .setPathEndTranslationalConstraint(100)
                 //.addPath(new BezierPoint(new Pose(firstSubIntake.getX(), firstSubIntake.getY())))

@@ -62,7 +62,7 @@ public class ITDRevAmpedGamepad extends RevAmpedGamepad {
     public int fineTune(float magnitude, float maxValue) {
         magnitude = smoothControls(magnitude);
 
-        return Math.round(magnitude * 1 / 30 * maxValue);
+        return Math.round(magnitude * 1 / 300 * maxValue);
     }
 
     @Override
