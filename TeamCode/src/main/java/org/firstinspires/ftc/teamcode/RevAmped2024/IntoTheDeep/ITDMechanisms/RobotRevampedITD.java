@@ -41,6 +41,7 @@ import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
+import revAmped.components.Hardware.HwUltrasonicSensor;
 
 public class RobotRevampedITD {
     public enum OpModeType {
@@ -82,6 +83,9 @@ public class RobotRevampedITD {
     public ITDColorSensor colorSensor;
 
     public TeleOpMecanumDrive drive;
+
+    public HwUltrasonicSensor leftUltrasonic;
+    public HwUltrasonicSensor rightUltrasonic;
 
     public enum AllianceColor {
         None,
@@ -338,25 +342,35 @@ public class RobotRevampedITD {
         }
         this.hSwitch = hSwitch;
 
-        HwSwitch pin0 = null;
-        try {
-            pin0 = new HwSwitch(hardwareMap, "pin0",true,false);
-        } catch (Exception e) {
-            RobotLog.e("missing: colorPin0" + e.getMessage());
-            telemetry.addLine("missing: colorPin0");
-            numberMissing++;
+        if (useI2C) {
+            ITDColorSensor colorSensor = null;
+            try {
+                colorSensor = new ITDColorSensor(hardwareMap, "Color");
+            } catch (Exception e) {
+                RobotLog.e("missing: colorSensor" + e.getMessage());
+                telemetry.addLine("missing: colorSensor");
+                numberMissing++;
+            }
+            this.colorSensor = colorSensor;
         }
 
-        HwSwitch pin1 = null;
+        HwUltrasonicSensor leftUltrasonic = null;
         try {
-            pin1 = new HwSwitch(hardwareMap, "pin1",true,false);
+            leftUltrasonic = new HwUltrasonicSensor(hardwareMap, "leftUltrasonic");
         } catch (Exception e) {
-            RobotLog.e("missing: colorPin1" + e.getMessage());
-            telemetry.addLine("missing: colorPin1");
-            numberMissing++;
+            RobotLog.e("missing: leftUltrasonic" + e.getMessage());
+            telemetry.addLine("missing: leftUltrasonic");
         }
+        this.leftUltrasonic = leftUltrasonic;
 
-        colorSensor = new ITDColorSensor(hardwareMap, "Color");
+        HwUltrasonicSensor rightUltrasonic = null;
+        try {
+            rightUltrasonic = new HwUltrasonicSensor(hardwareMap, "rightUltrasonic");
+        } catch (Exception e) {
+            RobotLog.e("missing: rightUltrasonic" + e.getMessage());
+            telemetry.addLine("missing: rightUltrasonic");
+        }
+        this.rightUltrasonic = rightUltrasonic;
 
         return numberMissing;
     }
