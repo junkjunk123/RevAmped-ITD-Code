@@ -6,8 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
-import revAmped.components.MathUtil.LinearEquation;
-import revAmped.components.MathUtil.RevAmpedTimer;
+import revAmped.components.MathUtil.LinearFunction;
 
 public class HwLidarSensor extends revAmped.components.Hardware.DistanceSensor implements HwDevice {
     protected DistanceSensor distanceSensor;
@@ -17,7 +16,7 @@ public class HwLidarSensor extends revAmped.components.Hardware.DistanceSensor i
         this.distanceSensor = distanceSensor;
     }
 
-    protected HwLidarSensor(HardwareMap hardwareMap, String id, LinearEquation sensorConversion, DistanceSensor distanceSensor) {
+    protected HwLidarSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion, DistanceSensor distanceSensor) {
         super(hardwareMap, id, sensorConversion);
         this.distanceSensor = distanceSensor;
     }

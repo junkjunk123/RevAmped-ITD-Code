@@ -2,13 +2,11 @@ package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import java.util.function.DoubleSupplier;
-
-import revAmped.components.MathUtil.LinearEquation;
+import revAmped.components.MathUtil.LinearFunction;
 
 public abstract class DistanceSensor implements HwDevice {
     protected Double distance = 0.0;
-    private LinearEquation sensorConversion;
+    private LinearFunction sensorConversion;
     private final String id;
 
     protected DistanceSensor(HardwareMap hardwareMap, String id) {
@@ -16,7 +14,7 @@ public abstract class DistanceSensor implements HwDevice {
         initialize(hardwareMap);
     }
 
-    protected DistanceSensor(HardwareMap hardwareMap, String id, LinearEquation sensorConversion) {
+    protected DistanceSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion) {
         this.id = id;
         this.sensorConversion = sensorConversion;
         initialize(hardwareMap);
@@ -40,7 +38,7 @@ public abstract class DistanceSensor implements HwDevice {
         distance = null;
     }
 
-    public void setSensorConversion(LinearEquation sensorConversion) {
+    public void setSensorConversion(LinearFunction sensorConversion) {
         this.sensorConversion = sensorConversion;
     }
 }

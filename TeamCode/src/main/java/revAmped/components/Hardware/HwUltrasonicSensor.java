@@ -3,9 +3,7 @@ package revAmped.components.Hardware;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-
-import revAmped.components.MathUtil.LinearEquation;
+import revAmped.components.MathUtil.LinearFunction;
 
 public class HwUltrasonicSensor extends DistanceSensor implements HwDevice {
     protected AnalogInput distanceSensor;
@@ -15,7 +13,7 @@ public class HwUltrasonicSensor extends DistanceSensor implements HwDevice {
 
     }
 
-    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, LinearEquation sensorConversion) {
+    public HwUltrasonicSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion) {
         super(hardwareMap, id, sensorConversion);
 
     }

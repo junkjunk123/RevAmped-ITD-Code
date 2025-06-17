@@ -58,7 +58,7 @@ public class DepoTiltServo extends HwServo2 {
     }
 
     public void sampleDepoAutoDownFinal() {
-        setCurrentState(TiltState.HIGH_BASKET, ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL);
+        setCurrentState(TiltState.BASKET_INITIAL, ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL);
     }
     public void sampleDepoAutoDownInitial() {
         setCurrentState(TiltState.BASKET_INITIAL);

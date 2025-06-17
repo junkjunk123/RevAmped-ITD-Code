@@ -239,9 +239,13 @@ public class SampleAutonomousActions {
 
             @Override
             public boolean finishedDriving() {
+                boolean ultrasonicDist = robot.ultrasonic.atSub() && followerManager.distanceFromTarget() < 4;
                 boolean result = ((follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.atParametricEnd() || (follower.getPose().getY() <= getLastPoint(pathChain).getY() && follower.getPose().getX() >= getLastPoint(pathChain).getX())) || (MathFunctions.distance(follower.getPose(), follower.getCurrentPath().getLastControlPoint()) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && driving;
 
-                if (result) {
+                if (ultrasonicDist) {
+                    driving = true;
+                    follower.breakFollowing();
+                } else if (result) {
                     driving = false;
                 }
 
@@ -281,7 +285,7 @@ public class SampleAutonomousActions {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1500) {
                             turretMovementComplete = false;
                             robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
-                            robot.depoTilt.sampleDepoAutoDownFinal();
+                            robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.BASKET_INITIAL, (ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL - ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL) * 2 + ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
                             scheduler.add(new Delay(200, () -> {
                                 robot.depoClaw.open();
 

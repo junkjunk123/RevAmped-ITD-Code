@@ -18,10 +18,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.PTOServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.SlideHangServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDBrushlandColorSensor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor.DetectionColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorStates;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDUltrasonic;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
@@ -42,7 +40,7 @@ import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.Hardware.HwUltrasonicSensor;
+import revAmped.components.MathUtil.LinearFunction;
 
 public class RobotRevampedITD {
     public enum OpModeType {
@@ -356,7 +354,7 @@ public class RobotRevampedITD {
 
         ITDUltrasonic ultrasonic = null;
         try {
-            ultrasonic = new ITDUltrasonic(hardwareMap, "ultrasonic");
+            ultrasonic = new ITDUltrasonic(hardwareMap, "ultrasonic", new LinearFunction(86.9, -12.2));
         } catch (Exception e) {
             RobotLog.e("missing: ultrasonic" + e.getMessage());
             telemetry.addLine("missing: ultrasonic");
@@ -479,14 +477,6 @@ public class RobotRevampedITD {
         this.depoWrist = depoWrist;
         servos.add(this.depoWrist);
 
-        HwAnalogEncoder clawVoltage = null;
-        try {
-            clawVoltage = new HwAnalogEncoder(hardwareMap, "clawVoltage");
-        } catch (Exception e) {
-            RobotLog.e("missing: clawVoltage" + e.getMessage());
-            telemetry.addLine("missing : clawVoltage");
-        }
-
         DepoClawServo depoClaw = null;
         try {
             depoClaw = new DepoClawServo(hardwareMap, "depoClaw", false, DepoClawServo.ClawState.OPEN);
@@ -517,15 +507,6 @@ public class RobotRevampedITD {
         }
         this.depoArm = depoArm;
         servos.add(this.depoArm);
-
-        HwAnalogEncoder turretVoltage = null;
-        try {
-            turretVoltage = new HwAnalogEncoder(hardwareMap, "turretVoltage");
-        } catch (Exception e) {
-            RobotLog.e("missing: turretVoltage" + e.getMessage());
-            telemetry.addLine("missing: turretVoltage");
-            numberMissing++;
-        }
 
         DepoTurretServo depoTurret = null;
         try {

@@ -27,6 +27,7 @@ public class DistanceSensorTest extends LinearOpMode {
     private Scheduler scheduler;
     private Telemetry telemetryA;
     private MovingAverage avg;
+    public static int requiredTrials = 40;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -43,7 +44,7 @@ public class DistanceSensorTest extends LinearOpMode {
         while(opModeIsActive()) {
             scheduler.update();
 
-            if (trials < 40 && go) {
+            if (trials < requiredTrials && go) {
                 go = false;
                 trials++;
                 dist = sensor.getVoltage();
@@ -55,7 +56,7 @@ public class DistanceSensorTest extends LinearOpMode {
                 scheduler.add(new Delay(200, () -> go = true));
             }
 
-            telemetryA.addData("complete", trials >= 40);
+            telemetryA.addData("complete", trials >= requiredTrials);
             telemetryA.addData("Distance", sensor.getVoltage());
             telemetryA.addData("min", minDistance);
             telemetryA.addData("max",maxDistance);

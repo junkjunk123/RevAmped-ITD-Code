@@ -1,10 +1,10 @@
 package revAmped.components.MathUtil;
 
-public class LinearEquation {
+public class LinearFunction implements SingleVariateFunction {
     private double slope;
     private double y_intercept;
 
-    public LinearEquation(double slope, double y_intercept) {
+    public LinearFunction(double slope, double y_intercept) {
         this.slope = slope;
         this.y_intercept = y_intercept;
     }
@@ -29,6 +29,7 @@ public class LinearEquation {
         return findInput(0);
     }
 
+    @Override
     public double evaluateAtInput(double x) {
         return slope*x+y_intercept;
     }
