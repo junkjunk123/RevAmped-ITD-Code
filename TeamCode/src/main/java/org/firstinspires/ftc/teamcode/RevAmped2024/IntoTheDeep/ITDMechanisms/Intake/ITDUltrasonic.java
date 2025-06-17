@@ -6,8 +6,8 @@ import revAmped.components.Hardware.HwUltrasonicSensor;
 import revAmped.components.MathUtil.LinearFunction;
 
 public class ITDUltrasonic extends HwUltrasonicSensor {
-    private static double MAX_DIST_TO_SUB = 0;
-    private static double BRAKE_DISTANCE = 0;
+    private static double MAX_DIST_TO_SUB = 2;
+    private static double BRAKE_DISTANCE = 12;
 
     public ITDUltrasonic(HardwareMap hardwareMap, String id) {
         super(hardwareMap, id);

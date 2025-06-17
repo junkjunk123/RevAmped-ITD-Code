@@ -1,5 +1,7 @@
 package revAmped.components.MathUtil;
 
+import com.qualcomm.robotcore.util.ElapsedTime;
+
 import java.util.function.BooleanSupplier;
 
 public class SquIDController {

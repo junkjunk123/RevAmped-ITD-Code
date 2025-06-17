@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.localization.Pose;
+import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.pathgen.Path;
@@ -117,6 +118,8 @@ public class SampleAutonomousActions {
             private boolean aborted = false;
             private boolean initialExtension = false;
             private PathChain pathChain;
+            private ElapsedTime derivativeTimer = new ElapsedTime();
+            private boolean correctForward = false;
 
             @Override
             protected void init() {
@@ -145,7 +148,6 @@ public class SampleAutonomousActions {
                         case DRIVING:
                             if (finishedDriving()) {
                                 robot.intake.setPower(-0.6f);
-
                                 scheduler.add(new Delay(500, () -> subIntakeState = SubIntakeState.RE_INTAKE));
                             } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
                                 robot.depoClaw.open();
@@ -157,7 +159,16 @@ public class SampleAutonomousActions {
                             intakeFourbar.transfer();
                             robot.intake.stop();
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
-                            follower.followPath(strafeFailsafe(), true);
+                            if (!correctForward) {
+                                follower.followPath(strafeFailsafe(), true);
+                            } else {
+                                correctForward = false;
+                                double currentDistFromSub = robot.ultrasonic.getDistance();
+                                Pose currentPose = follower.getPose();
+                                Path path = new Path(new BezierLine(currentPose, new Pose(currentPose.getX(), currentPose.getY() - currentDistFromSub + 1)));
+                                path.setConstantHeadingInterpolation(Math.toRadians(270));
+                                follower.followPath(path);
+                            }
                             subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
                             break;
                         case FAILSAFE_UPDATE:
@@ -174,6 +185,7 @@ public class SampleAutonomousActions {
                             scheduler.add(new Delay(200, () -> {
                                 robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, true);
                                 subIntakeState = SubIntakeState.INTAKE;
+                                derivativeTimer.reset();
                                 intakeTimer.reset();
                             }));
                             break;
@@ -190,26 +202,29 @@ public class SampleAutonomousActions {
                                         intakeFourbar.middlePosition();
                                         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
                                         follower.followPath(strafeFailsafe(), true);
+                                        intakeTimer.reset();
+                                        derivativeTimer.reset();
                                         robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
                                             subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
                                         }, -0.7);
+                                    } else if (intakeTimer.milliseconds() > 1500) {
+                                        subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
+                                    } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
+                                            && robot.hslides.getCurrentPosition() < hSlideMotor.MAX_ETENSION * 3/8)
+                                            || (robot.ultrasonic.getDistance() > 4))) {
+                                        derivativeTimer.reset();
+                                        correctForward = true;
+                                        subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                     }
-                                }
-
-                                if (intakeTimer.milliseconds() > 1500) {
-                                    subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                 }
                             }
 
-
                             break;
-                        case WAIT:
+                        case WAIT, PARK:
                             break;
                         case COMPLETE:
                             scheduler.add(new Delay(150, () -> completed = true));
                             subIntakeState = SubIntakeState.WAIT;
-                            break;
-                        case PARK:
                             break;
                     }
                 }
@@ -239,13 +254,9 @@ public class SampleAutonomousActions {
 
             @Override
             public boolean finishedDriving() {
-                boolean ultrasonicDist = robot.ultrasonic.atSub() && followerManager.distanceFromTarget() < 4;
                 boolean result = ((follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.atParametricEnd() || (follower.getPose().getY() <= getLastPoint(pathChain).getY() && follower.getPose().getX() >= getLastPoint(pathChain).getX())) || (MathFunctions.distance(follower.getPose(), follower.getCurrentPath().getLastControlPoint()) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && driving;
 
-                if (ultrasonicDist) {
-                    driving = true;
-                    follower.breakFollowing();
-                } else if (result) {
+                if (result) {
                     driving = false;
                 }
 
@@ -586,10 +597,12 @@ public class SampleAutonomousActions {
                 telemetry.addData("ordinal",autoState.ordinal());
 
                 if (deposition && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
-                    robot.depoClaw.open();
-                    deposition = false;
                     scheduler.add(new Delay(100, () -> {
-                        completed = true;
+                        robot.depoClaw.open();
+                        deposition = false;
+                        scheduler.add(new Delay(100, () -> {
+                            completed = true;
+                        }));
                     }));
                 }
             }
