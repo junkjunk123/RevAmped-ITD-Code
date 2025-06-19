@@ -8,7 +8,7 @@ public abstract class AutonomousActionExecutor {
     public static final ElapsedTime overallTimer = new ElapsedTime();
     public static final ElapsedTime preloadDriveTimer = new ElapsedTime();
     protected List<AutonomousEnumeratedAction> actions;
-    private static int autoState;
+    private static int autoState = 0;
     public static boolean driving = false;
 
     public AutonomousActionExecutor() {
