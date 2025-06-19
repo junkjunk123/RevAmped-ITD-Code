@@ -10,8 +10,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class FollowerManager {
-    private Follower follower;
-    private List<PathChain> pathChains = new ArrayList<>();
+    protected Follower follower;
+    protected List<PathChain> pathChains = new ArrayList<>();
     private int currentChainIndex = 0;
 
     public FollowerManager(Follower follower) {
@@ -24,6 +24,10 @@ public abstract class FollowerManager {
 
     public int getPathChainSize() {
         return pathChains.size();
+    }
+
+    public void start() {
+        followPath(0);
     }
 
     public void update() {
@@ -84,4 +88,9 @@ public abstract class FollowerManager {
     }
 
     public abstract void buildPaths();
+    public abstract void getStartingPose();
+
+    public Point getLastPoint(PathChain pathChain) {
+        return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
+    }
 }
