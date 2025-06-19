@@ -9,17 +9,10 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths.startPose;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierCurve;
-import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.BezierPoint;
-import com.pedropathing.pathgen.Path;
-import com.pedropathing.pathgen.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
@@ -28,11 +21,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 
-import revAmped.components.PedroEnhancements.AutonomousActionExecuter;
-import revAmped.components.PedroEnhancements.AutonomousEnumeratedAction;
+import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
 @Autonomous(name = "RedMTISampleNewAuto",group = "Game")
@@ -41,7 +32,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     private Follower follower;
-    private ITDWebcamNew limelight;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor actions;
 
@@ -54,7 +44,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     public void RevAmpedInit() {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-        limelight = new ITDWebcamNew(hardwareMap, "limelight",telemetry);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
@@ -83,6 +72,10 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
                         generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake());
             }
         };
+
+        followerManager.buildPaths();
+        followerManager.setStartingPose();
+        actions.buildActions();
     }
 
     @Override
@@ -102,12 +95,11 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStart() {
         setAutoState(0);
-        AutonomousActionExecuter.overallTimer.reset();
+        AutonomousActionExecutor.overallTimer.reset();
     }
 
     @Override
     public void RevAmpedStop() {
-        limelight.pause();
         AutoTeleopCommunication.setStartPose(follower.getPose());
         scheduler.clear();
         robot.close();
@@ -120,6 +112,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     }
 
     private void setNextState() {
-        setAutoState(AutonomousActionExecuter.getAutoState());
+        setAutoState(AutonomousActionExecutor.getAutoState());
     }
 }

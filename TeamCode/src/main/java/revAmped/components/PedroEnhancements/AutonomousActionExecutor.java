@@ -2,10 +2,9 @@ package revAmped.components.PedroEnhancements;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import java.util.ArrayList;
 import java.util.List;
 
-public abstract class AutonomousActionExecuter {
+public abstract class AutonomousActionExecutor {
     public static final ElapsedTime overallTimer = new ElapsedTime();
     public static final ElapsedTime preloadDriveTimer = new ElapsedTime();
     protected List<AutonomousEnumeratedAction> actions;

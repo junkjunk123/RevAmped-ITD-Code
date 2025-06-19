@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions;
 
-import static revAmped.components.PedroEnhancements.AutonomousActionExecuter.driving;
+import static revAmped.components.PedroEnhancements.AutonomousActionExecutor.driving;
 
 import androidx.annotation.NonNull;
 
@@ -31,7 +31,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.PedroEnhancements.AutonomousActionExecuter;
+import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.AutonomousEnumeratedAction;
 import revAmped.components.PedroEnhancements.FollowerManager;
 import revAmped.util.Range;
@@ -84,7 +84,7 @@ public class ITDAutonomousMethods {
                 robot.hslideLock.close();
                 robot.vslides.fullRetract();
                 depositionArm.resetDepoArmAuto();
-                pathChain = followerManager.getPathChain(AutonomousActionExecuter.getAutoState());
+                pathChain = followerManager.getPathChain(AutonomousActionExecutor.getAutoState());
                 robot.intakeTrapdoor.close();
                 robot.setCycleState(CycleState.SAMPLE_INTAKE);
             }
@@ -630,6 +630,6 @@ public class ITDAutonomousMethods {
     }
     
     private static int getAutoState() {
-        return AutonomousActionExecuter.getAutoState();
+        return AutonomousActionExecutor.getAutoState();
     }
 }

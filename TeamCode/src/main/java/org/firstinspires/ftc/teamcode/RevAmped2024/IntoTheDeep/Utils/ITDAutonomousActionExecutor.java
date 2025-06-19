@@ -8,10 +8,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.PedroEnhancements.AutonomousActionExecuter;
+import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
-public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecuter {
+public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecutor {
     public static AutonomousParameters parameters;
 
     public static class AutonomousParameters {
