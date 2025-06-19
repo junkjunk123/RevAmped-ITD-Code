@@ -22,7 +22,7 @@ public interface SampleAutoPaths {
     Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
     Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
 
-    default List<PathChain> buildPaths(Follower follower) {
+    static List<PathChain> buildPaths(Follower follower) {
         PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromSub1, depoFromSub1, intakeFromSub2, depoFromSub2, intakeFromSub3, depoFromSub3, intakeFromSub4, depoFromSub4, intakeFromSub5, depoFromSub5;
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))

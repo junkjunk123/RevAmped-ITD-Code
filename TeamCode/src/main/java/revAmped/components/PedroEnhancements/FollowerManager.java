@@ -88,7 +88,7 @@ public abstract class FollowerManager {
     }
 
     public abstract void buildPaths();
-    public abstract void getStartingPose();
+    public abstract void setStartingPose();
 
     public Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
