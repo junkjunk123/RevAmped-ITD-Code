@@ -16,6 +16,8 @@ public abstract class FollowerManager {
 
     public FollowerManager(Follower follower) {
         this.follower = follower;
+        setStartingPose();
+        buildPaths();
     }
 
     public PathChain getPathChain(int i) {

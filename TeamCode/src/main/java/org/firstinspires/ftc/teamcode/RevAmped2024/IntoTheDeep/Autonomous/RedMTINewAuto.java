@@ -47,6 +47,7 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
+        robot.init();
 
         followerManager = new FollowerManager(follower) {
             @Override
@@ -60,8 +61,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
             }
         };
 
-        robot.init();
-
         ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
 
         actions = new ITDAutonomousActionExecutor(parameters) {
@@ -72,10 +71,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
                         generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake());
             }
         };
-
-        followerManager.buildPaths();
-        followerManager.setStartingPose();
-        actions.buildActions();
     }
 
     @Override
