@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 
 import com.pedropathing.localization.Pose;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 
 public class AutoTeleopCommunication {

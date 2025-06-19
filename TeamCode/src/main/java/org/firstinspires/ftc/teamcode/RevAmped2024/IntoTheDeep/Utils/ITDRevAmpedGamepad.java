@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
+package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 

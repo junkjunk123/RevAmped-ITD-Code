@@ -13,8 +13,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import revAmped.components.PedroEnhancements.FollowerManager;
+import revAmped.components.PedroEnhancements.PathSupplier;
 
-public interface SampleAutoPaths {
+public class SampleAutoPaths implements PathSupplier {
     Pose startPose = new Pose(8.8, 118.7, Math.toRadians(315));
     Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-15.5));
     Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
@@ -22,7 +23,12 @@ public interface SampleAutoPaths {
     Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
     Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
 
-    static List<PathChain> buildPaths(Follower follower) {
+    @Override
+    public Pose getStartPose() {
+        return startPose;
+    }
+
+    public List<PathChain> buildPaths(Follower follower) {
         PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromSub1, depoFromSub1, intakeFromSub2, depoFromSub2, intakeFromSub3, depoFromSub3, intakeFromSub4, depoFromSub4, intakeFromSub5, depoFromSub5;
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
