@@ -1,19 +1,29 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateFirstPreloadDepo;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPDepo;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPIntake;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateInitialPreloadDeposit;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSecondPreloadDepo;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubCycleDepo;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubmersibleIntake;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateThirdSampleDepo;
+
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.SampleAutonomousActions;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.FollowerManagerSampleAuto;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ITDWebcamNew;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDAutonomousActionExecutor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
+import java.util.Arrays;
+import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
+import revAmped.components.PedroEnhancements.FollowerManager;
 
 @Autonomous(name = "RedUACAuto",group = "Game")
 public class RedUACAuto extends ITDRevAmpedOpMode {
@@ -21,10 +31,9 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     private Follower follower;
-    private ITDWebcamNew limelight;
-    private SampleAutonomousActions pathActions;
-    private FollowerManagerSampleAuto followerManager;
-    private ElapsedTime overallTimer = new ElapsedTime();
+    private FollowerManager followerManager;
+    private ITDAutonomousActionExecutor actions;
+    private SampleAutoPaths pathSupplier;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -35,18 +44,40 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
     public void RevAmpedInit() {
         robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-        limelight = new ITDWebcamNew(hardwareMap, "limelight",telemetry);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
+        pathSupplier = new SampleAutoPaths();
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
-        followerManager = new FollowerManagerSampleAuto(follower);
-        pathActions = new SampleAutonomousActions(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
         robot.init();
+
+        followerManager = new FollowerManager(follower) {
+            @Override
+            public void buildPaths() {
+                pathChains = pathSupplier.buildPaths(follower);
+            }
+
+            @Override
+            public void setStartingPose() {
+                follower.setStartingPose(pathSupplier.getStartPose());
+            }
+        };
+
+        ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
+
+
+        actions = new ITDAutonomousActionExecutor(parameters) {
+            @Override
+            public void buildActions() {
+                actions = Arrays.asList(generateInitialPreloadDeposit(), generateFirstPreloadDepo(), generateSecondPreloadDepo(), generateThirdSampleDepo(),
+                        generateHPIntake(), generateHPDepo(), generateHPIntake(), generateHPDepo());
+            }
+        };
+        actions.buildActions();
     }
 
     @Override
     public void RevAmpedLoop() {
-        if (pathActions.update(overallTimer)) {
+        if (actions.update()) {
             setNextState();
         }
     }
@@ -60,25 +91,24 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedStart() {
-        followerManager.followPath(SampleAutonomousActions.AutoState.DEPOSIT_PRELOAD);
-        overallTimer.reset();
+        setAutoState(0);
+        AutonomousActionExecutor.overallTimer.reset();
     }
 
     @Override
     public void RevAmpedStop() {
-        limelight.pause();
         AutoTeleopCommunication.setStartPose(follower.getPose());
         scheduler.clear();
         robot.close();
     }
 
-    private void setAutoState(SampleAutonomousActions.AutoState autoState) {
+    private void setAutoState(int autoState) {
         scheduler.clear();
         followerManager.followPath(autoState);
-        pathActions.setAutoState(autoState);
+        actions.setAutoState(autoState);
     }
 
     private void setNextState() {
-        setAutoState(pathActions.getNextState());
+        setAutoState(AutonomousActionExecutor.getAutoState() + 1);
     }
 }

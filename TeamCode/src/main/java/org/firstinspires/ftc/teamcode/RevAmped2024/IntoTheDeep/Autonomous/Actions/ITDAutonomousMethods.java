@@ -46,7 +46,7 @@ public class ITDAutonomousMethods {
     public static Telemetry telemetry = ITDAutonomousActionExecutor.parameters.getTelemetry();
     public static ElapsedTime preloadDriveTimer = ITDAutonomousActionExecutor.preloadDriveTimer;
     public static ElapsedTime overallTimer = ITDAutonomousActionExecutor.overallTimer;
-    private static final float TURRET_POS_PRELOAD = ITDConstants.DEPO_TURRET_AUTO_BASKET_1 - 5/255f;
+    private static final float TURRET_POS_PRELOAD = ITDConstants.DEPO_TURRET_AUTO_BASKET_1 + 10/255f;
     private static final float TURRET_POS1 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
     private static final float TURRET_POS2 = (75/255f + ITDConstants.DEPO_TURRET_NEUTRAL)/2;
     private static final float TURRET_POS3 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
@@ -565,9 +565,84 @@ public class ITDAutonomousMethods {
 
             @Override
             protected void loop() {
-                telemetry.addData("path",followerManager.getCurrentChainIndex());
-                telemetry.addData("ordinal",getAutoState());
+                if (deposition && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                    scheduler.add(new Delay(100, () -> {
+                        robot.depoClaw.open();
+                        deposition = false;
+                        scheduler.add(new Delay(100, () -> {
+                            completed = true;
+                        }));
+                    }));
+                }
+            }
 
+            @Override
+            public boolean finishedDriving() {
+                return follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateHPIntake() {
+        return generateHPIntake(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+    }
+
+    public static AutonomousEnumeratedAction generateHPIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+        return new AutonomousEnumeratedAction() {
+            private boolean transfer = false;
+
+            @Override
+            protected void init() {
+                scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.8, () -> {
+                    robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
+                    intakeFourbar.intakePreloadAuto();
+                    robot.intake.setPower(1f);
+                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                            .setCancelation(2000, () -> {depo = false; robot.hslides.retract(() -> completed = true);}));
+                }));
+            }
+
+            @Override
+            protected void loop() {
+                if (transfer) {
+                    transferInitialization();
+                    scheduler.add(new Delay(150, () -> completed = true));
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = !follower.isBusy() && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateHPDepo() {
+        return generateHPDepo(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
+    }
+
+    public static AutonomousEnumeratedAction generateHPDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
+        return new AutonomousEnumeratedAction() {
+            private boolean deposition = false;
+
+            @Override
+            protected void init() {
+                transferCompletion(new Delay(() -> follower.getCurrentTValue() >= 0.65 && followerManager.getCurrentChainIndex() == getAutoState(), () -> {
+                    robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
+                    depositionArm.autoBasketDepoSub(TURRET_POS_SUB, () -> deposition = true);
+                }));
+            }
+
+            @Override
+            protected void loop() {
                 if (deposition && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
                     scheduler.add(new Delay(100, () -> {
                         robot.depoClaw.open();

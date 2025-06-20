@@ -11,10 +11,6 @@ public abstract class AutonomousActionExecutor {
     private static int autoState = 0;
     public static boolean driving = false;
 
-    public AutonomousActionExecutor() {
-        buildActions();
-    }
-
     public void setAutoState(int state) {
         autoState = state;
         driving = true;

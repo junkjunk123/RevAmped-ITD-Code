@@ -25,7 +25,6 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     protected Follower follower;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor aee;
-    private PathSupplier paths;
 
     public abstract PathSupplier getPaths();
     public abstract List<AutonomousEnumeratedAction> buildAutoActions();
@@ -37,7 +36,6 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
 
     public void RevAmpedInit() {
         robot = getRobot();
-        paths = getPaths();
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
@@ -47,12 +45,12 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
         followerManager = new FollowerManager(follower) {
             @Override
             public void buildPaths() {
-                pathChains = paths.buildPaths(follower);
+                pathChains = getPaths().buildPaths(follower);
             }
 
             @Override
             public void setStartingPose() {
-                follower.setStartingPose(paths.getStartPose());
+                follower.setStartingPose(getPaths().getStartPose());
             }
         };
 
@@ -64,6 +62,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
                 actions = buildAutoActions();
             }
         };
+        aee.buildActions();
     }
 
     @Override
@@ -100,6 +99,6 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     }
 
     private void setNextState() {
-        setAutoState(AutonomousActionExecutor.getAutoState());
+        setAutoState(AutonomousActionExecutor.getAutoState() + 1);
     }
 }

@@ -30,6 +30,7 @@ public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecut
             this.scheduler = scheduler;
             this.intakeFourbar = intakeFourbar;
             this.depositionArm = depositionArm;
+            this.telemetry = telemetry;
         }
 
         public Follower getFollower() {
@@ -62,6 +63,7 @@ public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecut
     }
 
     public ITDAutonomousActionExecutor(AutonomousParameters parameters) {
+        super();
         ITDAutonomousActionExecutor.parameters = parameters;
     }
 }

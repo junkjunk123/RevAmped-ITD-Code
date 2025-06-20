@@ -13,7 +13,7 @@ import java.util.List;
 import revAmped.components.PedroEnhancements.AutonomousEnumeratedAction;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
-@Autonomous(name = "RedAuto",group = "Game")
+@Autonomous(name = "RedAuto(JW=OP)",group = "Game")
 public class RedAuto extends ITDRevAmpedAutonomous{
     @Override
     public PathSupplier getPaths() {

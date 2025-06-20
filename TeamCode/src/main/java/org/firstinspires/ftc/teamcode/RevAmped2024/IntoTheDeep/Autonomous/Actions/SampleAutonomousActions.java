@@ -46,7 +46,7 @@ public class SampleAutonomousActions {
     private ElapsedTime preloadDriveTimer = new ElapsedTime();
     private Telemetry telemetry;
     private HashMap<AutoState, AutonomousEnumeratedAction> actions = new HashMap<>();
-    private final float TURRET_POS_PRELOAD = ITDConstants.DEPO_TURRET_AUTO_BASKET_1 - 5/255f;
+    private final float TURRET_POS_PRELOAD = ITDConstants.DEPO_TURRET_AUTO_BASKET_1 + 10/255f;
     private final float TURRET_POS1 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
     private final float TURRET_POS2 = (75/255f + ITDConstants.DEPO_TURRET_NEUTRAL)/2;
     private final float TURRET_POS3 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
@@ -129,6 +129,8 @@ public class SampleAutonomousActions {
 
             @Override
             protected void loop() {
+                telemetry.addData("substate",subIntakeState);
+                telemetry.addData("color",robot.colorSensor.getColor());
                 if (overallTimer.milliseconds() > 29000 && !aborted) {
                     if (robot.intake.getPower() != 0) {
                         robot.intake.setPower(-0.4f);
@@ -184,32 +186,30 @@ public class SampleAutonomousActions {
                             }));
                             break;
                         case INTAKE:
-                            if (colorSensorEnabled) {
-                                ITDColor.DetectionColor color = robot.colorSensor.getColor();
+                            ITDColor.DetectionColor color = robot.colorSensor.getColor();
 
-                                if (robot.correctColor(color)) {
-                                    colorSensorEnabled = false;
-                                    transferInitialization();
-                                    subIntakeState = SubIntakeState.COMPLETE;
-                                } else {
-                                    if (color != ITDColor.DetectionColor.None) {
-                                        intakeFourbar.middlePosition();
-                                        robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
-                                        follower.followPath(strafeFailsafe(), true);
-                                        intakeTimer.reset();
-                                        derivativeTimer.reset();
-                                        robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
-                                            subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
-                                        }, -0.7);
-                                    } else if (intakeTimer.milliseconds() > 1500) {
-                                        subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
-                                    } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
-                                            && robot.hslides.getCurrentPosition() < hSlideMotor.MAX_ETENSION * 3/8)
-                                            || (robot.ultrasonic.getDistance() > 4))) {
-                                        derivativeTimer.reset();
-                                        correctForward = true;
-                                        subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
-                                    }
+                            if (robot.correctColor(color)) {
+                                colorSensorEnabled = false;
+                                transferInitialization();
+                                subIntakeState = SubIntakeState.COMPLETE;
+                            } else {
+                                if (color != ITDColor.DetectionColor.None) {
+                                    intakeFourbar.middlePosition();
+                                    robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
+                                    follower.followPath(strafeFailsafe(), true);
+                                    intakeTimer.reset();
+                                    derivativeTimer.reset();
+                                    robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
+                                        subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
+                                    }, -0.7);
+                                } else if (intakeTimer.milliseconds() > 1500) {
+                                    subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
+                                } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
+                                        && robot.hslides.getCurrentPosition() < hSlideMotor.MAX_ETENSION * 3/8)
+                                        || (robot.ultrasonic.getDistance() > 4))) {
+                                    derivativeTimer.reset();
+                                    correctForward = true;
+                                    subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                 }
                             }
 

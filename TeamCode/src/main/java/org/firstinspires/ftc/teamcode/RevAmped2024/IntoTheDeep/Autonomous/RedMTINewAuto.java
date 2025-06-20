@@ -6,7 +6,6 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubCycleDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubmersibleIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateThirdSampleDepo;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths.startPose;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
@@ -20,9 +19,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDAutonomo
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
-
 import java.util.Arrays;
-
 import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
@@ -34,6 +31,7 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     private Follower follower;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor actions;
+    private SampleAutoPaths pathSupplier;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -46,22 +44,24 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
+        pathSupplier = new SampleAutoPaths();
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         robot.init();
 
         followerManager = new FollowerManager(follower) {
             @Override
             public void buildPaths() {
-                pathChains = SampleAutoPaths.buildPaths(follower);
+                pathChains = pathSupplier.buildPaths(follower);
             }
 
             @Override
             public void setStartingPose() {
-                follower.setStartingPose(startPose);
+                follower.setStartingPose(pathSupplier.getStartPose());
             }
         };
 
         ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
+
 
         actions = new ITDAutonomousActionExecutor(parameters) {
             @Override
@@ -71,17 +71,21 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
                         generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake());
             }
         };
+        actions.buildActions();
     }
 
     @Override
     public void RevAmpedLoop() {
-        if (actions.update()) {
+        boolean update = actions.update();
+        if (update) {
             setNextState();
         }
+        telemetry.addData("complete",update);
     }
 
     @Override
     public void update() {
+        telemetry.addData("state", AutonomousActionExecutor.getAutoState());
         telemetry.update();
         robot.update();
         followerManager.update();
@@ -107,6 +111,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
     }
 
     private void setNextState() {
-        setAutoState(AutonomousActionExecutor.getAutoState());
+        setAutoState(AutonomousActionExecutor.getAutoState() + 1);
     }
 }
