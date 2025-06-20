@@ -1,18 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
-
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateFirstPreloadDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateInitialPreloadDeposit;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSecondPreloadDepo;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubCycleDepo;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubmersibleIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateThirdSampleDepo;
-
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.UACAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -33,7 +28,7 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
     private Follower follower;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor actions;
-    private SampleAutoPaths pathSupplier;
+    private UACAutoPaths pathSupplier;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -46,7 +41,7 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
-        pathSupplier = new SampleAutoPaths();
+        pathSupplier = new UACAutoPaths();
         AutoTeleopCommunication.setAllianceColor(RobotRevampedITD.AllianceColor.Red);
         robot.init();
 

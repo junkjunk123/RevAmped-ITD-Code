@@ -54,10 +54,10 @@ public class ITDAutonomousMethods {
     private static boolean depo = true;
 
     public static AutonomousEnumeratedAction generateSubmersibleIntake() {
-        return generateSubmersibleIntake(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateSubmersibleIntake(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateSubmersibleIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateSubmersibleIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private enum SubIntakeState {
                 WAIT,
@@ -222,10 +222,10 @@ public class ITDAutonomousMethods {
     }
 
     public static AutonomousEnumeratedAction generateInitialPreloadDeposit() {
-        return generateInitialPreloadDeposit(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateInitialPreloadDeposit(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateInitialPreloadDeposit(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateInitialPreloadDeposit(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private boolean depositionComplete = false;
             private boolean transfer = false;
@@ -303,10 +303,10 @@ public class ITDAutonomousMethods {
     }
 
     public static AutonomousEnumeratedAction generateFirstPreloadDepo() {
-        return generateFirstPreloadDepo(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateFirstPreloadDepo(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateFirstPreloadDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateFirstPreloadDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private boolean depositionComplete = !depo;
             private boolean transfer = false;
@@ -391,10 +391,10 @@ public class ITDAutonomousMethods {
     }
 
     public static AutonomousEnumeratedAction generateSecondPreloadDepo() {
-        return generateSecondPreloadDepo(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateSecondPreloadDepo(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateSecondPreloadDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateSecondPreloadDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private boolean depositionComplete = !depo;
             private boolean transfer = false;
@@ -547,10 +547,10 @@ public class ITDAutonomousMethods {
     }
 
     public static AutonomousEnumeratedAction generateSubCycleDepo() {
-        return generateSubCycleDepo(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateSubCycleDepo(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateSubCycleDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateSubCycleDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private boolean deposition = false;
 
@@ -584,10 +584,10 @@ public class ITDAutonomousMethods {
     }
 
     public static AutonomousEnumeratedAction generateHPIntake() {
-        return generateHPIntake(robot, followerManager, follower, scheduler, intakeFourbar, overallTimer);
+        return generateHPIntake(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
     }
 
-    public static AutonomousEnumeratedAction generateHPIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, ElapsedTime overallTimer) {
+    public static AutonomousEnumeratedAction generateHPIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
         return new AutonomousEnumeratedAction() {
             private boolean transfer = false;
 
@@ -703,7 +703,7 @@ public class ITDAutonomousMethods {
         }));
         scheduler.add(new Delay(75, robot.intakeTrapdoor::open));
     }
-    
+
     private static int getAutoState() {
         return AutonomousActionExecutor.getAutoState();
     }

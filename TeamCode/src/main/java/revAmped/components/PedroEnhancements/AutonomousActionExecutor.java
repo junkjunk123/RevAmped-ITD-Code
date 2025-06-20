@@ -5,11 +5,19 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import java.util.List;
 
 public abstract class AutonomousActionExecutor {
-    public static final ElapsedTime overallTimer = new ElapsedTime();
-    public static final ElapsedTime preloadDriveTimer = new ElapsedTime();
+    public static ElapsedTime overallTimer;
+    public static ElapsedTime preloadDriveTimer;
     protected List<AutonomousEnumeratedAction> actions;
-    private static int autoState = 0;
-    public static boolean driving = false;
+    private static int autoState;
+    public static boolean driving;
+
+    public AutonomousActionExecutor() {
+        overallTimer = new ElapsedTime();
+        preloadDriveTimer = new ElapsedTime();
+        actions = List.of();
+        autoState = 0;
+        driving = false;
+    }
 
     public void setAutoState(int state) {
         autoState = state;
