@@ -1,5 +1,15 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor.maxBlueDistance;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor.maxDistance;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColorSensor.redMin;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.blueMax;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.blueMin;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.red1Min;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.redMax;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.yellowMax;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.yellowMin;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -17,10 +27,6 @@ import revAmped.components.MathUtil.RGBValue;
 //@Disabled
 public class BrushlandI2CTest extends OpMode {
     private RevColorSensorV3 colorSensor;
-    public static double redMin = 290, redMax = 340, red1Min = 40, red1Max = 65;
-    public static double yellowMin = 80, yellowMax = 95;
-    public static double blueMin = 185, blueMax = 210;
-    public static double distance = 49, blueDistance = 59.5;
 
     @Override
     public void init() {
@@ -37,12 +43,12 @@ public class BrushlandI2CTest extends OpMode {
     @Override
     public void loop() {
         double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH();
-        boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
+        boolean red = (hue >= redMin && hue <= redMax);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
         double distance = colorSensor.getDistance(DistanceUnit.MM);
 
-        if (distance <= BrushlandI2CTest.distance || (distance <= blueDistance && blue)) {
+        if (distance <= maxDistance || (distance <= maxBlueDistance && blue)) {
             telemetry.addData("color", getPrimaryColor());
             telemetry.addData("hue", hue);
             telemetry.addData("red", red);
@@ -55,7 +61,7 @@ public class BrushlandI2CTest extends OpMode {
 
     public DetectionColor getPrimaryColor() {
         double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH(); //scale to 163 at normal
-        boolean red = (hue >= redMin && hue <= redMax) || (hue >= red1Min && hue <= red1Max);
+        boolean red = (hue >= redMin && hue <= redMax);
         boolean blue = hue >= blueMin && hue <= blueMax;
         boolean yellow = hue >= yellowMin && hue <= yellowMax;
 

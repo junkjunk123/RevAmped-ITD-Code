@@ -69,6 +69,10 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
+
+        if (robot.vslides.getLimitSwitch().touchingUncached()) {
+            robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
+        }
     }
 
     @Override

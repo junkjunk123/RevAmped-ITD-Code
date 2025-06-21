@@ -2,29 +2,45 @@ package revAmped.components.PedroEnhancements;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import java.util.Collections;
 import java.util.List;
 
 public abstract class AutonomousActionExecutor {
     public static ElapsedTime overallTimer;
     public static ElapsedTime preloadDriveTimer;
     protected List<AutonomousEnumeratedAction> actions;
+    private static List<String> identifiers;
     private static int autoState;
     public static boolean driving;
+    private static int size;
 
     public AutonomousActionExecutor() {
         overallTimer = new ElapsedTime();
         preloadDriveTimer = new ElapsedTime();
-        actions = List.of();
+        actions = Collections.emptyList();
+        identifiers = Collections.emptyList();
+        size = 0;
         autoState = 0;
         driving = false;
     }
 
     public void setAutoState(int state) {
-        autoState = state;
-        driving = true;
+        if (state < actions.size()) {
+            autoState = state;
+            driving = true;
+        }
     }
 
-    public abstract void buildActions();
+    protected abstract void buildActions();
+
+    public void build() {
+        buildActions();
+        size = actions.size();
+
+        for (AutonomousEnumeratedAction action : actions) {
+            identifiers.add(action.identifier());
+        }
+    }
 
     public AutonomousEnumeratedAction getAutoStateAction(int autoState) {
         return actions.get(autoState);
@@ -36,5 +52,36 @@ public abstract class AutonomousActionExecutor {
 
     public static int getAutoState() {
         return autoState;
+    }
+
+    public static boolean finalState() {
+        return autoState == size - 1;
+    }
+
+    public static List<String> getIdentifiers() {
+        return identifiers;
+    }
+
+    public static int firstIndex(int action) {
+        return identifiers.indexOf(identifiers.get(action));
+    }
+
+    public static int firstIndexOfCurrent() {
+        return firstIndex(autoState);
+    }
+
+    public static int iterationNumber(int action) {
+        int count = 0;
+        String identifier = identifiers.get(action);
+        for (int i = 0; i < action; i++) {
+            if (identifiers.get(i).equals(identifier)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static int currentIterationNumber() {
+        return iterationNumber(autoState);
     }
 }

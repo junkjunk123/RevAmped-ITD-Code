@@ -48,4 +48,12 @@ public class HwSwitch implements HwDevice {
 
         return isTouch;
     }
+
+    public boolean touchingUncached() {
+        if (isDigital) {
+            return (flipped != digital.getState());
+        } else {
+            return (flipped != (analog.getVoltage() / analog.getMaxVoltage() <= 0.99));
+        }
+    }
 }

@@ -71,7 +71,7 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
                         generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake(), generateSubCycleDepo(), generateSubmersibleIntake());
             }
         };
-        actions.buildActions();
+        actions.build();
     }
 
     @Override

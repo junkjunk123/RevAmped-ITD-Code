@@ -38,7 +38,7 @@ public abstract class FollowerManager {
 
     public void followPath(int i, boolean holdEnd) {
         currentChainIndex = i;
-        follower.followPath(pathChains.get(currentChainIndex), holdEnd);
+        if (i < size()) follower.followPath(pathChains.get(currentChainIndex), holdEnd);
     }
 
     public void followPath(PathChain pathChain, boolean holdEnd) {
@@ -94,5 +94,9 @@ public abstract class FollowerManager {
 
     public Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
+    }
+
+    public int size() {
+        return pathChains.size();
     }
 }

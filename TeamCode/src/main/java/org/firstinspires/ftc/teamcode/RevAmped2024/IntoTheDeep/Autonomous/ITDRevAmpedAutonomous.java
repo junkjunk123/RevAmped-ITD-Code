@@ -19,23 +19,28 @@ import revAmped.components.PedroEnhancements.FollowerManager;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
-    private RobotRevampedITD robot;
+    protected RobotRevampedITD robot;
     private DepositionArm depositionArm;
     private IntakeFourbar intakeFourbar;
     protected Follower follower;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor aee;
+    protected PathSupplier paths;
+    protected List<AutonomousEnumeratedAction> autoActions;
 
-    public abstract PathSupplier getPaths();
-    public abstract List<AutonomousEnumeratedAction> buildAutoActions();
-    public abstract RobotRevampedITD getRobot();
+    public abstract void setPaths();
+    public abstract void buildAutoActions();
+    public abstract void setRobot();
 
     public RobotRevampedITD.OpModeType getOpModeType() {
-        return getRobot().getOpModeType();
+        if (robot == null) setRobot();
+        return robot.getOpModeType();
     }
 
     public void RevAmpedInit() {
-        robot = getRobot();
+        if (robot == null)
+        setRobot();
+        setPaths();
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
@@ -45,12 +50,12 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
         followerManager = new FollowerManager(follower) {
             @Override
             public void buildPaths() {
-                pathChains = getPaths().buildPaths(follower);
+                pathChains = paths.buildPaths(follower);
             }
 
             @Override
             public void setStartingPose() {
-                follower.setStartingPose(getPaths().getStartPose());
+                follower.setStartingPose(paths.getStartPose());
             }
         };
 
@@ -59,10 +64,11 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
         aee = new ITDAutonomousActionExecutor(parameters) {
             @Override
             public void buildActions() {
-                actions = buildAutoActions();
+                actions = autoActions;
             }
         };
-        aee.buildActions();
+        buildAutoActions();
+        aee.build();
     }
 
     @Override

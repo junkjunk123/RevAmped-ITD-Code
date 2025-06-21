@@ -67,7 +67,7 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
                         generateHPIntake(), generateHPDepo(), generateHPIntake(), generateHPDepo());
             }
         };
-        actions.buildActions();
+        actions.build();
     }
 
     @Override

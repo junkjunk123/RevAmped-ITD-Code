@@ -1,19 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierCurve;
 import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
-
-import org.opencv.core.Mat;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class UACAutoPaths implements PathSupplier {
@@ -21,8 +14,8 @@ public class UACAutoPaths implements PathSupplier {
     Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-15.5));
     Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
     Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
-    Pose HPDepo = new Pose(10, 123, Math.toRadians(270));
-    Pose HPIntake = new Pose(10, 55, Math.toRadians(270));
+    Pose HPDepo = new Pose(10, 124.5, Math.toRadians(270));
+    Pose HPIntake = new Pose(10, 56.5, Math.toRadians(270));
 
     @Override
     public Pose getStartPose() {
@@ -30,7 +23,7 @@ public class UACAutoPaths implements PathSupplier {
     }
 
     public List<PathChain> buildPaths(Follower follower) {
-        PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP1, depoFromHP2;
+        PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP;
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
                 .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.8)
@@ -55,21 +48,15 @@ public class UACAutoPaths implements PathSupplier {
                 .addPath(new Path(new BezierLine(thirdSampleIntake, new Pose(10, 115, Math.toRadians(270)))))
                 .setLinearHeadingInterpolation(scoreThirdSample.getPath(0).getHeadingGoal(1), HPIntake.getHeading())
                 .setPathEndTimeoutConstraint(0)
-                .addPath(new Path(new BezierLine(new Pose(10, 115, 0), HPIntake)))
+                .addPath(new Path(new BezierLine(new Pose(8.5, 115, 0), HPIntake)))
                 .setConstantHeadingInterpolation(HPIntake.getHeading())
                 .setZeroPowerAccelerationMultiplier(4)
                 .build();
-        depoFromHP1 = follower.pathBuilder()
+        depoFromHP = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(HPIntake, HPDepo)))
                 .setConstantHeadingInterpolation(HPDepo.getHeading())
                 .setPathEndTimeoutConstraint(100)
                 .build();
-        depoFromHP2 = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(HPIntake, HPDepo)))
-                .setConstantHeadingInterpolation(HPDepo.getHeading())
-                .setPathEndTimeoutConstraint(100)
-                .build();
-
-        return Arrays.asList(scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP1, intakeFromHP, depoFromHP2);
+        return Arrays.asList(scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP, intakeFromHP, depoFromHP);
     }
 }
