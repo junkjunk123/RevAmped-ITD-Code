@@ -167,6 +167,15 @@ public class DepositionArm {
         }));
     }
 
+    public void specimenDepositUpClipAuto(boolean turret) {
+        stopGyro();
+        if (turret) turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_RUNG);
+        else turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        wristServo.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
+        armServo.setCurrentState(DepoArmServo.ArmState.HIGH_RUNG);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.HIGH_RUNG);
+    }
+
     public void specimenDepositDownClipAuto() {
         stopGyro();
         wristServo.setCurrentState(DepoWristServo.WristState.DOWN_CLIP);

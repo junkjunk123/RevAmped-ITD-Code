@@ -19,7 +19,7 @@ import java.util.Arrays;
 import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
-@Autonomous(name = "BlueMTISpecAuto",group = "Game")
+@Autonomous(name = "BigBlueSp*cs",group = "Game")
 public class BlueMTISpecAuto extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private DepositionArm depositionArm;

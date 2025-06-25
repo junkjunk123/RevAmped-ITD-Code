@@ -825,18 +825,21 @@ public class ITDAutonomousMethods {
                 robot.depoClaw.looseClose();
                 robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
                 robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
-                depositionArm.specimenDepositStraightClip();
+                depositionArm.specimenDepositUpClipAuto(false);
                 robot.hslideLock.close();
             }
 
             @Override
             protected void loop() {
                 if (finishedDriving()) {
-                    robot.depoClaw.open();
-                    robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
-                    robot.intakeTrapdoor.close();
-                    intakeFourbar.middlePosition();
-                    completed = true;
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_UP_CLIP_FINAL);
+                    scheduler.add(new Delay(350, () -> {
+                        robot.depoClaw.open();
+                        robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+                        robot.intakeTrapdoor.close();
+                        intakeFourbar.middlePosition();
+                        completed = true;
+                    }));
                 }
             }
 
@@ -864,7 +867,10 @@ public class ITDAutonomousMethods {
             protected void init() {
                 iteration = currentIterationNumber();
                 if (iteration == 0) {
-                    scheduler.add(new Delay(300, depositionArm::specimenIntakeAuto));
+                    scheduler.add(new Delay(300, () -> {
+                        depositionArm.specimenIntakeAuto();
+                        robot.vslides.fullRetract();
+                    }));
                 } else if (iteration == 2) {
                     scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.75, () -> {
                         robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
@@ -875,15 +881,17 @@ public class ITDAutonomousMethods {
 
             @Override
             protected void loop() {
-                intakeFourbar.intakePreloadAuto();
-                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION, true);
-                robot.intake.setPower(1f);
-                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                scheduler.add(new Delay(robot::correctColor, () -> {
-                    completed = true;
-                    intakeFourbar.middlePosition();
-                    robot.intake.stop();
-                }).setMaxTimeToRun(2000));
+                if (finishedDriving()) {
+                    intakeFourbar.intakePreloadAuto();
+                    robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION, true);
+                    robot.intake.setPower(1f);
+                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    scheduler.add(new Delay(robot::correctColor, () -> {
+                        completed = true;
+                        intakeFourbar.middlePosition();
+                        robot.intake.stop();
+                    }).setMaxTimeToRun(2000));
+                }
             }
 
             @Override
@@ -913,7 +921,6 @@ public class ITDAutonomousMethods {
 
     public static AutonomousEnumeratedAction generateOuttakeSpecPreload(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
         return new AutonomousEnumeratedAction() {
-
             @Override
             protected void init() {
                 if (currentIterationNumber() == 2) {
@@ -962,16 +969,17 @@ public class ITDAutonomousMethods {
         return new AutonomousEnumeratedAction() {
             @Override
             protected void init() {
-                if (currentIterationNumber() != 0) scheduler.add(new Delay(200, depositionArm::specimenIntakeAuto));
+                if (currentIterationNumber() != 0) scheduler.add(new Delay(200, () -> {depositionArm.specimenIntakeAuto(); robot.vslides.fullRetract();}));
+                else robot.hslides.retract();
             }
 
             @Override
             protected void loop() {
                 if (finishedDriving()) {
-                    robot.depoClaw.close();
+                    robot.depoClaw.setCurrentState(DepoClawServo.ClawState.LOOSE_CLOSED, ITDConstants.DEPO_CLAW_STUPID_THILAN_POSITION);
                     scheduler.add(new Delay(300, () -> {
                         robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
-                        depositionArm.specimenDepositStraightClipAuto();
+                        depositionArm.specimenDepositUpClipAuto(true);
                         completed = true;
                     }));
                 }
@@ -1001,7 +1009,9 @@ public class ITDAutonomousMethods {
             @Override
             protected void loop() {
                 if (finishedDriving()) {
-                    scheduler.add(new Delay(150, () -> {
+                    robot.depoClaw.close();
+                    robot.vslides.runToPosition(ITDConstants.VSLIDE_UP_CLIP_FINAL);
+                    scheduler.add(new Delay(350, () -> {
                         robot.depoClaw.open();
                         completed = true;
                     }));

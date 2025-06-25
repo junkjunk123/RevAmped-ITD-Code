@@ -23,7 +23,7 @@ import java.util.Arrays;
 import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
-@Autonomous(name = "RedMTISampleNewAuto",group = "Game")
+@Autonomous(name = "RedSampleAuto",group = "Game")
 public class RedMTINewAuto extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private DepositionArm depositionArm;
