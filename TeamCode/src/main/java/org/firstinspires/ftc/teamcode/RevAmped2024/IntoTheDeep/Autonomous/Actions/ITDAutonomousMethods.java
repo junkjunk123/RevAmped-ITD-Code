@@ -887,6 +887,7 @@ public class ITDAutonomousMethods {
                     robot.intake.setPower(1f);
                     robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
                     scheduler.add(new Delay(robot::correctColor, () -> {
+                        if (iteration == 2) robot.hslides.runToPosition(hSlideMotor.HALF_EXTENSION);
                         completed = true;
                         intakeFourbar.middlePosition();
                         robot.intake.stop();
@@ -1038,5 +1039,38 @@ public class ITDAutonomousMethods {
         }
 
         return result;
+    }
+
+    public static AutonomousEnumeratedAction generatePark() {
+        return generatePark(robot, followerManager, follower, intakeFourbar, depositionArm, overallTimer, scheduler);
+    }
+
+    public static AutonomousEnumeratedAction generatePark(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
+        return new AutonomousEnumeratedAction() {
+            @Override
+            protected void init() {
+                scheduler.add(new Delay(200, () -> {
+                    robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
+                    robot.depoClaw.open();
+                    robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+                    scheduler.add(new Delay(350, () -> {
+                        robot.depoArm.setCurrentState(DepoArmServo.ArmState.NEUTRAL);
+                        robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.NEUTRAL);
+                        completed = true;
+                    }));
+                    robot.vslides.fullRetract();
+                }));
+            }
+
+            @Override
+            protected void loop() {
+
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                return false;
+            }
+        };
     }
 }

@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateIntakeSpecPreload;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateOuttakeSpecPreload;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generatePark;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generatePreloadSpecDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSpecDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSpecIntake;
@@ -58,13 +59,12 @@ public class BlueMTISpecAuto extends ITDRevAmpedOpMode {
 
         ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
 
-
         actions = new ITDAutonomousActionExecutor(parameters) {
             @Override
             public void buildActions() {
                 actions = Arrays.asList(generatePreloadSpecDepo(), generateIntakeSpecPreload(), generateOuttakeSpecPreload(), generateIntakeSpecPreload(),
                         generateOuttakeSpecPreload(), generateIntakeSpecPreload(), generateOuttakeSpecPreload(), generateSpecIntake(), generateSpecDepo(),
-                        generateSpecIntake(), generateSpecDepo(), generateSpecIntake(), generateSpecDepo(), generateSpecIntake(), generateSpecDepo());
+                        generateSpecIntake(), generateSpecDepo(), generateSpecIntake(), generateSpecDepo(), generateSpecIntake(), generateSpecDepo(), generatePark());
             }
         };
         actions.build();
