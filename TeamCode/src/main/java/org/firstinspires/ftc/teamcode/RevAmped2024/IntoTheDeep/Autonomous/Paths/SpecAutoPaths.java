@@ -9,16 +9,16 @@ import java.util.List;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class SpecAutoPaths implements PathSupplier {
-    private final Pose startPose = new Pose(6.45, 64.9, Math.toRadians(180));
+    private final Pose startPose = new Pose(6.45, 66, Math.toRadians(180));
     private final Pose initialSpecimenDepositPose = new Pose(33.5, 72, Math.toRadians(180));
     private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(305.5));
-    private final Pose secondSampleIntakePose = new Pose(28.5,36,Math.toRadians(302.5));
-    private final Pose thirdSampleIntakePose = new Pose(26.5,27,Math.toRadians(304));
+    private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(302.5));
+    private final Pose thirdSampleIntakePose = new Pose(26.5,28,Math.toRadians(304));
     private final Pose intakeSpecPose = new Pose(10.5,28,Math.toRadians(285));
-    private final Pose scorePose1 = new Pose(39,63.5,Math.toRadians(255));
+    private final Pose scorePose1 = new Pose(39,65,Math.toRadians(255));
     private final Pose scorePose2 = new Pose(39,63.5,Math.toRadians(255));
-    private final Pose scorePose3 = new Pose(39,58.75,Math.toRadians(255));
-    private final Pose scorePose4 = new Pose(39,63.5,Math.toRadians(255));
+    private final Pose scorePose3 = new Pose(38.5,62,Math.toRadians(255));
+    private final Pose scorePose4 = new Pose(38.5,60.5,Math.toRadians(255));
     
     @Override
     public Pose getStartPose() {
