@@ -14,8 +14,9 @@ public class UACAutoPaths implements PathSupplier {
     Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-15.5));
     Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
     Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
-    Pose HPDepo = new Pose(10, 124.5, Math.toRadians(270));
-    Pose HPIntake = new Pose(10, 56.5, Math.toRadians(270));
+    Pose HPDepo = new Pose(8.5, 124.5, Math.toRadians(270));
+    Pose HPIntake = new Pose(8.5, 51.5, Math.toRadians(270));
+    Pose finalPreloadPartnerSide = new Pose(23.5, 22.5, Math.toRadians(317));
 
     @Override
     public Pose getStartPose() {
@@ -23,7 +24,7 @@ public class UACAutoPaths implements PathSupplier {
     }
 
     public List<PathChain> buildPaths(Follower follower) {
-        PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP;
+        PathChain scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP1, depoFromHP, intakeFromHP2, intakePartnerPreload, depoPartnerPreload;
         scorePreload = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(startPose, firstSampleIntake)))
                 .setLinearHeadingInterpolation(startPose.getHeading(), firstSampleIntake.getHeading(), 0.8)
@@ -44,19 +45,45 @@ public class UACAutoPaths implements PathSupplier {
                 .setConstantHeadingInterpolation(Math.toRadians(-4))
                 .setPathEndTimeoutConstraint(0)
                 .build();
-        intakeFromHP = follower.pathBuilder()
+        intakeFromHP1 = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(thirdSampleIntake, new Pose(10, 115, Math.toRadians(270)))))
                 .setLinearHeadingInterpolation(scoreThirdSample.getPath(0).getHeadingGoal(1), HPIntake.getHeading())
                 .setPathEndTimeoutConstraint(0)
-                .addPath(new Path(new BezierLine(new Pose(8.5, 115, 0), HPIntake)))
+                .addPath(new Path(new BezierLine(new Pose(10, 115, 0), HPIntake)))
                 .setConstantHeadingInterpolation(HPIntake.getHeading())
-                .setZeroPowerAccelerationMultiplier(4)
+                .setZeroPowerAccelerationMultiplier(5)
+                .setGlobalDeceleration()
+                .build();
+        intakeFromHP2 = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(HPDepo, HPIntake)))
+                .setConstantHeadingInterpolation(HPIntake.getHeading())
+                .setZeroPowerAccelerationMultiplier(5)
+                .setGlobalDeceleration()
                 .build();
         depoFromHP = follower.pathBuilder()
                 .addPath(new Path(new BezierLine(HPIntake, HPDepo)))
                 .setConstantHeadingInterpolation(HPDepo.getHeading())
                 .setPathEndTimeoutConstraint(100)
                 .build();
-        return Arrays.asList(scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP, depoFromHP, intakeFromHP, depoFromHP);
+
+        Pose modifiedHPIntake = new Pose(HPIntake.getX(), HPIntake.getY() + 6, HPIntake.getHeading());
+        intakePartnerPreload = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(HPDepo, modifiedHPIntake)))
+                .setConstantHeadingInterpolation(modifiedHPIntake.getHeading())
+                .setZeroPowerAccelerationMultiplier(4)
+                .setPathEndTimeoutConstraint(100)
+                .addPath(new Path(new BezierLine(modifiedHPIntake, finalPreloadPartnerSide)))
+                .setLinearHeadingInterpolation(modifiedHPIntake.getHeading(), finalPreloadPartnerSide.getHeading())
+                .setGlobalDeceleration(0.5)
+                .build();
+        depoPartnerPreload = follower.pathBuilder()
+                .addPath(new Path(new BezierLine(finalPreloadPartnerSide, modifiedHPIntake)))
+                .setLinearHeadingInterpolation(finalPreloadPartnerSide.getHeading(), modifiedHPIntake.getHeading())
+                .setPathEndTimeoutConstraint(100)
+                .addPath(new Path(new BezierLine(modifiedHPIntake, HPDepo)))
+                .setConstantHeadingInterpolation(HPDepo.getHeading())
+                .setZeroPowerAccelerationMultiplier(4)
+                .build();
+        return Arrays.asList(scorePreload, scoreFirstSample, scoreSecondSample, scoreThirdSample, intakeFromHP1, depoFromHP, intakeFromHP2, depoFromHP, intakePartnerPreload, depoPartnerPreload);
     }
 }

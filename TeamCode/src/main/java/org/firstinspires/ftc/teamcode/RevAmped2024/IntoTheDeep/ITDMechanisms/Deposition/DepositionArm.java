@@ -97,6 +97,7 @@ public class DepositionArm {
         clawServo.close();
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         wristServo.setCurrentState(DepoWristServo.WristState.BASKET_INITIAL);
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.BASKET_INITIAL, DepoTiltServo.TiltState.BASKET_INITIAL.getPosition() - 10/255f);
         tiltServo.sampleDepoAutoDownInitial();
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {
             turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);

@@ -17,11 +17,11 @@ import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class SampleAutoPaths implements PathSupplier {
     Pose startPose = new Pose(8.8, 118.7, Math.toRadians(315));
-    Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-15.5));
+    Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-16.5));
     Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
     Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
     Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
-    Pose firstSubDepo = new Pose(19.3, 130.5, Math.toRadians(-26));
+    Pose firstSubDepo = new Pose(20.3, 129.5, Math.toRadians(-26));
 
     @Override
     public Pose getStartPose() {
@@ -75,7 +75,7 @@ public class SampleAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub2 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 3, firstSubDepo.getY() + 4)))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 2, firstSubDepo.getY() + 4)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
@@ -89,7 +89,7 @@ public class SampleAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub3 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(56.8, 116.2, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 3, firstSubDepo.getY() + 4)))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(56.8, 116.2, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 2, firstSubDepo.getY() + 4)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)

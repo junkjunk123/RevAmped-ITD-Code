@@ -95,17 +95,17 @@ public class vSlideMotor {
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {
-        int finalposition = Range.clip(position, -100000, ITDConstants.VSLIDE_MAX);
+        int finalPosition = Range.clip(position, -100000, ITDConstants.VSLIDE_MAX);
 
         boolean squid = this.useSquID;
 
         if (useSquID != this.useSquID) {
-            delays.add(new Delay(() -> Math.abs(finalposition - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
+            delays.add(new Delay(() -> Math.abs(finalPosition - getCurrentPosition()) < tolerance, () -> this.useSquID = squid));
         }
 
         if (!useSquID) {
-            leftMotor.runToPosition(finalposition);
-            rightMotor.runToPosition(finalposition);
+            leftMotor.runToPosition(finalPosition);
+            rightMotor.runToPosition(finalPosition);
         } else {
             if (position > 600) {
                 controller.updateConstants(basketSquIDConstants);
@@ -113,7 +113,7 @@ public class vSlideMotor {
                 controller.updateConstants(rungSquIDConstants);
             }
 
-            controller.runToPosition(finalposition, tolerance);
+            controller.runToPosition(finalPosition, tolerance);
         }
 
         if (position > 0) {
@@ -121,7 +121,7 @@ public class vSlideMotor {
         }
 
         transfer = false;
-        targetPosition = finalposition;
+        targetPosition = finalPosition;
     }
 
     public void runToPosition(int position, boolean useSquID) {
@@ -238,12 +238,6 @@ public class vSlideMotor {
         startPos = -1;
     }
 
-    public void vslideInit() {
-        if (Math.abs(getCurrentPosition()) > 0) {
-            retractNoSquID();
-        }
-    }
-
     public void vslideInit(Runnable action) {
         if (!(leftMotor.getCurrentPosition() < 10)) {
             if (useSquID) {
@@ -276,7 +270,6 @@ public class vSlideMotor {
 
     public void startTransfer() {
         transfer = true;
-        //controller.updateConstants(rungSquIDConstants);
         fullRetract(() -> controller.runToPosition(-5, 5));
     }
 
@@ -331,18 +324,6 @@ public class vSlideMotor {
     }
 
     public boolean atBottom() {
-        /*
-        if (atBottom == null) {
-            if (currentState == VSlideState.IN) {
-                atBottom = true;
-                resetPosition();
-            }
-
-            else atBottom = leftMotor.getCurrentPosition() < 10;
-        }
-
-         */
-
         return leftMotor.getCurrentPosition() < 10 && limitSwitch.isTouch();
     }
 

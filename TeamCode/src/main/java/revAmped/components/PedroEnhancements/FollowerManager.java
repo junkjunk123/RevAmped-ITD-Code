@@ -13,6 +13,7 @@ public abstract class FollowerManager {
     protected Follower follower;
     protected List<PathChain> pathChains = new ArrayList<>();
     private int currentChainIndex = 0;
+    private int currentPathIndex = 0;
 
     public FollowerManager(Follower follower) {
         this.follower = follower;
@@ -34,6 +35,7 @@ public abstract class FollowerManager {
 
     public void update() {
         follower.update();
+        currentPathIndex = follower.getChainIndex();
     }
 
     public void followPath(int i, boolean holdEnd) {
@@ -79,6 +81,14 @@ public abstract class FollowerManager {
 
     public int getCurrentChainIndex() {
         return currentChainIndex;
+    }
+
+    public Path getCurrentPath() {
+        return getCurrentPathChain().getPath(currentPathIndex);
+    }
+
+    public int getCurrentPathIndex() {
+        return currentPathIndex;
     }
 
     public double distanceFromTarget() {

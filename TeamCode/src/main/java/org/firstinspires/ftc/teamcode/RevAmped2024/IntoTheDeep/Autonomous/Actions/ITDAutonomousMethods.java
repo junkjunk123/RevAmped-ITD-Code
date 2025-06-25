@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions;
 
+import static revAmped.components.PedroEnhancements.AutonomousActionExecutor.currentIterationNumber;
 import static revAmped.components.PedroEnhancements.AutonomousActionExecutor.driving;
 
 import androidx.annotation.NonNull;
@@ -17,7 +18,10 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoTurretServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
@@ -76,6 +80,7 @@ public class ITDAutonomousMethods {
             private enum SubIntakeState {
                 WAIT,
                 DRIVING,
+                DRIVING_NO_CLEARING,
                 FAILSAFE_INITIAL,
                 FAILSAFE_UPDATE,
                 RE_INTAKE,
@@ -83,7 +88,7 @@ public class ITDAutonomousMethods {
                 INTAKE,
                 COMPLETE
             }
-            private SubIntakeState subIntakeState = SubIntakeState.DRIVING;
+            private SubIntakeState subIntakeState = SubIntakeState.DRIVING_NO_CLEARING;
             private ElapsedTime intakeTimer = new ElapsedTime();
             private boolean colorSensorEnabled = true;
             private boolean aborted = false;
@@ -100,6 +105,8 @@ public class ITDAutonomousMethods {
                 pathChain = followerManager.getPathChain(AutonomousActionExecutor.getAutoState());
                 robot.intakeTrapdoor.close();
                 robot.setCycleState(CycleState.SAMPLE_INTAKE);
+
+                if (AutonomousActionExecutor.currentIterationNumber() == 0) subIntakeState = SubIntakeState.DRIVING;
             }
 
             @Override
@@ -127,6 +134,14 @@ public class ITDAutonomousMethods {
                             }
 
                             break;
+                        case DRIVING_NO_CLEARING:
+                            if (finishedDriving()) {
+                                if (overallTimer.milliseconds() < 29000) subIntakeState = SubIntakeState.RE_INTAKE;
+                            } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
+                                robot.depoClaw.open();
+                                intakeFourbar.middlePosition();
+                            }
+                            break;
                         case FAILSAFE_INITIAL:
                             intakeFourbar.transfer();
                             robot.intake.stop();
@@ -152,10 +167,10 @@ public class ITDAutonomousMethods {
                             break;
                         case RE_INTAKE:
                             if (overallTimer.milliseconds() < 29000) {
-                                subIntakeState = SubIntakeState.WAIT;
                                 intakeFourbar.intake();
-                                robot.intake.setPower(1f);
                                 scheduler.add(new Delay(200, () -> {
+                                    subIntakeState = SubIntakeState.WAIT;
+                                    robot.intake.setPower(1f);
                                     robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX, true);
                                     subIntakeState = SubIntakeState.INTAKE;
                                     derivativeTimer.reset();
@@ -235,6 +250,11 @@ public class ITDAutonomousMethods {
                 }
 
                 return result;
+            }
+
+            @Override
+            public String identifier() {
+                return "subIntake";
             }
         };
     }
@@ -596,7 +616,13 @@ public class ITDAutonomousMethods {
 
             @Override
             public boolean finishedDriving() {
-                return follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+                boolean result = follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
             }
         };
     }
@@ -612,12 +638,58 @@ public class ITDAutonomousMethods {
             @Override
             protected void init() {
                 robot.hslideLock.close();
-                robot.vslides.fullRetract();
+                scheduler.add(new Delay(150, robot.vslides::fullRetract));
                 depositionArm.resetDepoArmAuto();
                 robot.intakeTrapdoor.close();
                 robot.setCycleState(CycleState.SAMPLE_INTAKE);
 
                 scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.8, () -> {
+                    robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
+                    intakeFourbar.intakePreloadAuto();
+                    robot.intake.setPower(1f);
+                    robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                    scheduler.add(new Delay(robot::correctColor, () -> transfer = true));
+                }));
+            }
+
+            @Override
+            protected void loop() {
+                if (transfer) {
+                    transferInitialization(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
+                    scheduler.add(new Delay(150, () -> completed = true));
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = !follower.isBusy() && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generatePartnerPreloadIntake() {
+        return generatePartnerPreloadIntake(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
+    }
+
+    public static AutonomousEnumeratedAction generatePartnerPreloadIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
+        return new AutonomousEnumeratedAction() {
+            private boolean transfer = false;
+
+            @Override
+            protected void init() {
+                robot.hslideLock.close();
+                robot.vslides.fullRetract();
+                depositionArm.resetDepoArmAuto();
+                robot.intakeTrapdoor.close();
+                robot.setCycleState(CycleState.SAMPLE_INTAKE);
+
+                scheduler.add(new Delay(() -> follower.getChainIndex() == follower.getCurrentPathChain().size() - 1, () -> {
                     robot.hslides.runToPosition(hSlideMotor.MAX_ETENSION);
                     intakeFourbar.intakePreloadAuto();
                     robot.intake.setPower(1f);
@@ -657,10 +729,10 @@ public class ITDAutonomousMethods {
 
             @Override
             protected void init() {
-                transferCompletion(new Delay(() -> follower.getCurrentTValue() >= 0.65 && followerManager.getCurrentChainIndex() == getAutoState(), () -> {
+                transferCompletion(new Delay(() -> follower.getCurrentTValue() >= 0.65 && followerManager.getCurrentChainIndex() == getAutoState() && follower.getChainIndex() == follower.getCurrentPathChain().size() - 1, () -> {
                     robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
                     robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO);
-                    depositionArm.autoBasketDepoSub(TURRET_POS_SUB, () -> deposition = true);
+                    depositionArm.autoBasketDepoSub(TURRET_POS_UAC_DEPO, () -> deposition = true);
                 }));
             }
 
@@ -684,7 +756,13 @@ public class ITDAutonomousMethods {
 
             @Override
             public boolean finishedDriving() {
-                return follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+                boolean result = follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
             }
         };
     }
@@ -734,5 +812,221 @@ public class ITDAutonomousMethods {
 
     private static int getAutoState() {
         return AutonomousActionExecutor.getAutoState();
+    }
+
+    public static AutonomousEnumeratedAction generatePreloadSpecDepo() {
+        return generatePreloadSpecDepo(robot, followerManager, follower, scheduler, intakeFourbar, depositionArm, overallTimer);
+    }
+
+    public static AutonomousEnumeratedAction generatePreloadSpecDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime overallTimer) {
+        return new AutonomousEnumeratedAction() {
+            @Override
+            protected void init() {
+                robot.depoClaw.looseClose();
+                robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+                depositionArm.specimenDepositStraightClip();
+                robot.hslideLock.close();
+            }
+
+            @Override
+            protected void loop() {
+                if (finishedDriving()) {
+                    robot.depoClaw.open();
+                    robot.setCycleState(RobotRevampedITD.CycleState.NEUTRAL);
+                    robot.intakeTrapdoor.close();
+                    intakeFourbar.middlePosition();
+                    completed = true;
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result = !follower.isBusy() && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateIntakeSpecPreload() {
+        return generateIntakeSpecPreload(robot, followerManager, follower, intakeFourbar, depositionArm, overallTimer, scheduler);
+    }
+
+    public static AutonomousEnumeratedAction generateIntakeSpecPreload(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
+        return new AutonomousEnumeratedAction() {
+            int iteration;
+            @Override
+            protected void init() {
+                iteration = currentIterationNumber();
+                if (iteration == 0) {
+                    scheduler.add(new Delay(300, depositionArm::specimenIntakeAuto));
+                } else if (iteration == 2) {
+                    scheduler.add(new Delay(() -> follower.getCurrentTValue() >= 0.75, () -> {
+                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX);
+                        robot.intake.setPower(1f);
+                    }));
+                }
+            }
+
+            @Override
+            protected void loop() {
+                intakeFourbar.intakePreloadAuto();
+                robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION, true);
+                robot.intake.setPower(1f);
+                robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
+                scheduler.add(new Delay(robot::correctColor, () -> {
+                    completed = true;
+                    intakeFourbar.middlePosition();
+                    robot.intake.stop();
+                }).setMaxTimeToRun(2000));
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                boolean result;
+
+                if (iteration == 0) result = Math.abs(follower.getPose().getHeading() - followerManager.getCurrentPath().getHeadingGoal(1)) < 0.008 && driving;
+                else result = !follower.isBusy() && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+
+            @Override
+            public String identifier() {
+                return "intakeSpecPreload";
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateOuttakeSpecPreload() {
+        return generateOuttakeSpecPreload(robot, followerManager, follower, intakeFourbar, depositionArm, overallTimer, scheduler);
+    }
+
+    public static AutonomousEnumeratedAction generateOuttakeSpecPreload(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
+        return new AutonomousEnumeratedAction() {
+
+            @Override
+            protected void init() {
+                if (currentIterationNumber() == 2) {
+                    scheduler.add(new Delay(() -> follower.getCurrentTValue() > 0.5, () -> robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX)));
+                }
+            }
+
+            @Override
+            protected void loop() {
+                if (finishedDriving()) {
+                    Runnable nextState = () -> {
+                        completed = true;
+                        robot.intake.setPower(0);
+                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX / 3 * 2);
+                    };
+
+                    intakeFourbar.middlePosition();
+                    robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, nextState, 0.7f);
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                double headingThreshold = currentIterationNumber() * 0.0025 + 0.025;
+                boolean result = follower.getPose().getHeading() - followerManager.getCurrentPath().getHeadingGoal(1) < headingThreshold && driving;
+
+                if (result) {
+                    driving = false;
+                }
+
+                return result;
+            }
+
+            @Override
+            public String identifier() {
+                return "outtakeSpecPreload";
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateSpecIntake() {
+        return generateSpecIntake(robot, followerManager, follower, intakeFourbar, depositionArm, overallTimer, scheduler);
+    }
+
+    public static AutonomousEnumeratedAction generateSpecIntake(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
+        return new AutonomousEnumeratedAction() {
+            @Override
+            protected void init() {
+                if (currentIterationNumber() != 0) scheduler.add(new Delay(200, depositionArm::specimenIntakeAuto));
+            }
+
+            @Override
+            protected void loop() {
+                if (finishedDriving()) {
+                    robot.depoClaw.close();
+                    scheduler.add(new Delay(300, () -> {
+                        robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
+                        depositionArm.specimenDepositStraightClipAuto();
+                        completed = true;
+                    }));
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                return isBusyComplete(follower);
+            }
+
+            @Override
+            public String identifier() {
+                return "specIntake";
+            }
+        };
+    }
+
+    public static AutonomousEnumeratedAction generateSpecDepo() {
+        return generateSpecDepo(robot, followerManager, follower, intakeFourbar, depositionArm, overallTimer, scheduler);
+    }
+
+    public static AutonomousEnumeratedAction generateSpecDepo(RobotRevampedITD robot, FollowerManager followerManager, Follower follower, IntakeFourbar intakeFourbar, DepositionArm depositionArm, ElapsedTime elapsedTime, Scheduler scheduler) {
+        return new AutonomousEnumeratedAction() {
+            @Override
+            protected void init() {}
+
+            @Override
+            protected void loop() {
+                if (finishedDriving()) {
+                    scheduler.add(new Delay(150, () -> {
+                        robot.depoClaw.open();
+                        completed = true;
+                    }));
+                }
+            }
+
+            @Override
+            public boolean finishedDriving() {
+                return isBusyComplete(follower);
+            }
+
+            @Override
+            public String identifier() {
+                return "specDepo";
+            }
+        };
+    }
+
+    private static boolean isBusyComplete(Follower follower) {
+        boolean result = !follower.isBusy() && driving;
+
+        if (result) {
+            driving = false;
+        }
+
+        return result;
     }
 }

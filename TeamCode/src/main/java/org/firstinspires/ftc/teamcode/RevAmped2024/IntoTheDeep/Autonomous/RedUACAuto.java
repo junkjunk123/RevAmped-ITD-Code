@@ -3,6 +3,7 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateHPIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateInitialPreloadDeposit;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generatePartnerPreloadIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSecondPreloadDepo;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateThirdSampleDepo;
 import com.pedropathing.follower.Follower;
@@ -64,7 +65,7 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
             @Override
             public void buildActions() {
                 actions = Arrays.asList(generateInitialPreloadDeposit(), generateFirstPreloadDepo(), generateSecondPreloadDepo(), generateThirdSampleDepo(),
-                        generateHPIntake(), generateHPDepo(), generateHPIntake(), generateHPDepo());
+                        generateHPIntake(), generateHPDepo(), generateHPIntake(), generateHPDepo(), generatePartnerPreloadIntake(), generateHPDepo());
             }
         };
         actions.build();

@@ -2,6 +2,7 @@ package revAmped.components.PedroEnhancements;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -9,7 +10,7 @@ public abstract class AutonomousActionExecutor {
     public static ElapsedTime overallTimer;
     public static ElapsedTime preloadDriveTimer;
     protected List<AutonomousEnumeratedAction> actions;
-    private static List<String> identifiers;
+    private static ArrayList<String> identifiers;
     private static int autoState;
     public static boolean driving;
     private static int size;
@@ -18,7 +19,7 @@ public abstract class AutonomousActionExecutor {
         overallTimer = new ElapsedTime();
         preloadDriveTimer = new ElapsedTime();
         actions = Collections.emptyList();
-        identifiers = Collections.emptyList();
+        identifiers = new ArrayList<>();
         size = 0;
         autoState = 0;
         driving = false;
@@ -83,5 +84,16 @@ public abstract class AutonomousActionExecutor {
 
     public static int currentIterationNumber() {
         return iterationNumber(autoState);
+    }
+
+    public static boolean finalIteration() {
+        String identifier = identifiers.get(autoState);
+        for (int i = autoState; i < identifiers.size(); i++) {
+            if (identifiers.get(i).equals(identifier)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

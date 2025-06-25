@@ -127,9 +127,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_2.b.isPress() && (robot.getCycleState() != RobotRevampedITD.CycleState.LOW_BASKET_DEPO && robot.getCycleState() != RobotRevampedITD.CycleState.HIGH_BASKET_DEPO)) {
             if (intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.INTAKE) {
                 intake.intakeDown();
-            } else {
-                intakeFourbar.teleopClearing();
-                robot.intake.setPower(-0.7f);
             }
         }
 
@@ -163,7 +160,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Vslide Finetune
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            robot.vslides.runToPosition(gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)+robot.vslides.getTargetPosition());
+            robot.vslides.runToPosition((int) (gamepad_2.fineTune(-gamepad_2.right_stick_y, ITDConstants.VSLIDE_MAX)*1.5)+robot.vslides.getTargetPosition());
         }
 
         //Toggle Claw
