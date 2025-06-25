@@ -62,7 +62,6 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
 
         ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
 
-
         actions = new ITDAutonomousActionExecutor(parameters) {
             @Override
             public void buildActions() {
@@ -80,13 +79,10 @@ public class RedMTINewAuto extends ITDRevAmpedOpMode {
         if (update) {
             setNextState();
         }
-        telemetry.addData("complete",update);
     }
 
     @Override
     public void update() {
-        telemetry.addData("state", AutonomousActionExecutor.getAutoState());
-        telemetry.update();
         robot.update();
         followerManager.update();
     }

@@ -128,7 +128,7 @@ public class ITDAutonomousMethods {
                                 scheduler.add(new Delay(500, () -> {
                                     if (overallTimer.milliseconds() < 29000) subIntakeState = SubIntakeState.RE_INTAKE;
                                 }));
-                            } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
+                            } else if (!initialExtension && follower.getCurrentTValue() > 0.7) {
                                 robot.depoClaw.open();
                                 intakeFourbar.edgeSampleClearing();
                             }
@@ -137,7 +137,7 @@ public class ITDAutonomousMethods {
                         case DRIVING_NO_CLEARING:
                             if (finishedDriving()) {
                                 if (overallTimer.milliseconds() < 29000) subIntakeState = SubIntakeState.RE_INTAKE;
-                            } else if (!initialExtension && follower.getCurrentTValue() > 0.8) {
+                            } else if (!initialExtension && follower.getCurrentTValue() > 0.7) {
                                 robot.depoClaw.open();
                                 intakeFourbar.middlePosition();
                             }
@@ -243,7 +243,7 @@ public class ITDAutonomousMethods {
 
             @Override
             public boolean finishedDriving() {
-                boolean result = ((follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.atParametricEnd() || (follower.getPose().getY() <= followerManager.getLastPoint(pathChain).getY() && follower.getPose().getX() >= followerManager.getLastPoint(pathChain).getX())) || (MathFunctions.distance(follower.getPose(), follower.getCurrentPath().getLastControlPoint()) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && driving;
+                boolean result = ((follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint && follower.getCurrentTValue() >= 0.8 || (follower.getPose().getY() <= followerManager.getLastPoint(pathChain).getY() && follower.getPose().getX() >= followerManager.getLastPoint(pathChain).getX())) || (MathFunctions.distance(follower.getPose(), follower.getCurrentPath().getLastControlPoint()) < 4 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && driving;
 
                 if (result) {
                     driving = false;
@@ -297,7 +297,6 @@ public class ITDAutonomousMethods {
                             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.BASKET_INITIAL, (ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL - ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL) * 2 + ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
                             scheduler.add(new Delay(200, () -> {
                                 robot.depoClaw.open();
-
                                 scheduler.add(new Delay(450, () -> {
                                     setDepositionComplete();
                                     robot.vslides.startTransfer();
@@ -379,20 +378,18 @@ public class ITDAutonomousMethods {
                     if (!depositionComplete) {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
-
-                            scheduler.add(new Delay(200, () -> {
+                            //scheduler.add(new Delay(0, () -> {
                                 robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
-                                scheduler.add(new Delay(125, () -> {
+                                scheduler.add(new Delay(175, () -> {
                                     robot.depoClaw.open();
-
                                     scheduler.add(new Delay(450, () -> {
                                         setDepositionComplete();
                                         robot.vslides.startTransfer();
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
-                            }));
+                            //}));
                         }
                     } else if (transfer) {
                         transfer = false;
@@ -468,7 +465,7 @@ public class ITDAutonomousMethods {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
 
-                            scheduler.add(new Delay(200, () -> {
+                            //scheduler.add(new Delay(200, () -> {
                                 robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
@@ -480,7 +477,7 @@ public class ITDAutonomousMethods {
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
-                            }));
+                            //}));
                         }
                     } else if (transfer) {
                         transfer = false;
@@ -548,7 +545,7 @@ public class ITDAutonomousMethods {
                         if ((turretMovementComplete && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) || preloadDriveTimer.milliseconds() > 1000) {
                             turretMovementComplete = false;
 
-                            scheduler.add(new Delay(200, () -> {
+                            //scheduler.add(new Delay(200, () -> {
                                 robot.depoArm.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO, DepoArmServo.ArmState.HIGH_BASKET_AUTO.getPosition() + 30/255f);
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
@@ -560,7 +557,7 @@ public class ITDAutonomousMethods {
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
-                            }));
+                            //}));
                         }
                     }
                 }
@@ -603,26 +600,30 @@ public class ITDAutonomousMethods {
 
             @Override
             protected void loop() {
-                if (deposition && finishedDriving() && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 30) {
+                if (driving) finishedDriving();
+                if (deposition && !driving && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 45) {
                     scheduler.add(new Delay(100, () -> {
                         robot.depoClaw.open();
                         deposition = false;
-                        scheduler.add(new Delay(100, () -> {
-                            completed = true;
-                        }));
+                        scheduler.add(new Delay(100, () -> completed = true));
                     }));
                 }
             }
 
             @Override
             public boolean finishedDriving() {
-                boolean result = follower.getCurrentTValue() >= 0.92 && followerManager.getCurrentChainIndex() == getAutoState() && followerManager.distanceFromTarget() <= 4 && driving;
+                boolean result = follower.getCurrentTValue() >= 0.92 && (followerManager.distanceFromTarget() <= 4 || currentIterationNumber() == 3) && driving;
 
                 if (result) {
                     driving = false;
                 }
 
                 return result;
+            }
+
+            @Override
+            public String identifier() {
+                return "subDepo";
             }
         };
     }
@@ -804,7 +805,6 @@ public class ITDAutonomousMethods {
         robot.depoClaw.looseClose();
         scheduler.add(new Delay(150, () -> {
             robot.intake.stop();
-            telemetry.addData("state1","reached");
             action.run();
         }));
         scheduler.add(new Delay(75, robot.intakeTrapdoor::open));
