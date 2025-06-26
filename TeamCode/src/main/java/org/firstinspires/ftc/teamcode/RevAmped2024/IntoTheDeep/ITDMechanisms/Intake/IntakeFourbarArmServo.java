@@ -86,6 +86,10 @@ public class IntakeFourbarArmServo extends HwServoWithVoltage {
         return super.reached(servoVoltageState);
     }
 
+    public void intakeSubAuto() {
+        setCurrentState(IntakeArmState.INTAKE, ITDConstants.INTAKE_ARM_AUTO);
+    }
+
     @NonNull
     @Override
     public String toString() {

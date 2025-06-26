@@ -54,7 +54,7 @@ public class ITDAutonomousMethods {
     private static final float TURRET_POS1 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
     private static final float TURRET_POS2 = (75/255f + ITDConstants.DEPO_TURRET_NEUTRAL)/2;
     private static final float TURRET_POS3 = (ITDConstants.DEPO_TURRET_AUTO_BASKET + ITDConstants.DEPO_TURRET_AUTO_BASKET_2) / 2;
-    private static final float TURRET_POS_SUB = 10/255f+ITDConstants.DEPO_TURRET_AUTO_BASKET;
+    private static final float TURRET_POS_SUB = -20/255f+ITDConstants.DEPO_TURRET_AUTO_BASKET;
     private static final float TURRET_POS_UAC_DEPO = ITDConstants.DEPO_TURRET_AUTO_UAC;
     private static boolean depo = true;
 
@@ -167,7 +167,7 @@ public class ITDAutonomousMethods {
                             break;
                         case RE_INTAKE:
                             if (overallTimer.milliseconds() < 29000) {
-                                intakeFourbar.intake();
+                                intakeFourbar.intakeSubAuto();
                                 scheduler.add(new Delay(200, () -> {
                                     subIntakeState = SubIntakeState.WAIT;
                                     robot.intake.setPower(1f);
@@ -190,12 +190,12 @@ public class ITDAutonomousMethods {
                                     if (color != ITDColor.DetectionColor.None) {
                                         intakeFourbar.middlePosition();
                                         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
-                                        follower.followPath(strafeFailsafe(), true);
                                         intakeTimer.reset();
                                         derivativeTimer.reset();
                                         robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
                                             subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
-                                        }, -0.7);
+                                            follower.followPath(strafeFailsafe(), true);
+                                            }, -1f);
                                     } else if (intakeTimer.milliseconds() > 1500) {
                                         subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                     } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
@@ -212,7 +212,7 @@ public class ITDAutonomousMethods {
                         case WAIT, PARK:
                             break;
                         case COMPLETE:
-                            scheduler.add(new Delay(150, () -> completed = true));
+                            scheduler.add(new Delay(300, () -> completed = true));
                             subIntakeState = SubIntakeState.WAIT;
                             break;
                     }
@@ -297,8 +297,8 @@ public class ITDAutonomousMethods {
                             robot.depoTilt.setCurrentState(DepoTiltServo.TiltState.BASKET_INITIAL, (ITDConstants.DEPO_TILT_BASKET_AUTO_FINAL - ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL) * 2 + ITDConstants.DEPO_TILT_BASKET_AUTO_INITIAL);
                             scheduler.add(new Delay(200, () -> {
                                 robot.depoClaw.open();
+                                scheduler.add(new Delay(150, this::setDepositionComplete));
                                 scheduler.add(new Delay(450, () -> {
-                                    setDepositionComplete();
                                     robot.vslides.startTransfer();
                                     depositionArm.resetDepoArmAuto();
                                 }));
@@ -383,9 +383,9 @@ public class ITDAutonomousMethods {
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(175, () -> {
                                     robot.depoClaw.open();
+                                    scheduler.add(new Delay(150, this::setDepositionComplete));
                                     scheduler.add(new Delay(450, () -> {
-                                        setDepositionComplete();
-                                        robot.vslides.startTransfer();
+                                        scheduler.add(new Delay(100, robot.vslides::fullRetract));
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
@@ -470,10 +470,9 @@ public class ITDAutonomousMethods {
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
                                     robot.depoClaw.open();
-
-                                    scheduler.add(new Delay(450, () -> {
-                                        setDepositionComplete();
-                                        robot.vslides.startTransfer();
+                                    scheduler.add(new Delay(150, this::setDepositionComplete));
+                                    scheduler.add(new Delay(350, () -> {
+                                        scheduler.add(new Delay(100, robot.vslides::fullRetract));
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
@@ -550,10 +549,9 @@ public class ITDAutonomousMethods {
                                 robot.depoTilt.sampleDepoAutoDownFinal();
                                 scheduler.add(new Delay(75, () -> {
                                     robot.depoClaw.open();
-
-                                    scheduler.add(new Delay(450, () -> {
-                                        setDepositionComplete();
-                                        robot.vslides.fullRetract();
+                                    scheduler.add(new Delay(150, this::setDepositionComplete));
+                                    scheduler.add(new Delay(350, () -> {
+                                        scheduler.add(new Delay(100, robot.vslides::fullRetract));
                                         depositionArm.resetDepoArmAuto();
                                     }));
                                 }));
@@ -600,18 +598,18 @@ public class ITDAutonomousMethods {
 
             @Override
             protected void loop() {
-                if (deposition && (!driving || finishedDriving()) && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 45) {
+                if (deposition && (!driving || finishedDriving()) && robot.vslides.getCurrentPosition() >= ITDConstants.VSLIDE_BASKET_AUTO - 35) {
                     deposition = false;
-                    scheduler.add(new Delay(100, () -> {
+                    //scheduler.add(new Delay(100, () -> {
                         robot.depoClaw.open();
                         scheduler.add(new Delay(100, () -> completed = true));
-                    }));
+                    //}));
                 }
             }
 
             @Override
             public boolean finishedDriving() {
-                boolean result = follower.getCurrentTValue() >= 0.92 && (followerManager.distanceFromTarget() <= 4 || currentIterationNumber() == 3) && driving;
+                boolean result = follower.getCurrentTValue() >= 0.95 && followerManager.distanceFromTarget() <= 4 && driving;
 
                 if (result) {
                     driving = false;
@@ -774,6 +772,7 @@ public class ITDAutonomousMethods {
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
+        scheduler.add(new Delay(250, robot.hslides::retract));
     }
 
     private static boolean transferInitComplete() {
@@ -792,7 +791,8 @@ public class ITDAutonomousMethods {
                 delay = 400;
             }
 
-            robot.hslides.retract(() -> scheduler.add(new Delay(delay, () -> clawGrabSample(raise))));
+            scheduler.add(new Delay(() -> robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN,
+                    ()-> scheduler.add(new Delay(delay, () -> clawGrabSample(raise)))));
         }));
     }
 
