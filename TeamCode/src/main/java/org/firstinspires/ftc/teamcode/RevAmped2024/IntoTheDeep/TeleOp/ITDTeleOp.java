@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
@@ -100,7 +101,8 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.x.isPress()) {
-            robot.vslides.resetPosition();
+            if (robot.getCycleState().isBasketDepo()) robot.pinpoint.resetHeading();
+            else robot.vslides.resetPosition();
         }
 
         if (gamepad_1.left_trigger_button.isPress()) {
@@ -300,13 +302,6 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
-        telemetryA.addData("vswitch",robot.vSwitch.isTouch());
-        telemetryA.addData("pos",robot.vslides.getCurrentPosition());
-        telemetryA.addData("vslideState",robot.vslides.getCurrentState().name());
-        telemetryA.addData("leftMotor",robot.vslides.leftMotor.motor.getPower());
-        telemetryA.addData("rightMotor",robot.vslides.rightMotor.motor.getPower());
-        telemetryA.addData("isSquid",robot.vslides.isUseSquID());
-        telemetryA.update();
         robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();

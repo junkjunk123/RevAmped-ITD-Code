@@ -12,6 +12,7 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.Tests.ColorSensorTest.
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.NormalizedColorSensor;
@@ -24,7 +25,7 @@ import revAmped.components.MathUtil.RGBValue;
 
 @Config
 @TeleOp(name = "BrushlandI2CTest", group = "Test")
-//@Disabled
+@Disabled
 public class BrushlandI2CTest extends OpMode {
     private RevColorSensorV3 colorSensor;
 
@@ -49,7 +50,6 @@ public class BrushlandI2CTest extends OpMode {
         double distance = colorSensor.getDistance(DistanceUnit.MM);
 
         if (distance <= maxDistance || (distance <= maxBlueDistance && blue)) {
-            telemetry.addData("color", getPrimaryColor());
             telemetry.addData("hue", hue);
             telemetry.addData("red", red);
             telemetry.addData("blue", blue);
@@ -57,22 +57,5 @@ public class BrushlandI2CTest extends OpMode {
         }
         telemetry.addData("distance", colorSensor.getDistance(DistanceUnit.MM));
         telemetry.update();
-    }
-
-    public DetectionColor getPrimaryColor() {
-        double hue = new RGBValue(((NormalizedColorSensor) colorSensor).getNormalizedColors()).toHSV().getH(); //scale to 163 at normal
-        boolean red = (hue >= redMin && hue <= redMax);
-        boolean blue = hue >= blueMin && hue <= blueMax;
-        boolean yellow = hue >= yellowMin && hue <= yellowMax;
-
-        if (red) {
-            return DetectionColor.Red;
-        } else if (blue) {
-            return DetectionColor.Blue;
-        } else if (yellow) {
-            return DetectionColor.Yellow;
-        } else {
-            return DetectionColor.None;
-        }
     }
 }

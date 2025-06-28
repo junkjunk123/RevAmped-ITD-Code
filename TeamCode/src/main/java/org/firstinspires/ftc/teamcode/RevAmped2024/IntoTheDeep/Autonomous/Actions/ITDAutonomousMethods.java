@@ -100,13 +100,14 @@ public class ITDAutonomousMethods {
             @Override
             protected void init() {
                 robot.hslideLock.close();
-                robot.vslides.fullRetract();
+                scheduler.add(new Delay(200, robot.vslides::fullRetract));
                 depositionArm.resetDepoArmAuto();
                 pathChain = followerManager.getPathChain(AutonomousActionExecutor.getAutoState());
                 robot.intakeTrapdoor.close();
                 robot.setCycleState(CycleState.SAMPLE_INTAKE);
 
-                if (AutonomousActionExecutor.currentIterationNumber() == 0) subIntakeState = SubIntakeState.DRIVING;
+                int iteration = AutonomousActionExecutor.currentIterationNumber();
+                if (iteration == 0 || iteration == 2) subIntakeState = SubIntakeState.DRIVING;
             }
 
             @Override
@@ -188,15 +189,25 @@ public class ITDAutonomousMethods {
                                     subIntakeState = SubIntakeState.COMPLETE;
                                 } else {
                                     if (color != ITDColor.DetectionColor.None) {
+                                        subIntakeState = SubIntakeState.WAIT;
                                         intakeFourbar.middlePosition();
                                         robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
                                         intakeTimer.reset();
                                         derivativeTimer.reset();
-                                        robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> {
-                                            subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
-                                            follower.followPath(strafeFailsafe(), true);
-                                            }, -1f);
-                                    } else if (intakeTimer.milliseconds() > 1500) {
+                                        robot.intakeTrapdoor.unlockSample();
+                                        robot.intake.stop();
+                                        scheduler.add(new Delay(100, () -> {
+                                            robot.intake.setPower(-0.8f);
+                                            scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.None, () -> scheduler.add(new Delay(450, () -> {
+                                                scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < ITDConstants.HSLIDES_MAX / 4, () -> {
+                                                    robot.intakeTrapdoor.close();
+                                                    robot.intake.stop();
+                                                    subIntakeState = SubIntakeState.FAILSAFE_UPDATE;
+                                                    follower.followPath(strafeFailsafe(), true);
+                                                }));
+                                            }))).setMaxTimeToRun(400));
+                                        }));
+                                    } else if (intakeTimer.milliseconds() > 1000) {
                                         subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                     } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
                                             && robot.hslides.getCurrentPosition() < hSlideMotor.MAX_ETENSION * 3/8)
@@ -772,7 +783,10 @@ public class ITDAutonomousMethods {
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
         robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
-        scheduler.add(new Delay(250, robot.hslides::retract));
+        scheduler.add(new Delay(300, () -> {
+            robot.intake.setPower(-0.7f);
+            robot.hslides.retract();
+        }));
     }
 
     private static boolean transferInitComplete() {
@@ -780,8 +794,7 @@ public class ITDAutonomousMethods {
     }
 
     private static void transferCompletion(Delay raise) {
-        scheduler.add(new Delay(200, () -> {
-            robot.intake.setPower(-1f);
+        scheduler.add(new Delay(250, () -> {
             robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER);
 
             int delay;
@@ -790,6 +803,8 @@ public class ITDAutonomousMethods {
             } else {
                 delay = 400;
             }
+
+            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.RETRACTION) robot.hslides.retract();
 
             scheduler.add(new Delay(() -> robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN,
                     ()-> scheduler.add(new Delay(delay, () -> clawGrabSample(raise)))));

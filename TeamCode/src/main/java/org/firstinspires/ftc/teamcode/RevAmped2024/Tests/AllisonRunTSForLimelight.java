@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -9,6 +10,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
+@Disabled
 @TeleOp(name = "RUN_TS_FOR_LIMELIGHT", group = "Test")
 public class AllisonRunTSForLimelight extends LinearOpMode {
     private RobotRevampedITD robot;

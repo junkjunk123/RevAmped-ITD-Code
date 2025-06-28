@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -16,6 +17,7 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.linear.util.SelectLinear;
 
+@Disabled
 @Config
 @TeleOp(name = "ServoCalibrateTestComputer", group = "Test")
 public class ServoCalibrateTestComputer extends LinearOpMode {

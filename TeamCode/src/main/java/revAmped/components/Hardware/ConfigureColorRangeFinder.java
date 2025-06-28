@@ -2,11 +2,13 @@ package revAmped.components.Hardware;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import revAmped.util.ColorRangeFinder;
 
+@Disabled
 @Config
 @TeleOp
 public class ConfigureColorRangeFinder extends LinearOpMode {

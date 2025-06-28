@@ -23,6 +23,8 @@ public class ServoCalibrateTest extends LinearOpMode {
     private RevAmpedGamepad gamepad_1;
     public static int denominator = 255;
     private AnalogInput analog;
+    private AnalogInput analog1;
+    private AnalogInput analog2;
     public static int TICK_CHANGE = 1;
     private final static DecimalFormat numberFormatter = new DecimalFormat("#.###");
     private int port = 0;
@@ -36,6 +38,8 @@ public class ServoCalibrateTest extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
         analog = hardwareMap.get(AnalogInput.class, "servo0_analog");
+        analog1 = hardwareMap.get(AnalogInput.class, "analog1");
+        analog2 = hardwareMap.get(AnalogInput.class, "analog2");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         intake = hardwareMap.get(DcMotor.class, "intake");
         telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -135,7 +139,9 @@ public class ServoCalibrateTest extends LinearOpMode {
             telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
             telemetry.addData("PWM",
                    Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
-            telemetryA.addData("Analog Voltage", numberFormatter.format(analog.getVoltage()));
+            telemetryA.addData("DepoArmVoltage", numberFormatter.format(analog.getVoltage()));
+            telemetryA.addData("IntakeArmVoltage",numberFormatter.format(analog1.getVoltage()));
+            telemetryA.addData("Ultrasonic",numberFormatter.format(analog2.getVoltage()));
             telemetryA.update();
             idle();
         }

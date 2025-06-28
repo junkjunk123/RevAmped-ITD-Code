@@ -1,5 +1,4 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths;
-
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.BezierCurve;
@@ -7,18 +6,14 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
-
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import revAmped.components.PedroEnhancements.FollowerManager;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class SampleAutoPaths implements PathSupplier {
     Pose startPose = new Pose(8.8, 118.7, Math.toRadians(315));
     Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-16.5));
-    Pose secondSampleIntake = new Pose(20, 133.5, Math.toRadians(-7));
+    Pose secondSampleIntake = new Pose(19, 134.5, Math.toRadians(-7));
     Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
     Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
     Pose firstSubDepo = new Pose(20.3, 129.5, Math.toRadians(-26));
@@ -61,7 +56,7 @@ public class SampleAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(5.5)
                 .build();
         depoFromSub1 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 5, firstSubDepo.getY() + 1, firstSubDepo.getHeading())))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 6, firstSubDepo.getY() + 2, firstSubDepo.getHeading())))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
@@ -75,7 +70,7 @@ public class SampleAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub2 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 6, firstSubDepo.getY())))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(59.7, 113.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 5, firstSubDepo.getY() + 3)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)
@@ -103,7 +98,7 @@ public class SampleAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(4.5)
                 .build();
         depoFromSub4 = follower.pathBuilder()
-                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 4, firstSubDepo.getY())))
+                .addPath(new BezierCurve(firstSubIntake, new Pose(60.3, 107.3, firstSubDepo.getHeading()), new Pose(firstSubDepo.getX() - 4, firstSubDepo.getY() + 4)))
                 .setReversed(true)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration(0.2)

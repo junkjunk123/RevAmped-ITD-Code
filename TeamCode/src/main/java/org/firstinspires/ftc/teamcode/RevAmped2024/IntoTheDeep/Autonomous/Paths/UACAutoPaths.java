@@ -55,7 +55,7 @@ public class UACAutoPaths implements PathSupplier {
                 .setGlobalDeceleration()
                 .build();
         intakeFromHP2 = follower.pathBuilder()
-                .addPath(new Path(new BezierLine(HPDepo, HPIntake)))
+                .addPath(new Path(new BezierLine(HPDepo, new Pose(HPIntake.getX(), HPIntake.getY() + 2))))
                 .setConstantHeadingInterpolation(HPIntake.getHeading())
                 .setZeroPowerAccelerationMultiplier(5)
                 .setGlobalDeceleration()

@@ -73,7 +73,7 @@ public class SampleDepositionMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.LOW_BASKET_DEPO);
         robot.vslides.runToPosition(ITDConstants.VSLIDE_LOW_BASKET);
         delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
-            depositionArm.teleopInitialBasketDepo();
+            depositionArm.basketDeposition();
             delays.add(new Delay(600, robot.intake::stop));
         }));
     }
@@ -132,12 +132,15 @@ public class SampleDepositionMethods {
         if (gyro.getCurrentState() == GyroHandler.GyroState.RUNG_DOWN) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            gyro.stop();
         } else if (gyro.getCurrentState() == GyroHandler.GyroState.BASKET) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            gyro.stop();
         } else if (gyro.getCurrentState() == GyroHandler.GyroState.SPECIMEN_INTAKE) {
             robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             robot.depoTurret.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+            gyro.stop();
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.BASKET) {
             gyro.start(GyroHandler.GyroState.BASKET);
         } else if (robot.depoWrist.getCurrentState() == DepoWristServo.WristState.HIGH_RUNG) {

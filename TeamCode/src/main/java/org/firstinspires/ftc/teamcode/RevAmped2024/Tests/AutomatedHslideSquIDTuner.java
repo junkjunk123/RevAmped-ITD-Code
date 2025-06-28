@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -15,6 +16,7 @@ import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.MathUtil.SquIDController;
 
+@Disabled
 @Config
 @Autonomous(name = "AutomaticSquIDTuner",group = "Tuner")
 public class AutomatedHslideSquIDTuner extends ITDRevAmpedOpMode {

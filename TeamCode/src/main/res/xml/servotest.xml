@@ -20,6 +20,8 @@
             <Servo name="servo3" port="3" />
             <Servo name="servo4" port="4" />
             <Servo name="servo5" port="5" />
+            <AnalogInput name="analog1" port="3"/>
+            <AnalogInput name="analog2" port="2"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

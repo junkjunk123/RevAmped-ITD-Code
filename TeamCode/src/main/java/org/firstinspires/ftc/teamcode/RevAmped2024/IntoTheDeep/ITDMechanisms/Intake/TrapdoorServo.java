@@ -100,7 +100,7 @@ public class TrapdoorServo extends HwServo2 {
         double finalPower = -1 * Math.abs(power);
         delays.add(new Delay(100, () -> {
             intake.setPower(finalPower);
-            delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> delays.add(new Delay(450, () -> {
+            delays.add(new Delay(() -> colorSensor.getColor() == DetectionColor.None, () -> delays.add(new Delay(500, () -> {
                 close();
                 intake.stop();
                 action.run();

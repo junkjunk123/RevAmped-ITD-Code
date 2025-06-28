@@ -8,6 +8,7 @@ import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.util.CustomPIDFCoefficients;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -28,6 +29,7 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 
+@Disabled
 @Config
 @TeleOp(name = "Limelight coordinate detection opp", group = "Test")
 public class LimelightCoordinateDetection extends LinearOpMode {

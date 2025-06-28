@@ -14,9 +14,7 @@
             <Servo name="depoTilt" port="4"/>
             <Servo name="depoTurret" port="5"/>
             <AnalogInput name="armVoltage" port="0"/>
-            <AnalogInput name="turretVoltage" port="1"/>
             <DigitalDevice name="vswitch" port="0"/>
-            <AnalogInput name="clawVoltage" port="3"/>
         </LynxModule>
         <LynxModule name="Control Hub" port="173">
             <goBILDA5202SeriesMotor name="motor_lb" port="0"/> <!--y-encoder-->
@@ -31,8 +29,6 @@
             <DigitalDevice name="hswitch" port="2"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="1"/>
             <RevColorSensorV3 name="Color" port="0" bus="2"/>
-            <!--DigitalDevice name="pin0" port="4"-->
-            <!--DigitalDevice name="pin1" port="5"-->
             <AnalogInput name="intakeArmVoltage" port="3"/>
             <AnalogInput name="ultrasonic" port="2"/>
         </LynxModule>

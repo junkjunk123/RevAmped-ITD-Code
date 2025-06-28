@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -10,6 +11,7 @@ import java.util.jar.Attributes;
 
 import revAmped.components.CommandScheduler.Delay;
 
+@Disabled
 @TeleOp(name = "SchedulerTest", group = "test")
 public class SchedulerTest extends ITDRevAmpedOpMode {
     private Delay one;

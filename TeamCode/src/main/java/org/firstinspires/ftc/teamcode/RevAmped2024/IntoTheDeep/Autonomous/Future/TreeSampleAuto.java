@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Futur
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.FollowerManagerSampleAuto;
@@ -17,6 +18,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 import revAmped.components.PedroEnhancements.Tree.CommandTree;
 import revAmped.components.PedroEnhancements.Tree.CommandTreeBuilder;
 
+@Disabled
 @Autonomous(name = "TreeSampleAuto",group = "Game")
 public class TreeSampleAuto extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
