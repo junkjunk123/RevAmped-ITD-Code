@@ -205,4 +205,8 @@ public class IntakeMethods {
             robot.depoClaw.open();
         }
     }
+
+    public void setColorSensor(boolean colorSensor) {
+        this.colorSensor = colorSensor;
+    }
 }

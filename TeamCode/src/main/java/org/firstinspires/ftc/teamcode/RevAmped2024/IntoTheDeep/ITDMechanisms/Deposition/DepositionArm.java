@@ -120,10 +120,14 @@ public class DepositionArm {
         clawServo.close();
         wristServo.setCurrentState(DepoWristServo.WristState.BASKET_INITIAL);
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
-        tiltServo.sampleDepoAutoDownInitial();
+        tiltServo.setCurrentState(DepoTiltServo.TiltState.TELEOP_INITIAL);
+        turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
+        /*
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> delays.add(new Delay(150, () -> {
             startGyro(GyroHandler.GyroState.BASKET_TURRET, false, true);
         }))));
+
+         */
     }
 
     public void startGyro(GyroHandler.GyroState state) {

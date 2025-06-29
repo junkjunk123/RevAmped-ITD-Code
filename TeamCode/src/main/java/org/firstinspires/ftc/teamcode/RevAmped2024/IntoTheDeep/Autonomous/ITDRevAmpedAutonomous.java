@@ -38,8 +38,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     }
 
     public void RevAmpedInit() {
-        if (robot == null)
-        setRobot();
+        if (robot == null) setRobot();
         setPaths();
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         depositionArm = new DepositionArm(robot, scheduler.delays, false);

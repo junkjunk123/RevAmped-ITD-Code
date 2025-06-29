@@ -11,10 +11,10 @@ import java.util.List;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class SampleAutoPaths implements PathSupplier {
-    Pose startPose = new Pose(8.8, 118.7, Math.toRadians(315));
-    Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-16.5));
-    Pose secondSampleIntake = new Pose(19, 134.5, Math.toRadians(-7));
-    Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
+    public Pose startPose = new Pose(8.8, 118.7, Math.toRadians(315));
+    public Pose firstSampleIntake = new Pose(17.25,129.5, Math.toRadians(-16.5));
+    public Pose secondSampleIntake = new Pose(19, 133.5, Math.toRadians(-7));
+    public Pose thirdSampleIntake = new Pose(20, 135.5, Math.toRadians(13));
     Pose firstSubIntake = new Pose(59.7, 93.75, Math.toRadians(270));
     Pose firstSubDepo = new Pose(20.3, 129.5, Math.toRadians(-26));
 

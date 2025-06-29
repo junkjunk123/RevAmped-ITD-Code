@@ -144,8 +144,9 @@ public class ITDAutonomousMethods {
                             }
                             break;
                         case FAILSAFE_INITIAL:
+                            colorSensorEnabled = false;
                             intakeFourbar.transfer();
-                            robot.intake.stop();
+                            robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> colorSensorEnabled = true, true);
                             robot.hslides.runToPositionAuto(ITDConstants.HSLIDES_MAX / 8, true);
                             if (!correctForward) {
                                 follower.followPath(strafeFailsafe(), true);
@@ -207,7 +208,7 @@ public class ITDAutonomousMethods {
                                                 }));
                                             }))).setMaxTimeToRun(400));
                                         }));
-                                    } else if (intakeTimer.milliseconds() > 1000) {
+                                    } else if (intakeTimer.milliseconds() > 1200) {
                                         subIntakeState = SubIntakeState.FAILSAFE_INITIAL;
                                     } else if (derivativeTimer.milliseconds() > 800 && ((robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT
                                             && robot.hslides.getCurrentPosition() < hSlideMotor.MAX_ETENSION * 3/8)
@@ -941,7 +942,7 @@ public class ITDAutonomousMethods {
                     Runnable nextState = () -> {
                         completed = true;
                         robot.intake.setPower(0);
-                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX / 3 * 2);
+                        robot.hslides.runToPosition(ITDConstants.HSLIDES_MAX / 2);
                     };
 
                     intakeFourbar.middlePosition();
@@ -1038,7 +1039,7 @@ public class ITDAutonomousMethods {
     }
 
     private static boolean isBusyComplete(Follower follower) {
-        boolean result = !follower.isBusy() && driving;
+        boolean result = (!follower.isBusy() || (followerManager.distanceFromTarget() < 3 && follower.getVelocity().getMagnitude() < FollowerConstants.pathEndVelocityConstraint)) && driving;
 
         if (result) {
             driving = false;

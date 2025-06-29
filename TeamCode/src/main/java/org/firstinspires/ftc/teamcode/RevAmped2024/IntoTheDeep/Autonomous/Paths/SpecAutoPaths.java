@@ -12,13 +12,13 @@ public class SpecAutoPaths implements PathSupplier {
     private final Pose startPose = new Pose(6.45, 66, Math.toRadians(180));
     private final Pose initialSpecimenDepositPose = new Pose(33.5, 72, Math.toRadians(180));
     private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(305.5));
-    private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(302.5));
+    private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(301.25));
     private final Pose thirdSampleIntakePose = new Pose(26.5,28,Math.toRadians(304));
     private final Pose intakeSpecPose = new Pose(10.5,28,Math.toRadians(285));
-    private final Pose scorePose1 = new Pose(39,65,Math.toRadians(255));
-    private final Pose scorePose2 = new Pose(39,63.5,Math.toRadians(255));
-    private final Pose scorePose3 = new Pose(38.5,62,Math.toRadians(255));
-    private final Pose scorePose4 = new Pose(38.5,60.5,Math.toRadians(255));
+    private final Pose scorePose1 = new Pose(39.75,65,Math.toRadians(255));
+    private final Pose scorePose2 = new Pose(40.5,63.5,Math.toRadians(255));
+    private final Pose scorePose3 = new Pose(39.25,63,Math.toRadians(255));
+    private final Pose scorePose4 = new Pose(40,60.5,Math.toRadians(255));
     
     @Override
     public Pose getStartPose() {
@@ -73,8 +73,8 @@ public class SpecAutoPaths implements PathSupplier {
                 .setGlobalDeceleration()
                 .build();
         firstSpecimenIntake = follower.pathBuilder()
-                .addPath(new BezierLine(thirdSampleIntakePose, new Pose(intakeSpecPose.getX() - 1, intakeSpecPose.getY())))
-                .setLinearHeadingInterpolation(thirdSampleDropHeading, intakeSpecPose.getHeading(), 0.8)
+                .addPath(new BezierLine(thirdSampleIntakePose, new Pose(intakeSpecPose.getX() - 0.75, intakeSpecPose.getY())))
+                .setConstantHeadingInterpolation(intakeSpecPose.getHeading())
                 .setGlobalDeceleration()
                 .setZeroPowerAccelerationMultiplier(5)
                 .setPathEndTimeoutConstraint(100)
@@ -100,7 +100,7 @@ public class SpecAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(5)
                 .build();
         thirdSpecimenIntake = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose2, new Pose(intakeSpecPose.getX() - 0.5, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
+                .addPath(new BezierCurve(scorePose2, new Pose(intakeSpecPose.getX() - 1, intakeSpecPose.getY(), intakeSpecPose.getHeading())))
                 .setLinearHeadingInterpolation(scorePose2.getHeading(), intakeSpecPose.getHeading(), 0.8)
                 .setPathEndTimeoutConstraint(100)
                 .setGlobalDeceleration()
@@ -113,7 +113,7 @@ public class SpecAutoPaths implements PathSupplier {
                 .setZeroPowerAccelerationMultiplier(5)
                 .build();
         fourthSpecimenIntake = follower.pathBuilder()
-                .addPath(new BezierCurve(scorePose3, new Pose(intakeSpecPose.getX() - 0.5, intakeSpecPose.getY() - 0.5, intakeSpecPose.getHeading())))
+                .addPath(new BezierCurve(scorePose3, new Pose(intakeSpecPose.getX() - 0.5, intakeSpecPose.getY() - 1, intakeSpecPose.getHeading())))
                 .setLinearHeadingInterpolation(scorePose3.getHeading(), intakeSpecPose.getHeading(), 0.8)
                 .setPathEndTimeoutConstraint(100)
                 .build();

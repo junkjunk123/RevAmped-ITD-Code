@@ -87,9 +87,13 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Change alliance colors (for intake)
         if (gamepad_1.dpad_up.isToggled()) {
+            intake.setColorSensor(false);
+            robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> intake.setColorSensor(true), -0.6);
             robot.setAllianceColor(RobotRevampedITD.AllianceColor.None);
             gamepad_1.setLED(1, 1, 1, Gamepad.LED_DURATION_CONTINUOUS);
         } else if (gamepad_1.dpad_down.isPress()) {
+            intake.setColorSensor(false);
+            robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> intake.setColorSensor(true), -0.6);
             AutoTeleopCommunication.handleAllianceColor(robot, gamepad_1, gamepad_2);
         }
 
@@ -113,11 +117,12 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Extend Hslide
         if (gamepad_1.left_bumper.isPress()) {
+            if (robot.getCycleState().isBasketDepo()) sampleDepoMethods.collapseFromBasketDeposit();
             intake.fullExtend();
         }
 
-        //Transfer
         if (gamepad_1.right_bumper.isPress()) {
+            if (robot.getCycleState().isBasketDepo()) sampleDepoMethods.collapseFromBasketDeposit();
             if (robot.hslides.getExtentionState() != hSlideMotor.ExtensionState.HALF || robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
                 intake.extend(ITDConstants.HSLIDES_MAX/2);
             } else {
@@ -221,26 +226,15 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         }
 
         //Outtake
-        if (gamepad_2.left_bumper.isTrue() && intakeFourbar.getCurrentState() != IntakeFourbar.FourbarState.TRANSFER) {
-            if (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE) {
-                robot.intakeTrapdoor.passThrough();
-                robot.intake.setPower(1f);
-            } else {
-                intakeFourbar.middlePosition();
-                robot.intakeTrapdoor.unlockSample();
-                robot.intake.setPower(-0.7f);
-            }
-        } else if (gamepad_2.left_bumper.isReleased()) {
-            robot.intake.setPower(0f);
-            robot.intakeTrapdoor.close();
+        if (gamepad_2.left_bumper.isPress()) {
+            intake.setColorSensor(false);
+            robot.intakeTrapdoor.spitSample(robot.colorSensor, robot.intake, () -> intake.setColorSensor(true), -0.6);
         }
 
         //Trapdoor
         if (gamepad_2.right_bumper.isPress()) {
             intake.toggleAtSideOfSub();
         }
-
-        //Intake-
 
         if (gamepad_2.left_trigger_button.isTrue()) {
             robot.intake.setPower(1f);
