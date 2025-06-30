@@ -11,9 +11,9 @@ import revAmped.components.PedroEnhancements.PathSupplier;
 public class SpecAutoPaths implements PathSupplier {
     private final Pose startPose = new Pose(6.45, 66, Math.toRadians(180));
     private final Pose initialSpecimenDepositPose = new Pose(33.5, 72, Math.toRadians(180));
-    private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(305.5));
-    private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(301.25));
-    private final Pose thirdSampleIntakePose = new Pose(26.5,28,Math.toRadians(304));
+    private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(306.5));
+    private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(302.25));
+    private final Pose thirdSampleIntakePose = new Pose(26.5,28,Math.toRadians(305));
     private final Pose intakeSpecPose = new Pose(10.5,28,Math.toRadians(285));
     private final Pose scorePose1 = new Pose(39.75,65,Math.toRadians(255));
     private final Pose scorePose2 = new Pose(40.5,63.5,Math.toRadians(255));
