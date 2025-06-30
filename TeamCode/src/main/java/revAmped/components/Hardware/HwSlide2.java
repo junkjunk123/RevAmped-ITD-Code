@@ -12,8 +12,10 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected interface SlideState {
         float calculatePower(int currentPos, int targetPos);
-        Integer position();
-        default boolean isRetraction() {return false;}
+        int position();
+        default boolean isRetraction() {
+            return false;
+        }
     }
 
     private SlideState slideState;
@@ -29,15 +31,16 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected void setSlideState(SlideState slideState, int position) {
         this.slideState = slideState;
-        runToPosition(position);
+        setTargetPosition(position);
     }
 
     protected void setSlideState(SlideState slideState, boolean runToPos) {
         this.slideState = slideState;
-        if (runToPos) runToPosition(slideState.position());
+        if (runToPos) setTargetPosition(slideState.position());
     }
 
     protected void retract(SlideState slideState) {
+        targetPosition = slideState.position();
         if (!slideState.isRetraction()) throw new RuntimeException("retraction slide state isn't specified as retraction");
         setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         setSlideState(slideState, false);
@@ -48,18 +51,8 @@ public abstract class HwSlide2 extends HwMotor {
         this.restState = restState;
         slideState = restState;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        setTargetPosition(0);
+        setTargetPosition(restState.position());
         this.limitSwitch = limitSwitch;
-        resetPosition();
-    }
-
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideState restState) {
-        super(hardwareMap, id, direction);
-        this.restState = restState;
-        slideState = restState;
-        setTargetPosition(0);
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        limitSwitch = null;
         resetPosition();
     }
 
@@ -71,6 +64,7 @@ public abstract class HwSlide2 extends HwMotor {
         if (slideState.isRetraction() && atBottom()) {
             resetPosition();
             setPower(0f);
+            slideState = restState;
         }
     }
 
@@ -101,7 +95,7 @@ public abstract class HwSlide2 extends HwMotor {
      * @param position pos to run to
      */
     public void runToPosition(int position) {
-        setTargetPosition(position);
+        motor.setTargetPosition(position + encoderBase);
         setMode(DcMotor.RunMode.RUN_TO_POSITION);
         setPower(1f);
     }
@@ -122,7 +116,6 @@ public abstract class HwSlide2 extends HwMotor {
      */
     public void resetPosition() {
         encoderBase = motor.getCurrentPosition();
-        setTargetPosition(0);
     }
 
     /**
@@ -131,7 +124,6 @@ public abstract class HwSlide2 extends HwMotor {
      */
     public void setTargetPosition(int position) {
         targetPosition = position;
-        motor.setTargetPosition(encoderBase + targetPosition);
     }
 
     /**

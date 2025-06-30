@@ -1,14 +1,7 @@
 package revAmped.components.Hardware;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import java.util.ArrayList;
-import java.util.Collection;
-
-import revAmped.components.MathUtil.CustomSquIDConstants;
-import revAmped.components.MathUtil.SquIDController;
 
 public abstract class HwMotor2 extends HwMotor {
     protected MotorState getMotorState() {
