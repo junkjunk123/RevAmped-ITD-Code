@@ -10,7 +10,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
@@ -58,7 +57,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
             }
         };
 
-        ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
+        ITDAutonomousActionExecutor.ITDAutonomousParameters parameters = new ITDAutonomousActionExecutor.ITDAutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
 
         aee = new ITDAutonomousActionExecutor(parameters) {
             @Override

@@ -1,9 +1,6 @@
 package revAmped.components.Misc;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
-
 import revAmped.components.CommandScheduler.Scheduler;
 
 public abstract class RevAmpedOpMode extends LinearOpMode {
@@ -39,4 +36,5 @@ public abstract class RevAmpedOpMode extends LinearOpMode {
     public void RevAmpedInitLoop() {};
     public void RevAmpedStop() {};
     public abstract void update();
+    public abstract OpModeType getOpModeType();
 }

@@ -25,7 +25,7 @@ public abstract class AutonomousEnumeratedAction {
         return completed;
     }
 
-    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Boolean> loop, BooleanSupplier finishedDriving, String identifier) {
+    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Runnable> loop, BooleanSupplier finishedDriving, String identifier) {
         return new AutonomousEnumeratedAction() {
             @Override
             protected void init() {
@@ -34,7 +34,7 @@ public abstract class AutonomousEnumeratedAction {
 
             @Override
             protected void loop() {
-                loop.accept(completed);
+                loop.accept(() -> completed = true);
             }
 
             @Override
@@ -49,7 +49,7 @@ public abstract class AutonomousEnumeratedAction {
         };
     }
 
-    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Boolean> loop, BooleanSupplier finishedDriving) {
+    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Runnable> loop, BooleanSupplier finishedDriving) {
         return new AutonomousEnumeratedAction() {
             @Override
             protected void init() {
@@ -58,7 +58,7 @@ public abstract class AutonomousEnumeratedAction {
 
             @Override
             protected void loop() {
-                loop.accept(completed);
+                loop.accept(() -> completed = true);
             }
 
             @Override
@@ -68,7 +68,7 @@ public abstract class AutonomousEnumeratedAction {
         };
     }
 
-    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Boolean> loop, BooleanSupplier finishedDriving, NextStateGenerator nextStateGenerator) {
+    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Runnable> loop, BooleanSupplier finishedDriving, NextStateGenerator nextStateGenerator) {
         return new AutonomousEnumeratedAction() {
             @Override
             protected void init() {
@@ -77,7 +77,7 @@ public abstract class AutonomousEnumeratedAction {
 
             @Override
             protected void loop() {
-                loop.accept(completed);
+                loop.accept(() -> completed = true);
             }
 
             @Override
@@ -92,7 +92,7 @@ public abstract class AutonomousEnumeratedAction {
         };
     }
 
-    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Boolean> loop, BooleanSupplier finishedDriving, NextStateGenerator nextStateGenerator, String identifier) {
+    public static AutonomousEnumeratedAction createAction(Runnable init, Consumer<Runnable> loop, BooleanSupplier finishedDriving, NextStateGenerator nextStateGenerator, String identifier) {
         return new AutonomousEnumeratedAction() {
             @Override
             protected void init() {
@@ -101,7 +101,7 @@ public abstract class AutonomousEnumeratedAction {
 
             @Override
             protected void loop() {
-                loop.accept(completed);
+                loop.accept(() -> completed = false);
             }
 
             @Override

@@ -13,9 +13,9 @@ import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
 import revAmped.components.PedroEnhancements.FollowerManager;
 
 public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecutor {
-    public static AutonomousParameters parameters;
+    public static ITDAutonomousParameters parameters;
 
-    public static class AutonomousParameters {
+    public static class ITDAutonomousParameters {
         private RobotRevampedITD robot;
         private FollowerManager followerManager;
         private Follower follower;
@@ -24,7 +24,7 @@ public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecut
         private DepositionArm depositionArm;
         private Telemetry telemetry;
 
-        public AutonomousParameters(RobotRevampedITD robot, FollowerManager follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, Telemetry telemetry) {
+        public ITDAutonomousParameters(RobotRevampedITD robot, FollowerManager follower, Scheduler scheduler, IntakeFourbar intakeFourbar, DepositionArm depositionArm, Telemetry telemetry) {
             this.robot = robot;
             this.followerManager = follower;
             this.follower = followerManager.getFollower();
@@ -63,7 +63,7 @@ public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecut
         }
     }
 
-    public ITDAutonomousActionExecutor(AutonomousParameters parameters) {
+    public ITDAutonomousActionExecutor(ITDAutonomousParameters parameters) {
         super();
         ITDAutonomousActionExecutor.parameters = parameters;
         ITDAutonomousMethods.initialize();

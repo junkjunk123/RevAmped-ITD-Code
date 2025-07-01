@@ -58,7 +58,7 @@ public class RedUACAuto extends ITDRevAmpedOpMode {
             }
         };
 
-        ITDAutonomousActionExecutor.AutonomousParameters parameters = new ITDAutonomousActionExecutor.AutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
+        ITDAutonomousActionExecutor.ITDAutonomousParameters parameters = new ITDAutonomousActionExecutor.ITDAutonomousParameters(robot, followerManager, scheduler, intakeFourbar, depositionArm, telemetry);
 
 
         actions = new ITDAutonomousActionExecutor(parameters) {

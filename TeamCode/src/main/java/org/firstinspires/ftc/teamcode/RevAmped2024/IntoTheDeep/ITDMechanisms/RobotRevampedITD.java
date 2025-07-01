@@ -41,14 +41,30 @@ import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.MathUtil.LinearFunction;
+import revAmped.components.Misc.OpModeType;
 
 public class RobotRevampedITD {
-    public enum OpModeType {
+    public enum OpModeType implements revAmped.components.Misc.OpModeType {
         TELEOP,
         SAMPLE_AUTO,
         SPECIMEN_AUTO,
         TELEOP_TEST,
-        AUTO_TEST
+        AUTO_TEST;
+
+        @Override
+        public boolean isTeleOp() {
+            return this == TELEOP || this == TELEOP_TEST;
+        }
+
+        @Override
+        public boolean isAuto() {
+            return this == SAMPLE_AUTO || this == SPECIMEN_AUTO || this == AUTO_TEST;
+        }
+
+        @Override
+        public boolean isTest() {
+            return this == TELEOP_TEST || this == AUTO_TEST;
+        }
     }
 
     public Telemetry telemetry;

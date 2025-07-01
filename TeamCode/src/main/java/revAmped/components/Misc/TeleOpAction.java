@@ -27,11 +27,11 @@ public abstract class TeleOpAction {
         };
     }
 
-    public static TeleOpAction createAction(Consumer<Boolean> action, String identifier) {
+    public static TeleOpAction createAction(Consumer<Runnable> action, String identifier) {
         return new TeleOpAction() {
             @Override
             public void run() {
-                action.accept(isCompleted);
+                action.accept(() -> isCompleted = false);
             }
 
             @Override
