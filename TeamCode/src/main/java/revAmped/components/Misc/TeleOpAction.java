@@ -1,5 +1,7 @@
 package revAmped.components.Misc;
 
+import java.util.function.Consumer;
+
 public abstract class TeleOpAction {
     public abstract void run();
     protected boolean isCompleted = false;
@@ -16,6 +18,20 @@ public abstract class TeleOpAction {
             public void run() {
                 action.run();
                 isCompleted = true;
+            }
+
+            @Override
+            public String getIdentifier() {
+                return identifier;
+            }
+        };
+    }
+
+    public static TeleOpAction createAction(Consumer<Boolean> action, String identifier) {
+        return new TeleOpAction() {
+            @Override
+            public void run() {
+                action.accept(isCompleted);
             }
 
             @Override

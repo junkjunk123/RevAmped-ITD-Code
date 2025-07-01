@@ -104,6 +104,7 @@ public class ITDNewTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
+        robot.drive.arcadeDrive(gamepad_1, false, 1, 0.1f, (float) Math.atan(Math.toRadians(15)), 1f, false);
         updater.accept(cycleState);
     }
 
@@ -166,15 +167,15 @@ public class ITDNewTeleOp extends ITDRevAmpedOpMode {
                 if (u.update()) currentCycles.put(u,v);
             });
 
+            futureStateMap.get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
+                if (u.update()) scheduler.add(new Delay(() -> this.cycleState == v, () -> currentCycles.put(u,v)));
+            });
+
             currentCycles.forEach((u, v) -> {
                 if (u.isCompleted()) {
                     setCycleState(v);
                     currentCycles.remove(u);
                 }
-            });
-
-            futureStateMap.get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
-                if (u.update()) currentCycles.put(u,v);
             });
         };
     }
