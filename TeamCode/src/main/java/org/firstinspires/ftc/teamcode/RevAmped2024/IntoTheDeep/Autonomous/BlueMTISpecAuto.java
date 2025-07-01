@@ -107,6 +107,8 @@ public class BlueMTISpecAuto extends ITDRevAmpedOpMode {
     }
 
     private void setNextState() {
-        setAutoState(AutonomousActionExecutor.getAutoState() + 1);
+        int current = AutonomousActionExecutor.getAutoState();
+        int next = actions.getAutoStateAction(current).nextStateGenerator().nextState(current);
+        setAutoState(next);
     }
 }
