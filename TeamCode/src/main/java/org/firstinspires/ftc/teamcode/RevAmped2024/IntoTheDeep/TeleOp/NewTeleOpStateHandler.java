@@ -5,6 +5,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Misc.TeleOpAction;
 
 public class NewTeleOpStateHandler {
@@ -104,5 +106,24 @@ public class NewTeleOpStateHandler {
 
     public void setCurrentCycles(ConcurrentHashMap<ButtonMapper, CycleState> currentCycles) {
         this.currentCycles = currentCycles;
+    }
+
+    public void build(Scheduler scheduler) {
+        setUpdater(cycleState -> {
+            getStateMap().get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
+                if (u.update()) getCurrentCycles().put(u,v);
+            });
+
+            getStateMap().get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
+                if (u.update()) scheduler.add(new Delay(() -> this.cycleState == v, () -> getCurrentCycles().put(u,v)));
+            });
+
+            getCurrentCycles().forEach((u, v) -> {
+                if (u.isCompleted()) {
+                    setCycleState(v);
+                    getCurrentCycles().remove(u);
+                }
+            });
+        });
     }
 }

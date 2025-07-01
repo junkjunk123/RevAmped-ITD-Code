@@ -4,7 +4,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.NewTeleOpStateHandler.CycleState;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.NewTeleOpStateHandler.ButtonMapper;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.NewTeleOpStateHandler.StateDefiner;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp.NewTeleOpStateHandler.StateMap;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.SampleDepositionMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
@@ -15,12 +14,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedGamepad;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
-
 import java.util.HashMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
-
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.Misc.TeleOpAction;
 
@@ -61,9 +55,9 @@ public class ITDNewTeleOp extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStart() {
         robot.init();
-        gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
-        DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.depoTurret, scheduler.delays);
-        intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
+        gyro = new GyroHandler(robot);
+        DepositionArm depositionArm = new DepositionArm(gyro, robot, scheduler.delays);
+        intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
@@ -109,28 +103,12 @@ public class ITDNewTeleOp extends ITDRevAmpedOpMode {
         });
 
         stateHandler.setFutureStateMap(cycleState -> transitionFromIntakeFuture); //etc
-
-        stateHandler.setUpdater(cycleState -> {
-            stateHandler.getStateMap().get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
-                if (u.update()) stateHandler.getCurrentCycles().put(u,v);
-            });
-
-            stateHandler.getStateMap().get(cycleState).transitionMap(cycleState).forEach((u, v) -> {
-                if (u.update()) scheduler.add(new Delay(() -> this.cycleState == v, () -> stateHandler.getCurrentCycles().put(u,v)));
-            });
-
-            stateHandler.getCurrentCycles().forEach((u, v) -> {
-                if (u.isCompleted()) {
-                    stateHandler.setCycleState(v);
-                    stateHandler.getCurrentCycles().remove(u);
-                }
-            });
-        });
+        stateHandler.build(scheduler);
     }
 
     @Override
     public void update() {
-        robot.update(robot.vslides.getCurrentState() == vSlideMotor.VSlideState.RETRACTION || gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
+        robot.update(gyro.getCurrentState() != GyroHandler.GyroState.UNACTIVATED);
         gamepad_1.update();
         gamepad_2.update();
     }
