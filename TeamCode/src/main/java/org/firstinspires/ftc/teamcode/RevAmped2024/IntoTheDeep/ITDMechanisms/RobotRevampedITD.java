@@ -163,6 +163,10 @@ public class RobotRevampedITD {
         this(op, allianceColor, new Pose());
     }
 
+    public RobotRevampedITD(ITDRevAmpedOpMode op, AllianceColor allianceColor, Pose startPose) {
+        this(op, op.getOpModeType(), allianceColor, startPose);
+    }
+
     public RobotRevampedITD(OpMode op, DelayManager delays) {
         this(op, OpModeType.TELEOP_TEST, AllianceColor.None, new Pose(), delays);
     }
@@ -201,14 +205,14 @@ public class RobotRevampedITD {
         telemetry.update();
     }
 
-    public RobotRevampedITD(ITDRevAmpedOpMode op, AllianceColor allianceColor, Pose startPose) {
+    public RobotRevampedITD(ITDRevAmpedOpMode op, OpModeType opModeType, AllianceColor allianceColor, Pose startPose) {
         this.allianceColor = allianceColor;
         int numberMissing = 0;
         HardwareMap hardwareMap = op.hardwareMap;
         delays = op.scheduler.delays;
         this.telemetry = op.telemetry;
         opMode = op;
-        opModeType = opMode.getOpModeType();
+        this.opModeType = opModeType;
 
         hardwareMap.logDevices();
 

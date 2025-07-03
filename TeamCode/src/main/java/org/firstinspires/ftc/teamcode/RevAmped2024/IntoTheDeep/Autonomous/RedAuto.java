@@ -6,13 +6,10 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateSubmersibleIntake;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Actions.ITDAutonomousMethods.generateThirdSampleDepo;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
-
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import java.util.Arrays;
 
-@Disabled
 @Autonomous(name = "RedAuto(JW=OP)",group = "Game")
 public class RedAuto extends ITDRevAmpedAutonomous{
     @Override
@@ -29,6 +26,6 @@ public class RedAuto extends ITDRevAmpedAutonomous{
 
     @Override
     public void setRobot() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.AllianceColor.Red);
+        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.SAMPLE_AUTO, RobotRevampedITD.AllianceColor.Red, SampleAutoPaths.startPose);
     }
 }
