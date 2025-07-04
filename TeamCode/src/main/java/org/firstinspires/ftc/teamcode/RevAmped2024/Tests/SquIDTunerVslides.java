@@ -7,7 +7,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.VHSlides;
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang.TeleOpMecanumDrive;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -20,26 +23,24 @@ import revAmped.components.MathUtil.SquIDController;
 public class SquIDTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static float P = 0.045f, L = 0.19f, F = 0;
+    public static float P = 0.06f, L = 0f, F = 0f;
     private SquIDController controller;
     public static int targetPosition = 500;
-    public static boolean homed = false;
-    public static int deadZoneTolerance = 850;
-    private TeleOpMecanumDrive drive;
-    private HwVoltageSensor voltageSensor;
+    public static int deadZoneTolerance = 0;
+    private ElapsedTime timer = new ElapsedTime();
+    private boolean updateTimer = false;
+    private double millis = 10000000;
 
     @Override
     public void init() {
         left = new HwSlide(hardwareMap, "vslideMotorLeft", DcMotorSimple.Direction.REVERSE);
         right = new HwSlide(hardwareMap, "vslideMotorRight", DcMotorSimple.Direction.FORWARD);
-        voltageSensor = new HwVoltageSensor(hardwareMap);
         controller = new SquIDController(P, L, F, 20);
         left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         left.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         right.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        drive = new TeleOpMecanumDrive(this, ITDConstants.DIRECTIONS);
         controller.runToPosition(targetPosition, deadZoneTolerance);
     }
 
@@ -47,7 +48,6 @@ public class SquIDTunerVslides extends OpMode {
     public void loop() {
         left.update();
         right.update();
-        voltageSensor.update();
 
         controller.updateConstants(P, L, F);
 
@@ -57,30 +57,23 @@ public class SquIDTunerVslides extends OpMode {
         left.setPower(power);
         right.setPower(power);
 
-        double y = -gamepad1.left_stick_y; // Remember, this is reversed!
-        double x = gamepad1.left_stick_x * 1.1; // this is strafing
-        double rx = gamepad1.right_stick_x;
+        if (targetPosition != controller.getTargetPosition()) {
+            timer.reset();
+            controller.setTargetPosition(targetPosition);
+            updateTimer = true;
+        }
 
-        // Denominator is the largest motor power (absolute value) or 1
-        // This ensures all the powers maintain the same ratio, but only when
-        // at least one is out of the range [-1, 1]
-        double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
-        double leftFrontPower = (y + x + rx) / denominator;
-        double leftRearPower = (y - x + rx) / denominator;
-        double rightFrontPower = (y - x - rx) / denominator;
-        double rightRearPower = (y + x - rx) / denominator;
-
-        drive.setPowers(leftFrontPower, leftRearPower, rightFrontPower, rightRearPower);
+        if (controller.getError() < 10 && updateTimer) {
+            updateTimer = false;
+            millis = timer.milliseconds();
+        }
 
         telemetry.addData("slidePos",currentPos);
         telemetry.addData("target",targetPosition);
         telemetry.addData("powerLeft",left.motor.getPower());
         telemetry.addData("powerRight",right.motor.getPower());
-        telemetry.addData("sqrt",controller.sqrt(targetPosition - currentPos));
-        telemetry.addData("lowerLim",controller.lowerLimit(targetPosition - currentPos));
-        telemetry.addData("deadzonetolerance",controller.getDeadzoneTolerance());
-        telemetry.addData("kl",controller.getkL());
-        telemetry.addData("kf",controller.getkF());
+        telemetry.addData("error",targetPosition - currentPos);
+        telemetry.addData("millis",millis);
         telemetry.update();
     }
 }

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedGamepad;
@@ -20,14 +21,16 @@ public class IntakeMethods {
     private final IntakeFourbar intakeFourbar;
     private boolean atSideOfSub = true;
     private boolean colorSensor = true;
+    private Telemetry telemetry;
 
-    public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2, IntakeFourbar intakeFourbar) {
+    public IntakeMethods(DepositionArm depositionArm, RobotRevampedITD robot, DelayManager delays, ITDRevAmpedGamepad gamepad_1, ITDRevAmpedGamepad gamepad_2, IntakeFourbar intakeFourbar, Telemetry telemetry) {
         this.robot = robot;
         this.delays = delays;
         this.gamepad_1 = gamepad_1;
         this.gamepad_2 = gamepad_2;
         this.depositionArm = depositionArm;
         this.intakeFourbar = intakeFourbar;
+        this.telemetry = telemetry;
     }
 
     public IntakeMethods(RobotRevampedITD robot, DelayManager delays) {
@@ -133,55 +136,36 @@ public class IntakeMethods {
 
     public void checkSampleColor() {
         DetectionColor sampleColor = robot.colorSensor.getColor();
+        double current = robot.intake.getCurrentAmps();
+        telemetry.addData("current",current > 5);
+        telemetry.addData("current (amps)", current);
 
-        if (!robot.isAllianceSpecificIntakeOnly()) {
-            if (robot.correctColor(sampleColor) && sampleColor != DetectionColor.None) {
-                robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-                colorSensor = false;
-                if (gamepad_1 != null && gamepad_2 != null) {
-                    gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
-                    gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
-                }
-
-                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
-                if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
-                    transfer();
-                } else {
-                    transferNoHslides();
-                }
-            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
-                colorSensor = false;
-                intakeFourbar.middlePosition();
-                delays.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> colorSensor = true)));
+        if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && (sampleColor == robot.allianceColorToDetectionColor() || (sampleColor == DetectionColor.Yellow && !robot.isAllianceSpecificIntakeOnly())) && sampleColor != DetectionColor.None) {
+            telemetry.addData("trying","false");
+            robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
+            colorSensor = false;
+            if (gamepad_1 != null && gamepad_2 != null) {
+                gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
+                gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
             }
-        } else {
-            if (sampleColor == robot.allianceColorToDetectionColor() && sampleColor != DetectionColor.None) {
-                robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-                colorSensor = false;
-                if (gamepad_1 != null && gamepad_2 != null) {
-                    gamepad_1.sendGamepadSignals(new RGBValue(1, 1, 1));
-                    gamepad_2.sendGamepadSignals(new RGBValue(1, 1, 1));
-                }
 
-                robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
-
-                if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
-                    delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
-                    transfer();
-                } else {
-                    transferNoHslides();
-                }
-            } else if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) {
-                colorSensor = false;
-                intakeFourbar.middlePosition();
-                delays.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> colorSensor = true)));
+            robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.MIDDLE);
+            if (robot.hslides.getCurrentState() != hSlideMotor.HslideState.IN) {
+                delays.add(new Delay(300, () -> robot.intake.setPower(-1f)));
+                transfer();
+            } else {
+                transferNoHslides();
             }
+        } else if ((robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) || current > 5) {
+            telemetry.addData("trying","true");
+            colorSensor = false;
+            intakeFourbar.middlePosition();
+            delays.add(new Delay(200, () -> robot.intakeTrapdoor.spitSample(robot.intake, () -> colorSensor = true)));
         }
     }
 
     public void update() {
-        if (colorSensor && robot.intake.getPower() > 0f && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES) && robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None) {
+        if (colorSensor && robot.intake.getPower() > 0f && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE && (intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.INTAKE || intakeFourbar.getCurrentState() == IntakeFourbar.FourbarState.EDGE_SAMPLES)) {
             checkSampleColor();
         }
     }

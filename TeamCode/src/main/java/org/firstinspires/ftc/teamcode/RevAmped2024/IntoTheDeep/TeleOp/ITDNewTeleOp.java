@@ -58,7 +58,7 @@ public class ITDNewTeleOp extends ITDRevAmpedOpMode {
         gyro = new GyroHandler(robot);
         DepositionArm depositionArm = new DepositionArm(gyro, robot, scheduler.delays);
         intakeFourbar = new IntakeFourbar(robot, scheduler.delays);
-        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
+        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetry);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
 

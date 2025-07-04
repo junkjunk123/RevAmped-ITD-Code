@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.configuration.typecontainers.MotorConfigurationType;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 import revAmped.util.Range;
 
@@ -24,6 +25,7 @@ public class HwMotor implements HwDevice {
     private final String id;
     private DcMotor.RunMode currentMode;
     private DcMotor.ZeroPowerBehavior currentZPB = ZeroPowerBehavior.FLOAT;
+    private Double current = 0.0;
 
     /**
      * initialize the motor
@@ -187,5 +189,11 @@ public class HwMotor implements HwDevice {
     @Override
     public void update() {
         currentPos = -1;
+        current = null;
+    }
+
+    public double getCurrentAmps() {
+        if (current == null) current = motor.getCurrent(CurrentUnit.AMPS);
+        return current;
     }
 }

@@ -66,7 +66,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.depoTurret, scheduler.delays);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
-        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
+        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetryA);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         specimenMethods = new SpecimenMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
@@ -306,6 +306,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
         if (robot.slideHang.getCurrentState() == SlideHangServo.SlideHangState.INACTIVE) {
             gyro.update();
         }
+
+        telemetryA.update();
+        //telemetryA.addData("Intake Motor Current (amps)", robot.intake.getCurrentAmps());
     }
 
     @Override

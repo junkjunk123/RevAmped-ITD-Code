@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
+import com.pedropathing.localization.PoseUpdater;
+import com.pedropathing.localization.localizers.PinpointLocalizer;
+import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
@@ -18,6 +21,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Rob
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.AutoTeleopCommunication;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 @TeleOp(name = "OnePersonTeleOp", group = "Game")
 public class OnePersonTeleOp extends ITDRevAmpedOpMode {
@@ -29,6 +34,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     private GyroHandler gyro;
     private HangMethods hang;
     private IntakeFourbar intakeFourbar;
+    private PoseUpdater poseUpdater;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -44,6 +50,9 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         robot = new RobotRevampedITD(this, AutoTeleopCommunication.getAllianceColor(), AutoTeleopCommunication.getStartPose());
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
+        Constants.setConstants(FConstants.class, LConstants.class);
+        poseUpdater = new PoseUpdater(hardwareMap, new PinpointLocalizer(hardwareMap, robot.getStartPose()));
+        poseUpdater.setStartingPose(robot.getStartPose());
     }
 
     @Override
@@ -52,13 +61,23 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gyro = new GyroHandler(robot.pinpoint, robot.depoWrist, robot.depoTurret);
         DepositionArm depositionArm = new DepositionArm(gyro, robot.depoClaw, robot.depoTilt, robot.depoArm, robot.depoWrist, robot.depoTurret, scheduler.delays);
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
-        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
+        intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetry);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
     }
 
     @Override
     public void RevAmpedLoop() {
+        /*
+        double xVel = poseUpdater.getVelocity().getXComponent();
+        if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
+            if (robot.hslides.getCurrentPosition() > 10) robot.hslides.setPower(-0.6f);
+            else if ((xVel > 3.5 && xVel < 8) || robot.hslides.getCurrentPosition() > 5) robot.hslides.setPower(-0.2f);
+            else if (xVel >= 8) robot.hslides.setPower(-0.6f);
+            else if (xVel <= 3.5) robot.hslides.setPower(0f);
+        }
+
+         */
         // Arcade Drive
         // The 3rd and 4th parameters can be tuned to driver's preference.
         // The 3rd parameter changes the minimum the joystick should move in order to count.
@@ -73,7 +92,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
 
         //Extend Hslide
         if (gamepad_1.left_bumper.isPress()) {
-            if (!robot.getCycleState().isBasketDepo()) {
+            if (robot.getCycleState().isBasketDepo()) {
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);
             }
 
@@ -170,6 +189,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
         robot.update(true);
+        poseUpdater.update();
         telemetry.addData("alliance",robot.getAllianceColor().name());
         telemetry.addData("allianceSpecificIntakeOnly",robot.isAllianceSpecificIntakeOnly());
         gamepad_1.update();

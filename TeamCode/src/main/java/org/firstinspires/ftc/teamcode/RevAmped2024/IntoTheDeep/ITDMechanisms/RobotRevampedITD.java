@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
+import com.pedropathing.localization.Encoder;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -100,6 +101,7 @@ public class RobotRevampedITD {
     public TeleOpMecanumDrive drive;
 
     public ITDUltrasonic ultrasonic;
+    private Pose startPose;
 
     public enum AllianceColor {
         None,
@@ -187,6 +189,7 @@ public class RobotRevampedITD {
         this.telemetry = op.telemetry;
         opMode = null;
         this.opModeType = opModeType;
+        this.startPose = startPose;
 
         hardwareMap.logDevices();
 
@@ -213,6 +216,7 @@ public class RobotRevampedITD {
         this.telemetry = op.telemetry;
         opMode = op;
         this.opModeType = opModeType;
+        this.startPose = startPose;
 
         hardwareMap.logDevices();
 
@@ -916,5 +920,9 @@ public class RobotRevampedITD {
         intake.setPower(1f);
         vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO + 15);
         delays.add(new Delay(() -> vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> delays.add(new Delay(200, intake::stop))));
+    }
+
+    public Pose getStartPose() {
+        return startPose;
     }
 }
