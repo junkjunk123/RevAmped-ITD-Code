@@ -8,7 +8,11 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.HashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
+
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.Scheduler;
 
 public class Logger {
     private HashMap<String, String> permaLog = new HashMap<>();
@@ -77,7 +81,33 @@ public class Logger {
         }
     }
 
-    public Telemetry createMultiTelemetry(Telemetry opTelemetry) {
+    public static Telemetry createMultiTelemetry(Telemetry opTelemetry) {
         return new MultipleTelemetry(opTelemetry, FtcDashboard.getInstance().getTelemetry());
+    }
+
+    /**
+     * Tests a list of boolean conditions and runs an action if all conditions are true.
+     * @param trigger The trigger that tells us the action should have run
+     * @param action The action to run if all conditions are true
+     * @param conditions The conditions to test
+     */
+    public void permaLogConditionTest(boolean trigger, Runnable action, boolean... conditions) {
+        if (trigger) {
+            permaLog("Condition Test",testConditions(trigger, action, conditions));
+        }
+    }
+
+    public static void timeToEvent(BooleanSupplier event, Scheduler scheduler, AtomicLong save) {
+        long startTime = System.nanoTime();
+        scheduler.add(new Delay(event, () -> {
+            long elapsedTime = System.nanoTime() - startTime;
+            save.set(elapsedTime);
+        }));
+    }
+
+    public void logTimeToEvent(BooleanSupplier event, Scheduler scheduler, String caption) {
+        AtomicLong save = new AtomicLong();
+        timeToEvent(event, scheduler, save);
+        scheduler.add(new Delay(() -> save.get() != 0, () -> permaLog(caption, save.get())));
     }
 }
