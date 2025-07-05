@@ -2,6 +2,9 @@ package revAmped.components.Misc;
 
 import android.util.Log;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 import java.util.HashMap;
@@ -72,5 +75,9 @@ public class Logger {
         for (String key : permaLog.keySet()) {
             telemetry.addData(key, permaLog.get(key));
         }
+    }
+
+    public Telemetry createMultiTelemetry(Telemetry opTelemetry) {
+        return new MultipleTelemetry(opTelemetry, FtcDashboard.getInstance().getTelemetry());
     }
 }
