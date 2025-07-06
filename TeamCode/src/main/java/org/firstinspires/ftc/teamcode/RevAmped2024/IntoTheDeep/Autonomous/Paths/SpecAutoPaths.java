@@ -9,7 +9,7 @@ import java.util.List;
 import revAmped.components.PedroEnhancements.PathSupplier;
 
 public class SpecAutoPaths implements PathSupplier {
-    private final Pose startPose = new Pose(6.45, 66, Math.toRadians(180));
+    public static final Pose startPose = new Pose(6.45, 66, Math.toRadians(180));
     private final Pose initialSpecimenDepositPose = new Pose(33.5, 72, Math.toRadians(180));
     private final Pose firstSampleIntakePose = new Pose(26.5,45,Math.toRadians(306.5));
     private final Pose secondSampleIntakePose = new Pose(28.5,37,Math.toRadians(302.25));

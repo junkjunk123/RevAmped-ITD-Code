@@ -19,6 +19,8 @@ import revAmped.components.Hardware.Drivetrain;
 public class TeleOpMecanumDrive extends Drivetrain {
     public final PinpointGyro pinpoint;
 
+
+
     public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
         this(op, pinpoint, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
     }
@@ -110,6 +112,11 @@ public class TeleOpMecanumDrive extends Drivetrain {
         } else if (!prevVelZero){
             setPowers(0,0,0,0);
         }
+    }
+
+    //Thilan Preferences
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean fieldCentric) {
+        arcadeDrive(gamepad1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, fieldCentric);
     }
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {

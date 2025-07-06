@@ -38,7 +38,6 @@ public class hSlideLockServo extends HwServo2 {
         super(hardwareMap, id, setPosition, initialState, ServoBrand.AXON_MICRO);
     }
 
-
     public void setCurrentState(LockState currentState, float position) {
         super.setCurrentState(currentState, position);
     }
