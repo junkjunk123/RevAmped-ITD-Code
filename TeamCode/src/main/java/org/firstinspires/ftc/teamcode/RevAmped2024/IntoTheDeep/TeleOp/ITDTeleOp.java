@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
@@ -172,7 +171,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
 
         //Toggle Claw
         if (gamepad_2.a.isPress()) {
-            if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+            if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                 specimenMethods.downClip();
             } else {
                 robot.clawToggle();
@@ -211,7 +210,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 }
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
                 sampleDepoMethods.collapseFromBasketDeposit();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_STRAIGHT_CLIP) {
                 specimenMethods.collapseFromRungDeposit();
             } else if (robot.getCycleState() == RobotRevampedITD.CycleState.GIVE_TO_HUMAN_PLAYER || robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_INTAKE) {
                 specimenMethods.giveToHumanPlayerToNeutral();
@@ -266,7 +265,7 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
                 hang.resetStage1();
                 robot.ptoServo.setCurrentState(PTOServo.PTOState.INACTIVE);
             } else {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                     specimenMethods.downClip();
                 } else {
                     robot.clawToggle();

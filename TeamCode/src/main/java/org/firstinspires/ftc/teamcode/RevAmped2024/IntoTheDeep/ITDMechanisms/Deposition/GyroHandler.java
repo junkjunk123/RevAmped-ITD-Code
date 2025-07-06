@@ -1,5 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
+import com.pedropathing.localization.Pose;
+import com.pedropathing.localization.PoseUpdater;
+import com.pedropathing.pathgen.MathFunctions;
+import com.pedropathing.pathgen.Vector;
+
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
@@ -151,9 +157,28 @@ public class GyroHandler {
     }
 
     public void updateBasketTurret() {
+        /*
         if (turretServo.getCurrentState() == DepoTurretServo.TurretState.GYRO_BASKET) {
             turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(findAngleToTarget(pinpoint.getHeading(), 7 * Math.PI / 4)), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT, ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
         }
+
+         */
+    }
+
+    public void updateBasketTurret(Pose currentPose, Telemetry telemetry) {
+        Pose basketPose = new Pose(6, 138, Math.toRadians(-45));
+        double deltaX = basketPose.getX() - currentPose.getX();
+        double deltaY = basketPose.getY() - currentPose.getY();
+
+        telemetry.addData("deltaX",deltaX);
+        telemetry.addData("deltaY",deltaY);
+
+        Vector globalTurretPosition = new Vector();
+        globalTurretPosition.setOrthogonalComponents(deltaX, deltaY);
+        telemetry.addData("turretAngle",Math.toDegrees(globalTurretPosition.getTheta()));
+        double robotTurretAngle = globalTurretPosition.getTheta() - currentPose.getHeading();
+        telemetry.addData("turretRobotAngle",Math.toDegrees(robotTurretAngle));
+        turretServo.setCurrentState(DepoTurretServo.TurretState.GYRO_BASKET, angleToServoPos(Math.PI/3, MathUtil.normalizeAngleHalfPi(robotTurretAngle), ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_BASKET_LEFT, ITDConstants.DEPO_TURRET_BASKET_RIGHT, ITDConstants.DEPO_TURRET_NEUTRAL));
     }
 
     public GyroState getCurrentState() {

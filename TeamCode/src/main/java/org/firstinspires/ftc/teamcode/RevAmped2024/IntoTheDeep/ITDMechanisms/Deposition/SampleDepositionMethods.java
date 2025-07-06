@@ -94,7 +94,7 @@ public class SampleDepositionMethods {
 
         if (robot.getCycleState().isBasketDepo()) {
             if (y >= 0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.HIGH_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.BASKET);
@@ -105,7 +105,7 @@ public class SampleDepositionMethods {
             } else if (y <= -0.85f) {
                 robot.depoWrist.setCurrentState(DepoWristServo.WristState.TRANSFER);
             } else if (x <= -0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.RIGHT_BASKET);
@@ -116,7 +116,7 @@ public class SampleDepositionMethods {
             }
 
             if (x >= 0.85f) {
-                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
+                if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_RUNG);
                 } else {
                     robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);

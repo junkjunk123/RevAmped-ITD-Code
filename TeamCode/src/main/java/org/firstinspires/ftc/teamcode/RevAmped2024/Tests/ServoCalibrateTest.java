@@ -133,6 +133,10 @@ public class ServoCalibrateTest extends LinearOpMode {
                 intake.setPower(0f);
             }
 
+            if (gamepad_1.left_trigger > 0.3) {
+                intake.setPower(1f);
+            }
+
             telemetryA.addData("Servo", "servo"+port);
             telemetryA.addData("singleTickMode",singleTickMode);
             telemetryA.addData("Position", Integer.toString(posJoy1));

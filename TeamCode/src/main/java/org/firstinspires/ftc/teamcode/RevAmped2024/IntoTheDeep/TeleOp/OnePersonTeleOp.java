@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.TeleOp;
 
+import com.pedropathing.localization.Pose;
 import com.pedropathing.localization.PoseUpdater;
 import com.pedropathing.localization.localizers.PinpointLocalizer;
+import com.pedropathing.pathgen.MathFunctions;
 import com.pedropathing.util.Constants;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SampleAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
@@ -23,6 +26,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
+import org.opencv.core.Mat;
 
 @TeleOp(name = "OnePersonTeleOp", group = "Game")
 public class OnePersonTeleOp extends ITDRevAmpedOpMode {
@@ -51,8 +55,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         Constants.setConstants(FConstants.class, LConstants.class);
-        poseUpdater = new PoseUpdater(hardwareMap, new PinpointLocalizer(hardwareMap, robot.getStartPose()));
-        poseUpdater.setStartingPose(robot.getStartPose());
+        poseUpdater = new PoseUpdater(hardwareMap, new PinpointLocalizer(hardwareMap, new Pose()));
     }
 
     @Override
@@ -64,10 +67,12 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetry);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
         hang = new HangMethods(robot, scheduler.delays);
+        //poseUpdater.setStartingPose(SampleAutoPaths.startPose);
     }
 
     @Override
     public void RevAmpedLoop() {
+        telemetry.addData("pose",poseUpdater.getPose());
         /*
         double xVel = poseUpdater.getVelocity().getXComponent();
         if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
@@ -167,17 +172,12 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
             }
         }
 
-        if (gamepad_1.right_trigger_button.isPress()) {
-            intake.edgeSampleIntake();
+        if (gamepad_1.right_trigger > 0.3f && robot.getCycleState().isBasketDepo()) {
+            robot.vslides.finetune(-gamepad_1.fineTune(gamepad_1.right_trigger, vSlideMotor.MAX_POS));
         }
 
-        //Outtake
-        if (gamepad_1.left_bumper.isTrue() && robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE) {
-            robot.intakeTrapdoor.unlockSample();
-            robot.intake.setPower(-0.7f);
-        } else if (gamepad_1.left_bumper.isReleased()) {
-            robot.intake.setPower(0f);
-            robot.intakeTrapdoor.close();
+        if (gamepad_1.right_trigger_button.isPress() && !robot.getCycleState().isBasketDepo()) {
+            intake.edgeSampleIntake();
         }
 
         if (gamepad_1.left_trigger > 0.3f) {
@@ -196,6 +196,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gamepad_2.update();
         intake.update();
         sampleDepoMethods.update();
+
         if (robot.ptoServo.getCurrentState() == PTOServo.PTOState.INACTIVE) {
             gyro.update();
         }

@@ -5,10 +5,12 @@ import java.util.function.BooleanSupplier;
 public class Scheduler {
     public final DelayManager delays;
     public final ActionManager actions;
+    private static CommandBuilder commandBuilder;
 
     public Scheduler() {
         delays = new DelayManager();
         actions = new ActionManager();
+        commandBuilder = new CommandBuilder(this);
     }
 
     public void clear() {
@@ -52,5 +54,9 @@ public class Scheduler {
 
     public void run(String identifier, Runnable action) {
         actions.run(identifier, action);
+    }
+
+    public static CommandBuilder commandBuilder() {
+        return commandBuilder;
     }
 }

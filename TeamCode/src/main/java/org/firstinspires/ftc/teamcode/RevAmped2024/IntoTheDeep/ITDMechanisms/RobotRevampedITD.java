@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms;
 
-import com.pedropathing.localization.Encoder;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -42,7 +41,6 @@ import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.MathUtil.LinearFunction;
-import revAmped.components.Misc.OpModeType;
 
 public class RobotRevampedITD {
     public enum OpModeType implements revAmped.components.Misc.OpModeType {
@@ -123,7 +121,7 @@ public class RobotRevampedITD {
         HIGH_BASKET_DEPO(true),
         GIVE_TO_HUMAN_PLAYER(false),
         SPECIMEN_INTAKE(false),
-        SPECIMEN_DEPO_DOWN_CLIP(false),
+        SPECIMEN_DEPO_UP_CLIP(false),
         SPECIMEN_DEPO_STRAIGHT_CLIP(false),
         HANG(false);
 
@@ -132,7 +130,7 @@ public class RobotRevampedITD {
         }
 
         public boolean isSpecimenDepo() {
-            return this == SPECIMEN_DEPO_DOWN_CLIP || this == SPECIMEN_DEPO_STRAIGHT_CLIP;
+            return this == SPECIMEN_DEPO_UP_CLIP || this == SPECIMEN_DEPO_STRAIGHT_CLIP;
         }
 
         boolean isSample;
@@ -752,8 +750,8 @@ public class RobotRevampedITD {
             return "LOW_BASKET_DEPO";
         } else if (state == CycleState.SPECIMEN_INTAKE) {
             return "SPECIMEN_INTAKE";
-        } else if (state == CycleState.SPECIMEN_DEPO_DOWN_CLIP) {
-            return "SPECIMEN_DEPO_DOWN_CLIP";
+        } else if (state == CycleState.SPECIMEN_DEPO_UP_CLIP) {
+            return "SPECIMEN_DEPO_UP_CLIP";
         } else {
             return "HIGH_BASKET_DEPO";
         }

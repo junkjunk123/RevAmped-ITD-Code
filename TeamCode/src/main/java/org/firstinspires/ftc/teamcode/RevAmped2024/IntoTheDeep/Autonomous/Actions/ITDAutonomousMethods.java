@@ -839,7 +839,7 @@ public class ITDAutonomousMethods {
             protected void init() {
                 robot.depoClaw.looseClose();
                 robot.vslides.runToPosition(ITDConstants.VSLIDE_SPECIMEN_HIGH_RUNG);
-                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_DOWN_CLIP);
+                robot.setCycleState(RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP);
                 depositionArm.specimenDepositUpClipAuto(false);
                 robot.hslideLock.close();
             }
