@@ -172,7 +172,7 @@ public class IntakeFourbar {
     public void shootSample() {
         currentState = FourbarState.TRANSFER;
         trapdoor.close();
-        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER, ITDConstants.INTAKE_ARM_SPEC_PASSTHROUGH);
+        fourbarArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
         fourbarTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER, ITDConstants.INTAKE_TILT_SPEC_PASSTHROUGH);
     }
 }

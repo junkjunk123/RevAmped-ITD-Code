@@ -5,6 +5,8 @@ import com.pedropathing.pathgen.BezierLine;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Autonomous.Paths.SpecAutoPaths;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoWristServo;
@@ -14,8 +16,6 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.vSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.ColorSensorPrototypes.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeMethods;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.hSlideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
@@ -69,6 +69,7 @@ public class SpecTeleOp extends ITDRevAmpedOpMode {
                 .build();
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetry);
         specimenMethods = new SpecimenMethods(depositionArm, new GyroHandler(robot), robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
+        robot.drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 
     @Override
@@ -90,6 +91,7 @@ public class SpecTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.a.isPress()) {
             autoDriving = false;
             follower.breakFollowing();
+            robot.drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SPECIMEN_DEPO_UP_CLIP) {
                 upClip();
@@ -104,7 +106,17 @@ public class SpecTeleOp extends ITDRevAmpedOpMode {
         if (autoDriving && (gamepad_1.y.isPress() || !follower.isBusy())) {
             autoDriving = false;
             follower.breakFollowing();
+            robot.drive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
             toggleSpecStates();
+        }
+
+        if (gamepad_1.left_bumper.isPress()) {
+            robot.vslides.retract();
+            if (robot.getCycleState().isBasketDepo()) {
+                robot.depoWrist.setCurrentState(DepoWristServo.WristState.LEFT_BASKET);
+            }
+
+            intake.fullExtend();
         }
 
         if (gamepad_1.x.isPress()) {
@@ -113,6 +125,7 @@ public class SpecTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.right_bumper.isPress()) {
+            robot.vslides.retract();
             if (!robot.getCycleState().isBasketDepo()) {
                 if (robot.hslides.getExtentionState() != hSlideMotor.ExtensionState.HALF || robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
                     intake.extend(ITDConstants.HSLIDES_MAX / 2);
@@ -182,11 +195,11 @@ public class SpecTeleOp extends ITDRevAmpedOpMode {
 
     public void transfer() {
         colorSensor = true;
-        robot.vslides.runToPosition(vSlideMotor.LOW_BASKET);
+        robot.vslides.runToPosition(vSlideMotor.LOW_BASKET + 100);
         depositionArm.transfer();
         robot.setCycleState(RobotRevampedITD.CycleState.TRANSFER);
-        intakeFourbar.shootSample();
-        robot.hslides.retract(robot.intake::stop);
+        intakeFourbar.middlePosition();
+        robot.hslides.retract(() -> {robot.intake.stop(); intakeFourbar.shootSample();});
     }
 
     public void specIntake() {

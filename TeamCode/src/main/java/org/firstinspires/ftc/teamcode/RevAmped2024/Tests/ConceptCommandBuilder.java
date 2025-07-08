@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.Tests;
 
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
@@ -8,7 +10,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDRevAmped
 
 import revAmped.components.CommandScheduler.Scheduler;
 
-public class ConceptRunnableBuilder extends ITDRevAmpedOpMode {
+@TeleOp(name = "ConceptCommandBuilder", group = "Game")
+public class ConceptCommandBuilder extends ITDRevAmpedOpMode {
     private RobotRevampedITD robot;
     private ITDRevAmpedGamepad gamepad_1;
     private DepositionArm depositionArm;
@@ -47,6 +50,6 @@ public class ConceptRunnableBuilder extends ITDRevAmpedOpMode {
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
-        return null;
+        return RobotRevampedITD.OpModeType.TELEOP_TEST;
     }
 }

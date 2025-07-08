@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.DepositionArm;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition.GyroHandler;
@@ -306,8 +307,9 @@ public class ITDTeleOp extends ITDRevAmpedOpMode {
             gyro.update();
         }
 
+        telemetryA.addData("Vslide Left Current (amps)", robot.vslides.leftMotor.motor.getCurrent(CurrentUnit.AMPS));
+        telemetryA.addData("Vslide Right Current (amps)", robot.vslides.rightMotor.motor.getCurrent(CurrentUnit.AMPS));
         telemetryA.update();
-        //telemetryA.addData("Intake Motor Current (amps)", robot.intake.getCurrentAmps());
     }
 
     @Override
