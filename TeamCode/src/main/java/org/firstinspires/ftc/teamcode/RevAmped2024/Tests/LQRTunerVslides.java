@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstant
 
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwVoltageSensor;
+import revAmped.components.MathUtil.LQR.CustomLQRCoefficients;
 import revAmped.components.MathUtil.LQR.LQRController;
 import revAmped.components.MathUtil.SquIDController;
 
@@ -24,16 +25,15 @@ import revAmped.components.MathUtil.SquIDController;
 public class LQRTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static double posTol = 0.03, velTol = 0.1, accTol = 0.4, RMult = 0.8, F = 0.15f;
+    public static double posTol = 0.75, velTol = 3, accTol = 25, RMult = 0.25, F = 0.25f;
     private LQRController controller;
     public static int targetPosition = 820;
-    private final int TICKS_PER_METER = 28;
 
     @Override
     public void init() {
         left = new HwSlide(hardwareMap, "vslideMotorLeft", DcMotorSimple.Direction.REVERSE);
         right = new HwSlide(hardwareMap, "vslideMotorRight", DcMotorSimple.Direction.FORWARD);
-        controller = new LQRController(posTol, velTol, accTol, RMult);
+        controller = new LQRController(new CustomLQRCoefficients(posTol, velTol, accTol, RMult));
         left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -49,7 +49,10 @@ public class LQRTunerVslides extends OpMode {
 
         int currentPos = left.getCurrentPosition();
 
-        controller.setTargetPosition(targetPosition / TICKS_PER_METER);
+        CustomLQRCoefficients coefficients = new CustomLQRCoefficients(posTol, velTol, accTol, RMult);
+        telemetry.addData("update", controller.getCoefficients().equals(coefficients));
+        controller.updateCoefficients(coefficients);
+        controller.setTargetPosition(targetPosition);
 
         double power = controller.run(currentPos);
         left.setPower(power + F * Math.signum(targetPosition - currentPos));

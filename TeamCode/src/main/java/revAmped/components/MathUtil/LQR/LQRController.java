@@ -8,14 +8,16 @@ import java.util.concurrent.TimeUnit;
 import revAmped.components.MathUtil.Vector3;
 
 public class LQRController {
-    private final SlideLQR calculator;
+    private SlideLQR calculator;
+    private CustomLQRCoefficients coefficients;
     private int targetPosition;
     private int prevPos = 0;
     private double prevVel = 0;
     private ElapsedTime timer = new ElapsedTime();
 
-    public LQRController(double posTol, double velTol, double accTol, double RMult) {
-        calculator = new SlideLQR(posTol, velTol, accTol, RMult);
+    public LQRController(CustomLQRCoefficients customLQRCoefficients) {
+        coefficients = customLQRCoefficients;
+        calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getAccTol(), customLQRCoefficients.getRMult());
     }
 
     public int getTargetPosition() {
@@ -51,5 +53,16 @@ public class LQRController {
         prevVel = currentVel;
 
         return run(new Vector3(currentPosition, currentVel, currentAccel));
+    }
+
+    public void updateCoefficients(CustomLQRCoefficients customLQRCoefficients) {
+        if (!coefficients.equals(customLQRCoefficients)) {
+            coefficients = customLQRCoefficients;
+            calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getAccTol(), customLQRCoefficients.getRMult());
+        }
+    }
+
+    public CustomLQRCoefficients getCoefficients() {
+        return coefficients;
     }
 }
