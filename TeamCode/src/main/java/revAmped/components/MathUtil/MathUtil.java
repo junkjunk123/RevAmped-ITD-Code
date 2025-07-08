@@ -38,4 +38,9 @@ public class MathUtil {
     public static long currentWallTimeMillis() {
         return System.currentTimeMillis();
     }
+
+    public static int fact(int n) {
+        if (n <= 1) return 1;
+        return n * fact(n - 1);
+    }
 }
