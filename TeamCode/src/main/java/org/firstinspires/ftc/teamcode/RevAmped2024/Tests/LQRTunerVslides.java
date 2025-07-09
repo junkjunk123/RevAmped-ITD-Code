@@ -28,23 +28,22 @@ import revAmped.util.Range;
 public class LQRTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static double posTol = 0.75, velTol = 3, RMult = 0.25, F = 0.25f;
-    private LQRController controller;
+    public static double K = 0.6f, P = 0.045f, A = 4, F = 0.25f, D =  0.001, C = 2.5;
     public static int targetPosition = 820;
+    public static boolean tanh = true;
+    private ElapsedTime timer = new ElapsedTime();
     private double vel = 0;
-    private Scheduler scheduler = new Scheduler();
+    private int prevError = 0;
 
     @Override
     public void init() {
         left = new HwSlide(hardwareMap, "vslideMotorLeft", DcMotorSimple.Direction.REVERSE);
         right = new HwSlide(hardwareMap, "vslideMotorRight", DcMotorSimple.Direction.FORWARD);
-        controller = new LQRController(new CustomLQRCoefficients(posTol, velTol, RMult));
         left.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         right.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         left.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         right.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        controller.setTargetPosition(targetPosition);
     }
 
     @Override
@@ -59,27 +58,42 @@ public class LQRTunerVslides extends OpMode {
         }));
 
          */
+        timer.reset();
     }
+
+
 
     @Override
     public void loop() {
-        scheduler.update();
         left.update();
         right.update();
 
         int currentPos = left.getCurrentPosition();
 
-        CustomLQRCoefficients coefficients = new CustomLQRCoefficients(posTol, velTol, RMult);
-        telemetry.addData("update", controller.getCoefficients().equals(coefficients));
-        controller.updateCoefficients(coefficients);
-        controller.setTargetPosition(targetPosition);
+        int error = targetPosition - currentPos;
+        double seconds = timer.seconds();
+        timer.reset();
+        double deltaError = (double) (error - prevError)/seconds;
+        prevError = error;
 
-        double sigmoid = Range.scale((double) currentPos / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6);
-        sigmoid = 1/(1 + Math.exp(-sigmoid));
-        double power = Math.sqrt(Math.abs(targetPosition - currentPos)) * Math.signum(targetPosition - currentPos) * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (targetPosition - currentPos)/ITDConstants.VSLIDE_HIGH_BASKET);
+        double correction = deltaError * D;
+        double power;
+
+        if (tanh) {
+            double sigmoid = Range.scale(1 - (double) Math.abs(error) / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6) - C;
+            sigmoid = 1 / (1 + Math.exp(-sigmoid));
+            power = K * Math.sqrt(Math.abs(error * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (error) / ITDConstants.VSLIDE_HIGH_BASKET))) * Math.signum(error);
+            //power = K * Math.sqrt(Math.abs(error) * Math.signum(error)) * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (error) / ITDConstants.VSLIDE_HIGH_BASKET);
+        } else {
+            power = K * Math.sqrt(Math.abs(error)) * Math.signum(error);
+        }
+
         double feedforward = Math.signum(targetPosition - currentPos) * F;
-        left.setPower(power + feedforward);
-        right.setPower(power + feedforward);
+
+        if (targetPosition == 0) feedforward = 0;
+
+        left.setPower(power + feedforward + correction);
+        right.setPower(power + feedforward + correction);
 
         telemetry.addData("slidePos",currentPos);
         telemetry.addData("target",targetPosition);
