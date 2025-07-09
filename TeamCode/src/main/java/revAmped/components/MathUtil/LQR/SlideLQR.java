@@ -3,133 +3,94 @@ package revAmped.components.MathUtil.LQR;
 import com.pedropathing.localization.Matrix;
 
 public class SlideLQR {
-    // Continuous-time system (pos, vel, acc)
-    private final Matrix A_cont = new Matrix(new double[][]{
-            {0, 1, 0},
-            {0, 0, 1},
-            {0, 0, 0}
-    });
-    private final Matrix B_cont = new Matrix(new double[][]{
-            {0}, {0}, {1}
-    });
-    private final double dt = 0.01; // 10 ms loop
-
-    // Discrete-time system (using Taylor series)
-    private final Matrix A;
-    private final Matrix B;
-
-    // LQR weight matrices (Bryson's rule: from max error tolerances)
-    private final Matrix Q;
-    private final Matrix R;
-
-    // LQR gain (1x3)
-    private Matrix K;
-
-    public SlideLQR(double posTol, double velTol, double accTol, double RMult) {
-        // Build identity matrix
-        Matrix I = new Matrix(new double[][]{{1,0,0},{0,1,0},{0,0,1}});
-        // Compute A_d = I + A*dt + 0.5*A^2*dt^2
-        Matrix A_dt = new Matrix(A_cont);
-        A_dt.multiply(dt);
-        Matrix A2 = Matrix.multiply(A_cont, A_cont);
-        A2.multiply(0.5 * dt * dt);
-        A = new Matrix(I);
-        A.plus(A_dt);
-        A.plus(A2);
-        // Compute B_d = [dt^3/6; dt^2/2; dt]
-        B = new Matrix(new double[][]{
-                {dt*dt*dt/6.0},
-                {dt*dt/2.0},
-                {dt}
-        });
-
-        // Define max tolerances (example values)
-        double uMax   = 1.0;    // input range [-1,1]
-        Q = new Matrix(new double[][]{
-                {1.0/(posTol*posTol),           0,                0},
-                {          0,       1.0/(velTol*velTol),         0},
-                {          0,                0,      1.0/(accTol*accTol)}
-        });
-        R = new Matrix(new double[][]{{RMult/(uMax*uMax)}});
-
-        // Solve discrete Riccati (iterative approach)
-        Matrix P = new Matrix(Q);  // initial guess
-        for (int it = 0; it < 200; it++) {
-            // term1 = A^T * P * A
-            Matrix A_t = new Matrix(3,3);
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 3; j++) {
-                    A_t.set(i, j, A.get(j, i));
-                }
-            }
-            Matrix AP = Matrix.multiply(A_t, P);
-            Matrix term1 = Matrix.multiply(AP, A);
-
-            // Compute Beta = R + B^T * P * B (scalar)
-            Matrix PB = Matrix.multiply(P, B); // 3x1
-            double beta = R.get(0,0) + B.get(0,0)*PB.get(0,0)
-                    + B.get(1,0)*PB.get(1,0)
-                    + B.get(2,0)*PB.get(2,0);
-            double betaInv = 1.0 / beta;
-
-            // Compute outer product for term2 = A^T*P*B * (B^T*P*A) * betaInv
-            Matrix AT_PB = Matrix.multiply(A_t, PB); // 3x1
-            Matrix PA = Matrix.multiply(P, A);       // 3x3
-            double[] BTPA = new double[3];
-            for (int j = 0; j < 3; j++) {
-                // B^T * (P*A) for each column j
-                BTPA[j] = B.get(0,0)*PA.get(0,j)
-                        + B.get(1,0)*PA.get(1,j)
-                        + B.get(2,0)*PA.get(2,j);
-            }
-            Matrix term2 = new Matrix(3,3);
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 3; j++) {
-                    double val = AT_PB.get(i,0) * BTPA[j] * betaInv;
-                    term2.set(i, j, val);
-                }
-            }
-
-            // P_next = term1 - term2 + Q
-            term1.minus(term2);
-            term1.plus(Q);
-
-            // Check convergence (optional)
-            // If difference is small, we could break
-            P = term1;
-        }
-
-        // Compute final gain K = (R + B^T*P*B)^-1 * (B^T * P * A)
-        Matrix P_A = Matrix.multiply(P, A); // 3x3
-        double[] BTPA = new double[3];
-        for (int j = 0; j < 3; j++) {
-            BTPA[j] = B.get(0,0)*P_A.get(0,j)
-                    + B.get(1,0)*P_A.get(1,j)
-                    + B.get(2,0)*P_A.get(2,j);
-        }
-        // Recompute Beta with final P
-        double beta = R.get(0,0) + B.get(0,0)* (P.get(0,2)*B.get(0,0) + P.get(1,2)*B.get(1,0) + P.get(2,2)*B.get(2,0))
-                + B.get(1,0)* (P.get(0,2)*B.get(1,0) + P.get(1,2)*B.get(1,0) + P.get(2,2)*B.get(1,0))
-                + B.get(2,0)* (P.get(0,2)*B.get(2,0) + P.get(1,2)*B.get(2,0) + P.get(2,2)*B.get(2,0));
-        // (Because B has zeros except last, this simplifies to R+P(3,3)*B(3,1)^2 but we compute generally)
-        double betaInv = 1.0 / beta;
-        // Form K matrix (1x3)
-        K = new Matrix(1, 3);
-        for (int j = 0; j < 3; j++) {
-            K.set(0, j, BTPA[j] * betaInv);
-        }
-    }
+    private Matrix A_d, B_d, Q, Rmat, K;
 
     /**
-     * Given the 3×1 state error (position, velocity, acceleration),
-     * returns the scalar power command u in [-1,1].
+     * posTol, velTol: state tolerances; Rmult: control tolerance; dt: loop time (s).
      */
-    public double getControl(Matrix error) {
-        // Compute u = K * error
-        Matrix uMat = Matrix.multiply(K, error); // result is 1x1
-        double u = uMat.get(0, 0);
-        // Clamp to [-1, 1]
-        if (u > 1.0)  u = 1.0;
+    public SlideLQR(double posTol, double velTol, double Rmult, double dt) {
+        // State weighting Q by Bryson's rule
+        Q = new Matrix(2, 2);
+        Q.set(0, 0, 1.0/(posTol*posTol));  // weight for position
+        Q.set(0, 1, 0);
+        Q.set(1, 0, 0);
+        Q.set(1, 1, 1.0/(velTol*velTol));  // weight for velocity
+
+        // Control weight R (1x1) by Bryson's rule (max power = Rmult)
+        double Rval = 1.0/(Rmult*Rmult);
+        Rmat = new Matrix(1, 1);
+        Rmat.set(0, 0, Rval);
+
+        // Continuous-time A, B for [pos; vel] with u = acceleration
+        Matrix A = new Matrix(2, 2);
+        A.set(0, 0, 0); A.set(0, 1, 1);
+        A.set(1, 0, 0); A.set(1, 1, 0);
+        Matrix B = new Matrix(2, 1);
+        B.set(0, 0, 0);
+        B.set(1, 0, 5600);
+
+        // Discretize A,B: A_d = I + A*dt, B_d = [0.5*dt^2; dt]
+        A_d = new Matrix(2, 2);
+        A_d.set(0, 0, 1); A_d.set(0, 1, dt);
+        A_d.set(1, 0, 0); A_d.set(1, 1, 1);
+        B_d = new Matrix(2, 1);
+        B_d.set(0, 0, 0.5*dt*dt);
+        B_d.set(1, 0, dt);
+
+        // Solve discrete Algebraic Riccati Equation (DARE) by iteration:
+        Matrix P = new Matrix(Q);  // initial P = Q
+        Matrix At = A_d.transposed();
+        for (int i = 0; i < 100; i++) {
+            // Compute A_d^T P A_d and B_d^T P B_d
+            Matrix AtP = Matrix.multiply(At, P);
+            Matrix AtPA = Matrix.multiply(AtP, A_d);
+            Matrix P_B = Matrix.multiply(P, B_d);
+            Matrix BTP = Matrix.multiply(B_d.transposed(), P);
+            double BTPB = Matrix.multiply(BTP, B_d).get(0, 0);
+            double S = Rval + BTPB;
+            double invS = 1.0 / S;
+
+            // Compute the gain term (A^T P B * invS * B^T P A)
+            Matrix AtPB = Matrix.multiply(At, P_B);      // 2x1 = A^T * P * B
+            Matrix BTPA = Matrix.multiply(BTP, A_d);     // 1x2 = B^T * P * A
+            Matrix term = Matrix.multiply(AtPB, BTPA);   // 2x2
+            term.multiply(invS);
+
+            // Riccati update: P_next = A^T P A - term + Q
+            Matrix Pnext = new Matrix(AtPA);
+            Pnext.minus(term);
+            Pnext.plus(Q);
+
+            // Check for convergence (optional)
+            double diff = 0;
+            for (int r = 0; r < 2; r++)
+                for (int c = 0; c < 2; c++)
+                    diff += Math.abs(Pnext.get(r,c) - P.get(r,c));
+            P = Pnext;
+            if (diff < 1e-9) break;
+        }
+        // Compute final gain K = (R + B^T P B)^{-1} B^T P A
+        Matrix PAd = Matrix.multiply(P, A_d);
+        Matrix BTPA = Matrix.multiply(Matrix.multiply(B_d.transposed(), P), A_d);  // 1x2
+        double denom = Rval + Matrix.multiply(Matrix.multiply(B_d.transposed(), P), B_d).get(0, 0);
+        double invDen = 1.0/denom;
+        K = new Matrix(BTPA);
+        K.multiply(invDen);  // 1x2 matrix
+
+        // (Optional) verify K is 1x2
+    }
+
+    /** Compute control u for current state (pos, vel) and target pos (r). */
+    public double update(double error, double vel) {
+        // Form error state = [pos - targetPos; vel - 0]
+        Matrix xerr = new Matrix(2, 1);
+        xerr.set(0, 0, -error);
+        xerr.set(1, 0, vel);
+        // u = -K * xerr  (K is 1x2, xerr is 2x1)
+        Matrix raw = Matrix.multiply(K, xerr);
+        double u = - raw.get(0, 0);
+        // Clamp to [-1,1]
+        if (u > 1.0) u = 1.0;
         if (u < -1.0) u = -1.0;
         return u;
     }

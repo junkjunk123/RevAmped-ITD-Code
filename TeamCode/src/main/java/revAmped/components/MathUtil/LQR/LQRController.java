@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import revAmped.components.MathUtil.Vector3;
 
 public class LQRController {
+    private static final double LOOP_TIME = 0.01;
     private SlideLQR calculator;
     private CustomLQRCoefficients coefficients;
     private int targetPosition;
@@ -17,7 +18,7 @@ public class LQRController {
 
     public LQRController(CustomLQRCoefficients customLQRCoefficients) {
         coefficients = customLQRCoefficients;
-        calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getAccTol(), customLQRCoefficients.getRMult());
+        calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getRMult(), LOOP_TIME);
     }
 
     public int getTargetPosition() {
@@ -32,37 +33,34 @@ public class LQRController {
         setTargetPosition(targetPosition);
     }
 
-    private double run(Vector3 currentState) {
-        Matrix error = new Matrix(new double[][]{
-                {targetPosition - currentState.x},
-                {-currentState.y},
-                {-currentState.z}
-        });
-
-        return calculator.getControl(error);
-    }
-
     public double run(int currentPosition) {
         int deltaX = currentPosition - prevPos;
         double dt = timer.seconds();
         timer.reset();
         double currentVel = (double) deltaX / dt;
-        double deltaVel = currentVel - prevVel;
-        double currentAccel = deltaVel / dt;
         prevPos = currentPosition;
         prevVel = currentVel;
+        double error = targetPosition - currentPosition;
 
-        return run(new Vector3(currentPosition, currentVel, currentAccel));
+        return calculator.update(error, currentVel);
+    }
+
+    public double run(int currentPosition, double velocity) {
+        return calculator.update(targetPosition - currentPosition, velocity);
     }
 
     public void updateCoefficients(CustomLQRCoefficients customLQRCoefficients) {
         if (!coefficients.equals(customLQRCoefficients)) {
             coefficients = customLQRCoefficients;
-            calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getAccTol(), customLQRCoefficients.getRMult());
+            calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getRMult(), LOOP_TIME);
         }
     }
 
     public CustomLQRCoefficients getCoefficients() {
         return coefficients;
+    }
+
+    public double getVelocity() {
+        return prevVel;
     }
 }
