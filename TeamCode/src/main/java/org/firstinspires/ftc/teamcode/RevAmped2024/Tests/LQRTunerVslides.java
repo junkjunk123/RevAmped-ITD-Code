@@ -74,12 +74,12 @@ public class LQRTunerVslides extends OpMode {
         controller.updateCoefficients(coefficients);
         controller.setTargetPosition(targetPosition);
 
-        double sigmoid = Range.scale((double) currentPos / targetPosition, 0, 1, -6, 6);
+        double sigmoid = Range.scale((double) currentPos / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6);
         sigmoid = 1/(1 + Math.exp(-sigmoid));
-        double power = Math.sqrt(Math.abs(targetPosition - currentPos)) * Math.signum(targetPosition - currentPos) * (1 - sigmoid) + sigmoid * Math.at;
-        //left.setPower(50 * power + F * Math.signum(targetPosition - currentPos));
-        //right.setPower(50 * power + F * Math.signum(targetPosition - currentPos));
-        left.setPower(Math.sqrt(Math.abs(targetPosition - currentPos)) * Math.signum(targetPosition - currentPos) + );
+        double power = Math.sqrt(Math.abs(targetPosition - currentPos)) * Math.signum(targetPosition - currentPos) * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (targetPosition - currentPos)/ITDConstants.VSLIDE_HIGH_BASKET);
+        double feedforward = Math.signum(targetPosition - currentPos) * F;
+        left.setPower(power + feedforward);
+        right.setPower(power + feedforward);
 
         telemetry.addData("slidePos",currentPos);
         telemetry.addData("target",targetPosition);
