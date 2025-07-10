@@ -1,8 +1,6 @@
-package revAmped.components.MathUtil;
+package revAmped.components.MathUtil.PIDF;
 
 import com.pedropathing.util.CustomPIDFCoefficients;
-import com.pedropathing.util.FeedForwardConstant;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 public class PIDFController {
     private CustomPIDFCoefficients coefficients;
@@ -103,7 +101,7 @@ public class PIDFController {
     }
 
     public double F() {
-        return this.coefficients.getCoefficient(this.feedForwardInput);
+        return this.coefficients.F * feedForwardInput;
     }
 
     public double getError() {
@@ -119,7 +117,7 @@ public class PIDFController {
     }
 
     public double run(int currentPos) {
-        updateFeedForwardInput(currentPos * currentPos * Math.signum(getTargetPosition() - currentPos));
+        updateFeedForwardInput(Math.signum(getTargetPosition() - currentPos));
         updatePosition(currentPos);
         return runPIDF();
     }

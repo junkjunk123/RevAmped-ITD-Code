@@ -172,16 +172,16 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
             }
         }
 
-        if (gamepad_1.right_trigger > 0.3f && robot.getCycleState().isBasketDepo()) {
-            robot.vslides.finetune(-gamepad_1.fineTune(gamepad_1.right_trigger, vSlideMotor.MAX_POS));
+        if (Math.abs(gamepad_1.right_trigger) > 0.3f && robot.getCycleState().isBasketDepo()) {
+            robot.vslides.runToPosition(-gamepad_1.fineTune(gamepad_1.right_trigger, ITDConstants.VSLIDE_MAX)*4+robot.vslides.getTargetPosition());
         }
 
         if (gamepad_1.right_trigger_button.isPress() && !robot.getCycleState().isBasketDepo()) {
             intake.edgeSampleIntake();
         }
 
-        if (gamepad_1.left_trigger > 0.3f) {
-            robot.vslides.finetune(gamepad_1.fineTune(gamepad_1.left_trigger, vSlideMotor.MAX_POS));
+        if (Math.abs(gamepad_1.left_trigger) > 0.3f) {
+            robot.vslides.runToPosition(gamepad_1.fineTune(gamepad_1.left_trigger, ITDConstants.VSLIDE_MAX)*4+robot.vslides.getTargetPosition());
         }
     }
 
@@ -192,6 +192,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         poseUpdater.update();
         telemetry.addData("alliance",robot.getAllianceColor().name());
         telemetry.addData("allianceSpecificIntakeOnly",robot.isAllianceSpecificIntakeOnly());
+        telemetry.addData("limitSwitch",robot.vSwitch.isTouch());
         gamepad_1.update();
         gamepad_2.update();
         intake.update();

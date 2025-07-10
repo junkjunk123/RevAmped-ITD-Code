@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Deposition;
 
 import com.pedropathing.follower.Follower;
-import com.pedropathing.util.CustomPIDFCoefficients;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -13,7 +12,8 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.MathUtil.PIDFController;
+import revAmped.components.MathUtil.STD.CustomSTDCoefficients;
+import revAmped.components.MathUtil.STD.STDController;
 import revAmped.util.Range;
 
 public class vSlideMotor {
@@ -28,14 +28,13 @@ public class vSlideMotor {
         IN
     }
     private VSlideState currentState = VSlideState.IN;
-    private PIDFController controller;
+    private STDController controller;
     private boolean useController = false;
     private DelayManager delays;
     private boolean transfer = false;
     //private CustomSquIDConstants basketConstants = new CustomSquIDConstants(0.06, 0, 0);
     //private CustomSquIDConstants rungConstants = new CustomSquIDConstants(0.06, 0.15, 0);
-    private CustomPIDFCoefficients basketConstants = new CustomPIDFCoefficients(0.02, 0, 0.001, 0.25);
-    private CustomPIDFCoefficients rungConstants = new CustomPIDFCoefficients(0.02, 0, 0.001, 0.25);
+    private CustomSTDCoefficients constants = new CustomSTDCoefficients(0.6, 0.045, 3, 0.05, 0.001, 2);
     private int targetPosition = 0;
     private Boolean atBottom;
 
@@ -93,7 +92,7 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
         this.useController = useController;
         this.delays = delays;
-        controller = new PIDFController(basketConstants);
+        controller = new STDController(constants);
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {
@@ -109,12 +108,6 @@ public class vSlideMotor {
             leftMotor.runToPosition(finalPosition);
             rightMotor.runToPosition(finalPosition);
         } else {
-            if (position > 600) {
-                controller.updateConstants(basketConstants);
-            } else if (position > 30){
-                controller.updateConstants(rungConstants);
-            }
-
             controller.runToPosition(finalPosition);
         }
 
@@ -307,11 +300,7 @@ public class vSlideMotor {
         setPower(0f);
     }
 
-    public void stopTransfer(boolean swapSquID) {
-        if (swapSquID) {
-            controller.updateConstants(basketConstants);
-        }
-
+    public void stopTransfer() {
         transfer = false;
         setPower(0f);
     }

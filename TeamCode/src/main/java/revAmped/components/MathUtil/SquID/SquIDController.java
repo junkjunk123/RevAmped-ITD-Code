@@ -1,6 +1,4 @@
-package revAmped.components.MathUtil;
-
-import com.qualcomm.robotcore.util.ElapsedTime;
+package revAmped.components.MathUtil.SquID;
 
 import java.util.function.BooleanSupplier;
 

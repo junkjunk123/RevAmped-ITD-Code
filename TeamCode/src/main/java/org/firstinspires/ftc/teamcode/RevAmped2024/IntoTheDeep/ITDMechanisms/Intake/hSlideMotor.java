@@ -15,8 +15,8 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.MathUtil.CustomSquIDConstants;
-import revAmped.components.MathUtil.SquIDController;
+import revAmped.components.MathUtil.SquID.CustomSquIDConstants;
+import revAmped.components.MathUtil.SquID.SquIDController;
 import revAmped.util.Range;
 
 public class hSlideMotor extends HwSlide {

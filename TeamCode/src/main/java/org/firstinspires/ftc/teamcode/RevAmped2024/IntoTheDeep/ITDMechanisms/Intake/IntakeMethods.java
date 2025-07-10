@@ -115,7 +115,7 @@ public class IntakeMethods {
             }
 
             robot.intake.stop();
-            robot.vslides.stopTransfer(true);
+            robot.vslides.stopTransfer();
         });
         clawDelay.setMaxTimeToRun(300);
         delays.add(clawDelay);

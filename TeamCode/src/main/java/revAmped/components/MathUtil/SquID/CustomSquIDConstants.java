@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil;
+package revAmped.components.MathUtil.SquID;
 
 public class CustomSquIDConstants {
     private double kP, kL, kF;
