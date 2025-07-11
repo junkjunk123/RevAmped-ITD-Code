@@ -1,7 +1,9 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
+
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
-import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 public class OffSeasonTeleOp extends RevAmpedOpMode {
@@ -14,8 +16,6 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
         robot = new RobotRevAmpedDecodeOffSeason(this, RobotRevAmpedDecodeOffSeason.AllianceColor.None);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
-
-
     }
 
     @Override
@@ -24,6 +24,39 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
 
         if (gamepad_2.dpad_down.isPress()) {
             robot.toggleAllianceColor();
+        }
+
+        if (gamepad_1.right_bumper.isPress()) {
+            int targetPos = robot.hslides.getTargetPosition() < HslideMotor.FULL_EXTENSION / 2? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
+            robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
+            robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
+        }
+
+        if (gamepad_1.left_bumper.isPress()) {
+            robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
+            robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
+        }
+
+        if (Math.abs(gamepad_2.left_stick_y) > 0.3f && robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.OUT) {
+            robot.hslides.finetune((int) (30 * -gamepad_2.left_stick_y));
+        }
+
+        if (gamepad_1.y.isPress()) {
+            if (robot.intake.getCurrentState() == Intake.IntakeState.INTAKE || robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.OUT) {
+                robot.hslides.setCurrentState(HslideMotor.HslideMotorState.RETRACTION);
+                robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
+            }
+        }
+
+        if (gamepad_1.dpad_down.isPress()) {
+            robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER);
+        }
+
+        if (gamepad_1.a.isPress()) {
+            switch (robot.intake.getCurrentState()) {
+                case DROP_TO_HUMAN_PLAYER -> robot.intakeClaw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+                case INTAKE -> robot.intake.clawGrab();
+            }
         }
     }
 

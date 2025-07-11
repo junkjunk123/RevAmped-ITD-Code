@@ -11,8 +11,11 @@ import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
 public class HslideMotor extends HwSlide2 {
-    public STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0), Constants.HSLIDE_MAX_EXTENSION);
+    private STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
+
+    public static final int FULL_EXTENSION = Constants.HSLIDE_MAX_EXTENSION;
+    public static final int HALF_EXTENSION = Constants.HSLIDE_MAX_EXTENSION / 2;
 
     @Override
     public void buildStateMap() {
@@ -31,10 +34,10 @@ public class HslideMotor extends HwSlide2 {
 
     public enum HslideMotorState implements SlideState {
         RETRACTION(0),
-        OUT(Constants.HSLIDE_MAX_EXTENSION),
+        OUT(FULL_EXTENSION),
         IN(0);
 
-        final int position;
+        private final int position;
 
         HslideMotorState(int position) {
             this.position = position;

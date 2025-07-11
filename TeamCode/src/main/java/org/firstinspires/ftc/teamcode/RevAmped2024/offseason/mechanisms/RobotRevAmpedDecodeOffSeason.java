@@ -5,6 +5,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTurretServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
 import java.util.List;
 
@@ -92,5 +97,25 @@ public class RobotRevAmpedDecodeOffSeason {
     public void toggleAllianceColor() {
         int allianceColorOrdinal = allianceColor.ordinal() % 3;
         allianceColor = AllianceColor.values()[allianceColorOrdinal];
+    }
+
+    public IntakeClawServo intakeClaw() {
+        return intake.servos.claw();
+    }
+
+    public IntakeWristServo intakeWrist() {
+        return intake.servos.wrist();
+    }
+
+    public IntakeTurretServo intakeTurret() {
+        return intake.servos.turret();
+    }
+
+    public IntakeTiltServo intakeTilt() {
+        return intake.servos.tilt();
+    }
+
+    public IntakeArmServo intakeArm() {
+        return intake.servos.arm();
     }
 }

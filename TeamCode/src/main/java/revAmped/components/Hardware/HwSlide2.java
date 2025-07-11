@@ -136,4 +136,8 @@ public abstract class HwSlide2 extends HwMotor {
     }
 
     public abstract void buildStateMap();
+
+    public void finetune(int val) {
+        setCurrentState(slideState, targetPosition + val);
+    }
 }

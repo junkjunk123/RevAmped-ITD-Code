@@ -15,7 +15,7 @@ public class IntakeArmServo extends HwServo2 {
         super(hardwareMap, id, initialPosition, ArmState.TRANSFER, ServoBrand.AXON_MAX);
     }
 
-    public enum ArmState implements HwServo2.ServoState {
+    public static enum ArmState implements HwServo2.ServoState {
         INTAKE(Constants.INTAKE_ARM_INTAKE),
         TRANSFER(Constants.INTAKE_ARM_TRANSFER),
         DROP_TO_HUMAN_PLAYER(Constants.INTAKE_ARM_DROP_TO_HUMAN_PLAYER);

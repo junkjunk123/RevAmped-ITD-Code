@@ -1,6 +1,8 @@
 
 package revAmped.components.Hardware;
 
+import androidx.annotation.NonNull;
+
 import com.pedropathing.util.NanoTimer;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -185,5 +187,11 @@ public abstract class HwServo2 implements HwDevice {
 
     public double getApproxTravelTime() {
         return approxTravelTime;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
     }
 }
