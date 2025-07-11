@@ -2,6 +2,11 @@ package revAmped.components.GamepadDevices;
 
 import com.qualcomm.robotcore.hardware.Gamepad;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+
 public class RevAmpedGamepad {
     //The name was created to avoid ambiguity with SDK's Gamepad class
     public final Button2 b;
@@ -49,6 +54,7 @@ public class RevAmpedGamepad {
     public volatile float right_trigger = 0f;
 
     private final Gamepad gamepad;
+    private List<CustomButton> customButtons = new ArrayList<>();
 
     public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
@@ -116,6 +122,10 @@ public class RevAmpedGamepad {
         start.update(gamepad.start);
         back.update(gamepad.back);
         touchpad.update(gamepad.touchpad);
+
+        for (CustomButton button : customButtons) {
+            button.update();
+        }
     }
 
     public void rumble(int durationms) {
@@ -148,5 +158,45 @@ public class RevAmpedGamepad {
 
     public void setLED(Gamepad.LedEffect effect) {
         gamepad.runLedEffect(effect);
+    }
+
+    public static class CustomButton extends Button2 {
+        private BooleanSupplier button;
+
+        public CustomButton(BooleanSupplier button) {
+            super(button.getAsBoolean());
+            this.button = button;
+        }
+
+        public void update() {
+            super.update(button.getAsBoolean());
+        }
+    }
+
+    public static class CustomButtonCreater {
+        private BooleanSupplier button = () -> true;
+        private Supplier<Float> buttonVal;
+
+        public CustomButtonCreater(Supplier<Float> button) {
+            buttonVal = button;
+        }
+
+        public CustomButtonCreater greaterThan(float threshold) {
+            button = () -> button.getAsBoolean() && buttonVal.get() > threshold;
+            return this;
+        }
+
+        public CustomButtonCreater lessThan(float threshold) {
+            button = () -> button.getAsBoolean() && buttonVal.get() < threshold;
+            return this;
+        }
+
+        public void build(RevAmpedGamepad gamepad) {
+            gamepad.addCustomButton(new CustomButton(button));
+        }
+    }
+
+    public void addCustomButton(CustomButton button) {
+        customButtons.add(button);
     }
 }

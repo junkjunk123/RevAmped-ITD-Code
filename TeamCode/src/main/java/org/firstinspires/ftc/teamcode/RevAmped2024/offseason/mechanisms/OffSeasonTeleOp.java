@@ -14,6 +14,8 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
         robot = new RobotRevAmpedDecodeOffSeason(this, RobotRevAmpedDecodeOffSeason.AllianceColor.None);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
+
+
     }
 
     @Override
@@ -23,8 +25,6 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
         if (gamepad_2.dpad_down.isPress()) {
             robot.toggleAllianceColor();
         }
-
-        if (gam)
     }
 
     @Override
