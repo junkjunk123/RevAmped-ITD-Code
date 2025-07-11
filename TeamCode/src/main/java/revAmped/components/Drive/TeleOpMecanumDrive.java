@@ -16,7 +16,7 @@ import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.Drivetrain;
 
 public class TeleOpMecanumDrive extends Drivetrain {
-    public final DoubleSupplier getHeading;
+    private final DoubleSupplier getHeading;
 
     public TeleOpMecanumDrive(OpMode op, DoubleSupplier getHeading, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
         this(op, getHeading, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));

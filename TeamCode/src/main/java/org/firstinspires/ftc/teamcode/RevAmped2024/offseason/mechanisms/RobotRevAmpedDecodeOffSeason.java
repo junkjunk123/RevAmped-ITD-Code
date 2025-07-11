@@ -10,6 +10,7 @@ import java.util.List;
 
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Drive.TeleOpMecanumDrive;
+import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 public class RobotRevAmpedDecodeOffSeason {
@@ -26,10 +27,34 @@ public class RobotRevAmpedDecodeOffSeason {
     }
     private AllianceColor allianceColor;
 
+    public enum OpModeType implements revAmped.components.Misc.OpModeType {
+        TELEOP,
+        AUTO,
+        TEST;
+
+        @Override
+        public boolean isTeleOp() {
+            return this == TELEOP;
+        }
+
+        @Override
+        public boolean isAuto() {
+            return this == AUTO;
+        }
+
+        @Override
+        public boolean isTest() {
+            return this == TEST;
+        }
+    }
+
+    private OpModeType opModeType;
+
     public RobotRevAmpedDecodeOffSeason(RevAmpedOpMode opMode, AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
         scheduler = opMode.scheduler;
         HardwareMap hardwareMap = opMode.hardwareMap;
+        opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
         hslides = new HslideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, null, null);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
@@ -44,26 +69,28 @@ public class RobotRevAmpedDecodeOffSeason {
         intake.update();
     }
 
-    /**
-     * set the bulk read mode.  Default to OFF
-     *
-     * @param mode bulk read mode
-     */
     public void setBulkReadMode(LynxModule.BulkCachingMode mode) {
         for (LynxModule module : allHubs) {
             module.setBulkCachingMode(mode);
         }
     }
 
-    /**
-     * Will run one bulk read per cycle,
-     * even as frontLeftMotor.getPosition() is called twice
-     * because the caches are being handled manually and cleared
-     * once a loop
-     */
     public void clearBulkCache() {
         for (LynxModule hub : allHubs) {
             hub.clearBulkCache();
         }
+    }
+
+    public AllianceColor getAllianceColor() {
+        return allianceColor;
+    }
+
+    public void setAllianceColor(AllianceColor allianceColor) {
+        this.allianceColor = allianceColor;
+    }
+
+    public void toggleAllianceColor() {
+        int allianceColorOrdinal = allianceColor.ordinal() % 3;
+        allianceColor = AllianceColor.values()[allianceColorOrdinal];
     }
 }

@@ -69,7 +69,7 @@ public class HslideMotor extends HwSlide2 {
         super.setCurrentState(slideState, position);
     }
 
-    protected void setCurrentState(HslideMotorState slideState, boolean runToPos) {
+    public void setCurrentState(HslideMotorState slideState, boolean runToPos) {
         super.setCurrentState(slideState, runToPos);
     }
 }
