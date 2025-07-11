@@ -16,27 +16,60 @@ public class HslideMotor extends HwSlide2 {
 
     @Override
     public void buildStateMap() {
-        powerMap.put(HslideMotorState.IN, ());
+        powerMap.put(HslideMotorState.IN, () -> {
+            double vel = xVel.getAsDouble();
+            int pos = getCurrentPosition();
+            if (pos > 10) return -0.6;
+            else if ((vel > 3.5 && vel < 8) || pos > 5) return -0.2;
+            else if (vel >= 8) return -0.6;
+            else if (vel >= 3.5) return -0.2;
+            else return 0;
+        });
+        powerMap.put(HslideMotorState.RETRACTION, () -> -1);
+        powerMap.put(HslideMotorState.OUT, () -> controller.run(getCurrentPosition()));
     }
 
     public enum HslideMotorState implements SlideState {
-        RETRACTION,
-        OUT,
-        IN;
+        RETRACTION(0),
+        OUT(Constants.HSLIDE_MAX_EXTENSION),
+        IN(0);
+
+        final int position;
+
+        HslideMotorState(int position) {
+            this.position = position;
+        }
 
         @Override
         public int position() {
-            return 0;
+            return position;
         }
 
         @Override
         public boolean isRetraction() {
-            return SlideState.super.isRetraction();
+            return this == RETRACTION;
         }
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, HslideMotorState restState, DoubleSupplier xVel) {
-        super(hardwareMap, id, direction, limitSwitch, restState);
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DoubleSupplier xVel) {
+        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = xVel;
+    }
+
+    @Override
+    public HslideMotorState getCurrentState() {
+        return (HslideMotorState) super.getCurrentState();
+    }
+
+    public void setCurrentState(HslideMotorState slideState) {
+        super.setCurrentState(slideState);
+    }
+
+    public void setCurrentState(HslideMotorState slideState, int position) {
+        super.setCurrentState(slideState, position);
+    }
+
+    protected void setCurrentState(HslideMotorState slideState, boolean runToPos) {
+        super.setCurrentState(slideState, runToPos);
     }
 }

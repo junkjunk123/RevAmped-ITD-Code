@@ -5,36 +5,37 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.HashMap;
+import java.util.function.DoubleSupplier;
 
 public abstract class HwSlide2 extends HwMotor {
     protected final HwSwitch limitSwitch;
     private int currentPos = -1;
     private int encoderBase = 0;
     private int targetPosition = 0;
-    protected HashMap<SlideState, Double> powerMap;
+    protected HashMap<SlideState, DoubleSupplier> powerMap;
 
     protected interface SlideState {
         int position();
         default boolean isRetraction() {return false;}
     }
 
-    private SlideState slideState;
+    protected SlideState slideState;
     private final SlideState restState;
 
-    protected SlideState getSlideState() {
+    protected SlideState getCurrentState() {
         return slideState;
     }
 
-    protected void setSlideState(SlideState slideState) {
-        setSlideState(slideState, true);
+    protected void setCurrentState(SlideState slideState) {
+        setCurrentState(slideState, true);
     }
 
-    protected void setSlideState(SlideState slideState, int position) {
+    protected void setCurrentState(SlideState slideState, int position) {
         this.slideState = slideState;
         setTargetPosition(position);
     }
 
-    protected void setSlideState(SlideState slideState, boolean runToPos) {
+    protected void setCurrentState(SlideState slideState, boolean runToPos) {
         this.slideState = slideState;
         if (runToPos) setTargetPosition(slideState.position());
     }
@@ -43,7 +44,7 @@ public abstract class HwSlide2 extends HwMotor {
         targetPosition = slideState.position();
         if (!slideState.isRetraction()) throw new RuntimeException("retraction slide state isn't specified as retraction");
         setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        setSlideState(slideState, false);
+        setCurrentState(slideState, false);
     }
 
     protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, SlideState restState) {
@@ -59,7 +60,7 @@ public abstract class HwSlide2 extends HwMotor {
     @Override
     public void update() {
         currentPos = -1;
-        setPower(powerMap.get(slideState));
+        setPower(powerMap.get(slideState).getAsDouble());
 
         if (slideState.isRetraction() && atBottom()) {
             resetPosition();
