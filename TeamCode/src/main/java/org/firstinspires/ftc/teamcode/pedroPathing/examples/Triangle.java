@@ -12,7 +12,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.RobotRevampedITD;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
@@ -30,7 +29,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 @Autonomous(name = "Triangle", group = "Examples")
 public class Triangle extends OpMode {
     private Follower follower;
-    private RobotRevampedITD robot;
 
     private final Pose startPose = new Pose(0,0, Math.toRadians(0));
     private final Pose interPose = new Pose(24, -24, Math.toRadians(90));
@@ -61,7 +59,6 @@ public class Triangle extends OpMode {
      */
     @Override
     public void init() {
-        robot = new RobotRevampedITD(this, RobotRevampedITD.OpModeType.AUTO_TEST);
         follower = new Follower(hardwareMap,FConstants.class, LConstants.class);
         follower.setStartingPose(startPose);
 

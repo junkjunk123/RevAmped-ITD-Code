@@ -58,7 +58,11 @@ public class HwMotor implements HwDevice {
         throws IllegalArgumentException
     {
         this.id = id;
-        this.motor = hardwareMap.get(DcMotorEx.class, id);
+        try {
+            this.motor = hardwareMap.get(DcMotorEx.class, id);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Motor" + id + "not found");
+        }
         this.motor.setDirection(direction);
         MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
         motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
@@ -74,7 +78,11 @@ public class HwMotor implements HwDevice {
             throws IllegalArgumentException
     {
         this.id = id;
-        this.motor = hardwareMap.get(DcMotorEx.class, id);
+        try {
+            this.motor = hardwareMap.get(DcMotorEx.class, id);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Motor" + id + "not found");
+        }
         this.motor.setDirection(direction);
         MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
         motorConfigurationType.setAchieveableMaxRPMFraction(maxPower);

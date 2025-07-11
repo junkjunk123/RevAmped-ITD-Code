@@ -11,7 +11,7 @@ import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
 public class HslideMotor extends HwSlide2 {
-    public STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0));
+    public STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
 
     @Override

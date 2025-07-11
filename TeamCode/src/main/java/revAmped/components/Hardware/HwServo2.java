@@ -66,7 +66,13 @@ public abstract class HwServo2 implements HwDevice {
         this.id = id;
         currentState = initialState;
         this.initialState = initialState;
-        this.servo = hardwareMap.get(ServoImplEx.class, id);
+
+        try {
+            this.servo = hardwareMap.get(ServoImplEx.class, id);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("Servo" + id + "not found");
+        }
+
         initialPosition = initialState.getPosition();
         this.brand = brand;
 

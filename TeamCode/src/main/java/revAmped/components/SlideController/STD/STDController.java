@@ -1,8 +1,5 @@
 package revAmped.components.SlideController.STD;
-
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.util.Range;
 
@@ -11,9 +8,11 @@ public class STDController {
     private CustomSTDCoefficients coefficients;
     private int prevError = 0;
     private ElapsedTime timer = new ElapsedTime();
+    private int maxPos;
 
-    public STDController(CustomSTDCoefficients coefficients) {
+    public STDController(CustomSTDCoefficients coefficients, int maxPos) {
         this.coefficients = coefficients;
+        this.maxPos = maxPos;
     }
 
     public void updateConstants(CustomSTDCoefficients constants) {
@@ -40,7 +39,7 @@ public class STDController {
         double deltaError = (double) (error - prevError)/seconds;
         prevError = error;
         double correction = deltaError * coefficients.D;
-        double sigmoid = Range.scale(1 - (double) Math.abs(error) / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6) - coefficients.C;
+        double sigmoid = Range.scale(1 - (double) Math.abs(error) / maxPos, 0, 1, -6, 6) - coefficients.C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
         double power = coefficients.K * Math.sqrt(Math.abs(error * (1 - sigmoid))) * Math.signum(error);
         double feedforward = Math.signum(targetPosition - currentPos) * coefficients.F;
