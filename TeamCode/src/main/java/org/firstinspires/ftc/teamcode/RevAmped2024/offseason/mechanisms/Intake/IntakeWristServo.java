@@ -18,7 +18,10 @@ public class IntakeWristServo extends HwServo2 {
     public enum WristState implements HwServo2.ServoState {
         INTAKE(Constants.INTAKE_WRIST_INTAKE),
         TRANSFER(Constants.INTAKE_WRIST_TRANSFER),
-        DROP_TO_HUMAN_PLAYER(Constants.INTAKE_WRIST_DROP_TO_HUMAN_PLAYER);
+        DROP_TO_HUMAN_PLAYER(Constants.INTAKE_WRIST_DROP_TO_HUMAN_PLAYER),
+        INTAKE_45(Constants.INTAKE_WRIST_45),
+        INTAKE_135(Constants.INTAKE_WRIST_135),
+        INTAKE_PERP(Constants.INTAKE_WRIST_PERP);
 
         float position;
 

@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Misc.RevAmpedOpMode;
 
+@TeleOp(name = "OffSeasonTeleOp", group = "OffSeason")
 public class OffSeasonTeleOp extends RevAmpedOpMode {
     public RobotRevAmpedDecodeOffSeason robot;
     private RevAmpedGamepad gamepad_1;
@@ -57,6 +61,12 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
                 case DROP_TO_HUMAN_PLAYER -> robot.intakeClaw().setCurrentState(IntakeClawServo.ClawState.OPEN);
                 case INTAKE -> robot.intake.clawGrab();
             }
+        }
+
+        if (robot.intake.getCurrentState() == Intake.IntakeState.INTAKE) {
+            if (gamepad_1.dpad_down.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_45);
+            else if (gamepad_1.dpad_left.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
+            else if (gamepad_1.dpad_right.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_135);
         }
     }
 

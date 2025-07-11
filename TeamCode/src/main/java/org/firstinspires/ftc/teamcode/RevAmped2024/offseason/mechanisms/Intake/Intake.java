@@ -9,7 +9,7 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
 public class Intake {
-    private Scheduler scheduler;
+    private final Scheduler scheduler;
     public record Servos(IntakeArmServo arm, IntakeTiltServo tilt, IntakeWristServo wrist, IntakeTurretServo turret, IntakeClawServo claw) {
         public void update() {
             arm.update();
@@ -22,15 +22,47 @@ public class Intake {
     public Servos servos;
 
     public enum IntakeState {
-        INTAKE(),
-        TRANSFER(),
-        DROP_TO_HUMAN_PLAYER();
+        INTAKE((servos, scheduler) -> {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.INTAKE);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.INTAKE);
+            servos.wrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
+            servos.turret().setCurrentState(IntakeTurretServo.TurretState.INTAKE);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+            finishedIntaking = false;
+        }),
+        TRANSFER((servos, scheduler) -> {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.TRANSFER);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.TRANSFER);
+            servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
+            servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
+            finishedIntaking = true;
+        }),
+        DROP_TO_HUMAN_PLAYER((servos, scheduler) -> {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.DROP_TO_HUMAN_PLAYER);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.DROP_TO_HUMAN_PLAYER);
+            servos.wrist().setCurrentState(IntakeWristServo.WristState.DROP_TO_HUMAN_PLAYER);
+            servos.turret().setCurrentState(IntakeTurretServo.TurretState.DROP_TO_HUMAN_PLAYER);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
+            finishedIntaking = true;
+        });
+
+        private BiConsumer<Servos, Scheduler> initialize;
+
+        IntakeState(BiConsumer<Servos, Scheduler> initialize) {
+            this.initialize = initialize;
+        }
+
+        public void initialize(Servos servos, Scheduler scheduler) {
+            initialize.accept(servos, scheduler);
+        }
     }
 
-    private boolean finishedIntaking = true;
+    private static boolean finishedIntaking;
     private IntakeState currentState;
 
     public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID, String clawEncoderID) {
+        finishedIntaking = true;
         this.scheduler = scheduler;
         IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, armID, true);
         IntakeTiltServo intakeTilt = new IntakeTiltServo(hardwareMap, tiltID, true);
@@ -42,33 +74,7 @@ public class Intake {
 
     public void setCurrentState(IntakeState currentState) {
         this.currentState = currentState;
-
-        switch (currentState) {
-            case INTAKE -> {
-                servos.arm().setCurrentState(IntakeArmServo.ArmState.INTAKE);
-                servos.tilt().setCurrentState(IntakeTiltServo.TiltState.INTAKE);
-                servos.wrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
-                servos.turret().setCurrentState(IntakeTurretServo.TurretState.INTAKE);
-                servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
-                finishedIntaking = false;
-            }
-            case TRANSFER -> {
-                servos.arm().setCurrentState(IntakeArmServo.ArmState.TRANSFER);
-                servos.tilt().setCurrentState(IntakeTiltServo.TiltState.TRANSFER);
-                servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
-                servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
-                servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
-                finishedIntaking = true;
-            }
-            case DROP_TO_HUMAN_PLAYER -> {
-                servos.arm().setCurrentState(IntakeArmServo.ArmState.DROP_TO_HUMAN_PLAYER);
-                servos.tilt().setCurrentState(IntakeTiltServo.TiltState.DROP_TO_HUMAN_PLAYER);
-                servos.wrist().setCurrentState(IntakeWristServo.WristState.DROP_TO_HUMAN_PLAYER);
-                servos.turret().setCurrentState(IntakeTurretServo.TurretState.DROP_TO_HUMAN_PLAYER);
-                servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
-                finishedIntaking = true;
-            }
-        }
+        currentState.initialize(servos, scheduler);
     }
 
     public boolean finishedIntaking() {
@@ -94,8 +100,7 @@ public class Intake {
     public void update() {
         servos.update();
         switch (currentState) {
-            case INTAKE:
-                break;
+            case INTAKE -> {}
         }
     }
 }
