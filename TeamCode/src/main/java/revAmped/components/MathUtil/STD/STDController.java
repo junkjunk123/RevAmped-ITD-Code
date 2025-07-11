@@ -42,7 +42,7 @@ public class STDController {
         double correction = deltaError * coefficients.D;
         double sigmoid = Range.scale(1 - (double) Math.abs(error) / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6) - coefficients.C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
-        double power = coefficients.K * Math.sqrt(Math.abs(error * (1 - sigmoid) + sigmoid * coefficients.P * Math.tanh(coefficients.A * (error) / ITDConstants.VSLIDE_HIGH_BASKET))) * Math.signum(error);
+        double power = coefficients.K * Math.sqrt(Math.abs(error * (1 - sigmoid))) * Math.signum(error);
         double feedforward = Math.signum(targetPosition - currentPos) * coefficients.F;
         if (targetPosition == 0) feedforward = 0;
         return power + feedforward + correction;

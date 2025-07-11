@@ -16,10 +16,11 @@ import revAmped.util.Range;
 public class ControllerTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static double K = 0.6f, P = 0.045f, A = 4, F = 0.25f, D =  0.001, C = 2.5;
+    public static double K = 0.6f, P = 0.045f, A = 3, F = 0.05f, D =  0.001, C = 2;
     public static int targetPosition = 820;
     private ElapsedTime timer = new ElapsedTime();
     private double vel = 0;
+    public static boolean tanh = false;
     private int prevError = 0;
 
     @Override
@@ -44,7 +45,6 @@ public class ControllerTunerVslides extends OpMode {
         right.update();
 
         int currentPos = left.getCurrentPosition();
-
         int error = targetPosition - currentPos;
         double seconds = timer.seconds();
         timer.reset();
@@ -55,7 +55,9 @@ public class ControllerTunerVslides extends OpMode {
 
         double sigmoid = Range.scale(1 - (double) Math.abs(error) / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6) - C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
-        double power = K * Math.sqrt(Math.abs(error * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (error) / ITDConstants.VSLIDE_HIGH_BASKET))) * Math.signum(error);
+        double power;
+        if (tanh) power = K * Math.sqrt(Math.abs(error * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (error) / ITDConstants.VSLIDE_HIGH_BASKET))) * Math.signum(error);
+        else power = K * Math.sqrt(Math.abs(error * (1 - sigmoid))) * Math.signum(error);
 
         double feedforward = Math.signum(targetPosition - currentPos) * F;
 

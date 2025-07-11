@@ -34,7 +34,7 @@ public class vSlideMotor {
     private boolean transfer = false;
     //private CustomSquIDConstants basketConstants = new CustomSquIDConstants(0.06, 0, 0);
     //private CustomSquIDConstants rungConstants = new CustomSquIDConstants(0.06, 0.15, 0);
-    private CustomSTDCoefficients constants = new CustomSTDCoefficients(0.6, 0.045, 3, 0.05, 0.001, 2);
+    private CustomSTDCoefficients constants = new CustomSTDCoefficients(0.65, 0.05, 0.001, 2);
     private int targetPosition = 0;
     private Boolean atBottom;
 
@@ -96,6 +96,7 @@ public class vSlideMotor {
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {
+
         int finalPosition = Range.clip(position, -100000, ITDConstants.VSLIDE_MAX);
 
         boolean squid = this.useController;
