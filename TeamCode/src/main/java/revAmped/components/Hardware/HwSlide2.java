@@ -4,16 +4,16 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import revAmped.components.SlideController.SlideController;
+import java.util.HashMap;
 
 public abstract class HwSlide2 extends HwMotor {
     protected final HwSwitch limitSwitch;
     private int currentPos = -1;
     private int encoderBase = 0;
     private int targetPosition = 0;
+    protected HashMap<SlideState, Double> powerMap;
 
     protected interface SlideState {
-        float calculatePower(int currentPos, int targetPos);
         int position();
         default boolean isRetraction() {return false;}
     }
@@ -59,7 +59,7 @@ public abstract class HwSlide2 extends HwMotor {
     @Override
     public void update() {
         currentPos = -1;
-        setPower(slideState.calculatePower(currentPos, targetPosition));
+        setPower(powerMap.get(slideState));
 
         if (slideState.isRetraction() && atBottom()) {
             resetPosition();
@@ -133,4 +133,6 @@ public abstract class HwSlide2 extends HwMotor {
     public int getTargetPosition() {
         return targetPosition;
     }
+
+    public abstract void buildStateMap();
 }
