@@ -50,7 +50,7 @@ public class SampleDepositionMethods {
         robot.setCycleState(RobotRevampedITD.CycleState.HIGH_BASKET_DEPO);
 
         if (isBasketFull) {
-            robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET + 30);
+            robot.vslides.runToPosition(ITDConstants.VSLIDE_HIGH_BASKET);
         } else {
             robot.vslides.runToPosition(ITDConstants.VSLIDE_BASKET_AUTO-47);
         }

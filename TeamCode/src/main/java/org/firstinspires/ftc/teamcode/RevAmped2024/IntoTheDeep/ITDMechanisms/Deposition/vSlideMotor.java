@@ -92,7 +92,7 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
         this.useController = useController;
         this.delays = delays;
-        controller = new STDController(constants);
+        controller = new STDController(constants, HIGH_BASKET);
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {
