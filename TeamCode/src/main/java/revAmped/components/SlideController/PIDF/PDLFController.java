@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil.PIDF;
+package revAmped.components.SlideController.PIDF;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 

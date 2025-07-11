@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil.STD;
+package revAmped.components.SlideController.STD;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 

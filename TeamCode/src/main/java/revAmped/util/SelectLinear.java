@@ -1,4 +1,4 @@
-package revAmped.linear.util;
+package revAmped.util;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.RobotLog;

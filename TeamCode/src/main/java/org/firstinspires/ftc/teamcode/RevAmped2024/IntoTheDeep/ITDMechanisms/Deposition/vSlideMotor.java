@@ -12,8 +12,8 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.MathUtil.STD.CustomSTDCoefficients;
-import revAmped.components.MathUtil.STD.STDController;
+import revAmped.components.SlideController.STD.CustomSTDCoefficients;
+import revAmped.components.SlideController.STD.STDController;
 import revAmped.util.Range;
 
 public class vSlideMotor {

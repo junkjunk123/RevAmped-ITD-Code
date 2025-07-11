@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import revAmped.components.SlideController.SlideController;
+
 public abstract class HwSlide2 extends HwMotor {
     protected final HwSwitch limitSwitch;
     private int currentPos = -1;
@@ -13,9 +15,7 @@ public abstract class HwSlide2 extends HwMotor {
     protected interface SlideState {
         float calculatePower(int currentPos, int targetPos);
         int position();
-        default boolean isRetraction() {
-            return false;
-        }
+        default boolean isRetraction() {return false;}
     }
 
     private SlideState slideState;

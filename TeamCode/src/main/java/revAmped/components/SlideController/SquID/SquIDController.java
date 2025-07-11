@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil.SquID;
+package revAmped.components.SlideController.SquID;
 
 import java.util.function.BooleanSupplier;
 

@@ -11,11 +11,9 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Int
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import revAmped.components.Hardware.HwDevice;
 import revAmped.components.MathUtil.MathUtil;
-import revAmped.components.MathUtil.Vector3;
 
 public class ITDWebcamNew implements HwDevice {
     public enum DetectionTarget {
@@ -196,8 +194,8 @@ public class ITDWebcamNew implements HwDevice {
     }
 
     public Point llPointToInches(Point llPoint) {
-        Vector3 coordinates = new Vector3(llPoint.getX(), llPoint.getY(), 1.0);
-        double[] pedroCoords = MathUtil.homographyTransformation(inverseHomographyMatrix, coordinates.getX(), coordinates.getY());
+        double[] coordinates = new double[] {llPoint.getX(), llPoint.getY(), 1.0};
+        double[] pedroCoords = MathUtil.homographyTransformation(inverseHomographyMatrix, coordinates[0], coordinates[1]);
         return new Point(pedroCoords[0], pedroCoords[1]);
     }
 

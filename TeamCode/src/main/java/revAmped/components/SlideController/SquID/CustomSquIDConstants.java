@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil.SquID;
+package revAmped.components.SlideController.SquID;
 
 public class CustomSquIDConstants {
     private double kP, kL, kF;

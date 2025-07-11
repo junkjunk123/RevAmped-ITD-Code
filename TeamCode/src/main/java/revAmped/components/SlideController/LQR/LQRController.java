@@ -1,11 +1,6 @@
-package revAmped.components.MathUtil.LQR;
+package revAmped.components.SlideController.LQR;
 
-import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.util.ElapsedTime;
-
-import java.util.concurrent.TimeUnit;
-
-import revAmped.components.MathUtil.Vector3;
 
 public class LQRController {
     private static final double LOOP_TIME = 0.01;

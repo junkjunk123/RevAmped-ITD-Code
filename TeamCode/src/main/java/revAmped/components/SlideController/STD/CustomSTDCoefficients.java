@@ -1,6 +1,6 @@
-package revAmped.components.MathUtil.STD;
+package revAmped.components.SlideController.STD;
 
-import revAmped.components.MathUtil.SlideController;
+import revAmped.components.SlideController.SlideController;
 
 public class CustomSTDCoefficients implements SlideController.SlideConstants {
     public double K, F, D, C;

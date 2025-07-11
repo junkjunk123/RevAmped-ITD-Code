@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import revAmped.components.Hardware.HwSlide;
-import revAmped.components.MathUtil.SquID.SquIDController;
+import revAmped.components.SlideController.SquID.SquIDController;
 
 @Config
 @TeleOp(name = "SquIDTunerVslides", group = "Test")

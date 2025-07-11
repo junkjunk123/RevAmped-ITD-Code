@@ -13,7 +13,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
 
 import revAmped.components.Hardware.HwSlide;
-import revAmped.components.MathUtil.SquID.SquIDController;
+import revAmped.components.SlideController.SquID.SquIDController;
 
 //@Disabled
 @Config

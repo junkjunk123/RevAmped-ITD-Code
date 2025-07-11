@@ -1,4 +1,4 @@
-package revAmped.components.MathUtil.LQR;
+package revAmped.components.SlideController.LQR;
 
 import com.pedropathing.localization.Matrix;
 

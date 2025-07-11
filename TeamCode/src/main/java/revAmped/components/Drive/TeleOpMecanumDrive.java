@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.DriveTrainAndHang;
+package revAmped.components.Drive;
 
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -11,23 +11,22 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Dep
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.DoubleSupplier;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Hardware.Drivetrain;
 
 public class TeleOpMecanumDrive extends Drivetrain {
-    public final PinpointGyro pinpoint;
+    public final DoubleSupplier getHeading;
 
-
-
-    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
-        this(op, pinpoint, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
+    public TeleOpMecanumDrive(OpMode op, DoubleSupplier getHeading, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
+        this(op, getHeading, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
     }
 
-    public TeleOpMecanumDrive(OpMode op, PinpointGyro pinpoint, List<DcMotorSimple.Direction> directions) {
+    public TeleOpMecanumDrive(OpMode op, DoubleSupplier getHeading, List<DcMotorSimple.Direction> directions) {
         super(op, directions);
-        this.pinpoint = pinpoint;
+        this.getHeading = getHeading;
     }
 
     public TeleOpMecanumDrive(OpMode opMode, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
@@ -36,7 +35,7 @@ public class TeleOpMecanumDrive extends Drivetrain {
 
     public TeleOpMecanumDrive(OpMode opMode, List<DcMotorSimple.Direction> directions) {
         super(opMode, directions);
-        pinpoint = null;
+        getHeading = null;
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
@@ -79,7 +78,7 @@ public class TeleOpMecanumDrive extends Drivetrain {
             }
 
             if (fieldCentric) {
-                robotHeading = pinpoint.getHeading();
+                robotHeading = getHeading.getAsDouble();
                 double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
                 double roty = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
                 x = rotx;

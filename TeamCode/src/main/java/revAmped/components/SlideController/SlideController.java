@@ -1,6 +1,6 @@
-package revAmped.components.MathUtil;
+package revAmped.components.SlideController;
 
-import revAmped.components.MathUtil.STD.CustomSTDCoefficients;
+import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 
 public interface SlideController {
     void updateConstants(SlideConstants constants);

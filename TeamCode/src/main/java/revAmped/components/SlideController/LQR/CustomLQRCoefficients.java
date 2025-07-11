@@ -1,8 +1,8 @@
-package revAmped.components.MathUtil.LQR;
+package revAmped.components.SlideController.LQR;
 
 import java.util.Objects;
 
-import revAmped.components.MathUtil.SlideController;
+import revAmped.components.SlideController.SlideController;
 
 public class CustomLQRCoefficients implements SlideController.SlideConstants {
     public double posTol;

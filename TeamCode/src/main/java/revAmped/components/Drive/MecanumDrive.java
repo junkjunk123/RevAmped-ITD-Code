@@ -8,25 +8,28 @@ import revAmped.components.Hardware.HwMotor;
  * Created by swang on 11/30/2017.
  */
 
-public class MecanumDrive
-        extends Drive {
-
+public class MecanumDrive{
+    public final HwMotor driveLeftFront;
+    public final HwMotor driveLeftBack;
+    public final HwMotor driveRightFront;
+    public final HwMotor driveRightBack;
+    public final HwMotor[] motorsArray;
 
     public MecanumDrive(HwMotor driveLeftFront,
                         HwMotor driveLeftBack,
                         HwMotor driveRightFront,
                         HwMotor driveRightBack)
     {
-        super(driveLeftFront,
-                driveLeftBack,
-                driveRightFront,
-                driveRightBack);
+        this.driveLeftFront = driveLeftFront;
+        this.driveLeftBack = driveLeftBack;
+        this.driveRightFront = driveRightFront;
+        this.driveRightBack = driveRightBack;
+        this.motorsArray = new HwMotor[] {driveLeftFront, driveLeftBack, driveRightFront, driveRightBack};
     }
 
     /**
      * stop the drive motors
      */
-    @Override
     public void stop() {
         setPower(0f);
     }
@@ -34,7 +37,6 @@ public class MecanumDrive
     /**
      * set drive motor powers for floats
      */
-    @Override
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
         driveLeftFront.setZeroPowerBehavior(behavior);
         driveLeftBack.setZeroPowerBehavior(behavior);
@@ -212,43 +214,4 @@ public class MecanumDrive
         driveRightFront.setPower(pwrr);
         driveRightBack.setPower(pwrr);
     }
-
-    /**
-     * turn the robot at a specified power,  this is API from Drive, not much useful for Mecanum drive.
-     * @param pwrl motor power left
-     * @param pwrr motor power right
-     * @param turnType turning method to use
-     */
-
-    public void setPower(float pwrl,
-                         float pwrr,
-                         TurnType turnType) {
-        switch (turnType) {
-            case TURN_REGULAR:
-                driveLeftFront.setPower(pwrl);
-                driveLeftBack.setPower(pwrl);
-                 driveRightFront.setPower(pwrr);
-                 driveRightBack.setPower(pwrr);
-                break;
-            case TURN_RIGHT_PIVOT:
-                driveRightFront.setPower(pwrr);
-                driveRightBack.setPower(pwrr);
-                break;
-            case TURN_LEFT_PIVOT:
-                driveLeftFront.setPower(pwrl);
-                driveLeftBack.setPower(pwrl);
-                break;
-            case STRAFE:
-                // right is plus
-                //added for strafe 12/10 jw
-                driveRightFront.setPower(pwrl);
-                driveLeftFront.setPower(pwrl);
-                driveRightBack.setPower(-pwrr);
-                driveLeftBack.setPower(-pwrr);
-                break;
-            default:
-                break;
-        }
-    }
-
 }
