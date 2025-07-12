@@ -40,6 +40,10 @@ public class IntakeTurretServo extends HwServo2 {
         super.setCurrentState(state, position);
     }
 
+    public void setAngleFromNeutralRad(double angle) {
+        setCurrentState(TurretState.INTAKE, 0f);
+    }
+
     @Override
     public TurretState getCurrentState() {
         return (TurretState) super.getCurrentState();

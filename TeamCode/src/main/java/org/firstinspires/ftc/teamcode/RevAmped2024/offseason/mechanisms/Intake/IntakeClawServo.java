@@ -84,4 +84,12 @@ public class IntakeClawServo extends HwServoWithVoltage {
     public boolean reached(ClawVoltageState servoVoltageState) {
         return super.reached(servoVoltageState);
     }
+
+    public void open() {
+        setCurrentState(ClawState.OPEN);
+    }
+
+    public void close() {
+        setCurrentState(ClawState.CLOSE);
+    }
 }

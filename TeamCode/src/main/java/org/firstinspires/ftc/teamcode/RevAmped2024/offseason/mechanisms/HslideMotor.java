@@ -16,6 +16,7 @@ public class HslideMotor extends HwSlide2 {
 
     public static final int FULL_EXTENSION = Constants.HSLIDE_MAX_EXTENSION;
     public static final int HALF_EXTENSION = Constants.HSLIDE_MAX_EXTENSION / 2;
+    public static final int TICKS_PER_INCH = Constants.HSLIDE_TICKS_PER_INCH;
 
     @Override
     public void buildStateMap() {
@@ -81,5 +82,13 @@ public class HslideMotor extends HwSlide2 {
 
     public void setCurrentState(HslideMotorState slideState, boolean runToPos) {
         super.setCurrentState(slideState, runToPos);
+    }
+
+    public static int inchesToTicks(double inches) {
+        return (int) inches * TICKS_PER_INCH;
+    }
+
+    public static double ticksToInches(int ticks) {
+        return (double) ticks / TICKS_PER_INCH;
     }
 }

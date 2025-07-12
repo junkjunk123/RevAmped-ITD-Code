@@ -43,6 +43,10 @@ public class IntakeWristServo extends HwServo2 {
         super.setCurrentState(state, position);
     }
 
+    public void setAngleFromIntakeNeutralRad(double angle) {
+        setCurrentState(WristState.INTAKE, 0f);
+    }
+
     @Override
     public WristState getCurrentState() {
         return (WristState) super.getCurrentState();
