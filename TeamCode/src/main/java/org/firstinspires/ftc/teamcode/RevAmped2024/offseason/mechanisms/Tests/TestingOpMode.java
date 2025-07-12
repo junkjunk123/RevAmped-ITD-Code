@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Tests;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Misc.OpModeType;
@@ -11,14 +12,14 @@ import revAmped.components.Misc.RevAmpedOpMode;
 @TeleOp(name = "TestingOpMode", group = "Testing")
 public class TestingOpMode extends RevAmpedOpMode {
     private RevAmpedGamepad gamepad_1;
-    private List<RevAmpedOpMode> tests;
+    private List<Supplier<RevAmpedOpMode>> tests;
     private int currentTest;
     private RevAmpedOpMode selectedTest;
 
     @Override
     public void RevAmpedInit() {
         gamepad_1 = new RevAmpedGamepad(gamepad1);
-        tests = List.of(); //add tests here
+        tests = List.of(MotorTest::new, LimelightDashboard::new); //add tests here
     }
 
     @Override
@@ -33,7 +34,7 @@ public class TestingOpMode extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedStart() {
-        selectedTest = tests.get(currentTest);
+        selectedTest = tests.get(currentTest).get();
         selectedTest.init();
         selectedTest.start();
     }

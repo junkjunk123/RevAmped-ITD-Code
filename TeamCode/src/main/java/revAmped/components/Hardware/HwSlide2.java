@@ -59,6 +59,7 @@ public abstract class HwSlide2 extends HwMotor {
 
     @Override
     public void update() {
+        limitSwitch.update();
         currentPos = -1;
         setPower(powerMap.get(slideState).getAsDouble());
 
@@ -139,5 +140,9 @@ public abstract class HwSlide2 extends HwMotor {
 
     public void finetune(int val) {
         setCurrentState(slideState, targetPosition + val);
+    }
+
+    public HwSwitch limitSwitch() {
+        return limitSwitch;
     }
 }

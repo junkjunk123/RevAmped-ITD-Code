@@ -1,7 +1,10 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+
 public interface Constants {
-    int HSLIDE_MAX_EXTENSION = 0;
+    int HSLIDE_MAX_EXTENSION = 1;
+    DcMotorSimple.Direction HSLIDE_DIRECTION = DcMotorSimple.Direction.REVERSE;
     float INTAKE_ARM_TRANSFER = 0f, INTAKE_ARM_INTAKE = 0f, INTAKE_ARM_DROP_TO_HUMAN_PLAYER = 0f;
     float INTAKE_TILT_TRANSFER = 0f, INTAKE_TILT_INTAKE = 0f, INTAKE_TILT_DROP_TO_HUMAN_PLAYER = 0f;
     float INTAKE_WRIST_TRANSFER = 0f, INTAKE_WRIST_INTAKE = 0f, INTAKE_WRIST_DROP_TO_HUMAN_PLAYER = 0f;

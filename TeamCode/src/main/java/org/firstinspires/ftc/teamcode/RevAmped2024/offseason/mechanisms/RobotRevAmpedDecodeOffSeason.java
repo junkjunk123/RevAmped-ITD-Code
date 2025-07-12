@@ -61,7 +61,7 @@ public class RobotRevAmpedDecodeOffSeason {
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
-        hslides = new HslideMotor(hardwareMap, "hslides", DcMotorSimple.Direction.FORWARD, null, null);
+        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, null, null);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
                 "intakeTurret","intakeClaw","clawVoltage");
         drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);

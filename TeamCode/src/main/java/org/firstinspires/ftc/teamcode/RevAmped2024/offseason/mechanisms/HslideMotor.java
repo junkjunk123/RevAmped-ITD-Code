@@ -20,13 +20,15 @@ public class HslideMotor extends HwSlide2 {
     @Override
     public void buildStateMap() {
         powerMap.put(HslideMotorState.IN, () -> {
-            double vel = xVel.getAsDouble();
-            int pos = getCurrentPosition();
-            if (pos > 10) return -0.6;
-            else if ((vel > 3.5 && vel < 8) || pos > 5) return -0.2;
-            else if (vel >= 8) return -0.6;
-            else if (vel >= 3.5) return -0.2;
-            else return 0;
+            if (xVel != null) {
+                double vel = xVel.getAsDouble();
+                int pos = getCurrentPosition();
+                if (pos > 10) return -0.6;
+                else if ((vel > 3.5 && vel < 8) || pos > 5) return -0.2;
+                else if (vel >= 8) return -0.6;
+                else if (vel >= 3.5) return -0.2;
+                else return 0;
+            } else return 0;
         });
         powerMap.put(HslideMotorState.RETRACTION, () -> -1);
         powerMap.put(HslideMotorState.OUT, () -> controller.run(getCurrentPosition()));
@@ -57,6 +59,11 @@ public class HslideMotor extends HwSlide2 {
     public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DoubleSupplier xVel) {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = xVel;
+    }
+
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
+        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
+        this.xVel = null;
     }
 
     @Override
