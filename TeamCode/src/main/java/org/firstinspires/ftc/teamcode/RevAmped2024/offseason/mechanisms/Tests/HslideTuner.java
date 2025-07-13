@@ -2,15 +2,13 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Misc.OpModeType;
@@ -47,7 +45,7 @@ public class HslideTuner extends RevAmpedOpMode {
 
     @Override
     public OpModeType getOpModeType() {
-        return RobotRevAmpedDecodeOffSeason.OpModeType.TEST;
+        return Robot.OpModeType.TEST;
     }
 
     @Override

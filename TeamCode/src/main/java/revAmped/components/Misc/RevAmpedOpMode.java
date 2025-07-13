@@ -8,6 +8,7 @@ public abstract class RevAmpedOpMode extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        Globals.testing = false;
         RevAmpedInit();
 
         while (opModeInInit()) {

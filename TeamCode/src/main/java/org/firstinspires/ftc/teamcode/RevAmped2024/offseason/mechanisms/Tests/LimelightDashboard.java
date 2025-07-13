@@ -3,10 +3,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Tests;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
-import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
@@ -41,6 +40,6 @@ public class LimelightDashboard extends RevAmpedOpMode {
 
     @Override
     public OpModeType getOpModeType() {
-        return RobotRevAmpedDecodeOffSeason.OpModeType.TEST;
+        return Robot.OpModeType.TEST;
     }
 }

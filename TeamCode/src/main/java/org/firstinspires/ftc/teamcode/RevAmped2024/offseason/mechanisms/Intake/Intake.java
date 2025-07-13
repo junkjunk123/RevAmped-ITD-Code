@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import java.util.function.BiConsumer;
 
@@ -23,7 +23,7 @@ public class Intake {
     }
     public Servos servos;
     public ITDColorSensor colorSensor;
-    private RobotRevAmpedDecodeOffSeason.AllianceColor allianceColor;
+    private Robot.AllianceColor allianceColor;
 
     public enum IntakeState {
         INTAKE((servos, scheduler) -> {
@@ -108,11 +108,11 @@ public class Intake {
         }
     }
 
-    public void setAllianceColor(RobotRevAmpedDecodeOffSeason.AllianceColor allianceColor) {
+    public void setAllianceColor(Robot.AllianceColor allianceColor) {
         this.allianceColor = allianceColor;
     }
 
-    public RobotRevAmpedDecodeOffSeason.AllianceColor getAllianceColor() {
+    public Robot.AllianceColor getAllianceColor() {
         return allianceColor;
     }
 
@@ -121,6 +121,6 @@ public class Intake {
     }
 
     public boolean correctColorSpec(ITDColor.DetectionColor color) {
-        return (color == ITDColor.DetectionColor.Red && allianceColor == RobotRevAmpedDecodeOffSeason.AllianceColor.Red) || (color == ITDColor.DetectionColor.Blue || allianceColor == RobotRevAmpedDecodeOffSeason.AllianceColor.Blue);
+        return (color == ITDColor.DetectionColor.Red && allianceColor == Robot.AllianceColor.Red) || (color == ITDColor.DetectionColor.Blue || allianceColor == Robot.AllianceColor.Blue);
     }
 }

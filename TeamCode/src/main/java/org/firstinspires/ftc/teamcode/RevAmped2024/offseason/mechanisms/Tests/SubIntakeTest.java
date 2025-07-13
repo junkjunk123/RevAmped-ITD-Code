@@ -5,14 +5,7 @@ import android.util.Log;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
-import com.pedropathing.pathgen.BezierCurve;
-import com.pedropathing.pathgen.BezierLine;
-import com.pedropathing.pathgen.BezierPoint;
-import com.pedropathing.pathgen.Path;
-import com.pedropathing.pathgen.PathChain;
-import com.pedropathing.pathgen.Point;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -20,14 +13,9 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
-import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
@@ -36,8 +24,8 @@ import revAmped.util.LimeLightStream;
 @Config
 @TeleOp(name = "SubIntakeTest", group = "Test")
 public class SubIntakeTest extends RevAmpedOpMode {
-    public RobotRevAmpedDecodeOffSeason.AllianceColor allianceColor = RobotRevAmpedDecodeOffSeason.AllianceColor.Red;
-    private RobotRevAmpedDecodeOffSeason robot;
+    public Robot.AllianceColor allianceColor = Robot.AllianceColor.Red;
+    private Robot robot;
     private Limelight3A limelight;
     private LimeLightStream stream;
     private boolean detectedSample = false;
@@ -47,7 +35,7 @@ public class SubIntakeTest extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        robot = new RobotRevAmpedDecodeOffSeason(this, RobotRevAmpedDecodeOffSeason.AllianceColor.Red);
+        robot = new Robot(this, Robot.AllianceColor.Red);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
@@ -103,6 +91,6 @@ public class SubIntakeTest extends RevAmpedOpMode {
 
     @Override
     public OpModeType getOpModeType() {
-        return RobotRevAmpedDecodeOffSeason.OpModeType.TEST;
+        return Robot.OpModeType.TEST;
     }
 }

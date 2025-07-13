@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Tests;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Misc.OpModeType;
@@ -30,6 +30,6 @@ public class SlideCalibrater extends RevAmpedOpMode {
 
     @Override
     public OpModeType getOpModeType() {
-        return RobotRevAmpedDecodeOffSeason.OpModeType.TEST;
+        return Robot.OpModeType.TEST;
     }
 }

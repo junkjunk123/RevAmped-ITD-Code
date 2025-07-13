@@ -7,26 +7,23 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.MathUtil.Vector;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 @TeleOp(name = "OffSeasonTeleOp", group = "OffSeason")
 public class OffSeasonTeleOp extends RevAmpedOpMode {
-    public RobotRevAmpedDecodeOffSeason robot;
+    public Robot robot;
     private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
     private boolean specMode = false;
 
-    private enum CycleState {
-        INTAKE,
-        NEUTRAL,
-        BASKET_DEPO,
-        SPEC_INTAKE,
-        SPEC_DEPO;
+    public enum CycleState {
+        INTAKE(new Vector(1, 1, 0, 0, 0)),
+        NEUTRAL(new Vector(1, 1, 1, 1, 0)),
+        BASKET_DEPO(new Vector(0, 1, 1, 0, 0)),
+        SPEC_INTAKE(new Vector(1, 1, 0, 1, 1)),
+        SPEC_DEPO(new Vector(0, 1, 0, 1, 1));
 
         private final Vector transitionStates;
         private static Matrix transitionMatrix;
@@ -35,17 +32,13 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
             this.transitionStates = transitionStates;
         }
 
-        CycleState() {
-            this(new Vector());
-        }
-
         public Vector getTransitionStates() {
             return transitionStates;
         }
 
         public static Matrix getTransitionMatrix() {
             if (transitionMatrix == null) {
-                transitionMatrix = new Matrix(new double[][]{
+                transitionMatrix = new Matrix(new double[][] {
                         INTAKE.getTransitionStates().values(),
                         NEUTRAL.getTransitionStates().values(),
                         BASKET_DEPO.getTransitionStates().values(),
@@ -61,7 +54,7 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        robot = new RobotRevAmpedDecodeOffSeason(this, RobotRevAmpedDecodeOffSeason.AllianceColor.None);
+        robot = new Robot(this, Robot.AllianceColor.None);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
     }
@@ -98,7 +91,7 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
         }
 
         if (gamepad_1.y.isPress()) {
-            if (robot.intake.getCurrentState() == Intake.IntakeState.INTAKE || robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.OUT) {
+            if (currentState == CycleState.INTAKE) {
                 transition(() -> {
                     robot.hslides.setCurrentState(HslideMotor.HslideMotorState.RETRACTION);
                     robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
@@ -117,7 +110,7 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
             }
         }
 
-        if (robot.intake.getCurrentState() == Intake.IntakeState.INTAKE) {
+        if (currentState == CycleState.INTAKE) {
             if (gamepad_1.dpad_down.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_45);
             else if (gamepad_1.dpad_left.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
             else if (gamepad_1.dpad_right.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_135);
@@ -132,8 +125,8 @@ public class OffSeasonTeleOp extends RevAmpedOpMode {
     }
 
     @Override
-    public RobotRevAmpedDecodeOffSeason.OpModeType getOpModeType() {
-        return RobotRevAmpedDecodeOffSeason.OpModeType.TELEOP;
+    public Robot.OpModeType getOpModeType() {
+        return Robot.OpModeType.TELEOP;
     }
 
     private void transition(Runnable command, CycleState cycleState) {

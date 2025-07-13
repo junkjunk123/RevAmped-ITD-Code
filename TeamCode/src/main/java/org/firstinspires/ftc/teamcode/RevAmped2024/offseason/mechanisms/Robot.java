@@ -16,10 +16,9 @@ import java.util.List;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Drive.TeleOpMecanumDrive;
 import revAmped.components.Misc.Globals;
-import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 
-public class RobotRevAmpedDecodeOffSeason {
+public class Robot {
     public HslideMotor hslides;
     public Intake intake;
     public TeleOpMecanumDrive drivetrain;
@@ -55,7 +54,7 @@ public class RobotRevAmpedDecodeOffSeason {
 
     private OpModeType opModeType;
 
-    public RobotRevAmpedDecodeOffSeason(RevAmpedOpMode opMode, AllianceColor allianceColor) {
+    public Robot(RevAmpedOpMode opMode, AllianceColor allianceColor) {
         scheduler = opMode.scheduler;
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
@@ -66,7 +65,6 @@ public class RobotRevAmpedDecodeOffSeason {
         intake.setAllianceColor(allianceColor);
         drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
-        Globals.testing = false;
     }
 
     public void update() {
