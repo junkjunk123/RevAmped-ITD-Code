@@ -12,7 +12,7 @@ import revAmped.components.MathUtil.Vector;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 @TeleOp(name = "OffSeasonTeleOp", group = "OffSeason")
-public class OffSeasonTeleOp extends RevAmpedOpMode {
+public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
     public Robot robot;
     private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
