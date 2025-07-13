@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
@@ -68,7 +67,7 @@ public class Intake {
         IntakeTiltServo intakeTilt = new IntakeTiltServo(hardwareMap, tiltID, true);
         IntakeWristServo intakeWrist = new IntakeWristServo(hardwareMap, wristID, true);
         IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, turretID, true);
-        IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, clawID, clawEncoderID, true);
+        IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, clawID, true);
         servos = new Servos(intakeArm, intakeTilt, intakeWrist, intakeTurret, intakeClaw);
     }
 
@@ -86,15 +85,7 @@ public class Intake {
     }
 
     public void clawGrab() {
-        servos.claw().setCurrentState(IntakeClawServo.ClawState.FULL_CLOSE);
 
-        scheduler.add(new Delay(200, () -> {
-            if (servos.claw().reached(IntakeClawServo.ClawVoltageState.CLOSED_NO_SAMPLE)) {
-                servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
-            } else {
-                setCurrentState(IntakeState.TRANSFER);
-            }
-        }));
     }
 
     public void update() {
