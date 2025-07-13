@@ -1,6 +1,8 @@
 
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import androidx.annotation.NonNull;
 
 import com.pedropathing.util.NanoTimer;
@@ -25,7 +27,7 @@ public abstract class HwServo2 implements HwDevice {
     protected float position;
     private final ServoState initialState;
     private float initialPosition;
-    private final RevAmpedTimer timer = new RevAmpedTimer(true);
+    private RevAmpedTimer timer = null;
     private double approxTravelTime = 0;
     private boolean reached = true;
 
@@ -69,10 +71,14 @@ public abstract class HwServo2 implements HwDevice {
         currentState = initialState;
         this.initialState = initialState;
 
-        try {
-            this.servo = hardwareMap.get(ServoImplEx.class, id);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Servo" + id + "not found");
+        if (!testing) {
+            try {
+                this.servo = hardwareMap.get(ServoImplEx.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Servo: " + id + " not found");
+            }
+        } else {
+            servo = null;
         }
 
         initialPosition = initialState.getPosition();
@@ -87,7 +93,17 @@ public abstract class HwServo2 implements HwDevice {
         this.id = id;
         currentState = initialState;
         this.initialState = initialState;
-        this.servo = hardwareMap.get(ServoImplEx.class, id);
+
+        if (!testing) {
+            try {
+                this.servo = hardwareMap.get(ServoImplEx.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Servo" + id + "not found");
+            }
+        } else {
+            servo = null;
+        }
+
         this.initialPosition = initialPosition;
         setCurrentState(initialState, initialPosition);
         this.brand = brand;
@@ -107,11 +123,17 @@ public abstract class HwServo2 implements HwDevice {
      */
     public void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
-            servo.setPosition(position);
-            approxTravelTime = brand.millisToPos(position, this.position);
-            timer.start(true);
+            if (!testing) {
+                servo.setPosition(position);
+            }
+
+            if (timer != null) {
+                approxTravelTime = brand.millisToPos(position, this.position);
+                timer.start(true);
+                reached = false;
+            }
+
             this.position = position;
-            reached = false;
         }
     }
 
@@ -123,11 +145,26 @@ public abstract class HwServo2 implements HwDevice {
         currentState = state;
         float set = state.getPosition();
         if (set != -1f) setPosition(state.getPosition());
+        timer = null;
     }
 
     protected void setCurrentState(ServoState state, float position) {
         currentState = state;
         setPosition(position);
+        timer = null;
+    }
+
+    protected void setCurrentState(ServoState state, boolean useTimer) {
+        currentState = state;
+        float set = state.getPosition();
+        if (set != -1f) setPosition(state.getPosition());
+        if (useTimer && timer == null) timer = new RevAmpedTimer(false);
+    }
+
+    protected void setCurrentState(ServoState state, float position, boolean useTimer) {
+        currentState = state;
+        setPosition(position);
+        if (useTimer && timer == null) timer = new RevAmpedTimer(false);
     }
 
     protected ServoState getInitialState() {

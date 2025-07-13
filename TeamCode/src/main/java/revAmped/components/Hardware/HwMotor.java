@@ -4,6 +4,8 @@ import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_USING_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.RunMode.RUN_WITHOUT_ENCODER;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -58,17 +60,21 @@ public class HwMotor implements HwDevice {
         throws IllegalArgumentException
     {
         this.id = id;
-        try {
-            this.motor = hardwareMap.get(DcMotorEx.class, id);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Motor" + id + "not found");
+        if (!testing) {
+            try {
+                this.motor = hardwareMap.get(DcMotorEx.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Motor" + id + "not found");
+            }
+            this.motor.setDirection(direction);
+            MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
+            motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
+            motor.setMotorType(motorConfigurationType);
+            setMode(runMode);
+            setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+        } else {
+            motor = null;
         }
-        this.motor.setDirection(direction);
-        MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
-        motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
-        motor.setMotorType(motorConfigurationType);
-        setMode(runMode);
-        setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
     public HwMotor (HardwareMap hardwareMap,
@@ -78,22 +84,26 @@ public class HwMotor implements HwDevice {
             throws IllegalArgumentException
     {
         this.id = id;
-        try {
-            this.motor = hardwareMap.get(DcMotorEx.class, id);
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Motor" + id + "not found");
+        if (!testing) {
+            try {
+                this.motor = hardwareMap.get(DcMotorEx.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Motor" + id + "not found");
+            }
+            this.motor.setDirection(direction);
+            MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
+            motorConfigurationType.setAchieveableMaxRPMFraction(maxPower);
+            motor.setMotorType(motorConfigurationType);
+            setMode(RUN_WITHOUT_ENCODER);
+            setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+        } else {
+            motor = null;
         }
-        this.motor.setDirection(direction);
-        MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
-        motorConfigurationType.setAchieveableMaxRPMFraction(maxPower);
-        motor.setMotorType(motorConfigurationType);
-        setMode(RUN_WITHOUT_ENCODER);
-        setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
     }
 
     public void setPower(float power) {
         if (Math.abs(this.power - power) >= 0.01) {
-            motor.setPower(power);
+            if (!testing) motor.setPower(power);
             this.power = power;
         }
     }
@@ -101,7 +111,7 @@ public class HwMotor implements HwDevice {
     public void setPower(double power) {
         power = Range.clip(power, -1, 1);
         if (Math.abs(this.power - power) >= 0.01) {
-            motor.setPower(power);
+            if (!testing) motor.setPower(power);
             this.power = (float) power;
         }
     }
@@ -119,7 +129,7 @@ public class HwMotor implements HwDevice {
 
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
         if (currentZPB != behavior) {
-            motor.setZeroPowerBehavior(behavior);
+            if (!testing) motor.setZeroPowerBehavior(behavior);
             currentZPB = behavior;
         }
     }
@@ -133,7 +143,8 @@ public class HwMotor implements HwDevice {
      */
     public int getCurrentPosition() {
         if (currentPos == -1) {
-            currentPos = motor.getCurrentPosition() - encoderBase;
+            if (!testing) currentPos = motor.getCurrentPosition() - encoderBase;
+            else return 1;
         }
 
         return currentPos;
@@ -143,7 +154,7 @@ public class HwMotor implements HwDevice {
      * reset the motor encoder value
      */
     public void resetPosition() {
-        encoderBase = motor.getCurrentPosition();
+        if (!testing) encoderBase = motor.getCurrentPosition();
     }
 
     /**
@@ -152,7 +163,7 @@ public class HwMotor implements HwDevice {
      */
     public void setMode(DcMotor.RunMode runMode) {
         if (currentMode != runMode) {
-            motor.setMode(runMode);
+            if (!testing) motor.setMode(runMode);
             currentMode = runMode;
         }
     }
@@ -166,27 +177,27 @@ public class HwMotor implements HwDevice {
     }
 
     public double getVelocity() {
-        return motor.getVelocity();
+        return !testing? motor.getVelocity() : 0;
     }
 
     public double getAngularVelocity(AngleUnit unit) {
-        return motor.getVelocity(unit);
+        return !testing? motor.getVelocity(unit) : 0;
     }
 
     public boolean isBusy() {
-        return motor.isBusy();
+        return !testing && motor.isBusy();
     }
 
     public int getTargetPosition() {
-        return motor.getTargetPosition();
+        return !testing? motor.getTargetPosition() : 0;
     }
 
     public void setTargetPosition(int pos) {
-        motor.setTargetPosition(pos);
+        if (!testing) motor.setTargetPosition(pos);
     }
 
     public void setMaxAchievablePower(double set) {
-        motor.getMotorType().clone().setAchieveableMaxRPMFraction(set);
+        if (!testing) motor.getMotorType().clone().setAchieveableMaxRPMFraction(set);
     }
 
     @Override
@@ -201,6 +212,7 @@ public class HwMotor implements HwDevice {
     }
 
     public double getCurrentAmps() {
+        if (testing) return 0.5;
         if (current == null) current = motor.getCurrent(CurrentUnit.AMPS);
         return current;
     }

@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
@@ -9,7 +11,15 @@ public class HwVoltageSensor implements HwDevice {
     private Float voltage;
 
     public HwVoltageSensor(HardwareMap hardwareMap) {
-        this.voltageSensor = hardwareMap.voltageSensor.iterator().next();
+        if (!testing) {
+            try {
+                this.voltageSensor = hardwareMap.voltageSensor.iterator().next();
+            } catch (Exception e) {
+                throw new IllegalArgumentException("voltage sensor: missing");
+            }
+        }
+
+        else voltageSensor = null;
         voltage = (float) 0;
     }
 
@@ -23,8 +33,9 @@ public class HwVoltageSensor implements HwDevice {
     }
 
     public float getVoltage() {
-        if (voltage == null) {
-            voltage = (float) voltageSensor.getVoltage();
+        if (voltage == null ) {
+            if (!testing) voltage = (float) voltageSensor.getVoltage();
+            else return 1;
         }
 
         return voltage;

@@ -1,6 +1,8 @@
 
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.HashMap;
@@ -76,7 +78,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     public void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
             previousVoltage = null;
-            servo.setPosition(position);
+            if (!testing) servo.setPosition(position);
             this.position = position;
         }
     }

@@ -2,6 +2,8 @@ package revAmped.components.Hardware;
 
 import static android.graphics.Color.red;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import android.graphics.Color;
 import android.graphics.ColorSpace;
 
@@ -27,7 +29,13 @@ public class HwColorSensor implements HwDevice {
 
     public HwColorSensor(HardwareMap hardwareMap, String id) {
         this.id = id;
-        colorSensor = hardwareMap.get(RevColorSensorV3.class, id);
+        if (!testing) {
+            try {
+                colorSensor = hardwareMap.get(RevColorSensorV3.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("colorSensor: not found");
+            }
+        }
         rgbValues = new RGBValue(0,0,0);
         hsvValues = new HSVValue(0,0,0);
         alpha = 0f;
@@ -42,9 +50,16 @@ public class HwColorSensor implements HwDevice {
     }
 
     protected void updateRGBValues() {
-        NormalizedRGBA values = ((NormalizedColorSensor) (colorSensor)).getNormalizedColors();
-        rgbValues = new RGBValue(values.red * 255.0, values.green * 255.0, values.blue * 255.0);
-        alpha = values.alpha;
+        NormalizedRGBA values;
+
+        if (!testing) {
+            values = ((NormalizedColorSensor) (colorSensor)).getNormalizedColors();
+            rgbValues = new RGBValue(values.red * 255.0, values.green * 255.0, values.blue * 255.0);
+            alpha = values.alpha;
+        } else {
+            rgbValues = new RGBValue(255, 255, 255);
+            alpha = 1f;
+        }
     }
 
     protected void updateHSVValues() {
@@ -85,13 +100,15 @@ public class HwColorSensor implements HwDevice {
 
     public double getDistanceMM() {
         if (distance == -1) {
-            distance = colorSensor.getDistance(DistanceUnit.MM);
+            if (!testing) distance = colorSensor.getDistance(DistanceUnit.MM);
+            else distance = 1;
         }
 
         return distance;
     }
 
     public void setBrandBrushlands() {
+        if (!testing)
         ((LynxI2cDeviceSynch) getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
     }
 

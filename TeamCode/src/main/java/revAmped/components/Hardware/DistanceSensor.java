@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.MathUtil.LinearFunction;
@@ -11,20 +13,36 @@ public abstract class DistanceSensor implements HwDevice {
 
     protected DistanceSensor(HardwareMap hardwareMap, String id) {
         this.id = id;
-        initialize(hardwareMap);
+        if (!testing) {
+            try {
+                initialize(hardwareMap);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Distance Sensor: " + id + " not found");
+            }
+        }
     }
 
     protected DistanceSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion) {
         this.id = id;
         this.sensorConversion = sensorConversion;
-        initialize(hardwareMap);
+        if (!testing) {
+            try {
+                initialize(hardwareMap);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Distance Sensor: " + id + " not found");
+            }
+        }
     }
 
     public abstract double updateSensorRead();
     protected abstract void initialize(HardwareMap hardwareMap);
 
     public Double getDistance() {
-        if (distance == null) distance = sensorConversion.evaluateAtInput(updateSensorRead());
+        if (distance == null) {
+            if (!testing) distance = sensorConversion.evaluateAtInput(updateSensorRead());
+            else distance = 1.0;
+        }
+
         return distance;
     }
 

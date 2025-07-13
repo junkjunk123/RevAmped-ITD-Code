@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 
@@ -28,15 +30,20 @@ public class HwServo implements HwDevice {
         this.id = id;
         this.initialPosition = initialPosition;
         position = initialPosition;
-        this.servo = hardwareMap.get(ServoImplEx.class, id);
-        this.servo.setPosition(initialPosition);
+
+        if (!testing) {
+            this.servo = hardwareMap.get(ServoImplEx.class, id);
+            this.servo.setPosition(initialPosition);
+        } else servo = null;
     }
 
     public HwServo(HardwareMap hardwareMap, String id) throws IllegalArgumentException {
         this.id = id;
-        this.servo = hardwareMap.get(ServoImplEx.class, id);
-        initialPosition = (float) servo.getPosition();
-        setPosition(initialPosition);
+        if (!testing) {
+            this.servo = hardwareMap.get(ServoImplEx.class, id);
+            initialPosition = (float) servo.getPosition();
+            setPosition(initialPosition);
+        } else servo = null;
     }
 
     public float getPosition() {
@@ -45,7 +52,7 @@ public class HwServo implements HwDevice {
 
     public void setPosition(float position) {
         if (Math.abs(this.position - position) >= 1/255f) {
-            servo.setPosition(position);
+            if (!testing) servo.setPosition(position);
             this.position = position;
         }
     }
@@ -61,8 +68,6 @@ public class HwServo implements HwDevice {
     /**
      * @param range the number of degrees the servo can spin - 355 for a dongled axon, 180 for gobilda
      * @param speed seconds per 180 degrees
-     * @param currentPos
-     * @param targetPos
      * @return time to targetpos
      */
     public static float millisToPosition(float range, float speed, float currentPos, float targetPos) {
@@ -75,13 +80,7 @@ public class HwServo implements HwDevice {
     }
 
     @Override
-    public void update() {
-
-    }
-
-    protected void reached(HwServo2.ServoState servoState) {
-
-    }
+    public void update() {}
 
     protected void setInitialPosition(float position) {
         initialPosition = position;

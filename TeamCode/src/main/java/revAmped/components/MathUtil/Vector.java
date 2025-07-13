@@ -1,11 +1,13 @@
 package revAmped.components.MathUtil;
 
+import androidx.annotation.NonNull;
+
 import com.pedropathing.localization.Matrix;
 
 import java.util.Arrays;
 
-public class Vector implements Cloneable {
-    double[] values;
+public class Vector {
+    private double[] values;
 
     public Vector(double... values) {
         this.values = values;
@@ -106,6 +108,11 @@ public class Vector implements Cloneable {
         return new Vector(vals);
     }
 
+    public double[] values() {
+        return values;
+    }
+
+    @NonNull
     @Override
     public String toString() {
         return Arrays.toString(values);

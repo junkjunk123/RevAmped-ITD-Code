@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import com.qualcomm.robotcore.hardware.AnalogInput;
@@ -11,7 +13,14 @@ public class HwAnalogEncoder implements HwDevice {
 
     public HwAnalogEncoder(HardwareMap hardwareMap, String id) {
         this.id = id;
-        this.voltageSensor = hardwareMap.get(AnalogInput.class,id);
+        if (!testing) {
+            try {
+                this.voltageSensor = hardwareMap.get(AnalogInput.class, id);
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Analog Encoder: " + id + " missing");
+            }
+        }
+        else voltageSensor = null;
         voltage = (double) 0;
     }
 
@@ -26,8 +35,10 @@ public class HwAnalogEncoder implements HwDevice {
 
     public double getVoltage() {
         if (voltage == null) {
-            voltage = voltageSensor.getVoltage();
+            if (!testing) voltage = voltageSensor.getVoltage();
+            else return 1.0;
         }
+
         return voltage;
     }
 

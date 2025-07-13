@@ -15,6 +15,7 @@ import java.util.List;
 
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Drive.TeleOpMecanumDrive;
+import revAmped.components.Misc.Globals;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 
@@ -30,7 +31,6 @@ public class RobotRevAmpedDecodeOffSeason {
         Blue,
         Red
     }
-    private AllianceColor allianceColor;
 
     public enum OpModeType implements revAmped.components.Misc.OpModeType {
         TELEOP,
@@ -56,7 +56,6 @@ public class RobotRevAmpedDecodeOffSeason {
     private OpModeType opModeType;
 
     public RobotRevAmpedDecodeOffSeason(RevAmpedOpMode opMode, AllianceColor allianceColor) {
-        this.allianceColor = allianceColor;
         scheduler = opMode.scheduler;
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
@@ -64,8 +63,10 @@ public class RobotRevAmpedDecodeOffSeason {
         hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, null, null);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
                 "intakeTurret","intakeClaw","clawVoltage");
+        intake.setAllianceColor(allianceColor);
         drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
+        Globals.testing = false;
     }
 
     public void update() {
@@ -87,16 +88,16 @@ public class RobotRevAmpedDecodeOffSeason {
     }
 
     public AllianceColor getAllianceColor() {
-        return allianceColor;
+        return intake.getAllianceColor();
     }
 
     public void setAllianceColor(AllianceColor allianceColor) {
-        this.allianceColor = allianceColor;
+        intake.setAllianceColor(allianceColor);
     }
 
     public void toggleAllianceColor() {
-        int allianceColorOrdinal = allianceColor.ordinal() % 3;
-        allianceColor = AllianceColor.values()[allianceColorOrdinal];
+        int allianceColorOrdinal = intake.getAllianceColor().ordinal() % 3;
+        intake.setAllianceColor(AllianceColor.values()[allianceColorOrdinal]);
     }
 
     public IntakeClawServo intakeClaw() {

@@ -3,6 +3,7 @@ package revAmped.components.Hardware;
 import static revAmped.components.Hardware.HwLed.ELedStatus.LED_BLINK;
 import static revAmped.components.Hardware.HwLed.ELedStatus.LED_OFF;
 import static revAmped.components.Hardware.HwLed.ELedStatus.LED_ON;
+import static revAmped.components.Misc.Globals.testing;
 
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -50,11 +51,14 @@ public class HwLed implements HwDevice {
     public HwLed(HardwareMap hardwareMap,
                  String ledName) {
         // get a reference to our LED object.
+        if (!testing)
         channel = hardwareMap.get(DigitalChannel.class, ledName);
         this.id = ledName;
         // set the channel channel to input.
-        channel.setMode(DigitalChannel.Mode.OUTPUT);
-        channel.setState(false);
+        if (!testing) {
+            channel.setMode(DigitalChannel.Mode.OUTPUT);
+            channel.setState(false);
+        }
     }
 
     /**
@@ -63,7 +67,7 @@ public class HwLed implements HwDevice {
     private void draw () {
         switch (this.status) {
             case LED_BLINK: {
-                channel.setState(isBlinkOn);
+                if (!testing) channel.setState(isBlinkOn);
                 long timeStamp = MathUtil.currentTimeMonotonicMillis();
                 if (timeStamp - blinkStartTime > BLINK_DURATION) {
                     blinkStartTime = timeStamp;
@@ -72,11 +76,11 @@ public class HwLed implements HwDevice {
                 break;
             }
             case LED_ON:
-                channel.setState(true);
+                if (!testing) channel.setState(true);
                 break;
             case LED_OFF:
             default:
-                channel.setState(false);
+                if (!testing) channel.setState(false);
                 break;
         }
     }

@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -97,7 +99,7 @@ public abstract class HwSlide2 extends HwMotor {
      * @param position pos to run to
      */
     public void runToPosition(int position) {
-        motor.setTargetPosition(position + encoderBase);
+        if (!testing) motor.setTargetPosition(position + encoderBase);
         setMode(DcMotor.RunMode.RUN_TO_POSITION);
         setPower(1f);
     }
@@ -107,7 +109,8 @@ public abstract class HwSlide2 extends HwMotor {
      */
     public int getCurrentPosition() {
         if (currentPos == -1) {
-            currentPos = motor.getCurrentPosition() - encoderBase;
+            if (!testing) currentPos = motor.getCurrentPosition() - encoderBase;
+            else currentPos = 15;
         }
 
         return currentPos;
@@ -117,7 +120,7 @@ public abstract class HwSlide2 extends HwMotor {
      * reset the motor encoder value
      */
     public void resetPosition() {
-        encoderBase = motor.getCurrentPosition();
+        if (!testing) encoderBase = motor.getCurrentPosition();
     }
 
     /**

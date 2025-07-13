@@ -1,5 +1,7 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.testing;
+
 import com.pedropathing.util.CustomPIDFCoefficients;
 import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -60,7 +62,8 @@ public class HwSlide extends HwMotor {
      */
     public int getCurrentPosition() {
         if (currentPos == -1) {
-            currentPos = motor.getCurrentPosition() - encoderBase;
+            if (!testing) currentPos = motor.getCurrentPosition() - encoderBase;
+            else return 15;
         }
 
         return currentPos;
@@ -70,7 +73,7 @@ public class HwSlide extends HwMotor {
      * reset the motor encoder value
      */
     public void resetPosition() {
-        encoderBase = motor.getCurrentPosition();
+        if (!testing) encoderBase = motor.getCurrentPosition();
         setTargetPosition(0);
 
         if (retraction != null) {
@@ -82,7 +85,7 @@ public class HwSlide extends HwMotor {
      * reset the motor encoder value
      */
     public void resetPosition(boolean stopRetraction) {
-        encoderBase = motor.getCurrentPosition();
+        if (!testing) encoderBase = motor.getCurrentPosition();
         setTargetPosition(0);
 
         if (stopRetraction && retraction != null) {
@@ -96,7 +99,7 @@ public class HwSlide extends HwMotor {
      */
     public void setTargetPosition(int position) {
         targetPosition = position;
-        motor.setTargetPosition(encoderBase + targetPosition);
+        if (!testing) motor.setTargetPosition(encoderBase + targetPosition);
     }
 
     /**

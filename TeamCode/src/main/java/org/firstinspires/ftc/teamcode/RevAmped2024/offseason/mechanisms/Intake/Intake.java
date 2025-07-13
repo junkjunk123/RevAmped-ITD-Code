@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.RobotRevAmpedDecodeOffSeason;
+
 import java.util.function.BiConsumer;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -19,6 +22,8 @@ public class Intake {
         }
     }
     public Servos servos;
+    public ITDColorSensor colorSensor;
+    private RobotRevAmpedDecodeOffSeason.AllianceColor allianceColor;
 
     public enum IntakeState {
         INTAKE((servos, scheduler) -> {
@@ -69,6 +74,8 @@ public class Intake {
         IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, turretID, true);
         IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, clawID, true);
         servos = new Servos(intakeArm, intakeTilt, intakeWrist, intakeTurret, intakeClaw);
+        colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
+        currentState = IntakeState.INTAKE;
     }
 
     public void setCurrentState(IntakeState currentState) {
@@ -84,14 +91,36 @@ public class Intake {
         return currentState;
     }
 
-    public void clawGrab() {
+    public void clawGrab(boolean allowYellows) {
+        ITDColor.DetectionColor color = colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE);
 
+        if (correctColorSpec(color) || (allowYellows && color == ITDColor.DetectionColor.Yellow)) {
+            servos.claw.close();
+            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
+        }
     }
 
     public void update() {
+        colorSensor.update();
         servos.update();
         switch (currentState) {
             case INTAKE -> {}
         }
+    }
+
+    public void setAllianceColor(RobotRevAmpedDecodeOffSeason.AllianceColor allianceColor) {
+        this.allianceColor = allianceColor;
+    }
+
+    public RobotRevAmpedDecodeOffSeason.AllianceColor getAllianceColor() {
+        return allianceColor;
+    }
+
+    public boolean correctColor(ITDColor.DetectionColor color) {
+        return color == ITDColor.DetectionColor.Yellow || correctColorSpec(color);
+    }
+
+    public boolean correctColorSpec(ITDColor.DetectionColor color) {
+        return (color == ITDColor.DetectionColor.Red && allianceColor == RobotRevAmpedDecodeOffSeason.AllianceColor.Red) || (color == ITDColor.DetectionColor.Blue || allianceColor == RobotRevAmpedDecodeOffSeason.AllianceColor.Blue);
     }
 }
