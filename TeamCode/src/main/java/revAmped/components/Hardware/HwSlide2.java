@@ -19,7 +19,7 @@ public abstract class HwSlide2 extends HwMotor {
     protected interface SlideState {
         int position();
         default boolean isRetraction() {return false;}
-        default void run() {}
+        default void init() {}
     }
 
     public interface SlideRetractionDetector {
@@ -40,12 +40,13 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected void setCurrentState(SlideState slideState, int position) {
         this.slideState = slideState;
-
+        slideState.init();
         setTargetPosition(position);
     }
 
     protected void setCurrentState(SlideState slideState, boolean runToPos) {
         this.slideState = slideState;
+        slideState.init();
         if (runToPos) setTargetPosition(slideState.position());
     }
 
@@ -75,7 +76,7 @@ public abstract class HwSlide2 extends HwMotor {
         if (slideState.isRetraction() && atBottom()) {
             resetPosition();
             setPower(0f);
-            slideState = restState;
+            setCurrentState(restState);
         }
     }
 
@@ -103,7 +104,7 @@ public abstract class HwSlide2 extends HwMotor {
 
     /**
      * Use for tests only
-     * @param position pos to run to
+     * @param position pos to init to
      */
     public void runToPosition(int position) {
         if (!testing) motor.setTargetPosition(position + encoderBase);

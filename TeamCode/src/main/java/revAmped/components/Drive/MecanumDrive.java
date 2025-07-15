@@ -148,7 +148,7 @@ public class MecanumDrive{
     }
 
     /**
-     * run the drive motors forward or backward, depending on the sing of p
+     * init the drive motors forward or backward, depending on the sing of p
      * @param p motor power
      */
     public void setPower(float p) {

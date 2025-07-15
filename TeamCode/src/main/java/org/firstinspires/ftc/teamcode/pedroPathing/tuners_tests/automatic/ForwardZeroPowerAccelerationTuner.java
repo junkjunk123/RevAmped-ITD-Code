@@ -103,7 +103,7 @@ public class ForwardZeroPowerAccelerationTuner extends OpMode {
         }
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addLine("The robot will run forward until it reaches " + VELOCITY + " inches per second.");
+        telemetryA.addLine("The robot will init forward until it reaches " + VELOCITY + " inches per second.");
         telemetryA.addLine("Then, it will cut power from the drivetrain and roll to a stop.");
         telemetryA.addLine("Make sure you have enough room.");
         telemetryA.addLine("After stopping, the forward zero power acceleration (natural deceleration) will be displayed.");
@@ -112,7 +112,7 @@ public class ForwardZeroPowerAccelerationTuner extends OpMode {
     }
 
     /**
-     * This starts the OpMode by setting the drive motors to run forward at full power.
+     * This starts the OpMode by setting the drive motors to init forward at full power.
      */
     @Override
     public void start() {

@@ -8,13 +8,14 @@ import java.util.function.Supplier;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 
 @TeleOp(name = "TuningOpMode", group = "Tuning")
 public class TuningOpMode extends RevAmpedOpMode {
     private RevAmpedGamepad gamepad_1;
     private List<Supplier<RevAmpedOpMode>> tests;
     private int currentTest;
-    private RevAmpedOpMode selectedTest;
+    private RevAmpedTestOpMode selectedTest;
 
     @Override
     public void RevAmpedInit() {
@@ -34,14 +35,15 @@ public class TuningOpMode extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedStart() {
-        selectedTest = tests.get(currentTest).get();
+        selectedTest = new RevAmpedTestOpMode(tests.get(currentTest).get());
+        selectedTest.convertToTest(this);
         selectedTest.init();
         selectedTest.start();
     }
 
     @Override
     public void RevAmpedLoop() {
-        selectedTest.RevAmpedLoop();
+        selectedTest.loop();
     }
 
     @Override

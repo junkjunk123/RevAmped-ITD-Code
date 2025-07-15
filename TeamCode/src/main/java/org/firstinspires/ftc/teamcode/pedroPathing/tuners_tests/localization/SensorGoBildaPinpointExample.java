@@ -108,7 +108,7 @@ public class SensorGoBildaPinpointExample extends LinearOpMode {
         The IMU will automatically calibrate when first powered on, but recalibrating before running
         the robot is a good idea to ensure that the calibration is "good".
         resetPosAndIMU will reset the position to 0,0,0 and also recalibrate the IMU.
-        This is recommended before you run your autonomous, as a bad initial calibration can cause
+        This is recommended before you init your autonomous, as a bad initial calibration can cause
         an incorrect starting value for x, y, and heading.
          */
         //odo.recalibrateIMU();
@@ -126,7 +126,7 @@ public class SensorGoBildaPinpointExample extends LinearOpMode {
         resetRuntime();
 
 
-        // run until the end of the match (driver presses STOP)
+        // init until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
 
             /*

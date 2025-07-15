@@ -57,9 +57,9 @@ public class Circle extends OpMode {
         follower.followPath(circle);
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addLine("This will run in a roughly circular shape of radius " + RADIUS
+        telemetryA.addLine("This will init in a roughly circular shape of radius " + RADIUS
                             + ", starting on the right-most edge. So, make sure you have enough "
-                            + "space to the left, front, and back to run the OpMode.");
+                            + "space to the left, front, and back to init the OpMode.");
         telemetryA.update();
     }
 

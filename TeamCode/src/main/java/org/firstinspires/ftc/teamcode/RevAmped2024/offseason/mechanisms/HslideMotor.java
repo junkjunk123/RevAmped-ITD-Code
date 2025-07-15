@@ -11,7 +11,7 @@ import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
 public class HslideMotor extends HwSlide2 {
-    private STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0), Constants.HSLIDE_MAX_EXTENSION);
+    private final STDController controller = new STDController(new CustomSTDCoefficients(0, 0, 0, 0), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
 
     public static final int FULL_EXTENSION = Constants.HSLIDE_MAX_EXTENSION;
@@ -41,14 +41,25 @@ public class HslideMotor extends HwSlide2 {
         IN(0);
 
         private final int position;
+        private Runnable init;
 
         HslideMotorState(int position) {
             this.position = position;
         }
 
+        HslideMotorState(int position, Runnable init) {
+            this(position);
+            this.init = init;
+        }
+
         @Override
         public int position() {
             return position;
+        }
+
+        @Override
+        public void init() {
+            if (init != null) init.run();
         }
 
         @Override

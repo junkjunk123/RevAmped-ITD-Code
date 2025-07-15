@@ -169,8 +169,8 @@ public class HwMotor implements HwDevice {
     }
 
     /**
-     * get the motor run mode
-     * @return run mode of motor
+     * get the motor init mode
+     * @return init mode of motor
      */
     public DcMotor.RunMode getMode() {
         return currentMode;

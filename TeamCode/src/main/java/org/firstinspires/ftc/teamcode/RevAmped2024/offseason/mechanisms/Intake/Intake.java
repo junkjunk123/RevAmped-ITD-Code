@@ -34,6 +34,7 @@ public class Intake {
             servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
             finishedIntaking = false;
         }),
+
         TRANSFER((servos, scheduler) -> {
             servos.arm().setCurrentState(IntakeArmServo.ArmState.TRANSFER);
             servos.tilt().setCurrentState(IntakeTiltServo.TiltState.TRANSFER);
@@ -42,6 +43,7 @@ public class Intake {
             servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
             finishedIntaking = true;
         }),
+
         DROP_TO_HUMAN_PLAYER((servos, scheduler) -> {
             servos.arm().setCurrentState(IntakeArmServo.ArmState.DROP_TO_HUMAN_PLAYER);
             servos.tilt().setCurrentState(IntakeTiltServo.TiltState.DROP_TO_HUMAN_PLAYER);
@@ -49,6 +51,22 @@ public class Intake {
             servos.turret().setCurrentState(IntakeTurretServo.TurretState.DROP_TO_HUMAN_PLAYER);
             servos.claw().setCurrentState(IntakeClawServo.ClawState.CLOSE);
             finishedIntaking = true;
+        }),
+
+        NEUTRAL_HIGHER((servos, scheduler) -> {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_HIGHER);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
+            servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
+            servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+        }),
+
+        NEUTRAL_LOWER((servos, scheduler) -> {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
+            servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
+            servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
         });
 
         private BiConsumer<Servos, Scheduler> initialize;
@@ -65,7 +83,7 @@ public class Intake {
     private static boolean finishedIntaking;
     private IntakeState currentState;
 
-    public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID, String clawEncoderID) {
+    public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID) {
         finishedIntaking = true;
         this.scheduler = scheduler;
         IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, armID, true);

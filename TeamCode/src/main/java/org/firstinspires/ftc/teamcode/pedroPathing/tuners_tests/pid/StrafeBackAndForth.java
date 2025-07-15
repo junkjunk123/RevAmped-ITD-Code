@@ -62,7 +62,7 @@ public class StrafeBackAndForth extends OpMode {
         follower.followPath(forwards);
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addLine("This will run the robot in a straight line going " + DISTANCE
+        telemetryA.addLine("This will init the robot in a straight line going " + DISTANCE
                 + " inches forward. The robot will go forward and backward continuously"
                 + " along the path. Make sure you have enough room.");
         follower.poseUpdater.getLocalizer().setStartPose(new Pose(0, 0, 0));

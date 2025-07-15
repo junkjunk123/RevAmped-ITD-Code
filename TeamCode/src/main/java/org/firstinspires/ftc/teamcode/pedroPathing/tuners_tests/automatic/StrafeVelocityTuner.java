@@ -36,7 +36,7 @@ import java.util.List;
  * This is the StrafeVelocityTuner autonomous follower OpMode. This runs the robot right at max
  * power until it reaches some specified distance. It records the most recent velocities, and on
  * reaching the end of the distance, it averages them and prints out the velocity obtained. It is
- * recommended to run this multiple times on a full battery to get the best results. What this does
+ * recommended to init this multiple times on a full battery to get the best results. What this does
  * is, when paired with ForwardVelocityTuner, allows FollowerConstants to create a Vector that
  * empirically represents the direction your mecanum wheels actually prefer to go in, allowing for
  * more accurate following.
@@ -104,7 +104,7 @@ public class StrafeVelocityTuner extends OpMode {
         }
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addLine("The robot will run at 1 power until it reaches " + DISTANCE + " inches to the right.");
+        telemetryA.addLine("The robot will init at 1 power until it reaches " + DISTANCE + " inches to the right.");
         telemetryA.addLine("Make sure you have enough room, since the robot has inertia after cutting power.");
         telemetryA.addLine("After running the distance, the robot will cut power from the drivetrain and display the strafe velocity.");
         telemetryA.addLine("Press CROSS or A on game pad 1 to stop.");
@@ -112,7 +112,7 @@ public class StrafeVelocityTuner extends OpMode {
     }
 
     /**
-     * This starts the OpMode by setting the drive motors to run right at full power.
+     * This starts the OpMode by setting the drive motors to init right at full power.
      */
     @Override
     public void start() {
@@ -125,7 +125,7 @@ public class StrafeVelocityTuner extends OpMode {
     /**
      * This runs the OpMode. At any point during the running of the OpMode, pressing CROSS or A on
      * game pad1 will stop the OpMode. This continuously records the RECORD_NUMBER most recent
-     * velocities, and when the robot has run sideways enough, these last velocities recorded are
+     * velocities, and when the robot has init sideways enough, these last velocities recorded are
      * averaged and printed.
      */
     @Override

@@ -18,7 +18,8 @@ public class IntakeTiltServo extends HwServo2 {
     public enum TiltState implements HwServo2.ServoState {
         INTAKE(Constants.INTAKE_TILT_INTAKE),
         TRANSFER(Constants.INTAKE_TILT_TRANSFER),
-        DROP_TO_HUMAN_PLAYER(Constants.INTAKE_TILT_DROP_TO_HUMAN_PLAYER);
+        DROP_TO_HUMAN_PLAYER(Constants.INTAKE_TILT_DROP_TO_HUMAN_PLAYER),
+        NEUTRAL(Constants.INTAKE_TILT_NEUTRAL);
 
         float position;
 

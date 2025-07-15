@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -66,8 +67,10 @@ public class Robot {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 1.5, follower.getVelocity()::getXComponent);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
-                "intakeTurret","intakeClaw","clawVoltage");
+                "intakeTurret","intakeClaw");
         intake.setAllianceColor(allianceColor);
+        follower.setStartingPose(new Pose());
+        follower.startTeleopDrive();
         drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, follower);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
     }

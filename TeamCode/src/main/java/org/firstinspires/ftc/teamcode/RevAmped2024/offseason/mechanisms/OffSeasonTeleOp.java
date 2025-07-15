@@ -4,9 +4,11 @@ import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
+import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.MathUtil.Vector;
 import revAmped.components.Misc.RevAmpedOpMode;
@@ -75,15 +77,19 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
             transition(() -> {
                 int targetPos = robot.hslides.getTargetPosition() < HslideMotor.FULL_EXTENSION / 2? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
                 robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
-                robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
+                robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, CycleState.INTAKE);
         }
 
         if (gamepad_1.left_bumper.isPress()) {
             transition(() -> {
                 robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
-                robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
+                robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, CycleState.INTAKE);
+        }
+
+        if (gamepad_1.b.isPress()) {
+            transition(() -> robot.intake.setCurrentState(Intake.IntakeState.INTAKE), CycleState.INTAKE);
         }
 
         if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
@@ -95,6 +101,8 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                 transition(() -> {
                     robot.hslides.setCurrentState(HslideMotor.HslideMotorState.RETRACTION);
                     robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
+                    scheduler.add(new Delay(() -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
+                            () -> scheduler.add(new Delay(500, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)))));
                 }, CycleState.NEUTRAL);
             }
         }

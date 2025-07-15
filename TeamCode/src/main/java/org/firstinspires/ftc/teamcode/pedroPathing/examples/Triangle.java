@@ -76,9 +76,9 @@ public class Triangle extends OpMode {
         follower.followPath(triangle);
 
         telemetryA = new MultipleTelemetry(this.telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetryA.addLine("This will run in a roughly triangular shape,"
+        telemetryA.addLine("This will init in a roughly triangular shape,"
                 + "starting on the bottom-middle point. So, make sure you have enough "
-                + "space to the left, front, and right to run the OpMode.");
+                + "space to the left, front, and right to init the OpMode.");
         telemetryA.update();
     }
 

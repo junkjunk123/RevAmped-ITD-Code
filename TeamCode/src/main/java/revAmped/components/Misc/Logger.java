@@ -19,8 +19,8 @@ public class Logger {
 
     /**
      * Tests a list of boolean conditions and runs an action if all conditions are true.
-     * @param trigger The trigger that tells us the action should have run
-     * @param action The action to run if all conditions are true
+     * @param trigger The trigger that tells us the action should have init
+     * @param action The action to init if all conditions are true
      * @param conditions The conditions to test
      * @return The index of the first condition that is false, or -1 if all conditions are true. Returns -2 if trigger is false.
      */
@@ -87,8 +87,8 @@ public class Logger {
 
     /**
      * Tests a list of boolean conditions and runs an action if all conditions are true.
-     * @param trigger The trigger that tells us the action should have run
-     * @param action The action to run if all conditions are true
+     * @param trigger The trigger that tells us the action should have init
+     * @param action The action to init if all conditions are true
      * @param conditions The conditions to test
      */
     public void permaLogConditionTest(boolean trigger, Runnable action, boolean... conditions) {
