@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public class HwSwitch implements HwDevice {
+public class HwSwitch implements HwDevice, HwSlide2.SlideRetractionDetector {
     private AnalogInput analog;
     private DigitalChannel digital;
     private final boolean isDigital;
@@ -45,6 +45,12 @@ public class HwSwitch implements HwDevice {
         return id;
     }
 
+    @Override
+    public boolean fullyRetracted() {
+        return isTouch();
+    }
+
+    @Override
     public void update(){
         isTouch = null;
     }

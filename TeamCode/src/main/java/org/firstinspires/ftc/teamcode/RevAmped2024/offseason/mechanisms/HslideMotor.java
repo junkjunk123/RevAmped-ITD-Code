@@ -57,12 +57,12 @@ public class HslideMotor extends HwSlide2 {
         }
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, DoubleSupplier xVel) {
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, DoubleSupplier xVel) {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = xVel;
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch) {
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch) {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = null;
     }

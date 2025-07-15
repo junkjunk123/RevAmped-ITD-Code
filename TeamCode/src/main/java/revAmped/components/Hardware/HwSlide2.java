@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.function.DoubleSupplier;
 
 public abstract class HwSlide2 extends HwMotor {
-    protected final HwSwitch limitSwitch;
+    protected final SlideRetractionDetector retractionDetector;
     private int currentPos = -1;
     private int encoderBase = 0;
     private int targetPosition = 0;
@@ -19,6 +19,12 @@ public abstract class HwSlide2 extends HwMotor {
     protected interface SlideState {
         int position();
         default boolean isRetraction() {return false;}
+        default void run() {}
+    }
+
+    public interface SlideRetractionDetector {
+        boolean fullyRetracted();
+        default void update() {}
     }
 
     protected SlideState slideState;
@@ -34,6 +40,7 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected void setCurrentState(SlideState slideState, int position) {
         this.slideState = slideState;
+
         setTargetPosition(position);
     }
 
@@ -49,19 +56,19 @@ public abstract class HwSlide2 extends HwMotor {
         setCurrentState(slideState, false);
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, HwSwitch limitSwitch, SlideState restState) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState) {
         super(hardwareMap, id, direction);
         this.restState = restState;
         slideState = restState;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         setTargetPosition(restState.position());
-        this.limitSwitch = limitSwitch;
+        this.retractionDetector = retractionDetector;
         resetPosition();
     }
 
     @Override
     public void update() {
-        limitSwitch.update();
+        retractionDetector.update();
         currentPos = -1;
         setPower(powerMap.get(slideState).getAsDouble());
 
@@ -91,7 +98,7 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected boolean atBottom() {
         if (slideState.equals(restState)) return true;
-        return limitSwitch.isTouch();
+        return retractionDetector.fullyRetracted();
     }
 
     /**
@@ -145,7 +152,7 @@ public abstract class HwSlide2 extends HwMotor {
         setCurrentState(slideState, targetPosition + val);
     }
 
-    public HwSwitch limitSwitch() {
-        return limitSwitch;
+    public SlideRetractionDetector limitSwitch() {
+        return retractionDetector;
     }
 }

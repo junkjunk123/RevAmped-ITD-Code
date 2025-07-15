@@ -1,5 +1,6 @@
 package revAmped.components.Drive;
 
+import com.pedropathing.follower.Follower;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -17,23 +18,16 @@ import revAmped.components.Hardware.Drivetrain;
 
 public class TeleOpMecanumDrive extends Drivetrain {
     private final DoubleSupplier getHeading;
+    private final Follower follower;
 
-    public TeleOpMecanumDrive(OpMode op, DoubleSupplier getHeading, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
-        this(op, getHeading, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
+    public TeleOpMecanumDrive(OpMode op, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection, Follower follower) {
+        this(op, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection), follower);
     }
 
-    public TeleOpMecanumDrive(OpMode op, DoubleSupplier getHeading, List<DcMotorSimple.Direction> directions) {
+    public TeleOpMecanumDrive(OpMode op, List<DcMotorSimple.Direction> directions, Follower follower) {
         super(op, directions);
-        this.getHeading = getHeading;
-    }
-
-    public TeleOpMecanumDrive(OpMode opMode, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
-        this(opMode, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection));
-    }
-
-    public TeleOpMecanumDrive(OpMode opMode, List<DcMotorSimple.Direction> directions) {
-        super(opMode, directions);
-        getHeading = null;
+        this.follower = follower;
+        this.getHeading = follower.getPose()::getHeading;
     }
 
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {

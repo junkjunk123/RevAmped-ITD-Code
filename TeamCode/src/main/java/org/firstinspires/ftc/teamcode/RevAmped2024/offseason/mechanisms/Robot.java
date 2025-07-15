@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import com.pedropathing.follower.Follower;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -10,6 +11,8 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import java.util.List;
 
@@ -24,6 +27,7 @@ public class Robot {
     public TeleOpMecanumDrive drivetrain;
     private final List<LynxModule> allHubs;
     private final Scheduler scheduler;
+    public Follower follower;
 
     public enum AllianceColor {
         None,
@@ -59,16 +63,18 @@ public class Robot {
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
-        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, null, null);
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
+        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 1.5, follower.getVelocity()::getXComponent);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
                 "intakeTurret","intakeClaw","clawVoltage");
         intake.setAllianceColor(allianceColor);
-        drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD);
+        drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, follower);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
     }
 
     public void update() {
         clearBulkCache();
+        follower.update();
         hslides.update();
         intake.update();
     }

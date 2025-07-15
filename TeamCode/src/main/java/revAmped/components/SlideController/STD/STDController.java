@@ -1,4 +1,5 @@
 package revAmped.components.SlideController.STD;
+
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import revAmped.util.Range;
@@ -8,7 +9,7 @@ public class STDController {
     private CustomSTDCoefficients coefficients;
     private int prevError = 0;
     private ElapsedTime timer = new ElapsedTime();
-    private int maxPos;
+    private final int maxPos;
 
     public STDController(CustomSTDCoefficients coefficients, int maxPos) {
         this.coefficients = coefficients;
@@ -24,11 +25,12 @@ public class STDController {
     }
 
     public void setTargetPosition(int pos) {
+        timer.reset();
+        prevError = 0;
         targetPosition = pos;
     }
 
     public int getTargetPosition() {
-        timer.reset();
         return targetPosition;
     }
 
@@ -42,7 +44,7 @@ public class STDController {
         double sigmoid = Range.scale(1 - (double) Math.abs(error) / maxPos, 0, 1, -6, 6) - coefficients.C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
         double power = coefficients.K * Math.sqrt(Math.abs(error * (1 - sigmoid))) * Math.signum(error);
-        double feedforward = Math.signum(targetPosition - currentPos) * coefficients.F;
+        double feedforward = Math.signum(error) * coefficients.F;
         if (targetPosition == 0) feedforward = 0;
         return power + feedforward + correction;
     }
