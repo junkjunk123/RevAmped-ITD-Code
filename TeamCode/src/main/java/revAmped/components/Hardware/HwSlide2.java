@@ -9,17 +9,26 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import java.util.HashMap;
 import java.util.function.DoubleSupplier;
 
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.Scheduler;
+
 public abstract class HwSlide2 extends HwMotor {
     protected final SlideRetractionDetector retractionDetector;
     private int currentPos = -1;
     private int encoderBase = 0;
     private int targetPosition = 0;
-    protected HashMap<SlideState, DoubleSupplier> powerMap;
+    public record InitActions(Runnable action, double waitMillis) {
+        public InitActions() {
+            this(() -> {}, 0);
+        }
+    }
+    protected HashMap<SlideState, DoubleSupplier> powerMap = new HashMap<>();
+    protected HashMap<SlideState, InitActions> initMap = new HashMap<>();
+    private final Scheduler scheduler;
 
     protected interface SlideState {
         int position();
         default boolean isRetraction() {return false;}
-        default void init() {}
     }
 
     public interface SlideRetractionDetector {
@@ -40,14 +49,16 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected void setCurrentState(SlideState slideState, int position) {
         this.slideState = slideState;
-        slideState.init();
-        setTargetPosition(position);
+        InitActions initActions = initMap.get(slideState);
+        initActions.action().run();
+        scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(position)));
     }
 
     protected void setCurrentState(SlideState slideState, boolean runToPos) {
         this.slideState = slideState;
-        slideState.init();
-        if (runToPos) setTargetPosition(slideState.position());
+        InitActions initActions = initMap.get(slideState);
+        initActions.action().run();
+        if (runToPos) scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
     }
 
     protected void retract(SlideState slideState) {
@@ -57,12 +68,24 @@ public abstract class HwSlide2 extends HwMotor {
         setCurrentState(slideState, false);
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, Scheduler scheduler) {
         super(hardwareMap, id, direction);
+        this.scheduler = scheduler;
         this.restState = restState;
         slideState = restState;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        setTargetPosition(restState.position());
+        targetPosition = restState.position();
+        this.retractionDetector = retractionDetector;
+        resetPosition();
+    }
+
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, SlideState initialState, Scheduler scheduler) {
+        super(hardwareMap, id, direction);
+        this.scheduler = scheduler;
+        this.restState = restState;
+        slideState = initialState;
+        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        targetPosition = initialState.position();
         this.retractionDetector = retractionDetector;
         resetPosition();
     }
@@ -137,6 +160,7 @@ public abstract class HwSlide2 extends HwMotor {
      */
     public void setTargetPosition(int position) {
         targetPosition = position;
+        updateController(targetPosition);
     }
 
     /**
@@ -148,6 +172,7 @@ public abstract class HwSlide2 extends HwMotor {
     }
 
     public abstract void buildStateMap();
+    public abstract void buildInitMap();
 
     public void finetune(int val) {
         setCurrentState(slideState, targetPosition + val);
@@ -155,5 +180,12 @@ public abstract class HwSlide2 extends HwMotor {
 
     public SlideRetractionDetector limitSwitch() {
         return retractionDetector;
+    }
+
+    public abstract void updateController(int targetPosition);
+
+    public void init() {
+        buildStateMap();
+        buildInitMap();
     }
 }

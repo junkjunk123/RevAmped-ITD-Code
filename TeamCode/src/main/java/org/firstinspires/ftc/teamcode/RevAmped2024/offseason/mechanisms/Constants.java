@@ -1,15 +1,19 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction;
+import java.util.List;
 
 public interface Constants {
+    //lf, lr, rr, rf
+    List<Direction> DRIVE_DIRECTIONS = List.of(Direction.REVERSE, Direction.REVERSE, Direction.FORWARD, Direction.FORWARD);
     int HSLIDE_MAX_EXTENSION = 534, HSLIDE_TICKS_PER_INCH = 25;
-    DcMotorSimple.Direction HSLIDE_DIRECTION = DcMotorSimple.Direction.FORWARD;
+    Direction HSLIDE_DIRECTION = Direction.FORWARD;
     float INTAKE_ARM_TRANSFER = 5/255f, INTAKE_ARM_INTAKE = 80/255f, INTAKE_ARM_DROP_TO_HUMAN_PLAYER = 43/255f, INTAKE_ARM_MIDDLE_HIGHER = 27/255f, INTAKE_ARM_MIDDLE_LOWER = 57/255f;
     float INTAKE_TILT_TRANSFER = 170/255f, INTAKE_TILT_INTAKE = 96/255f, INTAKE_TILT_DROP_TO_HUMAN_PLAYER = 98/255f, INTAKE_TILT_NEUTRAL = 84/255f;
     float INTAKE_WRIST_TRANSFER = 107/255f, INTAKE_WRIST_INTAKE = 107/255f, INTAKE_WRIST_DROP_TO_HUMAN_PLAYER = 168/255f;
     float INTAKE_TURRET_NEUTRAL = 97/255f, INTAKE_TURRET_DROP_TO_HUMAN_PLAYER = 199/255f;
-    float DEPO_CLAW_OPEN = 0f, DEPO_CLAW_CLOSE = 0f, DEPO_CLAW_FULL_CLOSED = 0f;
+    float DEPO_CLAW_OPEN = 88/255f, DEPO_CLAW_CLOSE = 43/255f;
     float INTAKE_WRIST_45 = 144/255f, INTAKE_WRIST_135 = 77/255f, INTAKE_WRIST_PERP = 177/255f;
+    float HSLIDE_LOCK_UP = 89/255f, HSLIDE_LOCK_DOWN = 149/255f;
     float COLOR_SENSOR_MAX_DISTANCE = 3;
 }

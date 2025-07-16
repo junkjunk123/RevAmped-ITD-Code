@@ -19,7 +19,7 @@ import revAmped.util.Range;
 @TeleOp(name = "HslideTuner", group = "Test")
 public class HslideTuner extends RevAmpedOpMode {
     private HwSlide hslides;
-    public static double K = 0.6f, P = 0.045f, A = 3, F = 0.05f, D =  0.001, C = 2;
+    public static double K = 0.6f, F = 0.05f, D =  0.001, C = 2;
     public static int targetPosition = HslideMotor.FULL_EXTENSION;
     private ElapsedTime timer = new ElapsedTime();
     private double vel = 0;

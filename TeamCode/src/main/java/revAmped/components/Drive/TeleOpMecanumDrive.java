@@ -30,6 +30,12 @@ public class TeleOpMecanumDrive extends Drivetrain {
         this.getHeading = follower.getPose()::getHeading;
     }
 
+    public TeleOpMecanumDrive(OpMode op, List<DcMotorSimple.Direction> directions) {
+        super(op, directions);
+        this.follower = null;
+        this.getHeading = null;
+    }
+
     private Point smoothGamepadAngle(double x, double y, double zeroAngle) {
         if (x == 0 || y==0) {
             return new Point(x,y);

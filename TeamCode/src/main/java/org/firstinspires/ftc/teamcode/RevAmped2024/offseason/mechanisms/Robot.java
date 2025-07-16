@@ -3,9 +3,9 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.lynx.LynxModule;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.HSlideLockServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
@@ -19,7 +19,6 @@ import java.util.List;
 
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Drive.TeleOpMecanumDrive;
-import revAmped.components.Misc.Globals;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 public class Robot {
@@ -28,7 +27,7 @@ public class Robot {
     public TeleOpMecanumDrive drivetrain;
     private final List<LynxModule> allHubs;
     private final Scheduler scheduler;
-    public Follower follower;
+    public final HSlideLockServo lockServo;
 
     public enum AllianceColor {
         None,
@@ -64,20 +63,17 @@ public class Robot {
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
-        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
-        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 1.5, follower.getVelocity()::getXComponent);
+        lockServo = new HSlideLockServo(hardwareMap, "hlock",true);
+        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 1.5 && hslides.getCurrentPosition() < 5, lockServo, scheduler);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
-                "intakeTurret","intakeClaw");
+                "intakeTurret","intakeClaw","Color");
         intake.setAllianceColor(allianceColor);
-        follower.setStartingPose(new Pose());
-        follower.startTeleopDrive();
-        drivetrain = new TeleOpMecanumDrive(opMode, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, DcMotorSimple.Direction.FORWARD, follower);
+        drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
     }
 
     public void update() {
         clearBulkCache();
-        follower.update();
         hslides.update();
         intake.update();
     }

@@ -7,7 +7,7 @@
             <Servo name="intakeWrist" port="0"/>
             <Servo name="intakeArm" port="1"/>
             <Servo name="intakeClaw" port="2"/>
-            <Servo name="" port="3"/>
+            <Servo name="hlock" port="3"/>
             <Servo name="intakeTurret" port="4"/>
             <Servo name="intakeTilt" port="5"/>
         </ServoHub>
@@ -16,7 +16,8 @@
             <goBILDA5202SeriesMotor name="motor_rb" port="1"/>
             <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
             <goBILDA5202SeriesMotor name="motor_rf" port="3"/>
-            <ControlHubImuBHI260AP name="imu" port="0" bus="0"/>
+            <RevColorSensorV3 name="Color" port="0" bus="1"/>
+            <goBILDAPinpoint name="pinpoint" port="0" bus="2"/>
         </LynxModule>
     </LynxUsbDevice>
 </Robot>

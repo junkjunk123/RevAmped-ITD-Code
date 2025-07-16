@@ -37,7 +37,7 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret");
+        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock");
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 

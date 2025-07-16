@@ -6,6 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
@@ -83,7 +84,7 @@ public class Intake {
     private static boolean finishedIntaking;
     private IntakeState currentState;
 
-    public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID) {
+    public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID, String colorID) {
         finishedIntaking = true;
         this.scheduler = scheduler;
         IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, armID, true);
@@ -92,7 +93,7 @@ public class Intake {
         IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, turretID, true);
         IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, clawID, true);
         servos = new Servos(intakeArm, intakeTilt, intakeWrist, intakeTurret, intakeClaw);
-        colorSensor = new ITDColorSensor(hardwareMap, "colorSensor");
+        colorSensor = new ITDColorSensor(hardwareMap, colorID);
         currentState = IntakeState.INTAKE;
     }
 
@@ -116,6 +117,18 @@ public class Intake {
             servos.claw.close();
             scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
         }
+    }
+
+    public void clawGrab(Function<ITDColor.DetectionColor, Boolean> allowColor) {
+        if (allowColor.apply(colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE))) {
+            servos.claw.close();
+            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
+        }
+    }
+
+    public void clawGrabWithoutColorSensor() {
+        servos.claw.close();
+        scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
     }
 
     public void update() {
