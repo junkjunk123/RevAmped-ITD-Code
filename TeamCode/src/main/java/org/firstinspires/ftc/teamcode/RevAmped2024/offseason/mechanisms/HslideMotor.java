@@ -143,13 +143,12 @@ public class HslideMotor extends HwSlide2 {
     }
 
     public void retract() {
-        super.retract(HslideMotorState.RETRACTION);
+        setCurrentState(HslideMotorState.RETRACTION);
     }
 
     @Override
     public void init() {
         setTargetPosition(0);
         super.init();
-        retract();
     }
 }

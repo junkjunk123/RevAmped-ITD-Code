@@ -61,13 +61,6 @@ public abstract class HwSlide2 extends HwMotor {
         if (runToPos) scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
     }
 
-    protected void retract(SlideState slideState) {
-        targetPosition = slideState.position();
-        if (!slideState.isRetraction()) throw new RuntimeException("retraction slide state isn't specified as retraction");
-        setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        setCurrentState(slideState, false);
-    }
-
     protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, Scheduler scheduler) {
         super(hardwareMap, id, direction);
         this.scheduler = scheduler;
@@ -87,7 +80,7 @@ public abstract class HwSlide2 extends HwMotor {
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         targetPosition = initialState.position();
         this.retractionDetector = retractionDetector;
-        resetPosition();
+        if (initialState == restState) resetPosition();
     }
 
     @Override
