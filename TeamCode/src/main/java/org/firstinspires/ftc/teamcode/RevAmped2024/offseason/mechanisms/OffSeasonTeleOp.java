@@ -1,8 +1,11 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
@@ -59,11 +62,12 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         robot = new Robot(this, Robot.AllianceColor.None);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
     }
 
     @Override
     public void RevAmpedLoop() {
-        robot.drivetrain.arcadeDrive(gamepad_1, false);
+        robot.drivetrain.arcadeDrive(gamepad_1, false, robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && currentState == CycleState.INTAKE);
 
         if (gamepad_2.dpad_down.isPress()) {
             robot.toggleAllianceColor();
@@ -95,7 +99,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.y.isPress()) {
             transition(() -> {
                 robot.hslides.retract();
-                robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
+                scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
                 scheduler.add(new Delay(
                         () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
                         () -> scheduler.add(new Delay(200, () -> {
@@ -107,20 +111,24 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.dpad_down.isPress()) {
-            transition(() -> {robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER); robot.hslides.retract();}, CycleState.SPEC_INTAKE);
+            transition(() -> {robot.hslides.retract(); scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER)));}, CycleState.SPEC_INTAKE);
         }
 
         if (gamepad_1.a.isPress()) {
             switch (currentState) {
                 case SPEC_INTAKE -> robot.intakeClaw().setCurrentState(IntakeClawServo.ClawState.OPEN);
-                case INTAKE -> transition(() -> {robot.intake.setCurrentState(Intake.IntakeState.INTAKE); scheduler.add(new Delay(350, robot.intake::clawGrabWithoutColorSensor));robot.intake.clawGrabWithoutColorSensor();}, CycleState.NEUTRAL);
+                case INTAKE -> transition(() -> {
+                    robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
+                    scheduler.add(new Delay(200, robot.intake::clawGrabWithoutColorSensor));
+                    },CycleState.NEUTRAL);
             }
         }
 
         if (currentState == CycleState.INTAKE) {
-            if (gamepad_1.dpad_down.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_45);
-            else if (gamepad_1.dpad_left.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
-            else if (gamepad_1.dpad_right.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_135);
+            if (gamepad_1.dpad_right.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_45);
+            else if (gamepad_1.dpad_down.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
+            else if (gamepad_1.dpad_left.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_135);
+            else if (gamepad_1.dpad_up.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
         }
     }
 
@@ -129,10 +137,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         robot.update();
         gamepad_1.update();
         gamepad_2.update();
-        telemetry.addData("hslideState",robot.hslides.getCurrentState());
-        telemetry.addData("hslidesPower",robot.hslides.getPower());
-        telemetry.addData("hlockState",robot.lockServo.getCurrentState());
-        telemetry.addData("hslides",robot.hslides.atBottom.fullyRetracted());
+        telemetry.addData("hslideCurret",robot.hslides.motor.getCurrent(CurrentUnit.AMPS));
         telemetry.update();
     }
 

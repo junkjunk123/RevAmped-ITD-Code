@@ -1,4 +1,4 @@
-package revAmped.components.Hardware;
+package revAmped.components.Hardware.Util;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.hardware.rev.RevColorSensorV3;

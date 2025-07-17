@@ -30,7 +30,6 @@ public class Intake {
         INTAKE((servos, scheduler) -> {
             servos.arm().setCurrentState(IntakeArmServo.ArmState.INTAKE);
             servos.tilt().setCurrentState(IntakeTiltServo.TiltState.INTAKE);
-            servos.wrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
             servos.turret().setCurrentState(IntakeTurretServo.TurretState.INTAKE);
             servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
             finishedIntaking = false;
@@ -59,15 +58,15 @@ public class Intake {
             servos.tilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
             servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
             servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
-            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
         }),
 
         NEUTRAL_LOWER((servos, scheduler) -> {
-            servos.arm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
+            if (servos.arm().getCurrentState() != IntakeArmServo.ArmState.DROP_TO_HUMAN_PLAYER) servos.arm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
+            else scheduler.add(new Delay(300, () -> servos.arm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER)));
             servos.tilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
             servos.wrist().setCurrentState(IntakeWristServo.WristState.TRANSFER);
             servos.turret().setCurrentState(IntakeTurretServo.TurretState.TRANSFER);
-            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+            servos.claw().open();
         });
 
         private BiConsumer<Servos, Scheduler> initialize;
@@ -114,21 +113,19 @@ public class Intake {
         ITDColor.DetectionColor color = colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE);
 
         if (correctColorSpec(color) || (allowYellows && color == ITDColor.DetectionColor.Yellow)) {
-            servos.claw.close();
-            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
+            clawGrabWithoutColorSensor();
         }
     }
 
     public void clawGrab(Function<ITDColor.DetectionColor, Boolean> allowColor) {
         if (allowColor.apply(colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE))) {
-            servos.claw.close();
-            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
+            clawGrabWithoutColorSensor();
         }
     }
 
     public void clawGrabWithoutColorSensor() {
         servos.claw.close();
-        scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.TRANSFER)));
+        scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
     }
 
     public void update() {

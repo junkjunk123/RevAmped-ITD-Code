@@ -1,11 +1,13 @@
-package revAmped.components.Hardware;
+package revAmped.components.Hardware.Util;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.robotcore.external.Supplier;
 
 import java.util.function.BooleanSupplier;
+
+import revAmped.components.Hardware.HwMotor;
+import revAmped.components.Hardware.HwSwitch;
 
 public class HwSlideRetract {
     private boolean retract = false;

@@ -14,7 +14,7 @@ import java.util.function.DoubleSupplier;
 
 import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
-import revAmped.components.Hardware.Drivetrain;
+import revAmped.components.Hardware.Util.Drivetrain;
 
 public class TeleOpMecanumDrive extends Drivetrain {
     private final DoubleSupplier getHeading;
@@ -114,6 +114,10 @@ public class TeleOpMecanumDrive extends Drivetrain {
     //Thilan Preferences
     public void arcadeDrive(RevAmpedGamepad gamepad1, boolean fieldCentric) {
         arcadeDrive(gamepad1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, fieldCentric);
+    }
+
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean fieldCentric, boolean slowMode) {
+        arcadeDrive(gamepad1, slowMode, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, fieldCentric);
     }
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {

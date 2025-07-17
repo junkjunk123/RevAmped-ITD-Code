@@ -2,16 +2,13 @@ package revAmped.components.Hardware;
 
 import static revAmped.components.Misc.Globals.testing;
 
-import com.pedropathing.util.CustomPIDFCoefficients;
-import com.pedropathing.util.PIDFController;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 import org.firstinspires.ftc.robotcore.external.Supplier;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+
+import revAmped.components.Hardware.Util.HwSlideRetract;
 
 public class HwSlide extends HwMotor {
     protected final HwSwitch limitSwitch;

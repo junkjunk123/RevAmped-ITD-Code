@@ -25,12 +25,15 @@ public class TuningOpMode extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInitLoop() {
+        gamepad_1.update();
+
         if (gamepad_1.a.isPress()) {
             currentTest++;
             if (currentTest >= tests.size()) currentTest = 0;
         }
 
-        telemetry.addData("Current Test", tests.get(currentTest).getClass().getSimpleName());
+        telemetry.addData("Current Test", tests.get(currentTest).get().getDriverStationName());
+        telemetry.update();
     }
 
     @Override

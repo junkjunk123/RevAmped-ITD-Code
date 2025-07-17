@@ -1,4 +1,4 @@
-package revAmped.components.Hardware;
+package revAmped.components.Hardware.Util;
 
 import android.graphics.Color;
 

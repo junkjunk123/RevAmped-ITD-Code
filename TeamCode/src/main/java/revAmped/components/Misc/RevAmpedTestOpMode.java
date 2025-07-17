@@ -31,6 +31,10 @@ public class RevAmpedTestOpMode{
         opMode.update();
     }
 
+    public void stop() {
+        opMode.stop();
+    }
+
     public OpModeType getOpModeType() {
         return opMode.getOpModeType();
     }

@@ -1,4 +1,4 @@
-package revAmped.components.Hardware;
+package revAmped.components.Hardware.Util;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;

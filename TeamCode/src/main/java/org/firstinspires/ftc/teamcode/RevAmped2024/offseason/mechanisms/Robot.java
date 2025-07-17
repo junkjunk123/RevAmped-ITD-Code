@@ -60,7 +60,7 @@ public class Robot {
         opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
         lockServo = new HSlideLockServo(hardwareMap, "hlock",true);
-        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 1.5 && hslides.getCurrentPosition() < 5, lockServo);
+        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 0.75 && hslides.getCurrentPosition() < 5, lockServo);
         intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
                 "intakeTurret","intakeClaw","Color");
         intake.setAllianceColor(allianceColor);
