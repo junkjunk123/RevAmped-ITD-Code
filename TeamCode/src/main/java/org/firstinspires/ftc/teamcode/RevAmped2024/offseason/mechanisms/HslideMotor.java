@@ -5,18 +5,10 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.HSlideLockServo;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.Hardware.HwServo;
-import revAmped.components.Hardware.HwServo2;
 import revAmped.components.Hardware.HwSlide2;
-import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
@@ -88,24 +80,24 @@ public class HslideMotor extends HwSlide2 {
         }
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, DoubleSupplier xVel, Scheduler scheduler) {
-        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN, scheduler);
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, DoubleSupplier xVel) {
+        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = xVel;
         slideLock = null;
         atBottom = limitSwitch;
         init();
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, Scheduler scheduler) {
-        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN, scheduler);
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch) {
+        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = null;
         slideLock = null;
         atBottom = limitSwitch;
         init();
     }
 
-    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, HSlideLockServo slideLock, Scheduler scheduler) {
-        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN, HslideMotorState.RETRACTION, scheduler);
+    public HslideMotor(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector limitSwitch, HSlideLockServo slideLock) {
+        super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN, HslideMotorState.RETRACTION);
         this.xVel = null;
         this.slideLock = slideLock;
         atBottom = limitSwitch;

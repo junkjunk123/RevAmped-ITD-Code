@@ -1,5 +1,6 @@
 package revAmped.components.Hardware;
 
+import static revAmped.components.Misc.Globals.scheduler;
 import static revAmped.components.Misc.Globals.testing;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,6 +12,7 @@ import java.util.function.DoubleSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.Misc.Globals;
 
 public abstract class HwSlide2 extends HwMotor {
     protected final SlideRetractionDetector retractionDetector;
@@ -24,7 +26,6 @@ public abstract class HwSlide2 extends HwMotor {
     }
     protected HashMap<SlideState, DoubleSupplier> powerMap = new HashMap<>();
     protected HashMap<SlideState, InitActions> initMap = new HashMap<>();
-    private final Scheduler scheduler;
 
     protected interface SlideState {
         int position();
@@ -61,9 +62,8 @@ public abstract class HwSlide2 extends HwMotor {
         if (runToPos) scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, Scheduler scheduler) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState) {
         super(hardwareMap, id, direction);
-        this.scheduler = scheduler;
         this.restState = restState;
         slideState = restState;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -72,9 +72,8 @@ public abstract class HwSlide2 extends HwMotor {
         resetPosition();
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, SlideState initialState, Scheduler scheduler) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, SlideState initialState) {
         super(hardwareMap, id, direction);
-        this.scheduler = scheduler;
         this.restState = restState;
         slideState = initialState;
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
