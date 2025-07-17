@@ -8,34 +8,15 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 public abstract class RevAmpedTestOpMode extends RevAmpedOpMode {
     public abstract void initialize(RevAmpedOpMode op);
     public void telemetryLog(Telemetry telemetry) {
+        Globals.testing = false;
+        Globals.init(telemetry);
         this.telemetry = new MultipleTelemetry(FtcDashboard.getInstance().getTelemetry(), telemetry);
     }
 
     @Override
     public void runOpMode() throws InterruptedException {
-        Globals.testing = false;
-        telemetryLog(this.telemetry);
-        Globals.init(scheduler, telemetry);
+        telemetryLog(telemetry);
         initialize(this);
-        RevAmpedInit();
-
-        while (opModeInInit()) {
-            RevAmpedInitLoop();
-        }
-
-        waitForStart();
-
-        RevAmpedStart();
-
-        while (opModeIsActive()) {
-            update();
-            scheduler.update();
-            RevAmpedLoop();
-
-            if (isStopRequested()) {
-                scheduler.clear();
-                RevAmpedStop();
-            }
-        }
+        super.runOpMode();
     }
 }

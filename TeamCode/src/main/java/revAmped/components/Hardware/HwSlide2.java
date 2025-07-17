@@ -1,6 +1,4 @@
 package revAmped.components.Hardware;
-
-import static revAmped.components.Misc.Globals.scheduler;
 import static revAmped.components.Misc.Globals.testing;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -52,14 +50,14 @@ public abstract class HwSlide2 extends HwMotor {
         this.slideState = slideState;
         InitActions initActions = initMap.get(slideState);
         initActions.action().run();
-        scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(position)));
+        Scheduler.getInstance().add(new Delay(initActions.waitMillis(), () -> setTargetPosition(position)));
     }
 
     protected void setCurrentState(SlideState slideState, boolean runToPos) {
         this.slideState = slideState;
         InitActions initActions = initMap.get(slideState);
         initActions.action().run();
-        if (runToPos) scheduler.add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
+        if (runToPos) Scheduler.getInstance().add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
     }
 
     protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState) {

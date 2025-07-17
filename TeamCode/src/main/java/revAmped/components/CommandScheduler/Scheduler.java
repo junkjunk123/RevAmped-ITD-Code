@@ -2,13 +2,20 @@ package revAmped.components.CommandScheduler;
 
 import java.util.function.BooleanSupplier;
 
-public class Scheduler {
-    public final DelayManager delays;
+public final class Scheduler {
+    private static Scheduler instance;
+    public DelayManager delays;
     private static CommandBuilder commandBuilder;
 
     public Scheduler() {
         delays = new DelayManager();
         commandBuilder = new CommandBuilder(this);
+        instance = this;
+    }
+
+    public static synchronized Scheduler getInstance() {
+        if (instance == null) instance = new Scheduler();
+        return instance;
     }
 
     public void clear() {
