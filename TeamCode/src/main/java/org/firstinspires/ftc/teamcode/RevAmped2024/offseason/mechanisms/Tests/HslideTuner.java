@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
+import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
@@ -13,11 +14,12 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 import revAmped.util.Range;
 
 @Config
 @TeleOp(name = "HslideTuner", group = "Test")
-public class HslideTuner extends RevAmpedOpMode {
+public class HslideTuner extends RevAmpedTestOpMode {
     private HwSlide hslides;
     public static double K = 0.6f, F = 0.05f, D =  0.001, C = 2;
     public static int targetPosition = HslideMotor.FULL_EXTENSION;
@@ -27,10 +29,7 @@ public class HslideTuner extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        hslides = new HwSlide(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
-        hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
     }
 
     @Override
@@ -77,5 +76,12 @@ public class HslideTuner extends RevAmpedOpMode {
         telemetry.addData("power",hslides.motor.getPower());
         telemetry.addData("error",targetPosition - currentPos);
         telemetry.update();
+    }
+
+    @Override
+    public void initialize(RevAmpedOpMode op) {
+        hslides = new HwSlide(op.hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
+        hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 }

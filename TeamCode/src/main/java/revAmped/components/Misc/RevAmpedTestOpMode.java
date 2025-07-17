@@ -1,41 +1,41 @@
 package revAmped.components.Misc;
 
-public class RevAmpedTestOpMode{
-    public RevAmpedOpMode opMode;
+import com.acmerobotics.dashboard.FtcDashboard;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 
-    public void convertToTest(RevAmpedOpMode tester) {
-        opMode.scheduler = tester.scheduler;
-        opMode.hardwareMap = tester.hardwareMap;
-        opMode.telemetry = tester.telemetry;
-        opMode.gamepad1 = tester.gamepad1;
-        opMode.gamepad2 = tester.gamepad2;
+import org.firstinspires.ftc.robotcore.external.Telemetry;
+
+public abstract class RevAmpedTestOpMode extends RevAmpedOpMode {
+    public abstract void initialize(RevAmpedOpMode op);
+    public void telemetryLog(Telemetry telemetry) {
+        this.telemetry = new MultipleTelemetry(FtcDashboard.getInstance().getTelemetry(), telemetry);
     }
 
-    public RevAmpedTestOpMode(RevAmpedOpMode opMode) {
-        this.opMode = opMode;
-    }
+    @Override
+    public void runOpMode() throws InterruptedException {
+        Globals.testing = false;
+        telemetryLog(this.telemetry);
+        Globals.init(scheduler, telemetry);
+        initialize(this);
+        RevAmpedInit();
 
-    public void init() {
-        opMode.RevAmpedInit();
-    }
+        while (opModeInInit()) {
+            RevAmpedInitLoop();
+        }
 
-    public void start() {
-        opMode.RevAmpedStart();
-    }
+        waitForStart();
 
-    public void loop() {
-        opMode.RevAmpedLoop();
-    }
+        RevAmpedStart();
 
-    public void update() {
-        opMode.update();
-    }
+        while (opModeIsActive()) {
+            update();
+            scheduler.update();
+            RevAmpedLoop();
 
-    public void stop() {
-        opMode.stop();
-    }
-
-    public OpModeType getOpModeType() {
-        return opMode.getOpModeType();
+            if (isStopRequested()) {
+                scheduler.clear();
+                RevAmpedStop();
+            }
+        }
     }
 }

@@ -9,17 +9,16 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 import revAmped.util.LimeLightStream;
 
 @TeleOp(name = "LimelightDashboard", group = "Test")
-public class LimelightDashboard extends RevAmpedOpMode {
+public class LimelightDashboard extends RevAmpedTestOpMode {
     private Limelight3A limelight;
 
     @Override
     public void RevAmpedInit() {
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.start();
+
     }
 
     @Override
@@ -41,5 +40,12 @@ public class LimelightDashboard extends RevAmpedOpMode {
     @Override
     public OpModeType getOpModeType() {
         return Robot.OpModeType.TEST;
+    }
+
+    @Override
+    public void initialize(RevAmpedOpMode op) {
+        telemetry = new MultipleTelemetry(op.telemetry, FtcDashboard.getInstance().getTelemetry());
+        limelight = op.hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.start();
     }
 }

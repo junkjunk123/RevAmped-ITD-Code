@@ -7,10 +7,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 
 @Config
 @TeleOp(name = "MotorTest", group = "Test")
-public class MotorTest extends RevAmpedOpMode {
+public class MotorTest extends RevAmpedTestOpMode {
     private DcMotor motor;
     public static int port = 0;
     public static boolean isControlHub = false;
@@ -20,11 +21,7 @@ public class MotorTest extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        if (!isControlHub) {
-            motor = hardwareMap.get(DcMotor.class, "motor" + port);
-        } else {
-            motor = hardwareMap.get(DcMotor.class, "motor" + (port + 4));
-        }
+
     }
 
     @Override
@@ -67,5 +64,14 @@ public class MotorTest extends RevAmpedOpMode {
                 return true;
             }
         };
+    }
+
+    @Override
+    public void initialize(RevAmpedOpMode op) {
+        if (!isControlHub) {
+            motor = op.hardwareMap.get(DcMotor.class, "motor" + port);
+        } else {
+            motor = op.hardwareMap.get(DcMotor.class, "motor" + (port + 4));
+        }
     }
 }

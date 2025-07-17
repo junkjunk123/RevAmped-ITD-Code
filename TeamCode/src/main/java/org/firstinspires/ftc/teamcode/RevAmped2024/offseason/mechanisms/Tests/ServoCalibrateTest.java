@@ -18,10 +18,11 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 
 @Config
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
-public class ServoCalibrateTest extends RevAmpedOpMode {
+public class ServoCalibrateTest extends RevAmpedTestOpMode {
     private Servo servo;
     private int posJoy1;
     private long timeStamp = 0;
@@ -38,18 +39,13 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock");
-        gamepad_1 = new RevAmpedGamepad(gamepad1);
-        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        telemetry.addData(">>", "Press start to continue");
-        telemetry.update();
     }
 
     @Override
     public void RevAmpedInitLoop() {
         gamepad_1.update();
-        telemetry.addData("servo", servos.get(selectedPort));
-        telemetry.update();
+        telemetryA.addData("servo", servos.get(selectedPort));
+        telemetryA.update();
 
         if (gamepad_1.dpad_up.isPress()) {
             selectedPort++;
@@ -139,7 +135,7 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
         telemetryA.addData("singleTickMode",singleTickMode);
         telemetryA.addData("Position", Integer.toString(posJoy1));
         telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
-        telemetry.addData("PWM",
+        telemetryA.addData("PWM",
                 Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
         telemetryA.update();
     }
@@ -153,5 +149,14 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
     @Override
     public OpModeType getOpModeType() {
         return Robot.OpModeType.TEST;
+    }
+
+    @Override
+    public void initialize(RevAmpedOpMode op) {
+        gamepad_1 = new RevAmpedGamepad(op.gamepad1);
+        telemetryA = new MultipleTelemetry(op.telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        telemetryA.addData(">>", "Press start to continue");
+        telemetryA.update();
     }
 }

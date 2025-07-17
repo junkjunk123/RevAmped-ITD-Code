@@ -11,18 +11,17 @@ import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
+import revAmped.components.Misc.RevAmpedTestOpMode;
 
 @TeleOp(name = "SlideCalibrater", group = "Test")
-public class SlideCalibrater extends RevAmpedOpMode {
+public class SlideCalibrater extends RevAmpedTestOpMode {
     private HwSlide hslides;
     //private HwSwitch hwSwitch;
     private RevAmpedGamepad gamepad_1;
 
     @Override
     public void RevAmpedInit() {
-        gamepad_1 = new RevAmpedGamepad(gamepad1);
-        //hwSwitch = new HwSwitch(hardwareMap, "hswitch", true, false);
-        hslides = new HwSlide(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
+
     }
 
     @Override
@@ -46,5 +45,12 @@ public class SlideCalibrater extends RevAmpedOpMode {
     @Override
     public OpModeType getOpModeType() {
         return Robot.OpModeType.TEST;
+    }
+
+    @Override
+    public void initialize(RevAmpedOpMode op) {
+        gamepad_1 = new RevAmpedGamepad(op.gamepad1);
+        //hwSwitch = new HwSwitch(hardwareMap, "hswitch", true, false);
+        hslides = new HwSlide(op.hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
     }
 }

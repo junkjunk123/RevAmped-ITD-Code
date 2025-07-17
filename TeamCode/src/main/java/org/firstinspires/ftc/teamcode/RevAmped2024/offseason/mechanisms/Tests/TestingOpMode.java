@@ -13,7 +13,7 @@ import revAmped.components.Misc.RevAmpedTestOpMode;
 @TeleOp(name = "TestingOpMode", group = "Testing")
 public class TestingOpMode extends RevAmpedOpMode {
     private RevAmpedGamepad gamepad_1;
-    private List<Supplier<RevAmpedOpMode>> tests;
+    private List<Supplier<RevAmpedTestOpMode>> tests;
     private int currentTest;
     private RevAmpedTestOpMode selectedTest;
 
@@ -38,15 +38,16 @@ public class TestingOpMode extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedStart() {
-        selectedTest = new RevAmpedTestOpMode(tests.get(currentTest).get());
-        selectedTest.convertToTest(this);
-        selectedTest.init();
-        selectedTest.start();
+        selectedTest = tests.get(currentTest).get();
+        selectedTest.telemetryLog(telemetry);
+        selectedTest.initialize(this);
+        selectedTest.RevAmpedInit();
+        selectedTest.RevAmpedStart();
     }
 
     @Override
     public void RevAmpedLoop() {
-        selectedTest.loop();
+        selectedTest.RevAmpedLoop();
     }
 
     @Override
