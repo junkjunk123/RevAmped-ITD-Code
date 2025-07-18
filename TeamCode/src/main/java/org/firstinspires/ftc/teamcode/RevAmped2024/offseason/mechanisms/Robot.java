@@ -59,10 +59,9 @@ public class Robot {
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
         allHubs = hardwareMap.getAll(LynxModule.class);
-        lockServo = new HSlideLockServo(hardwareMap, "hlock",true);
-        hslides = new HslideMotor(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> hslides.getVelocity() < 0.75 && hslides.getCurrentPosition() < 5, lockServo);
-        intake = new Intake(scheduler, hardwareMap, "intakeArm", "intakeTilt", "intakeWrist",
-                "intakeTurret","intakeClaw","Color");
+        lockServo = new HSlideLockServo(hardwareMap,true);
+        hslides = new HslideMotor(hardwareMap, lockServo);
+        intake = new Intake(scheduler, hardwareMap);
         intake.setAllianceColor(allianceColor);
         drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);

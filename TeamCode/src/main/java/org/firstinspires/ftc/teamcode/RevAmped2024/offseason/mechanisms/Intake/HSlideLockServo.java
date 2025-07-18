@@ -22,12 +22,12 @@ public class HSlideLockServo extends HwServo2 {
         }
     }
 
-    public HSlideLockServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, LockState.CLOSE, ServoBrand.AXON_MICRO);
+    public HSlideLockServo(HardwareMap hardwareMap, boolean setPosition) throws IllegalArgumentException {
+        super(hardwareMap, "hlock", setPosition, LockState.CLOSE, ServoBrand.AXON_MICRO);
     }
 
-    public HSlideLockServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, initialPosition, LockState.CLOSE, ServoBrand.AXON_MICRO);
+    public HSlideLockServo(HardwareMap hardwareMap, float initialPosition) throws IllegalArgumentException {
+        super(hardwareMap, "hlock", initialPosition, LockState.CLOSE, ServoBrand.AXON_MICRO);
     }
 
     public void setCurrentState(LockState state) {

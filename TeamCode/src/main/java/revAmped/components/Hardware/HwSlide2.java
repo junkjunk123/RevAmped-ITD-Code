@@ -13,7 +13,7 @@ import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Misc.Globals;
 
 public abstract class HwSlide2 extends HwMotor {
-    protected final SlideRetractionDetector retractionDetector;
+    protected SlideRetractionDetector retractionDetector;
     private int currentPos = -1;
     private int encoderBase = 0;
     private int targetPosition = 0;

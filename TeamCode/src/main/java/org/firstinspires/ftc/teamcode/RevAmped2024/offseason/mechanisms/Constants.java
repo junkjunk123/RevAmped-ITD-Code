@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction;
 import java.util.List;
 
 public interface Constants {
-    //lf, lr, rr, rf
+    /**lf, lr, rr, rf*/
     List<Direction> DRIVE_DIRECTIONS = List.of(Direction.REVERSE, Direction.REVERSE, Direction.FORWARD, Direction.FORWARD);
     int HSLIDE_MAX_EXTENSION = 534, HSLIDE_TICKS_PER_INCH = 25;
     Direction HSLIDE_DIRECTION = Direction.FORWARD;

@@ -137,7 +137,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         robot.update();
         gamepad_1.update();
         gamepad_2.update();
-        telemetry.addData("hslideCurret",robot.hslides.motor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("hslideCurrent",robot.hslides.motor.getCurrent(CurrentUnit.AMPS));
         telemetry.update();
     }
 

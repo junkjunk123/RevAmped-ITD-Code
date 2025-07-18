@@ -16,7 +16,6 @@ public class HslideMotor extends HwSlide2 {
     private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0, 0, 1.5), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
     private final HSlideLockServo slideLock;
-    public SlideRetractionDetector atBottom;
 
     public static final int FULL_EXTENSION = Constants.HSLIDE_MAX_EXTENSION;
     public static final int HALF_EXTENSION = Constants.HSLIDE_MAX_EXTENSION / 2;
@@ -84,7 +83,6 @@ public class HslideMotor extends HwSlide2 {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = xVel;
         slideLock = null;
-        atBottom = limitSwitch;
         init();
     }
 
@@ -92,7 +90,6 @@ public class HslideMotor extends HwSlide2 {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN);
         this.xVel = null;
         slideLock = null;
-        atBottom = limitSwitch;
         init();
     }
 
@@ -100,8 +97,19 @@ public class HslideMotor extends HwSlide2 {
         super(hardwareMap, id, direction, limitSwitch, HslideMotorState.IN, HslideMotorState.RETRACTION);
         this.xVel = null;
         this.slideLock = slideLock;
-        atBottom = limitSwitch;
         init();
+    }
+
+    public HslideMotor(HardwareMap hardwareMap, HSlideLockServo slideLock) {
+        super(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> false, HslideMotorState.IN, HslideMotorState.RETRACTION);
+        this.xVel = null;
+        this.slideLock = slideLock;
+        retractionDetector = this::retracted;
+        init();
+    }
+
+    private boolean retracted() {
+        return getVelocity() < 0.75 && getCurrentPosition() < 5;
     }
 
     @Override

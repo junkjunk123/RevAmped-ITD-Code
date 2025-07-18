@@ -6,6 +6,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -35,6 +36,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     private int selectedPort = 0;
     private List<String> servos;
     private String currentServo;
+    private HardwareMap hwMap;
 
     @Override
     public void RevAmpedInit() {
@@ -67,7 +69,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     @Override
     public void RevAmpedStart() {
         currentServo = servos.get(selectedPort);
-        servo = hardwareMap.get(Servo.class, currentServo);
+        servo = hwMap.get(Servo.class, currentServo);
         int initialPos = (int) servo.getPosition() * 255;
         if (initialPos == 0) {
             posJoy1 = denominator / 2;
@@ -118,7 +120,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
                 selectedPort += 6;
             }
             currentServo = servos.get(selectedPort);
-            servo = hardwareMap.get(Servo.class, currentServo);
+            servo = hwMap.get(Servo.class, currentServo);
         }
 
         if (gamepad_1.dpad_down.isPress()) {
@@ -128,7 +130,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
                 selectedPort += 6;
             }
             currentServo = servos.get(selectedPort);
-            servo = hardwareMap.get(Servo.class, currentServo);
+            servo = hwMap.get(Servo.class, currentServo);
         }
 
         telemetryA.addData("Servo", currentServo);
@@ -155,6 +157,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     public void initialize(RevAmpedOpMode op) {
         gamepad_1 = new RevAmpedGamepad(op.gamepad1);
         telemetryA = new MultipleTelemetry(op.telemetry, FtcDashboard.getInstance().getTelemetry());
+        hwMap = op.hardwareMap;
 
         telemetryA.addData(">>", "Press start to continue");
         telemetryA.update();

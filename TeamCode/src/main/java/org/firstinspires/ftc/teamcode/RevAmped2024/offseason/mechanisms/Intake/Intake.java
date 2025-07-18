@@ -83,16 +83,16 @@ public class Intake {
     private static boolean finishedIntaking;
     private IntakeState currentState;
 
-    public Intake(Scheduler scheduler, HardwareMap hardwareMap, String armID, String tiltID, String wristID, String turretID, String clawID, String colorID) {
+    public Intake(Scheduler scheduler, HardwareMap hardwareMap) {
         finishedIntaking = true;
         this.scheduler = scheduler;
-        IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, armID, true);
-        IntakeTiltServo intakeTilt = new IntakeTiltServo(hardwareMap, tiltID, true);
-        IntakeWristServo intakeWrist = new IntakeWristServo(hardwareMap, wristID, true);
-        IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, turretID, true);
-        IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, clawID, true);
+        IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, "intakeArm", true);
+        IntakeTiltServo intakeTilt = new IntakeTiltServo(hardwareMap, "intakeTilt", true);
+        IntakeWristServo intakeWrist = new IntakeWristServo(hardwareMap, "intakeWrist", true);
+        IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, "intakeTurret", true);
+        IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, "intakeClaw", true);
         servos = new Servos(intakeArm, intakeTilt, intakeWrist, intakeTurret, intakeClaw);
-        colorSensor = new ITDColorSensor(hardwareMap, colorID);
+        colorSensor = new ITDColorSensor(hardwareMap, "Color");
         currentState = IntakeState.INTAKE;
     }
 
