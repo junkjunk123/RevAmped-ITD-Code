@@ -4,13 +4,12 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 
-import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwServo2;
 
 public class IntakeClawServo extends HwServo2 {
     public enum ClawState implements ServoState {
-        OPEN (Constants.DEPO_CLAW_OPEN),
-        CLOSE (Constants.DEPO_CLAW_CLOSE);
+        OPEN (Constants.INTAKE_CLAW_OPEN),
+        CLOSE (Constants.INTAKE_CLAW_CLOSE);
 
         float position;
         

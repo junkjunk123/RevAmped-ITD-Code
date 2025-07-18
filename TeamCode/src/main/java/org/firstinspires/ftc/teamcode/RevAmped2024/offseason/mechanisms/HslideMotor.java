@@ -101,7 +101,7 @@ public class HslideMotor extends HwSlide2 {
     }
 
     public HslideMotor(HardwareMap hardwareMap, HSlideLockServo slideLock) {
-        super(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> false, HslideMotorState.IN, HslideMotorState.RETRACTION);
+        super(hardwareMap, "hslides", Constants.HSLIDE_DIRECTION, () -> false, HslideMotorState.IN, HslideMotorState.IN);
         this.xVel = null;
         this.slideLock = slideLock;
         retractionDetector = this::retracted;

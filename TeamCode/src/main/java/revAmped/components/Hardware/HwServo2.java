@@ -36,7 +36,8 @@ public abstract class HwServo2 implements HwDevice {
         UNKNOWN,
         AXON_MINI(0.090),
         AXON_MAX(0.115),
-        AXON_MICRO(0.075);
+        AXON_MICRO(0.075),
+        GOBILDA_SUPERSPEED(0.043);
 
         double hertz;
         int degRange;

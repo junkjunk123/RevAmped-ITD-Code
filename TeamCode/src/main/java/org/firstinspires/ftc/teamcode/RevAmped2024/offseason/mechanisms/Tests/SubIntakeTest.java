@@ -17,6 +17,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.Misc.Globals;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 import revAmped.util.LimeLightStream;
@@ -24,7 +25,7 @@ import revAmped.util.LimeLightStream;
 @Config
 @TeleOp(name = "SubIntakeTest", group = "Test")
 public class SubIntakeTest extends RevAmpedOpMode {
-    public Robot.AllianceColor allianceColor = Robot.AllianceColor.Red;
+    public Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
     private Robot robot;
     private Limelight3A limelight;
     private LimeLightStream stream;
@@ -35,7 +36,7 @@ public class SubIntakeTest extends RevAmpedOpMode {
 
     @Override
     public void RevAmpedInit() {
-        robot = new Robot(this, Robot.AllianceColor.Red);
+        robot = new Robot(this, Globals.AllianceColor.Red);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 

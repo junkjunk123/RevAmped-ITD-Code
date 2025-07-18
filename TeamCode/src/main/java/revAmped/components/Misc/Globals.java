@@ -6,6 +6,13 @@ public final class Globals {
     public static boolean testing = false;
     public static Telemetry telemetry;
 
+    public enum AllianceColor {
+        None,
+        Blue,
+        Red
+    }
+    public static AllianceColor allianceColor;
+
     public static void init(Telemetry telemetry) {
         Globals.telemetry = telemetry;
     }

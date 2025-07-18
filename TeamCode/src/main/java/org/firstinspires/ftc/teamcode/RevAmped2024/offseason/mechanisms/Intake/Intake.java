@@ -10,6 +10,7 @@ import java.util.function.Function;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.Misc.Globals;
 
 public class Intake {
     private final Scheduler scheduler;
@@ -22,9 +23,9 @@ public class Intake {
             claw.update();
         }
     }
-    public Servos servos;
+    public final Servos servos;
     public ITDColorSensor colorSensor;
-    private Robot.AllianceColor allianceColor;
+    private Globals.AllianceColor allianceColor;
 
     public enum IntakeState {
         INTAKE((servos, scheduler) -> {
@@ -101,6 +102,11 @@ public class Intake {
         currentState.initialize(servos, scheduler);
     }
 
+    public void setCurrentState(IntakeState currentState, boolean init) {
+        this.currentState = currentState;
+        if (init) currentState.initialize(servos, scheduler);
+    }
+
     public boolean finishedIntaking() {
         return finishedIntaking;
     }
@@ -136,19 +142,11 @@ public class Intake {
         }
     }
 
-    public void setAllianceColor(Robot.AllianceColor allianceColor) {
-        this.allianceColor = allianceColor;
-    }
-
-    public Robot.AllianceColor getAllianceColor() {
-        return allianceColor;
-    }
-
     public boolean correctColor(ITDColor.DetectionColor color) {
         return color == ITDColor.DetectionColor.Yellow || correctColorSpec(color);
     }
 
     public boolean correctColorSpec(ITDColor.DetectionColor color) {
-        return (color == ITDColor.DetectionColor.Red && allianceColor == Robot.AllianceColor.Red) || (color == ITDColor.DetectionColor.Blue || allianceColor == Robot.AllianceColor.Blue);
+        return (color == ITDColor.DetectionColor.Red && allianceColor == Globals.AllianceColor.Red) || (color == ITDColor.DetectionColor.Blue || allianceColor == Globals.AllianceColor.Blue);
     }
 }
