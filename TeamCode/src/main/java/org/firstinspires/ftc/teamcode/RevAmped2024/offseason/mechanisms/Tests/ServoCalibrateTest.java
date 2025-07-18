@@ -40,7 +40,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
 
     @Override
     public void RevAmpedInit() {
-        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock");
+        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock","depoArm","depoTilt","depoClaw","depoMGN");
     }
 
     @Override

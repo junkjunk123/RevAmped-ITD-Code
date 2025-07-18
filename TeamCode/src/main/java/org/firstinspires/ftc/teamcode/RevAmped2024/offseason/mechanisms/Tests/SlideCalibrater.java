@@ -16,7 +16,7 @@ import revAmped.components.Misc.RevAmpedTestOpMode;
 @TeleOp(name = "SlideCalibrater", group = "Test")
 public class SlideCalibrater extends RevAmpedTestOpMode {
     private HwSlide hslides;
-    //private HwSwitch hwSwitch;
+    private HwSlide vslides;
     private RevAmpedGamepad gamepad_1;
 
     @Override
@@ -30,14 +30,19 @@ public class SlideCalibrater extends RevAmpedTestOpMode {
             hslides.runToPosition(Constants.HSLIDE_MAX_EXTENSION);
         }
 
+        if (gamepad_1.b.isPress()) {
+            vslides.runToPosition(Constants.VSLIDE_HIGH_BASKET_DEPO);
+        }
+
         telemetry.addData("hslidesCurrentPos", hslides.getCurrentPosition());
-        //telemetry.addData("hswitch",hwSwitch.isTouch());
+        telemetry.addData("hslidesRetracted",hslides.getVelocity() < 0.75 && hslides.getCurrentPosition() < 5);
+        telemetry.addData("vslidesCurrentPos",vslides.getCurrentPosition());
+        telemetry.addData("vslidesRetracted",vslides.getVelocity() < 0.75 && vslides.getCurrentPosition() < 5);
     }
 
     @Override
     public void update() {
         gamepad_1.update();
-        //hwSwitch.update();
         hslides.update();
         telemetry.update();
     }
@@ -50,7 +55,7 @@ public class SlideCalibrater extends RevAmpedTestOpMode {
     @Override
     public void initialize(RevAmpedOpMode op) {
         gamepad_1 = new RevAmpedGamepad(op.gamepad1);
-        //hwSwitch = new HwSwitch(hardwareMap, "hswitch", true, false);
         hslides = new HwSlide(op.hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
+        vslides = new HwSlide(op.hardwareMap, "vslides", Constants.VSLIDE_DIRECTION);
     }
 }
