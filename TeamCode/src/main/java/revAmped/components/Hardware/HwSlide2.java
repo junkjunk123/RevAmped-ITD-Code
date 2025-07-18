@@ -6,15 +6,15 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.HashMap;
+import java.util.concurrent.TimeUnit;
 import java.util.function.DoubleSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.Misc.Globals;
 
 public abstract class HwSlide2 extends HwMotor {
     protected SlideRetractionDetector retractionDetector;
-    private int currentPos = -1;
+    private Integer currentPos = null;
     private int encoderBase = 0;
     private int targetPosition = 0;
     public record InitActions(Runnable action, double waitMillis) {
@@ -37,7 +37,10 @@ public abstract class HwSlide2 extends HwMotor {
 
     protected SlideState slideState;
     private final SlideState restState;
-
+    private Integer prevPos = 0;
+    private long prevTimeNano = 0;
+    private long currentTimeNano = 0;
+    private Double velocity = null;
     protected SlideState getCurrentState() {
         return slideState;
     }
@@ -83,7 +86,11 @@ public abstract class HwSlide2 extends HwMotor {
     @Override
     public void update() {
         retractionDetector.update();
-        currentPos = -1;
+        prevTimeNano = currentTimeNano;
+        currentTimeNano = System.nanoTime();
+        prevPos = currentPos;
+        currentPos = null;
+        velocity = null;
         setPower(powerMap.get(slideState).getAsDouble());
 
         if (slideState.isRetraction() && atBottom()) {
@@ -129,7 +136,7 @@ public abstract class HwSlide2 extends HwMotor {
      * @return motor encoder value
      */
     public int getCurrentPosition() {
-        if (currentPos == -1) {
+        if (currentPos == null) {
             if (!testing) currentPos = motor.getCurrentPosition() - encoderBase;
             else currentPos = 15;
         }
@@ -177,5 +184,23 @@ public abstract class HwSlide2 extends HwMotor {
     public void init() {
         buildStateMap();
         buildInitMap();
+    }
+
+    @Override
+    public double getVelocity() {
+        if (velocity == null) {
+            if (prevPos == null) {
+                return super.getVelocity();
+            }
+
+            int currentPos = getCurrentPosition();
+
+            double deltaTime = (currentTimeNano - prevTimeNano) / Math.pow(10, 9);
+
+            if (deltaTime == 0) velocity = 0.0;
+            else velocity = (currentPos - prevPos) / deltaTime;
+        }
+
+        return velocity;
     }
 }
