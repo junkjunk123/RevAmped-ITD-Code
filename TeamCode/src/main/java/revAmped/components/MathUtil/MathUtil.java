@@ -45,4 +45,9 @@ public class MathUtil {
         if (n <= 1) return 1;
         return n * fact(n - 1);
     }
+
+    public static int booleanToBinaryInt(boolean input) {
+        if (input) return 1;
+        else return 0;
+    }
 }
