@@ -65,10 +65,8 @@ public class Triangle extends OpMode {
         triangle = follower.pathBuilder()
                 .addPath(new BezierLine(new Point(startPose), new Point(interPose)))
                 .setLinearHeadingInterpolation(startPose.getHeading(), interPose.getHeading())
-                //.addParametricCallback(0, () -> robot.vslides.runToPosition(ITDConstants.VSLIDE_MAX))
                 .addPath(new BezierLine(new Point(interPose), new Point(endPose)))
                 .setLinearHeadingInterpolation(interPose.getHeading(), endPose.getHeading())
-                //.addParametricCallback(0, () -> robot.vslides.retract())
                 .addPath(new BezierLine(new Point(endPose), new Point(startPose)))
                 .setLinearHeadingInterpolation(endPose.getHeading(), startPose.getHeading())
                 .build();

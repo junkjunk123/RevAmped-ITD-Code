@@ -1,4 +1,4 @@
-package revAmped.components.PedroEnhancements;
+package revAmped.components.Architecture;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;

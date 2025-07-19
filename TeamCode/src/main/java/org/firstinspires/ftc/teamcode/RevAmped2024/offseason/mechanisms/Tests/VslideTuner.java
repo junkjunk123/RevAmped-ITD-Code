@@ -17,7 +17,8 @@ import revAmped.util.Range;
 @Config
 @TeleOp(name = "VslideTuner", group = "Test")
 public class VslideTuner extends RevAmpedTestOpMode {
-    private HwSlide hslides;
+    private HwSlide vslides;
+    private HwSlide vslides2;
     public static double K = 0.6f, F = 0.05f, D =  0.001, C = 2;
     public static int targetPosition = VslideMotor.VSLIDE_HIGH_BASKET_DEPO;
     private ElapsedTime timer = new ElapsedTime();
@@ -36,7 +37,8 @@ public class VslideTuner extends RevAmpedTestOpMode {
 
     @Override
     public void update() {
-        hslides.update();
+        vslides.update();
+        vslides2.update();
     }
 
     @Override
@@ -46,7 +48,7 @@ public class VslideTuner extends RevAmpedTestOpMode {
 
     @Override
     public void RevAmpedLoop() {
-        int currentPos = hslides.getCurrentPosition();
+        int currentPos = vslides.getCurrentPosition();
         int error = targetPosition - currentPos;
         double seconds = timer.seconds();
         timer.reset();
@@ -64,21 +66,25 @@ public class VslideTuner extends RevAmpedTestOpMode {
 
         if (targetPosition == 0) feedforward = 0;
 
-        hslides.setPower(power + feedforward + correction);
+        vslides.setPower(power + feedforward + correction);
+        vslides2.setPower(power + feedforward + correction);
 
         telemetry.addData("slidePos",currentPos);
         telemetry.addData("target",targetPosition);
         telemetry.addData("power",power);
         telemetry.addData("vel",vel);
-        telemetry.addData("power",hslides.motor.getPower());
+        telemetry.addData("power",vslides.motor.getPower());
         telemetry.addData("error",targetPosition - currentPos);
         telemetry.update();
     }
 
     @Override
     public void initialize(RevAmpedOpMode op) {
-        hslides = new HwSlide(op.hardwareMap, "hslides", Constants.HSLIDE_DIRECTION);
-        hslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        hslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        vslides = new HwSlide(op.hardwareMap, "vslides", Constants.VSLIDE_DIRECTION);
+        vslides2 = new HwSlide(op.hardwareMap, "vslides2", Constants.VSLIDE2_DIRECTION);
+        vslides.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        vslides.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        vslides2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        vslides2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
     }
 }

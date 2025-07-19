@@ -20,7 +20,7 @@ public class TuningOpMode extends RevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         gamepad_1 = new RevAmpedGamepad(gamepad1);
-        tests = List.of(ServoCalibrateTest::new, HslideTuner::new, SlideCalibrater::new, VslideTuner::new); //add tests here
+        tests = List.of(HslideTuner::new, SlideCalibrater::new, VslideTuner::new); //add tests here
     }
 
     @Override

@@ -32,7 +32,7 @@ public class MotorTest extends RevAmpedTestOpMode {
 
     @Override
     public void RevAmpedInit() {
-        motors = List.of("hslides", "motor_lf","motor_rf","motor_lb","motor_rb","vslides");
+        motors = List.of("hslides", "motor_lf","motor_rf","motor_lb","motor_rb","vslides","vslides2");
         directions.put("hslides", Constants.HSLIDE_DIRECTION);
         directions.put("motor_lf",Constants.DRIVE_DIRECTIONS.get(0));
         directions.put("motor_rf",Constants.DRIVE_DIRECTIONS.get(3));

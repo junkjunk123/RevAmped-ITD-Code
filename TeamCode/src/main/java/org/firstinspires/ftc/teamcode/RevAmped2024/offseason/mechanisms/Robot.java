@@ -4,6 +4,8 @@ import static revAmped.components.Misc.Globals.allianceColor;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.configuration.DeviceConfiguration;
+import com.qualcomm.robotcore.hardware.configuration.ServoHubConfiguration;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoArmServo;
@@ -18,6 +20,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import revAmped.components.CommandScheduler.Scheduler;
@@ -71,6 +74,7 @@ public class Robot {
         intake = new Intake(scheduler, hardwareMap);
         depo = new Depo(scheduler, hardwareMap);
         drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
+
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
     }
 
@@ -134,10 +138,6 @@ public class Robot {
 
     public DepoClawServo depoClaw() {
         return depo.servos.claw();
-    }
-
-    public DepoTiltServo depoTilt() {
-        return depo.servos.tilt();
     }
 
     public DepoMGNServo depoMGN() {

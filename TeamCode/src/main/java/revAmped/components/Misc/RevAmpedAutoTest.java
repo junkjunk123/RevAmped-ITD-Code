@@ -1,7 +1,6 @@
 package revAmped.components.Misc;
 
-import revAmped.components.PedroEnhancements.AutonomousActionExecutor;
-import revAmped.components.PedroEnhancements.AutonomousEnumeratedAction;
+import revAmped.components.Architecture.AutonomousEnumeratedAction;
 
 public abstract class RevAmpedAutoTest extends RevAmpedOpMode {
     public AutonomousEnumeratedAction action;

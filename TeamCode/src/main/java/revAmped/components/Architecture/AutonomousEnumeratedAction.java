@@ -1,9 +1,8 @@
-package revAmped.components.PedroEnhancements;
+package revAmped.components.Architecture;
 
 import com.pedropathing.follower.Follower;
 
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
 
 public abstract class AutonomousEnumeratedAction {
     protected boolean completed = false;

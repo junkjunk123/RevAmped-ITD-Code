@@ -6,7 +6,6 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -19,11 +18,10 @@ import revAmped.components.GamepadDevices.Button;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
-import revAmped.components.Misc.RevAmpedTestOpMode;
 
 @Config
 @TeleOp(name = "ServoCalibrateTest", group = "Test")
-public class ServoCalibrateTest extends RevAmpedTestOpMode {
+public class ServoCalibrateTest extends RevAmpedOpMode {
     private Servo servo;
     private int posJoy1;
     private long timeStamp = 0;
@@ -36,32 +34,36 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     private int selectedPort = 0;
     private List<String> servos;
     private String currentServo;
-    private HardwareMap hwMap;
 
     @Override
     public void RevAmpedInit() {
-        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock","depoArm","depoTilt","depoClaw","depoMGN");
+        servos = List.of("intakeArm","intakeClaw","intakeTilt","intakeWrist","intakeTurret","hlock","depoArm","depoClaw","depoMGN");
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
+        telemetryA = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+
+        telemetry.addData(">>", "Press start to continue");
+        telemetry.update();
     }
 
     @Override
     public void RevAmpedInitLoop() {
         gamepad_1.update();
-        telemetryA.addData("servo", servos.get(selectedPort));
-        telemetryA.update();
+        telemetry.addData("servo", servos.get(selectedPort));
+        telemetry.update();
 
         if (gamepad_1.dpad_up.isPress()) {
             selectedPort++;
-            selectedPort %= 6;
+            selectedPort %= servos.size();
             if (selectedPort < 0) {
-                selectedPort += 6;
+                selectedPort += servos.size();
             }
         }
 
         if (gamepad_1.dpad_down.isPress()) {
             selectedPort--;
-            selectedPort %= 6;
+            selectedPort %= servos.size();
             if (selectedPort < 0) {
-                selectedPort += 6;
+                selectedPort += servos.size();
             }
         }
     }
@@ -69,7 +71,7 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     @Override
     public void RevAmpedStart() {
         currentServo = servos.get(selectedPort);
-        servo = hwMap.get(Servo.class, currentServo);
+        servo = hardwareMap.get(Servo.class, currentServo);
         int initialPos = (int) servo.getPosition() * 255;
         if (initialPos == 0) {
             posJoy1 = denominator / 2;
@@ -115,29 +117,29 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
 
         if (gamepad_1.dpad_up.isPress()) {
             selectedPort++;
-            selectedPort %= 6;
+            selectedPort %= servos.size();
             if (selectedPort < 0) {
-                selectedPort += 6;
+                selectedPort += servos.size();
             }
             currentServo = servos.get(selectedPort);
-            servo = hwMap.get(Servo.class, currentServo);
+            servo = hardwareMap.get(Servo.class, currentServo);
         }
 
         if (gamepad_1.dpad_down.isPress()) {
             selectedPort--;
-            selectedPort %= 6;
+            selectedPort %= servos.size();
             if (selectedPort < 0) {
-                selectedPort += 6;
+                selectedPort += servos.size();
             }
             currentServo = servos.get(selectedPort);
-            servo = hwMap.get(Servo.class, currentServo);
+            servo = hardwareMap.get(Servo.class, currentServo);
         }
 
         telemetryA.addData("Servo", currentServo);
         telemetryA.addData("singleTickMode",singleTickMode);
         telemetryA.addData("Position", Integer.toString(posJoy1));
         telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
-        telemetryA.addData("PWM",
+        telemetry.addData("PWM",
                 Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
         telemetryA.update();
     }
@@ -151,15 +153,5 @@ public class ServoCalibrateTest extends RevAmpedTestOpMode {
     @Override
     public OpModeType getOpModeType() {
         return Robot.OpModeType.TEST;
-    }
-
-    @Override
-    public void initialize(RevAmpedOpMode op) {
-        gamepad_1 = new RevAmpedGamepad(op.gamepad1);
-        telemetryA = new MultipleTelemetry(op.telemetry, FtcDashboard.getInstance().getTelemetry());
-        hwMap = op.hardwareMap;
-
-        telemetryA.addData(">>", "Press start to continue");
-        telemetryA.update();
     }
 }

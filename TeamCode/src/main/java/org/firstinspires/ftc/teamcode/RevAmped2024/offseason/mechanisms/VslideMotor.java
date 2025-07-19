@@ -1,17 +1,21 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import revAmped.components.Hardware.HwMotor;
 import revAmped.components.Hardware.HwSlide2;
 import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
 public class VslideMotor extends HwSlide2 {
-    private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0, 0, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
+    private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0.05, 0.0002, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
     public static final int VSLIDE_HIGH_BASKET_DEPO = Constants.VSLIDE_HIGH_BASKET_DEPO;
     public static final int VSLIDE_LOW_BASKET_DEPO = Constants.VSLIDE_LOW_BASKET_DEPO;
     public static final int VSLIDE_SPEC_DEPO = Constants.VSLIDE_SPEC_DEPO;
+    private HwMotor secondary;
 
     @Override
     public void buildStateMap() {
@@ -56,6 +60,7 @@ public class VslideMotor extends HwSlide2 {
 
     public VslideMotor(HardwareMap hardwareMap) {
         super(hardwareMap, "vslides", Constants.VSLIDE_DIRECTION, () -> false, VslideMotorState.IN, VslideMotorState.IN);
+        secondary = new HwMotor(hardwareMap, "vslides2", DcMotorSimple.Direction.REVERSE);
         retractionDetector = this::retracted;
         init();
     }
@@ -94,5 +99,29 @@ public class VslideMotor extends HwSlide2 {
 
     public void retract() {
         setCurrentState(VslideMotorState.RETRACTION);
+    }
+
+    @Override
+    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
+        super.setZeroPowerBehavior(behavior);
+        secondary.setZeroPowerBehavior(behavior);
+    }
+
+    @Override
+    public void setPower(float power) {
+        super.setPower(power);
+        secondary.setPower(power);
+    }
+
+    @Override
+    public void stop() {
+        super.stop();
+        secondary.stop();
+    }
+
+    @Override
+    public void setMode(DcMotor.RunMode runMode) {
+        super.setMode(runMode);
+        secondary.setMode(runMode);
     }
 }

@@ -30,10 +30,6 @@ public class SlideCalibrater extends RevAmpedTestOpMode {
             hslides.runToPosition(Constants.HSLIDE_MAX_EXTENSION);
         }
 
-        if (gamepad_1.b.isPress()) {
-            vslides.runToPosition(Constants.VSLIDE_HIGH_BASKET_DEPO);
-        }
-
         telemetry.addData("hslidesCurrentPos", hslides.getCurrentPosition());
         telemetry.addData("hslidesRetracted",hslides.getVelocity() < 0.75 && hslides.getCurrentPosition() < 5);
         telemetry.addData("vslidesCurrentPos",vslides.getCurrentPosition());
@@ -44,6 +40,7 @@ public class SlideCalibrater extends RevAmpedTestOpMode {
     public void update() {
         gamepad_1.update();
         hslides.update();
+        vslides.update();
         telemetry.update();
     }
 

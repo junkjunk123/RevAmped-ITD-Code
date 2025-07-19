@@ -1,6 +1,5 @@
-package revAmped.components.PedroEnhancements;
+package revAmped.components.Architecture;
 
-import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.ArrayList;

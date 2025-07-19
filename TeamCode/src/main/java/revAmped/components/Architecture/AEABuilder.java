@@ -1,4 +1,4 @@
-package revAmped.components.PedroEnhancements;
+package revAmped.components.Architecture;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;

@@ -30,7 +30,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         NEUTRAL(new Vector(1, 1, 1, 1, 0)),
         BASKET_DEPO(new Vector(0, 1, 1, 0, 0)),
         SPEC_INTAKE(new Vector(1, 1, 0, 1, 1)),
-        SPEC_DEPO(new Vector(0, 1, 0, 1, 1));
+        SPEC_DEPO(new Vector(1, 1, 0, 1, 1));
 
         private final Vector transitionStates;
         private static Matrix transitionMatrix;
@@ -81,6 +81,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
 
         if (gamepad_1.right_bumper.isPress()) {
             transition(() -> {
+                if (currentState == CycleState.SPEC_DEPO) specDepoToSpecIntake();
                 int targetPos = robot.hslides.getTargetPosition() < HslideMotor.HALF_EXTENSION ? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
                 robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
@@ -89,6 +90,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
 
         if (gamepad_1.left_bumper.isPress()) {
             transition(() -> {
+                if (currentState == CycleState.SPEC_DEPO) specDepoToSpecIntake();
                 robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, CycleState.INTAKE);
@@ -152,10 +154,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER)));
                 }, CycleState.SPEC_INTAKE);
             } else if (currentState == CycleState.SPEC_DEPO) {
-                transition(() -> {
-                    robot.vslides.retract();
-                    robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
-                }, CycleState.SPEC_INTAKE);
+                transition(this::specDepoToSpecIntake, CycleState.SPEC_INTAKE);
             }
         } else if (gamepad_1.dpad_left.isPress()) {
             transition(() -> {
@@ -183,5 +182,10 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
             command.run();
             currentState = cycleState;
         }
+    }
+
+    private void specDepoToSpecIntake() {
+        robot.vslides.retract();
+        robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
     }
 }
