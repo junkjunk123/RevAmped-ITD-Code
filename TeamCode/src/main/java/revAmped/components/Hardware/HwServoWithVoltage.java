@@ -56,7 +56,7 @@ public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState
         else {
             validStates.removeIf(s -> s.previous() != getPreviousState());
             for (VoltageStatePair state : validStates) {
-                if (MathUtil.currentTimeMonotonicMillis() - turnStartTime < state.timeout()) return true;
+                if (MathUtil.millisTime() - turnStartTime < state.timeout()) return true;
             }
         }
 
@@ -85,7 +85,7 @@ public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState
             previousVoltage = null;
             if (!testing) servo.setPosition(position);
             this.position = position;
-            turnStartTime = MathUtil.currentTimeMonotonicMillis();
+            turnStartTime = MathUtil.millisTime();
         }
     }
 

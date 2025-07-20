@@ -3,18 +3,13 @@ package revAmped.components.Hardware;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public abstract class HwMotor2 extends HwMotor {
-    protected MotorState getMotorState() {
+public abstract class HwMotor2<T extends Enum<T> & HwMotor2.MotorState> extends HwMotor {
+    public T getMotorState() {
         return motorState;
     }
 
-    protected void setMotorState(MotorState motorState) {
+    public void setMotorState(T motorState) {
         this.motorState = motorState;
-    }
-
-    protected void setMotorState(MotorState motorState, int position) {
-        setMotorState(motorState);
-
     }
 
     @FunctionalInterface
@@ -22,18 +17,21 @@ public abstract class HwMotor2 extends HwMotor {
         float power();
     }
 
-    private MotorState motorState = () -> 0;
+    private T motorState;
 
-    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction) throws IllegalArgumentException {
+    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, T motorState) throws IllegalArgumentException {
         super(hardwareMap, id, direction);
+        this.motorState = motorState;
     }
 
-    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, DcMotor.RunMode runMode) throws IllegalArgumentException {
+    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, DcMotor.RunMode runMode, T motorState) throws IllegalArgumentException {
         super(hardwareMap, id, direction, runMode);
+        this.motorState = motorState;
     }
 
-    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, double maxPower) throws IllegalArgumentException {
+    protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, double maxPower, T motorState) throws IllegalArgumentException {
         super(hardwareMap, id, direction, maxPower);
+        this.motorState = motorState;
     }
 
     @Override

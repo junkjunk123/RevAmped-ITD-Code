@@ -20,7 +20,7 @@ public class HwLed implements HwDevice {
 
     private ELedStatus status = LED_OFF;
 
-    private long blinkStartTime = MathUtil.currentTimeMonotonicMillis();
+    private long blinkStartTime = MathUtil.millisTime();
     private boolean isBlinkOn = true;
     public final String id;
 
@@ -68,7 +68,7 @@ public class HwLed implements HwDevice {
         switch (this.status) {
             case LED_BLINK: {
                 if (!testing) channel.setState(isBlinkOn);
-                long timeStamp = MathUtil.currentTimeMonotonicMillis();
+                long timeStamp = MathUtil.millisTime();
                 if (timeStamp - blinkStartTime > BLINK_DURATION) {
                     blinkStartTime = timeStamp;
                     isBlinkOn = !isBlinkOn;

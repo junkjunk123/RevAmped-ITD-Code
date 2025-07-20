@@ -1,7 +1,5 @@
 package revAmped.components.MathUtil;
 
-import java.util.concurrent.TimeUnit;
-
 public class MathUtil {
     public static double normalizeAnglePositive(double angleRadians) {
         double angle = angleRadians % (2*Math.PI);
@@ -33,7 +31,7 @@ public class MathUtil {
         return new double[]{ x / w, y / w };
     }
 
-    public static long currentTimeMonotonicMillis() {
+    public static long millisTime() {
         return System.nanoTime() / (long) Math.pow(10, 6);
     }
 

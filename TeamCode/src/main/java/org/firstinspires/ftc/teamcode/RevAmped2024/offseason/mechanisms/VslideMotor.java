@@ -80,7 +80,7 @@ public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
         return controller.getTargetPosition();
     }
 
-    public void retract() {
+    public void retraction() {
         setCurrentState(VslideMotorState.RETRACTION);
     }
 }

@@ -22,9 +22,9 @@ public class Delay {
      * @param wait millis
      */
     public Delay(double wait, Runnable action) {
-        long initialTime = MathUtil.currentTimeMonotonicMillis();
+        long initialTime = MathUtil.millisTime();
         this.action = action;
-        condition = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= wait;
+        condition = () -> (MathUtil.millisTime() - initialTime) >= wait;
     }
 
     public Delay setCancelation(BooleanSupplier canceler) {
@@ -33,14 +33,14 @@ public class Delay {
     }
 
     public Delay setCancelation(double activePeriod) {
-        final long initialTime = MathUtil.currentTimeMonotonicMillis();
-        setCancelation(() -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod);
+        final long initialTime = MathUtil.millisTime();
+        setCancelation(() -> (MathUtil.millisTime() - initialTime) >= activePeriod);
         return this;
     }
 
     public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
-        final long initialTime = MathUtil.currentTimeMonotonicMillis();
-        setCancelation(() -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod, cancelationAction);
+        final long initialTime = MathUtil.millisTime();
+        setCancelation(() -> (MathUtil.millisTime() - initialTime) >= activePeriod, cancelationAction);
         return this;
     }
 

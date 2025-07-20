@@ -125,7 +125,7 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
         return controller.getTargetPosition();
     }
 
-    public void retract() {
+    public void retraction() {
         setCurrentState(HslideMotorState.RETRACTION);
     }
 

@@ -6,11 +6,11 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import java.util.HashMap;
-import java.util.concurrent.TimeUnit;
 import java.util.function.DoubleSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.MathUtil.MathUtil;
 
 public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends HwMotor {
     protected SlideRetractionDetector retractionDetector;
@@ -201,4 +201,19 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
 
         return velocity;
     }
+
+    public void retract() {
+        retract(3000);
+    }
+
+    public void retract(double timeout) {
+        retraction();
+        Scheduler.getInstance().add(new Delay(timeout, () -> {
+            resetPosition();
+            setPower(0f);
+            setCurrentState(restState);
+        }).setCancelation(() -> !slideState.isRetraction()));
+    }
+
+    protected abstract void retraction();
 }

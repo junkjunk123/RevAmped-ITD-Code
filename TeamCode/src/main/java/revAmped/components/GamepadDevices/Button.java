@@ -224,15 +224,15 @@ public class Button
         return isToggled;
     }
 
-    long startOfButtonHeld = MathUtil.currentTimeMonotonicMillis();
+    long startOfButtonHeld = MathUtil.millisTime();
 
     public boolean isHeld(boolean button, double milliseconds) {
         if (button) {
-            if (MathUtil.currentTimeMonotonicMillis() - startOfButtonHeld > milliseconds) {
+            if (MathUtil.millisTime() - startOfButtonHeld > milliseconds) {
                 return true;
             }
         } else {
-            startOfButtonHeld = MathUtil.currentTimeMonotonicMillis();
+            startOfButtonHeld = MathUtil.millisTime();
         }
         return false;
     }
