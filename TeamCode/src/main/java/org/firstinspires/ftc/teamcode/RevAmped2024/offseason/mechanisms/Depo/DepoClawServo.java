@@ -8,7 +8,7 @@ import revAmped.components.Hardware.HwServo2;
 
 public class DepoClawServo extends HwServo2 {
     public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
-        super(hardwareMap, id, setPosition, ClawState.CLOSED, ServoBrand.GOBILDA_SUPERSPEED);
+        super(hardwareMap, id, setPosition, ClawState.OPEN, ServoBrand.GOBILDA_SUPERSPEED);
     }
 
     public DepoClawServo(HardwareMap hardwareMap, String id, float initialPosition) throws IllegalArgumentException {
@@ -51,5 +51,13 @@ public class DepoClawServo extends HwServo2 {
 
     public boolean reached(ClawState[] servoState) {
         return super.reached(servoState);
+    }
+
+    public void open() {
+        setCurrentState(ClawState.OPEN);
+    }
+
+    public void close() {
+        setCurrentState(ClawState.CLOSED);
     }
 }

@@ -70,8 +70,10 @@ public class HwMotor implements HwDevice {
             MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
             motorConfigurationType.setAchieveableMaxRPMFraction(1.0);
             motor.setMotorType(motorConfigurationType);
-            setMode(runMode);
-            setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+            motor.setMode(runMode);
+            currentMode = runMode;
+            motor.setZeroPowerBehavior(ZeroPowerBehavior.BRAKE);
+            currentZPB = ZeroPowerBehavior.BRAKE;
         } else {
             motor = null;
         }

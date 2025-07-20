@@ -24,7 +24,6 @@ public class Intake {
         }
     }
     public final Servos servos;
-    public ITDColorSensor colorSensor;
     private Globals.AllianceColor allianceColor;
 
     public enum IntakeState {
@@ -93,7 +92,6 @@ public class Intake {
         IntakeTurretServo intakeTurret = new IntakeTurretServo(hardwareMap, "intakeTurret", true);
         IntakeClawServo intakeClaw = new IntakeClawServo(hardwareMap, "intakeClaw", true);
         servos = new Servos(intakeArm, intakeTilt, intakeWrist, intakeTurret, intakeClaw);
-        colorSensor = new ITDColorSensor(hardwareMap, "Color");
         currentState = IntakeState.INTAKE;
     }
 
@@ -115,27 +113,12 @@ public class Intake {
         return currentState;
     }
 
-    public void clawGrab(boolean allowYellows) {
-        ITDColor.DetectionColor color = colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE);
-
-        if (correctColorSpec(color) || (allowYellows && color == ITDColor.DetectionColor.Yellow)) {
-            clawGrabWithoutColorSensor();
-        }
-    }
-
-    public void clawGrab(Function<ITDColor.DetectionColor, Boolean> allowColor) {
-        if (allowColor.apply(colorSensor.getColor(Constants.COLOR_SENSOR_MAX_DISTANCE))) {
-            clawGrabWithoutColorSensor();
-        }
-    }
-
     public void clawGrabWithoutColorSensor() {
         servos.claw.close();
         scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
     }
 
     public void update() {
-        colorSensor.update();
         servos.update();
         switch (currentState) {
             case INTAKE -> {}

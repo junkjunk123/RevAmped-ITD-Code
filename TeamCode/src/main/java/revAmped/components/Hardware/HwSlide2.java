@@ -67,7 +67,6 @@ public abstract class HwSlide2 extends HwMotor {
         super(hardwareMap, id, direction);
         this.restState = restState;
         slideState = restState;
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         targetPosition = restState.position();
         this.retractionDetector = retractionDetector;
         resetPosition();
@@ -77,7 +76,6 @@ public abstract class HwSlide2 extends HwMotor {
         super(hardwareMap, id, direction);
         this.restState = restState;
         slideState = initialState;
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         targetPosition = initialState.position();
         this.retractionDetector = retractionDetector;
         if (initialState == restState) resetPosition();

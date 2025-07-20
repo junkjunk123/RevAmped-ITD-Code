@@ -5,7 +5,7 @@
             <goBILDA5202SeriesMotor name="vslides" port="1"/>
             <goBILDA5202SeriesMotor name="vslides2" port="2"/>
         </LynxModule>
-        <ServoHub name="Intake Servo Hub" port="3">
+        <ServoHub name="Intake Servo Hub" port="4">
             <Servo name="intakeWrist" port="0"/>
             <Servo name="intakeArm" port="1"/>
             <Servo name="intakeClaw" port="2"/>
@@ -23,7 +23,6 @@
             <goBILDA5202SeriesMotor name="motor_rb" port="1"/>
             <goBILDA5202SeriesMotor name="motor_lf" port="2"/>
             <goBILDA5202SeriesMotor name="motor_rf" port="3"/>
-            <RevColorSensorV3 name="Color" port="0" bus="1"/>
             <goBILDAPinpoint name="pinpoint" port="0" bus="2"/>
         </LynxModule>
     </LynxUsbDevice>

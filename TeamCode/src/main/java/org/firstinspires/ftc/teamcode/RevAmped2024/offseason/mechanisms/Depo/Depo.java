@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 
 import java.util.function.BiConsumer;
 
+import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
 public class Depo {
@@ -52,8 +53,8 @@ public class Depo {
         }),
         SPEC_DEPO((servos, scheduler) -> {
             servos.arm().setCurrentState(DepoArmServo.ArmState.SPEC_DEPO);
-            servos.mgn().setCurrentState(DepoMGNServo.MGNState.SPEC_DEPO);
             servos.claw().setCurrentState(DepoClawServo.ClawState.CLOSED);
+            scheduler.add(new Delay(500, () -> servos.mgn().setCurrentState(DepoMGNServo.MGNState.SPEC_DEPO)));
         });
 
         private BiConsumer<Servos, Scheduler> initialize;

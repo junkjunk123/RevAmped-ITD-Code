@@ -5,8 +5,8 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
@@ -16,7 +16,6 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.MathUtil.Vector;
 import revAmped.components.Misc.Globals;
-import revAmped.components.Misc.RevAmpedOpMode;
 
 @TeleOp(name = "OffSeasonTeleOp", group = "OffSeason")
 public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
@@ -100,6 +99,10 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
             transition(() -> robot.hslides.finetune((int) (30 * -gamepad_2.left_stick_y)), CycleState.INTAKE);
         }
 
+        if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
+            transition(() -> robot.vslides.finetune((int) (30 * -gamepad_2.left_stick_y)), CycleState.BASKET_DEPO);
+        }
+
         if (gamepad_1.y.isPress()) {
             if (currentState == CycleState.BASKET_DEPO) {
                 transition(() -> {
@@ -108,14 +111,18 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                 }, CycleState.NEUTRAL);
             } else {
                 transition(() -> {
+                    robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
                     robot.hslides.retract();
                     scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
                     scheduler.add(new Delay(
                             () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
-                            () -> scheduler.add(new Delay(200, () -> {
-                                robot.intakeClaw().open();
-                                scheduler.add(new Delay(500, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
-                            }))
+                            () -> {
+                                robot.depoClaw().close();
+                                scheduler.add(new Delay(200, () -> {
+                                    robot.intakeClaw().open();
+                                    scheduler.add(new Delay(600, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
+                                }));
+                            }
                     ));
                 }, CycleState.NEUTRAL);
             }
@@ -123,11 +130,21 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
 
         if (gamepad_1.a.isPress()) {
             switch (currentState) {
-                case SPEC_INTAKE -> robot.intakeClaw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+                case SPEC_INTAKE -> {
+                    if (!specMode) {
+                        if (robot.intakeClaw().getCurrentState() == IntakeClawServo.ClawState.CLOSE)
+                            robot.intakeClaw().open();
+                        else robot.depoClaw().close();
+                    } else {
+                        robot.intakeClaw().open();
+                        robot.depoClaw().close();
+                    }
+                }
                 case INTAKE -> transition(() -> {
                     robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
                     scheduler.add(new Delay(200, robot.intake::clawGrabWithoutColorSensor));
                     }, CycleState.NEUTRAL);
+                case BASKET_DEPO, SPEC_DEPO -> robot.depoClaw().open();
             }
         }
 
@@ -138,19 +155,23 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
             else if (gamepad_1.dpad_up.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
         } else if (gamepad_1.dpad_up.isPress()) {
             transition(() -> {
-                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.OUT, VslideMotor.VSLIDE_HIGH_BASKET_DEPO);
+                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
                 robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
             }, CycleState.BASKET_DEPO);
         } else if (gamepad_1.dpad_right.isPress()) {
             transition(() -> {
-                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.OUT, VslideMotor.VSLIDE_LOW_BASKET_DEPO);
+                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_LOW_BASKET_DEPO);
                 robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
             }, CycleState.BASKET_DEPO);
         } else if (gamepad_1.dpad_down.isPress()) {
             if (currentState == CycleState.NEUTRAL) {
                 transition(() -> {
+                    if (specMode) {
+                        scheduler.add(new Delay(150, () -> robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC)));
+                        robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
+                    }
+
                     robot.hslides.retract();
-                    robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
                     scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER)));
                 }, CycleState.SPEC_INTAKE);
             } else if (currentState == CycleState.SPEC_DEPO) {
@@ -158,7 +179,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
             }
         } else if (gamepad_1.dpad_left.isPress()) {
             transition(() -> {
-                scheduler.add(new Delay(200, () -> robot.vslides.setCurrentState(VslideMotor.VslideMotorState.OUT)));
+                scheduler.add(new Delay(200, () -> robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_SPEC_DEPO)));
                 robot.depo.setCurrentState(Depo.DepoState.SPEC_DEPO);
             }, CycleState.SPEC_DEPO);
         }
@@ -185,7 +206,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
     }
 
     private void specDepoToSpecIntake() {
-        robot.vslides.retract();
+        robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC);
         robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
     }
 }

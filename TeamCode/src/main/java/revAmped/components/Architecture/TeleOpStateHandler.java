@@ -55,4 +55,8 @@ public class TeleOpStateHandler {
             setCurrentState(nextState);
         }
     }
+
+    public Enum<? extends State> getCurrentState() {
+        return currentState;
+    }
 }

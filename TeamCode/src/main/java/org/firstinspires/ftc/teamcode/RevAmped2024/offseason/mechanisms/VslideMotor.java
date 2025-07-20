@@ -1,44 +1,45 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import revAmped.components.Hardware.HwMotor;
-import revAmped.components.Hardware.HwSlide2;
+import revAmped.components.Hardware.TwoMotorLift;
 import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
-public class VslideMotor extends HwSlide2 {
+public class VslideMotor extends TwoMotorLift {
     private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0.05, 0.0002, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
+    private final STDController specIntake = new STDController(new CustomSTDCoefficients(0.5, 0.05, 0.0001, 0.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
     public static final int VSLIDE_HIGH_BASKET_DEPO = Constants.VSLIDE_HIGH_BASKET_DEPO;
     public static final int VSLIDE_LOW_BASKET_DEPO = Constants.VSLIDE_LOW_BASKET_DEPO;
     public static final int VSLIDE_SPEC_DEPO = Constants.VSLIDE_SPEC_DEPO;
-    private HwMotor secondary;
+    public static final int VSLIDE_SPEC_INTAKE = Constants.VSLIDE_SPEC_INTAKE;
 
     @Override
     public void buildStateMap() {
         powerMap.put(VslideMotorState.IN, () -> 0);
-        powerMap.put(VslideMotorState.OUT, () -> controller.run(getCurrentPosition()));
+        powerMap.put(VslideMotorState.BASKET, () -> controller.run(getCurrentPosition()));
+        powerMap.put(VslideMotorState.SPEC, () -> specIntake.run(getCurrentPosition()));
         powerMap.put(VslideMotorState.RETRACTION, () -> -1f);
     }
 
     @Override
     public void buildInitMap() {
         initMap.put(VslideMotorState.IN, new InitActions());
-        initMap.put(VslideMotorState.OUT, new InitActions());
+        initMap.put(VslideMotorState.BASKET, new InitActions());
         initMap.put(VslideMotorState.RETRACTION, new InitActions());
+        initMap.put(VslideMotorState.SPEC, new InitActions());
     }
 
     @Override
     public void updateController(int targetPosition) {
         controller.setTargetPosition(targetPosition);
+        specIntake.setTargetPosition(targetPosition);
     }
 
     public enum VslideMotorState implements SlideState {
         RETRACTION(0),
-        OUT(VslideMotor.VSLIDE_SPEC_DEPO),
+        BASKET(VSLIDE_HIGH_BASKET_DEPO),
+        SPEC(VSLIDE_SPEC_INTAKE),
         IN(0);
 
         private final int position;
@@ -59,8 +60,7 @@ public class VslideMotor extends HwSlide2 {
     }
 
     public VslideMotor(HardwareMap hardwareMap) {
-        super(hardwareMap, "vslides", Constants.VSLIDE_DIRECTION, () -> false, VslideMotorState.IN, VslideMotorState.IN);
-        secondary = new HwMotor(hardwareMap, "vslides2", DcMotorSimple.Direction.REVERSE);
+        super(hardwareMap, "vslides", "vslides2", Constants.VSLIDE_DIRECTION, Constants.VSLIDE2_DIRECTION, () -> false, VslideMotorState.IN, VslideMotorState.IN);
         retractionDetector = this::retracted;
         init();
     }
@@ -99,29 +99,5 @@ public class VslideMotor extends HwSlide2 {
 
     public void retract() {
         setCurrentState(VslideMotorState.RETRACTION);
-    }
-
-    @Override
-    public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior behavior) {
-        super.setZeroPowerBehavior(behavior);
-        secondary.setZeroPowerBehavior(behavior);
-    }
-
-    @Override
-    public void setPower(float power) {
-        super.setPower(power);
-        secondary.setPower(power);
-    }
-
-    @Override
-    public void stop() {
-        super.stop();
-        secondary.stop();
-    }
-
-    @Override
-    public void setMode(DcMotor.RunMode runMode) {
-        super.setMode(runMode);
-        secondary.setMode(runMode);
     }
 }
