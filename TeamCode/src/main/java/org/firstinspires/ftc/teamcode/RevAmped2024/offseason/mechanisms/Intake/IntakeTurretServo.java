@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class IntakeTurretServo extends HwServo2 {
+public class IntakeTurretServo extends HwServo2<IntakeTurretServo.TurretState> {
     public IntakeTurretServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, TurretState.TRANSFER, ServoBrand.AXON_MAX);
     }
@@ -30,31 +30,5 @@ public class IntakeTurretServo extends HwServo2 {
         public float getPosition() {
             return position;
         }
-    }
-
-    public void setCurrentState(TurretState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(TurretState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    public void setAngleFromNeutralRad(double angle) {
-        setCurrentState(TurretState.INTAKE, 0f);
-    }
-
-    @Override
-    public TurretState getCurrentState() {
-        return (TurretState) super.getCurrentState();
-    }
-
-    @Override
-    public TurretState getInitialState() {
-        return (TurretState) super.getInitialState();
-    }
-
-    public boolean reached(TurretState[] servoState) {
-        return super.reached(servoState);
     }
 }

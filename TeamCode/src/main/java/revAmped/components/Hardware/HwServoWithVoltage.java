@@ -1,31 +1,37 @@
-
 package revAmped.components.Hardware;
-
 import static revAmped.components.Misc.Globals.testing;
-
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-public abstract class HwServoWithVoltage extends HwServo2 {
+import revAmped.components.MathUtil.MathUtil;
+
+public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState> extends HwServo2<T> {
     private final HwAnalogEncoder voltageSensor;
     private Double previousVoltage = null;
+    public record VoltageStatePair(ServoState previous, ServoState next, double timeout) {}
+    private long turnStartTime = 0;
 
     protected interface ServoVoltageState {
         boolean isGreater();
         default boolean reached(double voltage) {
             return (getVoltage() >= voltage && isGreater()) || (getVoltage() <= voltage && !isGreater());
         }
-        ServoState[] getState();
+        VoltageStatePair[] getStates();
         double getVoltage();
+        default List<ServoState> getValidStates() {
+            return List.of(Arrays.stream(getStates()).map(VoltageStatePair::next).toArray(ServoState[]::new));
+        }
     }
 
-    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
+    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, boolean setPosition, T initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, initialState, servoBrand);
         this.voltageSensor = voltage;
     }
 
-    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, float setPosition, ServoState initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
+    protected HwServoWithVoltage(HardwareMap hardwareMap, String id, float setPosition, T initialState, HwAnalogEncoder voltage, ServoBrand servoBrand) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, initialState, servoBrand);
         this.voltageSensor = voltage;
     }
@@ -41,18 +47,17 @@ public abstract class HwServoWithVoltage extends HwServo2 {
     }
 
     protected boolean reached(ServoVoltageState servoVoltageState) {
-        boolean correctState = false;
         boolean voltageUpdated = false;
 
-        for (ServoState state : servoVoltageState.getState()) {
-            if (state == super.getCurrentState()) {
-                correctState = true;
-                break;
-            }
-        }
+        ArrayList<VoltageStatePair> validStates = new ArrayList<>(Arrays.asList(servoVoltageState.getStates()));
+        validStates.removeIf(s -> s.next() != getCurrentState());
 
-        if (!correctState) {
-            return false;
+        if (validStates.isEmpty()) return false;
+        else {
+            validStates.removeIf(s -> s.previous() != getPreviousState());
+            for (VoltageStatePair state : validStates) {
+                if (MathUtil.currentTimeMonotonicMillis() - turnStartTime < state.timeout()) return true;
+            }
         }
 
         if (previousVoltage == null) {
@@ -80,6 +85,7 @@ public abstract class HwServoWithVoltage extends HwServo2 {
             previousVoltage = null;
             if (!testing) servo.setPosition(position);
             this.position = position;
+            turnStartTime = MathUtil.currentTimeMonotonicMillis();
         }
     }
 

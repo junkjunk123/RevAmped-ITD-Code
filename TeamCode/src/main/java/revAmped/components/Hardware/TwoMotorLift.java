@@ -4,15 +4,15 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-public abstract class TwoMotorLift extends HwSlide2 {
+public abstract class TwoMotorLift<T extends Enum<T> & HwSlide2.SlideState> extends HwSlide2<T> {
     public HwMotor secondaryMotor; //the one that doesn't have the encoder
 
-    protected TwoMotorLift(HardwareMap hardwareMap, String id, String idSecondary, DcMotorSimple.Direction direction, DcMotorSimple.Direction directionSecondary, SlideRetractionDetector retractionDetector, SlideState restState) {
+    protected TwoMotorLift(HardwareMap hardwareMap, String id, String idSecondary, DcMotorSimple.Direction direction, DcMotorSimple.Direction directionSecondary, SlideRetractionDetector retractionDetector, T restState) {
         super(hardwareMap, id, direction, retractionDetector, restState);
         secondaryMotor = new HwMotor(hardwareMap, idSecondary, directionSecondary);
     }
 
-    protected TwoMotorLift(HardwareMap hardwareMap, String id, String idSecondary, DcMotorSimple.Direction direction, DcMotorSimple.Direction directionSecondary, SlideRetractionDetector retractionDetector, SlideState restState, SlideState initialState) {
+    protected TwoMotorLift(HardwareMap hardwareMap, String id, String idSecondary, DcMotorSimple.Direction direction, DcMotorSimple.Direction directionSecondary, SlideRetractionDetector retractionDetector, T restState, T initialState) {
         super(hardwareMap, id, direction, retractionDetector, restState, initialState);
         secondaryMotor = new HwMotor(hardwareMap, idSecondary, directionSecondary);
     }

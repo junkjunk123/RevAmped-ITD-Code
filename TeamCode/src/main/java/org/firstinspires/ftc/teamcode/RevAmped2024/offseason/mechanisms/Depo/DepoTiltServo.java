@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class DepoTiltServo extends HwServo2 {
+public class DepoTiltServo extends HwServo2<DepoTiltServo.TiltState> {
     public DepoTiltServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, TiltState.TRANSFER, ServoBrand.AXON_MAX);
     }
@@ -31,27 +31,5 @@ public class DepoTiltServo extends HwServo2 {
         public float getPosition() {
             return position;
         }
-    }
-
-    public void setCurrentState(TiltState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(TiltState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    @Override
-    public TiltState getCurrentState() {
-        return (TiltState) super.getCurrentState();
-    }
-
-    @Override
-    public TiltState getInitialState() {
-        return (TiltState) super.getInitialState();
-    }
-
-    public boolean reached(TiltState[] servoState) {
-        return super.reached(servoState);
     }
 }

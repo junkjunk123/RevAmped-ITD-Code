@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class HSlideLockServo extends HwServo2 {
+public class HSlideLockServo extends HwServo2<HSlideLockServo.LockState> {
     public enum LockState implements ServoState {
         OPEN(Constants.HSLIDE_LOCK_UP),
         CLOSE(Constants.HSLIDE_LOCK_DOWN);
@@ -28,28 +28,6 @@ public class HSlideLockServo extends HwServo2 {
 
     public HSlideLockServo(HardwareMap hardwareMap, float initialPosition) throws IllegalArgumentException {
         super(hardwareMap, "hlock", initialPosition, LockState.CLOSE, ServoBrand.AXON_MICRO);
-    }
-
-    public void setCurrentState(LockState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(LockState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    @Override
-    public LockState getCurrentState() {
-        return (LockState) super.getCurrentState();
-    }
-
-    @Override
-    public LockState getInitialState() {
-        return (LockState) super.getInitialState();
-    }
-
-    public boolean reached(IntakeArmServo.ArmState[] servoState) {
-        return super.reached(servoState);
     }
 
     public void close() {

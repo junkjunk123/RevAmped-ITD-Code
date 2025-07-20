@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class IntakeWristServo extends HwServo2 {
+public class IntakeWristServo extends HwServo2<IntakeWristServo.WristState> {
     public IntakeWristServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, WristState.TRANSFER, ServoBrand.AXON_MINI);
     }
@@ -33,31 +33,5 @@ public class IntakeWristServo extends HwServo2 {
         public float getPosition() {
             return position;
         }
-    }
-
-    public void setCurrentState(WristState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(WristState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    public void setAngleFromIntakeNeutralRad(double angle) {
-        setCurrentState(WristState.INTAKE, 0f);
-    }
-
-    @Override
-    public WristState getCurrentState() {
-        return (WristState) super.getCurrentState();
-    }
-
-    @Override
-    public WristState getInitialState() {
-        return (WristState) super.getInitialState();
-    }
-
-    public boolean reached(WristState[] servoState) {
-        return super.reached(servoState);
     }
 }

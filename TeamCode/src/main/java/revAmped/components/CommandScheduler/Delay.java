@@ -1,4 +1,5 @@
 package revAmped.components.CommandScheduler;
+import java.util.ArrayList;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
@@ -8,8 +9,9 @@ public class Delay {
     private final Runnable action;
     protected boolean completed;
     private final BooleanSupplier condition;
-    public BooleanSupplier canceler;
-    private Runnable cancelationAction;
+    private ArrayList<Cancelation> cancelers = new ArrayList<>();
+
+    private record Cancelation(BooleanSupplier condition, Runnable cancelationAction) {}
 
     public Delay(BooleanSupplier condition, Runnable action) {
         this.action = action;
@@ -26,26 +28,24 @@ public class Delay {
     }
 
     public Delay setCancelation(BooleanSupplier canceler) {
-        this.canceler = canceler;
+        cancelers.add(new Cancelation(canceler, () -> {}));
         return this;
     }
 
     public Delay setCancelation(double activePeriod) {
         final long initialTime = MathUtil.currentTimeMonotonicMillis();
-        canceler = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod;
+        setCancelation(() -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod);
         return this;
     }
 
     public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
         final long initialTime = MathUtil.currentTimeMonotonicMillis();
-        canceler = () -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod;
-        this.cancelationAction = cancelationAction;
+        setCancelation(() -> (MathUtil.currentTimeMonotonicMillis() - initialTime) >= activePeriod, cancelationAction);
         return this;
     }
 
     public Delay setCancelation(BooleanSupplier canceler, Runnable cancelationAction) {
-        this.canceler = canceler;
-        this.cancelationAction = cancelationAction;
+        cancelers.add(new Cancelation(canceler, cancelationAction));
         return this;
     }
 
@@ -72,14 +72,12 @@ public class Delay {
 
     public void update() {
         if (!completed) {
-            if (canceler != null && canceler.getAsBoolean()) {
-                completed = true;
-
-                if (cancelationAction != null) {
-                    cancelationAction.run();
+            for (Cancelation canceler : cancelers) {
+                if (canceler.condition().getAsBoolean()) {
+                    completed = true;
+                    canceler.cancelationAction().run();
+                    return;
                 }
-
-                return;
             }
 
             if (condition.getAsBoolean()) {
@@ -92,8 +90,7 @@ public class Delay {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof Delay)) return false;
-        Delay delay2 = (Delay) o;
+        if (!(o instanceof Delay delay2)) return false;
         return isCompleted() == delay2.isCompleted() && Objects.equals(getAction(), delay2.getAction()) && Objects.equals(getCondition(), delay2.getCondition());
     }
 

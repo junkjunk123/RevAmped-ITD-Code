@@ -17,20 +17,21 @@ import java.util.Timer;
 
 import revAmped.components.MathUtil.RevAmpedTimer;
 
-public abstract class HwServo2 implements HwDevice {
+public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implements HwDevice {
     protected interface ServoState {
         float getPosition();
     }
 
     public final ServoImplEx servo;
-    private ServoState currentState;
+    private T currentState;
     private final String id;
     protected float position;
-    private final ServoState initialState;
+    private final T initialState;
     private float initialPosition;
     private RevAmpedTimer timer = null;
     private double approxTravelTime = 0;
     private boolean reached = true;
+    private T previousState;
 
     public enum ServoBrand {
         UNKNOWN,
@@ -68,8 +69,9 @@ public abstract class HwServo2 implements HwDevice {
     }
     private final ServoBrand brand;
 
-    protected HwServo2(HardwareMap hardwareMap, String id, boolean setPosition, ServoState initialState, ServoBrand brand) throws IllegalArgumentException {
+    protected HwServo2(HardwareMap hardwareMap, String id, boolean setPosition, T initialState, ServoBrand brand) throws IllegalArgumentException {
         this.id = id;
+        previousState = initialState;
         currentState = initialState;
         this.initialState = initialState;
 
@@ -91,8 +93,9 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
-    protected HwServo2(HardwareMap hardwareMap, String id, float initialPosition, ServoState initialState, ServoBrand brand) throws IllegalArgumentException {
+    protected HwServo2(HardwareMap hardwareMap, String id, float initialPosition, T initialState, ServoBrand brand) throws IllegalArgumentException {
         this.id = id;
+        previousState = initialState;
         currentState = initialState;
         this.initialState = initialState;
 
@@ -111,7 +114,7 @@ public abstract class HwServo2 implements HwDevice {
         this.brand = brand;
     }
 
-    protected float stateToPos(ServoState state) {
+    public float stateToPos(T state) {
         return state.getPosition();
     }
 
@@ -139,37 +142,41 @@ public abstract class HwServo2 implements HwDevice {
         }
     }
 
-    protected ServoState getCurrentState() {
+    public T getCurrentState() {
         return currentState;
     }
 
-    protected void setCurrentState(ServoState state) {
+    public void setCurrentState(T state) {
+        previousState = currentState;
         currentState = state;
         float set = state.getPosition();
         if (set != -1f) setPosition(state.getPosition());
         timer = null;
     }
 
-    protected void setCurrentState(ServoState state, float position) {
+    public void setCurrentState(T state, float position) {
+        previousState = currentState;
         currentState = state;
         setPosition(position);
         timer = null;
     }
 
-    protected void setCurrentState(ServoState state, boolean useTimer) {
+    public void setCurrentState(T state, boolean useTimer) {
+        previousState = currentState;
         currentState = state;
         float set = state.getPosition();
         if (set != -1f) setPosition(state.getPosition());
         if (useTimer && timer == null) timer = new RevAmpedTimer(false);
     }
 
-    protected void setCurrentState(ServoState state, float position, boolean useTimer) {
+    public void setCurrentState(T state, float position, boolean useTimer) {
+        previousState = currentState;
         currentState = state;
         setPosition(position);
         if (useTimer && timer == null) timer = new RevAmpedTimer(false);
     }
 
-    protected ServoState getInitialState() {
+    public T getInitialState() {
         return initialState;
     }
 
@@ -190,16 +197,16 @@ public abstract class HwServo2 implements HwDevice {
         return brand.millisToPos(target, getPosition());
     }
 
-    protected double millisToPos(ServoState state) {
+    public double millisToPos(T state) {
         return brand.millisToPos(state.getPosition(), getPosition());
     }
 
-    protected boolean reached(ServoState servoState) {
+    public boolean reached(T servoState) {
         return reached && getPosition() == servoState.getPosition();
     }
 
-    protected boolean reached(ServoState[] servoState) {
-        for (ServoState state : servoState) {
+    public boolean reached(T[] servoState) {
+        for (T state : servoState) {
             if (reached(state)) {
                 return true;
             }
@@ -226,6 +233,10 @@ public abstract class HwServo2 implements HwDevice {
 
     public double getApproxTravelTime() {
         return approxTravelTime;
+    }
+
+    public T getPreviousState() {
+        return previousState;
     }
 
     @NonNull

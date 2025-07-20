@@ -135,7 +135,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     private void run(TransitionOperator command, T nextState, Integer timeout, T currentState) {
         command.run();
         currentGraphElement = new Transition(currentState, nextState);
-        Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState));
+        Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState)).setCancelation(command::aborted);
         if (timeout != null) delay.setMaxTimeToRun(timeout);
         scheduler.add(delay);
     }
@@ -143,6 +143,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     public void runTransition(TransitionCommand command, T nextState, Integer timeout) {
         runTransition(command, nextState, timeout, false);
     }
+
     public void runTransition(TransitionCommand command, T nextState) {
         runTransition(command, nextState, null, false);
     }

@@ -12,7 +12,7 @@ import revAmped.components.Hardware.HwSlide2;
 import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
-public class HslideMotor extends HwSlide2 {
+public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
     private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0, 0, 1.5), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
     private final HSlideLockServo slideLock;
@@ -110,23 +110,6 @@ public class HslideMotor extends HwSlide2 {
 
     private boolean retracted() {
         return getVelocity() < 0.75 && getCurrentPosition() < 5;
-    }
-
-    @Override
-    public HslideMotorState getCurrentState() {
-        return (HslideMotorState) super.getCurrentState();
-    }
-
-    public void setCurrentState(HslideMotorState slideState) {
-        super.setCurrentState(slideState);
-    }
-
-    public void setCurrentState(HslideMotorState slideState, int position) {
-        super.setCurrentState(slideState, position);
-    }
-
-    public void setCurrentState(HslideMotorState slideState, boolean runToPos) {
-        super.setCurrentState(slideState, runToPos);
     }
 
     public static int inchesToTicks(double inches) {

@@ -12,7 +12,7 @@ import java.util.function.DoubleSupplier;
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
-public abstract class HwSlide2 extends HwMotor {
+public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends HwMotor {
     protected SlideRetractionDetector retractionDetector;
     private Integer currentPos = null;
     private int encoderBase = 0;
@@ -35,35 +35,35 @@ public abstract class HwSlide2 extends HwMotor {
         default void update() {}
     }
 
-    protected SlideState slideState;
-    private final SlideState restState;
+    protected T slideState;
+    private final T restState;
     private Integer prevPos = 0;
     private long prevTimeNano = 0;
     private long currentTimeNano = 0;
     private Double velocity = null;
-    protected SlideState getCurrentState() {
+    public T getCurrentState() {
         return slideState;
     }
 
-    protected void setCurrentState(SlideState slideState) {
+    public void setCurrentState(T slideState) {
         setCurrentState(slideState, true);
     }
 
-    protected void setCurrentState(SlideState slideState, int position) {
+    public void setCurrentState(T slideState, int position) {
         this.slideState = slideState;
         InitActions initActions = initMap.get(slideState);
         initActions.action().run();
         Scheduler.getInstance().add(new Delay(initActions.waitMillis(), () -> setTargetPosition(position)));
     }
 
-    protected void setCurrentState(SlideState slideState, boolean runToPos) {
+    public void setCurrentState(T slideState, boolean runToPos) {
         this.slideState = slideState;
         InitActions initActions = initMap.get(slideState);
         initActions.action().run();
         if (runToPos) Scheduler.getInstance().add(new Delay(initActions.waitMillis(), () -> setTargetPosition(slideState.position())));
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, T restState) {
         super(hardwareMap, id, direction);
         this.restState = restState;
         slideState = restState;
@@ -72,7 +72,7 @@ public abstract class HwSlide2 extends HwMotor {
         resetPosition();
     }
 
-    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, SlideState restState, SlideState initialState) {
+    protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, T restState, T initialState) {
         super(hardwareMap, id, direction);
         this.restState = restState;
         slideState = initialState;

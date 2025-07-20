@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class DepoClawServo extends HwServo2 {
+public class DepoClawServo extends HwServo2<DepoClawServo.ClawState> {
     public DepoClawServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, ClawState.OPEN, ServoBrand.GOBILDA_SUPERSPEED);
     }
@@ -29,28 +29,6 @@ public class DepoClawServo extends HwServo2 {
         public float getPosition() {
             return position;
         }
-    }
-
-    public void setCurrentState(ClawState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(ClawState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    @Override
-    public ClawState getCurrentState() {
-        return (ClawState) super.getCurrentState();
-    }
-
-    @Override
-    public ClawState getInitialState() {
-        return (ClawState) super.getInitialState();
-    }
-
-    public boolean reached(ClawState[] servoState) {
-        return super.reached(servoState);
     }
 
     public void open() {

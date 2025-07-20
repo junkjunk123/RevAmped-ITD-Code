@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constant
 
 import revAmped.components.Hardware.HwServo2;
 
-public class DepoArmServo extends HwServo2 {
+public class DepoArmServo extends HwServo2<DepoArmServo.ArmState> {
     public DepoArmServo(HardwareMap hardwareMap, String id, boolean setPosition) throws IllegalArgumentException {
         super(hardwareMap, id, setPosition, ArmState.TRANSFER, ServoBrand.AXON_MAX);
     }
@@ -31,27 +31,5 @@ public class DepoArmServo extends HwServo2 {
         public float getPosition() {
             return position;
         }
-    }
-
-    public void setCurrentState(ArmState state) {
-        super.setCurrentState(state);
-    }
-
-    public void setCurrentState(ArmState state, float position) {
-        super.setCurrentState(state, position);
-    }
-
-    @Override
-    public ArmState getCurrentState() {
-        return (ArmState) super.getCurrentState();
-    }
-
-    @Override
-    public ArmState getInitialState() {
-        return (ArmState) super.getInitialState();
-    }
-
-    public boolean reached(ArmState[] servoState) {
-        return super.reached(servoState);
     }
 }

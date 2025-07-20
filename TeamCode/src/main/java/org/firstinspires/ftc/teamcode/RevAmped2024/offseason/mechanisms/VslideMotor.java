@@ -6,7 +6,7 @@ import revAmped.components.Hardware.TwoMotorLift;
 import revAmped.components.SlideController.STD.CustomSTDCoefficients;
 import revAmped.components.SlideController.STD.STDController;
 
-public class VslideMotor extends TwoMotorLift {
+public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
     private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0.05, 0.0002, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
     private final STDController specIntake = new STDController(new CustomSTDCoefficients(0.5, 0.05, 0.0001, 0.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
     public static final int VSLIDE_HIGH_BASKET_DEPO = Constants.VSLIDE_HIGH_BASKET_DEPO;
@@ -73,23 +73,6 @@ public class VslideMotor extends TwoMotorLift {
     public void init() {
         setTargetPosition(0);
         super.init();
-    }
-
-    @Override
-    public VslideMotorState getCurrentState() {
-        return (VslideMotor.VslideMotorState) super.getCurrentState();
-    }
-
-    public void setCurrentState(VslideMotor.VslideMotorState slideState) {
-        super.setCurrentState(slideState);
-    }
-
-    public void setCurrentState(VslideMotor.VslideMotorState slideState, int position) {
-        super.setCurrentState(slideState, position);
-    }
-
-    public void setCurrentState(VslideMotor.VslideMotorState slideState, boolean runToPos) {
-        super.setCurrentState(slideState, runToPos);
     }
 
     @Override
