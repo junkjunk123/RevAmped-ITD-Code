@@ -5,12 +5,13 @@ import java.util.List;
 import revAmped.components.MathUtil.MathUtil;
 import revAmped.components.MathUtil.Vector;
 
-public class TeleOpStateHandler {
-    public Enum<? extends State> currentState;
+public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
+    private T currentState;
     private Matrix adjMatrix;
+    private final Class<T> enumClass;
 
     public interface State {
-        List<Enum<?>> componentStates();
+        List<? extends Enum<?>> componentStates();
         default Enum<?> getComponentState(int i) {
             return componentStates().get(i);
         }
@@ -22,7 +23,7 @@ public class TeleOpStateHandler {
     }
 
     private void buildAdjMatrix() {
-        State[] states = currentState.getDeclaringClass().getEnumConstants();
+        T[] states = enumClass.getEnumConstants();
         double[][] entries = new double[states.length][states.length];
 
         for (int i = 0; i < states.length; i++) {
@@ -32,8 +33,9 @@ public class TeleOpStateHandler {
         adjMatrix = new Matrix(entries);
     }
 
-    public TeleOpStateHandler(Enum<? extends State> currentState) {
-        this.currentState = currentState;
+    public TeleOpStateHandler(T initialState) {
+        this.currentState = initialState;
+        this.enumClass = initialState.getDeclaringClass();
         buildAdjMatrix();
     }
 
@@ -41,22 +43,22 @@ public class TeleOpStateHandler {
         adjMatrix.set(row, col, MathUtil.booleanToBinaryInt(transition));
     }
 
-    public boolean evaluate(Enum<? extends State> current, Enum<? extends State> next) {
+    public boolean evaluate(T current, T next) {
         return adjMatrix.get(current.ordinal(), next.ordinal()) == 1;
     }
 
-    public void setCurrentState(Enum<? extends State> currentState) {
+    public void setCurrentState(T currentState) {
         this.currentState = currentState;
     }
 
-    public void runTransition(Runnable command, Enum<? extends State> nextState) {
+    public void runTransition(Runnable command, T nextState) {
         if (evaluate(currentState, nextState)) {
             command.run();
             setCurrentState(nextState);
         }
     }
 
-    public Enum<? extends State> getCurrentState() {
+    public T currentState() {
         return currentState;
     }
 }
