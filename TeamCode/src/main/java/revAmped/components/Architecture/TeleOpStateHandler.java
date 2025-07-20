@@ -147,7 +147,6 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         runTransition(command, nextState, null, false);
     }
 
-
     public T currentState() {
         State state = currentGraphElement.getCurrentState();
         if (!enumClass.isInstance(state)) {
