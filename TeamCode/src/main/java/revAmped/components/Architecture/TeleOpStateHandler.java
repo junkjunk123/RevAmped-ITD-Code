@@ -1,21 +1,70 @@
 package revAmped.components.Architecture;
 
 import com.pedropathing.localization.Matrix;
+
 import java.util.List;
+import java.util.function.Consumer;
+
+import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.MathUtil.MathUtil;
 import revAmped.components.MathUtil.Vector;
 
 public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
-    private T currentState;
+    private GraphElement currentGraphElement;
     private Matrix adjMatrix;
     private final Class<T> enumClass;
+    private final Scheduler scheduler;
+    private TransitionOperator next = null;
 
-    public interface State {
+    private interface GraphElement {
+        State getCurrentState();
+    }
+
+    public interface State extends GraphElement {
         List<? extends Enum<?>> componentStates();
         default Enum<?> getComponentState(int i) {
             return componentStates().get(i);
         }
         Vector getTransitionVector();
+
+        @Override
+        default State getCurrentState() {
+            return this;
+        }
+    }
+
+    private record Transition(State current, State next) implements GraphElement {
+        @Override
+        public State getCurrentState() {
+            return current;
+        }
+    }
+
+    @FunctionalInterface
+    public interface TransitionCommand {
+        void run(Consumer<Boolean> setComplete);
+    }
+
+    public static class TransitionOperator {
+        private final TransitionCommand transition;
+        public Boolean complete = false;
+
+        public TransitionOperator(TransitionCommand transition) {
+            this.transition = transition;
+        }
+
+        public void run() {
+            transition.run(done -> complete = done);
+        }
+
+        public boolean isComplete() {
+            return complete;
+        }
+
+        public boolean aborted() {
+            return !Boolean.FALSE.equals(complete) && complete == null;
+        }
     }
 
     public Matrix getAdjMatrix() {
@@ -33,9 +82,10 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         adjMatrix = new Matrix(entries);
     }
 
-    public TeleOpStateHandler(T initialState) {
-        this.currentState = initialState;
+    public TeleOpStateHandler(T initialState, Scheduler scheduler) {
+        this.currentGraphElement = initialState;
         this.enumClass = initialState.getDeclaringClass();
+        this.scheduler = scheduler;
         buildAdjMatrix();
     }
 
@@ -48,17 +98,65 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     }
 
     public void setCurrentState(T currentState) {
-        this.currentState = currentState;
+        this.currentGraphElement = currentState;
     }
 
-    public void runTransition(Runnable command, T nextState) {
-        if (evaluate(currentState, nextState)) {
-            command.run();
-            setCurrentState(nextState);
+    public void runTransition(TransitionCommand command, T nextState, Integer timeout, boolean force) {
+        TransitionOperator transitionOperator = new TransitionOperator(command);
+        T currentState = currentState();
+
+        if ((force || currentGraphElement instanceof State) && evaluate(currentState, nextState)) {
+            run(transitionOperator, nextState, timeout, currentState);
+        } else if (next == null && currentGraphElement instanceof Transition transition) {
+            State state = transition.next();
+            if (!enumClass.isInstance(state)) {
+                throw new IllegalStateException("Current state is not of expected enum type.");
+            }
+            T pendingNext = enumClass.cast(state);
+            if (evaluate(pendingNext, nextState)) {
+                next = transitionOperator;
+                scheduler.add(new Delay(() -> currentGraphElement instanceof State, () -> {
+                    run(transitionOperator, nextState, timeout, currentState);
+                    next = null;
+                }).setCancelation(transitionOperator::aborted, () -> retry(command, nextState, timeout, force)));
+            }
         }
     }
 
+    private void retry(TransitionCommand command, T nextState, Integer timeout, boolean force) {
+        TransitionOperator transitionOperator = new TransitionOperator(command);
+        T currentState = currentState();
+
+        if ((force || currentGraphElement instanceof State) && evaluate(currentState, nextState)) {
+            run(transitionOperator, nextState, timeout, currentState);
+        }
+    }
+
+    private void run(TransitionOperator command, T nextState, Integer timeout, T currentState) {
+        command.run();
+        currentGraphElement = new Transition(currentState, nextState);
+        Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState));
+        if (timeout != null) delay.setMaxTimeToRun(timeout);
+        scheduler.add(delay);
+    }
+
+    public void runTransition(TransitionCommand command, T nextState, Integer timeout) {
+        runTransition(command, nextState, timeout, false);
+    }
+    public void runTransition(TransitionCommand command, T nextState) {
+        runTransition(command, nextState, null, false);
+    }
+
+
     public T currentState() {
-        return currentState;
+        State state = currentGraphElement.getCurrentState();
+        if (!enumClass.isInstance(state)) {
+            throw new IllegalStateException("Current state is not of expected enum type.");
+        }
+        return enumClass.cast(state);
+    }
+
+    public void setting(Runnable setting, List<T> dependencies) {
+        scheduler.add(new Delay(() -> !dependencies.contains(currentState()), setting));
     }
 }
