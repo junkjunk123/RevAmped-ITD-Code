@@ -54,10 +54,10 @@ public class Depo {
         SPEC_DEPO((servos, scheduler) -> {
             servos.arm().setCurrentState(DepoArmServo.ArmState.SPEC_DEPO);
             servos.claw().setCurrentState(DepoClawServo.ClawState.CLOSED);
-            scheduler.add(new Delay(500, () -> servos.mgn().setCurrentState(DepoMGNServo.MGNState.SPEC_DEPO)));
+            scheduler.add(new Delay(700, () -> servos.mgn().setCurrentState(DepoMGNServo.MGNState.SPEC_DEPO)));
         });
 
-        private BiConsumer<Servos, Scheduler> initialize;
+        private final BiConsumer<Servos, Scheduler> initialize;
 
         DepoState(BiConsumer<Servos, Scheduler> initialize) {
             this.initialize = initialize;

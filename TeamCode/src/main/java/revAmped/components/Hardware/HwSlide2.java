@@ -16,7 +16,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
     protected SlideRetractionDetector retractionDetector;
     private Integer currentPos = null;
     private int encoderBase = 0;
-    private int targetPosition = 0;
+    private int targetPosition;
     public record InitActions(Runnable action, double waitMillis) {
         public InitActions() {
             this(() -> {}, 0);

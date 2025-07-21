@@ -201,20 +201,6 @@ public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implemen
         return brand.millisToPos(state.getPosition(), getPosition());
     }
 
-    public boolean reached(T servoState) {
-        return reached && getPosition() == servoState.getPosition();
-    }
-
-    public boolean reached(T[] servoState) {
-        for (T state : servoState) {
-            if (reached(state)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     public ServoBrand getBrand() {
         return brand;
     }

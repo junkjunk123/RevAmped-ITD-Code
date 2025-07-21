@@ -19,7 +19,7 @@ public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
         powerMap.put(VslideMotorState.IN, () -> 0);
         powerMap.put(VslideMotorState.BASKET, () -> controller.run(getCurrentPosition()));
         powerMap.put(VslideMotorState.SPEC, () -> specIntake.run(getCurrentPosition()));
-        powerMap.put(VslideMotorState.RETRACTION, () -> -1f);
+        powerMap.put(VslideMotorState.RETRACTION, () -> controller.run(getCurrentPosition()));
     }
 
     @Override

@@ -7,6 +7,11 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
+/**
+ * A wrapper for the SDK Gamepad class that contains all the buttons.
+ * The class contains additional functionality like built-in logic as well as the ability to create custom buttons.
+ */
+
 public class RevAmpedGamepad {
     //The name was created to avoid ambiguity with SDK's Gamepad class
     public final Button2 b;
@@ -54,7 +59,7 @@ public class RevAmpedGamepad {
     public volatile float right_trigger = 0f;
 
     private final Gamepad gamepad;
-    private List<CustomButton> customButtons = new ArrayList<>();
+    public List<CustomButton> customButtons = new ArrayList<>();
 
     public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
@@ -76,6 +81,11 @@ public class RevAmpedGamepad {
         touchpad = new Button2(gamepad.touchpad);
     }
 
+    /**
+     * Smooth gamepad joystick controls based on natural human pressing input
+     * @param value the joystick input
+     * @return the smoothed value
+     */
     public static float smoothControls (float value) {
         return (float) (0.5f*Math.tan(1.12f*value));
     }
@@ -100,6 +110,9 @@ public class RevAmpedGamepad {
         return smoothControls(gamepad.right_stick_y);
     }
 
+    /**
+     * Call this once per loop or else the gamepad won't update to your button presses.
+     */
     public void update() {
         left_stick_x = gamepad.left_stick_x;
         right_stick_x = gamepad.right_stick_x;
@@ -128,6 +141,8 @@ public class RevAmpedGamepad {
         }
     }
 
+    //Rumbling is for the gamepad to create a haptic response
+
     public void rumble(int durationms) {
         gamepad.rumble(durationms);
     }
@@ -151,6 +166,8 @@ public class RevAmpedGamepad {
     public void stopRumble() {
         gamepad.stopRumble();
     }
+
+    //This makes the PS5 controller change color
 
     public void setLED(int r, int g, int b, int ms) {
         gamepad.setLedColor(r,g,b,ms);

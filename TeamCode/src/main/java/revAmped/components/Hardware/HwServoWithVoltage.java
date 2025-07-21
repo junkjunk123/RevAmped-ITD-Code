@@ -8,13 +8,16 @@ import java.util.List;
 
 import revAmped.components.MathUtil.MathUtil;
 
-public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState> extends HwServo2<T> {
+public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState, S extends Enum<S> & HwServoWithVoltage.ServoVoltageState> extends HwServo2<T> {
     private final HwAnalogEncoder voltageSensor;
     private Double previousVoltage = null;
     public record VoltageStatePair(ServoState previous, ServoState next, double timeout) {}
     private long turnStartTime = 0;
 
     protected interface ServoVoltageState {
+        /**
+         * @return if the analog encoder must read a value greater than the specified voltage to know that it has arrived -- this essentially says the direction the servo is traveling to the target
+         */
         boolean isGreater();
         default boolean reached(double voltage) {
             return (getVoltage() >= voltage && isGreater()) || (getVoltage() <= voltage && !isGreater());
@@ -46,7 +49,7 @@ public abstract class HwServoWithVoltage<T extends Enum<T> & HwServo2.ServoState
         return voltage;
     }
 
-    protected boolean reached(ServoVoltageState servoVoltageState) {
+    public boolean reached(S servoVoltageState) {
         boolean voltageUpdated = false;
 
         ArrayList<VoltageStatePair> validStates = new ArrayList<>(Arrays.asList(servoVoltageState.getStates()));

@@ -8,15 +8,15 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 import revAmped.components.MathUtil.LinearFunction;
 
-public class HwLidarSensor extends revAmped.components.Hardware.DistanceSensor implements HwDevice {
+public class Hw2mDistanceSensor extends revAmped.components.Hardware.DistanceSensor implements HwDevice {
     protected DistanceSensor distanceSensor;
 
-    protected HwLidarSensor(HardwareMap hardwareMap, String id, DistanceSensor distanceSensor) {
+    protected Hw2mDistanceSensor(HardwareMap hardwareMap, String id, DistanceSensor distanceSensor) {
         super(hardwareMap, id);
         this.distanceSensor = distanceSensor;
     }
 
-    protected HwLidarSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion, DistanceSensor distanceSensor) {
+    protected Hw2mDistanceSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion, DistanceSensor distanceSensor) {
         super(hardwareMap, id, sensorConversion);
         this.distanceSensor = distanceSensor;
     }

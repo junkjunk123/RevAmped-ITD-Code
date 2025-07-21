@@ -56,7 +56,7 @@ public class Button2 {
     /**
      * @return returns if its just released
      */
-    public boolean isReleased() {
+    private boolean isReleased() {
         return !button && lastButton;
     }
 }

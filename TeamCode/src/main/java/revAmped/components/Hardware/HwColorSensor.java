@@ -108,8 +108,7 @@ public class HwColorSensor implements HwDevice {
     }
 
     public void setBrandBrushlands() {
-        if (!testing)
-        ((LynxI2cDeviceSynch) getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
+        if (!testing) ((LynxI2cDeviceSynch) getColorSensor().getDeviceClient()).setBusSpeed(LynxI2cDeviceSynch.BusSpeed.FAST_400K);
     }
 
     public RevColorSensorV3 getColorSensor() {

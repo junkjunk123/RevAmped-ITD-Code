@@ -34,4 +34,8 @@ public class IntakeWristServo extends HwServo2<IntakeWristServo.WristState> {
             return position;
         }
     }
+
+    public void setAngleFromIntakeNeutralRad(double angle) {
+        setCurrentState(WristState.INTAKE, 0f);
+    }
 }

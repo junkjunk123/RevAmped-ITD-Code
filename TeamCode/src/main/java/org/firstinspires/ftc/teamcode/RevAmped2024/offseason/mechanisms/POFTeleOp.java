@@ -41,8 +41,7 @@ public class POFTeleOp extends ITDRevAmpedOpMode {
         BASKET_DEPO(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.BASKET_DEPO, new Vector(0, 1, 0, 0, 0)),
         SPEC_INTAKE(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.SPEC_INTAKE, new Vector(1, 1, 0, 1, 1)),
         SPEC_DEPO(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.SPEC_DEPO, new Vector(1, 1, 0, 1, 1));
-        
-        
+
         CycleState(Intake.IntakeState intakeState, Depo.DepoState depoState, Vector transitionVector) {
             this.intakeState = intakeState;
             this.depoState = depoState;
