@@ -10,6 +10,12 @@ public abstract class HwMotor2<T extends Enum<T> & HwMotor2.MotorState> extends 
 
     public void setMotorState(T motorState) {
         this.motorState = motorState;
+        setPower(motorState.power());
+    }
+
+    public void setMotorState(T motorState, float power) {
+        this.motorState = motorState;
+        setPower(power);
     }
 
     @FunctionalInterface
@@ -37,6 +43,5 @@ public abstract class HwMotor2<T extends Enum<T> & HwMotor2.MotorState> extends 
     @Override
     public void update() {
         super.update();
-        setPower(motorState.power());
     }
 }
