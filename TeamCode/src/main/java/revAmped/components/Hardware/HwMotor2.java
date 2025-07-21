@@ -23,7 +23,7 @@ public abstract class HwMotor2<T extends Enum<T> & HwMotor2.MotorState> extends 
         float power();
     }
 
-    private T motorState;
+    protected T motorState;
 
     protected HwMotor2(HardwareMap hardwareMap, String id, DcMotor.Direction direction, T motorState) throws IllegalArgumentException {
         super(hardwareMap, id, direction);
