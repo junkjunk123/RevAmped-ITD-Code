@@ -16,6 +16,7 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
+import revAmped.components.MathUtil.Data;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 @Config
@@ -30,6 +31,9 @@ public class IntakeTest extends OpMode {
     private TrapdoorServo trapdoor;
     private boolean stop = false;
     private double nominalAmperage = 0;
+    private double nominalDeriv = 0;
+    private double secondNominalDeriv = 0;
+    private Data data = new Data();
 
     @Override
     public void init() {
@@ -53,6 +57,7 @@ public class IntakeTest extends OpMode {
     @Override
     public void loop() {
         scheduler.update();
+        data.update(intakeMotor.getCurrentAmps());
         if (!stop) intakeMotor.setPower(power);
         else intakeMotor.setPower(0f);
         armServo.update();
@@ -61,10 +66,7 @@ public class IntakeTest extends OpMode {
         intakeMotor.update();
         telemetry.addData("Intake Current", intakeMotor.getCurrentAmps());
         telemetry.addData("nominalAmperage", nominalAmperage);
+        telemetry.addData("firstDeriv",data.getCurDeriv());
         telemetry.update();
-    }
-
-    public void isSpike() {
-
     }
 }
