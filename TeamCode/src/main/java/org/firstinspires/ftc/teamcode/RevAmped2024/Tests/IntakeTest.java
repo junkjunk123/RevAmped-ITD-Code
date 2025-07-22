@@ -7,16 +7,21 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbar;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.IntakeFourbarTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.ITDMechanisms.Intake.TrapdoorServo;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Hardware.HwAnalogEncoder;
 import revAmped.components.Hardware.HwMotor;
 import revAmped.components.MathUtil.Data;
+import revAmped.components.MathUtil.MovingAverage;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 @Config
@@ -33,7 +38,10 @@ public class IntakeTest extends OpMode {
     private double nominalAmperage = 0;
     private double nominalDeriv = 0;
     private double secondNominalDeriv = 0;
+    private double nominalPeakDiff = 0;
     private Data data = new Data();
+    private double prevPeak;
+    private MovingAverage average = new MovingAverage(3);
 
     @Override
     public void init() {
@@ -47,17 +55,21 @@ public class IntakeTest extends OpMode {
 
     public void start() {
         scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() > threshold,
-                () -> scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() < 1,
+                () -> {scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() < 1,
                         () -> scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() > threshold,
                                 () -> {nominalAmperage = intakeMotor.getCurrentAmps(); scheduler.add(new Delay(200,
                                         () -> {armServo.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER); scheduler.add(new Delay(200,
-                                                () -> tiltServo.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER))); stop = true;}));}))))));
+                                                () -> tiltServo.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
+                                                        stop = true;}));}))));}));
+
+        nominalAmperage = intakeMotor.motor.getCurrent(CurrentUnit.AMPS);
     }
 
     @Override
     public void loop() {
         scheduler.update();
         data.update(intakeMotor.getCurrentAmps());
+        if (data.getPrevDiff() > 0 && data.getCurDiff() < 0) {average.addData(prevPeak - data.getCurData()); prevPeak = data.getCurData();}
         if (!stop) intakeMotor.setPower(power);
         else intakeMotor.setPower(0f);
         armServo.update();
@@ -66,6 +78,9 @@ public class IntakeTest extends OpMode {
         intakeMotor.update();
         telemetry.addData("Intake Current", intakeMotor.getCurrentAmps());
         telemetry.addData("nominalAmperage", nominalAmperage);
+        telemetry.addData("nominalDeriv",nominalDeriv);
+        telemetry.addData("nominalSecondDeriv",secondNominalDeriv);
+        telemetry.addData("nominalPeakDiff",nominalPeakDiff);
         telemetry.addData("firstDeriv",data.getCurDeriv());
         telemetry.update();
     }

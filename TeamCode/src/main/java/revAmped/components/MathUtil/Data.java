@@ -56,5 +56,9 @@ public class Data {
     public double getElapsedTime() {
         return elapsedTime;
     }
+
+    public double getPrevDiff() {
+        return prevDiff;
+    }
 }
 
