@@ -7,8 +7,8 @@ import java.util.function.Consumer;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.MathUtil;
-import revAmped.components.MathUtil.Vector;
 
 public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     private GraphElement currentGraphElement;
@@ -26,7 +26,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         default Enum<?> getComponentState(int i) {
             return componentStates().get(i);
         }
-        Vector getTransitionVector();
+        FiniteFieldVector<FiniteFieldVector.BinaryVector> getTransitionVector();
 
         @Override
         default State getCurrentState() {
@@ -158,5 +158,9 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
 
     public void setting(Runnable setting, List<T> dependencies) {
         scheduler.add(new Delay(() -> !dependencies.contains(currentState()), setting));
+    }
+
+    public void task(Runnable task, FiniteFieldVector<FiniteFieldVector.BinaryVector> componentVector) {
+        if (componentVector.get(currentState().ordinal()) == 1) task.run();
     }
 }

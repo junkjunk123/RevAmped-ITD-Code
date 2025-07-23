@@ -1,34 +1,33 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
-import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POFTeleOp.CycleState.BASKET_DEPO;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POFTeleOp.CycleState.INTAKE;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POFTeleOp.CycleState.SPEC_DEPO;
-import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POFTeleOp.CycleState.SPEC_INTAKE;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POCTeleOp.CycleState.BASKET_DEPO;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POCTeleOp.CycleState.INTAKE;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POCTeleOp.CycleState.SPEC_DEPO;
+import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.POCTeleOp.CycleState.SPEC_INTAKE;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
-import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import revAmped.components.Architecture.TeleOpStateHandler;
+import revAmped.components.CommandScheduler.Command;
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.DelayChain;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.Vector;
 import revAmped.components.Misc.Globals;
 
-@TeleOp(name = "POFTeleOp", group = "OffSeason")
-public class POFTeleOp extends ITDRevAmpedOpMode {
+@TeleOp(name = "POCTeleOp", group = "OffSeason")
+public class POCTeleOp extends ITDRevAmpedOpMode {
     public Robot robot;
     private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
@@ -45,10 +44,10 @@ public class POFTeleOp extends ITDRevAmpedOpMode {
         CycleState(Intake.IntakeState intakeState, Depo.DepoState depoState, Vector transitionVector) {
             this.intakeState = intakeState;
             this.depoState = depoState;
-            this.transitionVector = transitionVector;
+            this.transitionVector = new FiniteFieldVector<>(FiniteFieldVector.binaryVector(), transitionVector.values()) ;
         }
         
-        private final Vector transitionVector;
+        private final FiniteFieldVector<FiniteFieldVector.BinaryVector> transitionVector;
         private final Intake.IntakeState intakeState;
         private final Depo.DepoState depoState;
         
@@ -58,7 +57,7 @@ public class POFTeleOp extends ITDRevAmpedOpMode {
         }
 
         @Override
-        public Vector getTransitionVector() {
+        public FiniteFieldVector<FiniteFieldVector.BinaryVector> getTransitionVector() {
             return transitionVector;
         }
     }
@@ -70,6 +69,31 @@ public class POFTeleOp extends ITDRevAmpedOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         tsh = new TeleOpStateHandler<>(CycleState.NEUTRAL, scheduler);
+
+        new DelayChain("transfer",
+                new Command(() -> {
+                    robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
+                    robot.hslides.retract();
+                }),
+                new Delay(
+                        () -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION,
+                        () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)
+                ),
+                new DelayChain(
+                        new Delay(
+                                () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
+                                () -> robot.depoClaw().open()
+                        ),
+                        new Delay(
+                                200,
+                                () -> robot.intakeClaw().open()
+                        ),
+                        new Delay(
+                                400,
+                                () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)
+                        )
+                )
+        );
     }
 
     @Override
@@ -116,21 +140,7 @@ public class POFTeleOp extends ITDRevAmpedOpMode {
                     robot.vslides.retract();
                 }, CycleState.NEUTRAL);
             } else {
-                tsh.runTransition(c -> {
-                    robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
-                    robot.hslides.retract();
-                    scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
-                    scheduler.add(new Delay(
-                            () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
-                            () -> {
-                                robot.depoClaw().close();
-                                scheduler.add(new Delay(200, () -> {
-                                    robot.intakeClaw().open();
-                                    scheduler.add(new Delay(600, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
-                                }));
-                            }
-                    ));
-                }, CycleState.NEUTRAL);
+                tsh.runTransition(c -> scheduler.run("transfer"), CycleState.NEUTRAL);
             }
         }
 

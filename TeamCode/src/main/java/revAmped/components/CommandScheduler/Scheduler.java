@@ -1,15 +1,13 @@
 package revAmped.components.CommandScheduler;
 
-import java.util.function.BooleanSupplier;
-
 public final class Scheduler {
     private static Scheduler instance;
     public DelayManager delays;
-    private static CommandBuilder commandBuilder;
+    public DelayChainManager delayChains;
 
     public Scheduler() {
         delays = new DelayManager();
-        commandBuilder = new CommandBuilder(this);
+        delayChains = new DelayChainManager();
         instance = this;
     }
 
@@ -20,10 +18,12 @@ public final class Scheduler {
 
     public void clear() {
         delays.clear();
+        delayChains.clear();
     }
 
     public void update() {
         delays.update();
+        delayChains.update();
     }
 
     public void add(Delay delay) {
@@ -34,7 +34,7 @@ public final class Scheduler {
         delays.addOptionalDelay(runInstantly, delay);
     }
 
-    public static CommandBuilder commandBuilder() {
-        return commandBuilder;
+    public void run(String identifier) {
+        delayChains.run(identifier);
     }
 }

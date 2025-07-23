@@ -64,7 +64,7 @@ public class HwMotor implements HwDevice {
             try {
                 this.motor = hardwareMap.get(DcMotorEx.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Motor" + id + "not found");
+                throw new IllegalArgumentException("Motor: " + id + "not found");
             }
             this.motor.setDirection(direction);
             MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();
@@ -90,7 +90,7 @@ public class HwMotor implements HwDevice {
             try {
                 this.motor = hardwareMap.get(DcMotorEx.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Motor" + id + "not found");
+                throw new IllegalArgumentException("Motor: " + id + "not found");
             }
             this.motor.setDirection(direction);
             MotorConfigurationType motorConfigurationType = motor.getMotorType().clone();

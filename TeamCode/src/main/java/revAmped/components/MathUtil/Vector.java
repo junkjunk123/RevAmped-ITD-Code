@@ -2,8 +2,6 @@ package revAmped.components.MathUtil;
 
 import androidx.annotation.NonNull;
 
-import com.pedropathing.localization.Matrix;
-
 import java.util.Arrays;
 
 public class Vector {

@@ -1,5 +1,7 @@
 package revAmped.components.MathUtil;
 
+import java.util.function.BooleanSupplier;
+
 public class MathUtil {
     public static double normalizeAnglePositive(double angleRadians) {
         double angle = angleRadians % (2*Math.PI);
@@ -47,5 +49,10 @@ public class MathUtil {
     public static int booleanToBinaryInt(boolean input) {
         if (input) return 1;
         else return 0;
+    }
+
+    public static BooleanSupplier fromTimeDelay(double millis) {
+        long startTime = millisTime();
+        return () -> (millisTime() - startTime) >= millis;
     }
 }

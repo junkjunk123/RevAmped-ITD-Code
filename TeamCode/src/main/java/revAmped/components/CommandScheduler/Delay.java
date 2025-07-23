@@ -5,13 +5,32 @@ import java.util.function.BooleanSupplier;
 
 import revAmped.components.MathUtil.MathUtil;
 
-public class Delay {
+public class Delay implements RunnableTask {
     private final Runnable action;
     protected boolean completed;
     private final BooleanSupplier condition;
     private ArrayList<Cancelation> cancelers = new ArrayList<>();
 
     private record Cancelation(BooleanSupplier condition, Runnable cancelationAction) {}
+
+    public static class TimerCondition implements BooleanSupplier{
+        private final double millis;
+        private long initialTime;
+
+        public TimerCondition(double millis) {
+            this.millis = millis;
+            this.initialTime = MathUtil.millisTime();
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            return (MathUtil.millisTime() - initialTime) >= millis;
+        }
+
+        public void reset() {
+            initialTime = MathUtil.millisTime();
+        }
+    }
 
     public Delay(BooleanSupplier condition, Runnable action) {
         this.action = action;
@@ -22,9 +41,8 @@ public class Delay {
      * @param wait millis
      */
     public Delay(double wait, Runnable action) {
-        long initialTime = MathUtil.millisTime();
         this.action = action;
-        condition = () -> (MathUtil.millisTime() - initialTime) >= wait;
+        condition = new TimerCondition(wait);
     }
 
     public Delay setCancelation(BooleanSupplier canceler) {
@@ -33,14 +51,12 @@ public class Delay {
     }
 
     public Delay setCancelation(double activePeriod) {
-        final long initialTime = MathUtil.millisTime();
-        setCancelation(() -> (MathUtil.millisTime() - initialTime) >= activePeriod);
+        setCancelation(new TimerCondition(activePeriod));
         return this;
     }
 
     public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
-        final long initialTime = MathUtil.millisTime();
-        setCancelation(() -> (MathUtil.millisTime() - initialTime) >= activePeriod, cancelationAction);
+        setCancelation(new TimerCondition(activePeriod), cancelationAction);
         return this;
     }
 
@@ -70,6 +86,20 @@ public class Delay {
         action.run();
     }
 
+    public void reset() {
+        completed = false;
+
+        if (condition instanceof TimerCondition timerCondition) {
+            timerCondition.reset();
+        }
+
+        for (Cancelation canceler : cancelers) {
+            if (canceler.condition() instanceof TimerCondition timerCondition) {
+                timerCondition.reset();
+            }
+        }
+    }
+
     public void update() {
         if (!completed) {
             for (Cancelation canceler : cancelers) {
@@ -96,6 +126,6 @@ public class Delay {
 
     @Override
     public int hashCode() {
-        return Objects.hash(getAction(), isCompleted(), getCondition());
+        return Objects.hash(getAction(), getCondition());
     }
 }

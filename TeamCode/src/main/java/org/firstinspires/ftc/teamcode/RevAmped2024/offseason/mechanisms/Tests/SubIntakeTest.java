@@ -55,21 +55,7 @@ public class SubIntakeTest extends RevAmpedOpMode {
             double hslidePosInches = samplePosition.getX() - Math.sqrt(armLengthInches * armLengthInches - samplePosition.getX() * samplePosition.getX());
             int hslidePosTicks = HslideMotor.inchesToTicks(hslidePosInches);
 
-            Scheduler.commandBuilder()
-                    .addNode(() -> {
-                        robot.intakeArm().setCurrentState(IntakeArmServo.ArmState.INTAKE);
-                        robot.intakeTilt().setCurrentState(IntakeTiltServo.TiltState.INTAKE);
-                        robot.intakeClaw().open();
-                        robot.intakeWrist().setAngleFromIntakeNeutralRad(wristAngle);
-                        robot.intakeTurret().setAngleFromNeutralRad(turretAngle);
-                        robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT, hslidePosTicks);
-                    })
-                    .waitMillis(1000)
-                    .addNode(robot.intakeClaw()::close)
-                    .waitMillis(200)
-                    .addNode(() -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER))
-                    .build()
-                    .run();
+            Log.e("sample", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosTicks);
         }
     }
 
