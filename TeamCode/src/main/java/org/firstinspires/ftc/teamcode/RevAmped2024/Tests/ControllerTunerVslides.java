@@ -16,7 +16,7 @@ import revAmped.util.Range;
 public class ControllerTunerVslides extends OpMode {
     private HwSlide left;
     private HwSlide right;
-    public static double K = 0.6f, P = 0.045f, A = 3, F = 0.05f, D =  0.001, C = 2;
+    public static double K = 0.65f, P = 0.045f, A = 3, F = 0.05f, D =  0.001, C = 2, S = 0.05;
     public static int targetPosition = 820;
     private ElapsedTime timer = new ElapsedTime();
     private double vel = 0;
@@ -51,9 +51,10 @@ public class ControllerTunerVslides extends OpMode {
         double deltaError = (double) (error - prevError)/seconds;
         prevError = error;
 
+        double K = ControllerTunerVslides.K + (- 4.5 + 4.5 * (double) targetPosition / ITDConstants.VSLIDE_HIGH_BASKET) * S;
         double correction = deltaError * D;
 
-        double sigmoid = Range.scale(1 - (double) Math.abs(error) / ITDConstants.VSLIDE_HIGH_BASKET, 0, 1, -6, 6) - C;
+        double sigmoid = Range.scale(1 - (double) Math.abs(error) / targetPosition, 0, 1, -6, 6) - C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
         double power;
         if (tanh) power = K * Math.sqrt(Math.abs(error * (1 - sigmoid) + sigmoid * P * Math.tanh(A * (error) / ITDConstants.VSLIDE_HIGH_BASKET))) * Math.signum(error);

@@ -29,7 +29,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
  * @version 1.0, 3/13/2024
  */
 
-@Disabled
 @Config
 @Autonomous (name = "Curved Back And Forth", group = "PIDF Testing")
 public class CurvedBackAndForth extends OpMode {
@@ -43,6 +42,8 @@ public class CurvedBackAndForth extends OpMode {
 
     private Path forwards;
     private Path backwards;
+
+    private int times = 0;
 
     /**
      * This initializes the Follower and creates the forward and backward Paths. Additionally, this
@@ -74,7 +75,8 @@ public class CurvedBackAndForth extends OpMode {
     @Override
     public void loop() {
         follower.update();
-        if (!follower.isBusy()) {
+        if (!follower.isBusy() && times < 11) {
+            times++;
             if (forward) {
                 forward = false;
                 follower.followPath(backwards);
@@ -85,6 +87,7 @@ public class CurvedBackAndForth extends OpMode {
         }
 
         telemetryA.addData("going forward", forward);
+        telemetryA.addData("times",times);
         follower.telemetryDebug(telemetryA);
     }
 }

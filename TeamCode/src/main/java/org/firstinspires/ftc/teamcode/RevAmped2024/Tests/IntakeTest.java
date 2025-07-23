@@ -36,12 +36,12 @@ public class IntakeTest extends OpMode {
     private TrapdoorServo trapdoor;
     private boolean stop = false;
     private double nominalAmperage = 0;
-    private double nominalDeriv = 0;
-    private double secondNominalDeriv = 0;
-    private double nominalPeakDiff = 0;
-    private Data data = new Data();
-    private double prevPeak;
-    private MovingAverage average = new MovingAverage(3);
+    private boolean spiked = false;
+    private double maxPeak = 0;
+    public static double delay = 400;
+    public static double normalThreshold = 1.85;
+    private double finalVoltage = 0;
+    public static double finalThresholdAddend = 0.25;
 
     @Override
     public void init() {
@@ -55,33 +55,40 @@ public class IntakeTest extends OpMode {
 
     public void start() {
         scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() > threshold,
-                () -> {scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() < 1,
-                        () -> scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() > threshold,
-                                () -> {nominalAmperage = intakeMotor.getCurrentAmps(); scheduler.add(new Delay(200,
-                                        () -> {armServo.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER); scheduler.add(new Delay(200,
+                () -> {scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() < normalThreshold,
+                        () -> {spiked = true; scheduler.add(new Delay(() -> intakeMotor.getCurrentAmps() > threshold,
+                                () -> {nominalAmperage = intakeMotor.getCurrentAmps(); scheduler.add(new Delay(delay,
+                                        () -> {finalVoltage = intakeMotor.getCurrentAmps(); if (intakeMotor.getCurrentAmps() > normalThreshold + finalThresholdAddend) {armServo.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER); scheduler.add(new Delay(200,
                                                 () -> tiltServo.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
-                                                        stop = true;}));}))));}));
+                                                        stop = true;}}));}));}));}));
 
-        nominalAmperage = intakeMotor.motor.getCurrent(CurrentUnit.AMPS);
+        scheduler.add(new Delay(() -> power != 0, () -> nominalAmperage = intakeMotor.motor.getCurrent(CurrentUnit.AMPS)));
+        intakeMotor.setPower(1f);
     }
 
     @Override
     public void loop() {
         scheduler.update();
-        data.update(intakeMotor.getCurrentAmps());
-        if (data.getPrevDiff() > 0 && data.getCurDiff() < 0) {average.addData(prevPeak - data.getCurData()); prevPeak = data.getCurData();}
-        if (!stop) intakeMotor.setPower(power);
-        else intakeMotor.setPower(0f);
+        double amps = intakeMotor.getCurrentAmps();
+
+        if (!stop) {
+            intakeMotor.setPower(power);
+        } else {
+            intakeMotor.setPower(0f);
+        }
+
+        if (spiked && amps > maxPeak) {
+            maxPeak = amps;
+        }
+
         armServo.update();
         tiltServo.update();
         trapdoor.update();
         intakeMotor.update();
         telemetry.addData("Intake Current", intakeMotor.getCurrentAmps());
         telemetry.addData("nominalAmperage", nominalAmperage);
-        telemetry.addData("nominalDeriv",nominalDeriv);
-        telemetry.addData("nominalSecondDeriv",secondNominalDeriv);
-        telemetry.addData("nominalPeakDiff",nominalPeakDiff);
-        telemetry.addData("firstDeriv",data.getCurDeriv());
+        telemetry.addData("maxPeak",maxPeak);
+        telemetry.addData("finalVoltage",finalVoltage);
         telemetry.update();
     }
 }
