@@ -7,7 +7,7 @@ import revAmped.components.Misc.Globals;
 public class RedSpecAuto extends ITDRevAmpedAutonomous{
     @Override
     public void setPaths() {
-        paths = new SampleAutoPaths();
+        paths = new SpecAutoPaths();
     }
 
     @Override
