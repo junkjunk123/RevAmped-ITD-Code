@@ -2,11 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
-
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
@@ -113,9 +109,12 @@ public class Intake {
         return currentState;
     }
 
-    public void clawGrabWithoutColorSensor() {
-        servos.claw.close();
-        scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
+    public void clawGrab() {
+        scheduler.addOptionalDelay(currentState == IntakeState.INTAKE, new Delay(200, () -> {
+            servos.claw.close();
+            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
+        }));
+        setCurrentState(IntakeState.INTAKE);
     }
 
     public void update() {

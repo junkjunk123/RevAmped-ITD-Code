@@ -8,5 +8,5 @@ import java.util.List;
 
 public interface PathSupplier {
     Pose getStartPose();
-    List<PathChain> buildPaths(Follower follower);
+    List<PathChain> buildPaths();
 }

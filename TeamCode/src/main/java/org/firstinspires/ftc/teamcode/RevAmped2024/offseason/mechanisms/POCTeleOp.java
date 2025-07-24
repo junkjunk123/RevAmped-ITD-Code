@@ -18,9 +18,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import java.util.List;
 
 import revAmped.components.Architecture.TeleOpStateHandler;
-import revAmped.components.CommandScheduler.Command;
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.DelayChain;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.Vector;
@@ -135,7 +133,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
                 }
                 case INTAKE -> tsh.runTransition(c -> {
                     robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
-                    scheduler.add(new Delay(200, robot.intake::clawGrabWithoutColorSensor));
+                    scheduler.add(new Delay(200, robot.intake::clawGrab));
                 }, CycleState.NEUTRAL);
                 case BASKET_DEPO, SPEC_DEPO -> robot.depoClaw().open();
             }

@@ -98,12 +98,19 @@ public abstract class FollowerManager {
         return follower;
     }
 
-    public abstract void buildPaths();
-    public abstract void setStartingPose();
+    public void buildPaths() {
+        pathChains = pathSupplier().buildPaths();
+    }
+
+    public void setStartingPose() {
+        follower.setStartingPose(pathSupplier().getStartPose());
+    }
 
     public Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
     }
+
+    public abstract PathSupplier pathSupplier();
 
     public int size() {
         return pathChains.size();

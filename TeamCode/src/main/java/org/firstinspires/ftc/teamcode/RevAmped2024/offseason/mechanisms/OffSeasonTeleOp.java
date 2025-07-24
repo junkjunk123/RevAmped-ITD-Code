@@ -6,7 +6,6 @@ import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
-import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
@@ -142,7 +141,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                 }
                 case INTAKE -> transition(() -> {
                     robot.intake.setCurrentState(Intake.IntakeState.INTAKE);
-                    scheduler.add(new Delay(200, robot.intake::clawGrabWithoutColorSensor));
+                    scheduler.add(new Delay(200, robot.intake::clawGrab));
                     }, CycleState.NEUTRAL);
                 case BASKET_DEPO, SPEC_DEPO -> robot.depoClaw().open();
             }
