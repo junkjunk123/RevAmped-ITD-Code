@@ -28,4 +28,14 @@ public class DelayChainManager {
             throw new IllegalArgumentException("No delay chain found with identifier: " + identifier);
         }
     }
+
+    public boolean isFinished(String identifier) {
+        DelayChain chain = chains.get(identifier);
+
+        if (chain != null) {
+            return chain.isCompleted();
+        } else {
+            throw new IllegalArgumentException("No delay chain found with identifier: " + identifier);
+        }
+    }
 }

@@ -69,31 +69,6 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         tsh = new TeleOpStateHandler<>(CycleState.NEUTRAL, scheduler);
-
-        new DelayChain("transfer",
-                new Command(() -> {
-                    robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
-                    robot.hslides.retract();
-                }),
-                new Delay(
-                        () -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION,
-                        () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)
-                ),
-                new DelayChain(
-                        new Delay(
-                                () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
-                                () -> robot.depoClaw().open()
-                        ),
-                        new Delay(
-                                200,
-                                () -> robot.intakeClaw().open()
-                        ),
-                        new Delay(
-                                400,
-                                () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)
-                        )
-                )
-        );
     }
 
     @Override
@@ -140,7 +115,9 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
                     robot.vslides.retract();
                 }, CycleState.NEUTRAL);
             } else {
-                tsh.runTransition(c -> scheduler.run("transfer"), CycleState.NEUTRAL);
+                tsh.runTransition(c -> {
+                    scheduler.run("transfer");
+                }, CycleState.NEUTRAL);
             }
         }
 

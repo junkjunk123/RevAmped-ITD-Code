@@ -37,4 +37,18 @@ public final class Scheduler {
     public void run(String identifier) {
         delayChains.run(identifier);
     }
+
+    public boolean whenFinished(String identifier, Runnable onComplete) {
+        boolean finished = delayChains.isFinished(identifier);
+
+        if (finished && onComplete != null) {
+           onComplete.run();
+        }
+
+        return finished;
+    }
+
+    public boolean isFinished(String identifier) {
+        return delayChains.isFinished(identifier);
+    }
 }

@@ -1,14 +1,11 @@
 package revAmped.components.Architecture;
-
-import com.pedropathing.localization.Matrix;
-
 import java.util.List;
 import java.util.function.Consumer;
-
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.MathUtil;
+import revAmped.components.MathUtil.Matrix;
 
 public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     private GraphElement currentGraphElement;
@@ -44,18 +41,27 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     @FunctionalInterface
     public interface TransitionCommand {
         void run(Consumer<Boolean> setComplete);
+        default double timeout() {return -1;}
     }
 
     public static class TransitionOperator {
         private final TransitionCommand transition;
         public Boolean complete = false;
+        private final Consumer<Boolean> setComplete = done -> {
+            if (done == null || complete) return;
+            complete = done;
+        };
 
         public TransitionOperator(TransitionCommand transition) {
             this.transition = transition;
         }
 
         public void run() {
-            transition.run(done -> complete = done);
+            if (transition.timeout() > 0) {
+                Scheduler.getInstance().add(new Delay(transition.timeout(), () -> setComplete.accept(null)));
+            }
+
+            transition.run(setComplete);
         }
 
         public boolean isComplete() {
@@ -69,6 +75,13 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         public void setAborted() {
             complete = null;
         }
+    }
+
+    public static TransitionOperator fromDelayChain(String chainIdentifier) {
+        return new TransitionOperator(setComplete -> {
+            Scheduler.getInstance().run(chainIdentifier);
+            Scheduler.getInstance().whenFinished(chainIdentifier, () -> setComplete.accept(true));
+        });
     }
 
     public Matrix getAdjMatrix() {
