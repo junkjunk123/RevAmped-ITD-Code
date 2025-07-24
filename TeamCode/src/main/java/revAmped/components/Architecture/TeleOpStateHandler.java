@@ -34,7 +34,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         }
     }
 
-    private record Transition(State current, State next) implements GraphElement {
+    private record Transition(State current, State next, TransitionOperator transitionCommand) implements GraphElement {
         @Override
         public State getCurrentState() {
             return current;
@@ -59,11 +59,15 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         }
 
         public boolean isComplete() {
-            return complete;
+            return complete != null && complete;
         }
 
         public boolean aborted() {
             return !Boolean.FALSE.equals(complete) && complete == null;
+        }
+
+        public void setAborted() {
+            complete = null;
         }
     }
 
@@ -134,7 +138,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
 
     private void run(TransitionOperator command, T nextState, Integer timeout, T currentState) {
         command.run();
-        currentGraphElement = new Transition(currentState, nextState);
+        currentGraphElement = new Transition(currentState, nextState, command);
         Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState)).setCancelation(command::aborted);
         if (timeout != null) delay.setMaxTimeToRun(timeout);
         scheduler.add(delay);
@@ -162,5 +166,11 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
 
     public void task(Runnable task, FiniteFieldVector<FiniteFieldVector.BinaryVector> componentVector) {
         if (componentVector.get(currentState().ordinal()) == 1) task.run();
+    }
+
+    public void abortTransition() {
+        if (currentGraphElement instanceof Transition transition) {
+            transition.transitionCommand().setAborted();
+        }
     }
 }

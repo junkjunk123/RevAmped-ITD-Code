@@ -44,7 +44,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         CycleState(Intake.IntakeState intakeState, Depo.DepoState depoState, Vector transitionVector) {
             this.intakeState = intakeState;
             this.depoState = depoState;
-            this.transitionVector = new FiniteFieldVector<>(FiniteFieldVector.binaryVector(), transitionVector.values()) ;
+            this.transitionVector = new FiniteFieldVector<>(FiniteFieldVector.binaryVector(), transitionVector.values());
         }
         
         private final FiniteFieldVector<FiniteFieldVector.BinaryVector> transitionVector;

@@ -8,7 +8,7 @@ public class MovingAverage {
     // queue used to store list so that we get the average
     private final ArrayList<Double> Dataset = new ArrayList<Double>();
     private int period;
-    private volatile double sum = 0;
+    private double sum = 0;
 
     // constructor to initialize period
     public MovingAverage(int period) {
