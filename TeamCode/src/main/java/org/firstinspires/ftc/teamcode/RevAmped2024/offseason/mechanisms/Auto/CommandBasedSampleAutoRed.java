@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot.OpModeType.AUTO;
 import com.pedropathing.follower.Follower;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
@@ -19,7 +20,7 @@ import revAmped.components.CommandScheduler.DelayChain;
 import revAmped.components.CommandScheduler.RunnableTask;
 import revAmped.components.Misc.Globals;
 
-@TeleOp(group = "game")
+@Autonomous(group = "game")
 public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
     private Robot robot;
     private FollowerManager dt;
@@ -80,7 +81,7 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
                             robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                         }),
                         new Delay(
-                                () -> !dt.getFollower().isBusy() && robot.vslides.closeEnough(15),
+                                () -> !dt.follower.isBusy() && robot.vslides.closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();
@@ -117,7 +118,7 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
                             robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                         }),
                         new Delay(
-                                () -> !dt.getFollower().isBusy() && robot.vslides.closeEnough(15),
+                                () -> !dt.follower.isBusy() && robot.vslides.closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();

@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.configuration.DeviceConfiguration;
 import com.qualcomm.robotcore.hardware.configuration.ServoHubConfiguration;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto.ITDRevAmpedAutonomous;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoClawServo;
@@ -74,7 +75,21 @@ public class Robot {
         intake = new Intake(scheduler, hardwareMap);
         depo = new Depo(scheduler, hardwareMap);
         drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
+        setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
+    }
 
+    public Robot(ITDRevAmpedAutonomous opMode, Globals.AllianceColor allianceColor, OpModeType opModeType) {
+        Globals.allianceColor = allianceColor;
+        scheduler = opMode.scheduler;
+        HardwareMap hardwareMap = opMode.hardwareMap;
+        this.opModeType = opModeType;
+        allHubs = hardwareMap.getAll(LynxModule.class);
+        lockServo = new HSlideLockServo(hardwareMap,true);
+        hslides = new HslideMotor(hardwareMap, lockServo);
+        vslides = new VslideMotor(hardwareMap);
+        intake = new Intake(scheduler, hardwareMap);
+        depo = new Depo(scheduler, hardwareMap);
+        drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
         setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
     }
 

@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class FollowerManager {
-    protected Follower follower;
+    public final Follower follower;
     protected List<PathChain> pathChains = new ArrayList<>();
     private int currentChainIndex = 0;
     private int currentPathIndex = 0;
@@ -92,10 +92,6 @@ public abstract class FollowerManager {
 
     public double distanceFromTarget() {
         return new Point(follower.getPose()).distanceFrom(follower.getCurrentPathChain().getLastPoint());
-    }
-
-    public Follower getFollower() {
-        return follower;
     }
 
     public void buildPaths() {
