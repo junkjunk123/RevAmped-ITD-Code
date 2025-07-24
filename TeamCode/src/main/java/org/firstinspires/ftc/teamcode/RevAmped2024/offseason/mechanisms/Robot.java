@@ -143,4 +143,8 @@ public class Robot {
     public DepoMGNServo depoMGN() {
         return depo.servos.mgn();
     }
+
+    public OpModeType getOpModeType() {
+        return opModeType;
+    }
 }
