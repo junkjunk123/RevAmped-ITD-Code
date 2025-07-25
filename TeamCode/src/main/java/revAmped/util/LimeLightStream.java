@@ -9,6 +9,7 @@ import org.firstinspires.ftc.robotcore.external.stream.CameraStreamSource;
 import org.opencv.android.Utils;
 import org.opencv.core.CvException;
 import org.opencv.core.Mat;
+import org.opencv.imgproc.Imgproc;
 import org.opencv.videoio.VideoCapture;
 
 public class LimeLightStream implements CameraStreamSource {
@@ -24,15 +25,10 @@ public class LimeLightStream implements CameraStreamSource {
     }
 
     public Bitmap convertMatToBitMap(Mat input){
-        Bitmap bmp = null;
-        Mat rgb = input;
-//        Imgproc.cvtColor(input,rgb,Imgproc.COLOR_BGR2RGB);
-        try{
-            bmp = Bitmap.createBitmap(rgb.cols(), rgb.rows(),Bitmap.Config.ARGB_8888);
-            Utils.matToBitmap(rgb,bmp);
-        }catch (CvException ignored){
-            throw ignored;
-        }
+        Bitmap bmp;
+        Imgproc.cvtColor(input, input,Imgproc.COLOR_BGR2RGB);
+        bmp = Bitmap.createBitmap(input.cols(), input.rows(),Bitmap.Config.ARGB_8888);
+        Utils.matToBitmap(input,bmp);
         return bmp;
     }
 }
