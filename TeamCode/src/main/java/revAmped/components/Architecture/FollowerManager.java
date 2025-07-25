@@ -4,6 +4,10 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
+import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,8 +18,8 @@ public abstract class FollowerManager {
     private int currentChainIndex = 0;
     private int currentPathIndex = 0;
 
-    public FollowerManager(Follower follower) {
-        this.follower = follower;
+    public FollowerManager(HardwareMap hardwareMap) {
+        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         setStartingPose();
         buildPaths();
     }

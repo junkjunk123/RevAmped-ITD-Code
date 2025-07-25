@@ -14,7 +14,6 @@ import revAmped.components.Architecture.PathSupplier;
 
 public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     protected Robot robot;
-    private Follower follower;
     private FollowerManager followerManager;
     private ITDAutonomousActionExecutor aee;
     protected PathSupplier paths;
@@ -32,9 +31,8 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     public void RevAmpedInit() {
         setRobot();
         setPaths();
-        follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
 
-        followerManager = new FollowerManager(follower) {
+        followerManager = new FollowerManager(hardwareMap) {
             @Override
             public PathSupplier pathSupplier() {
                 return paths;

@@ -1,8 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
 import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot.OpModeType.AUTO;
-import com.pedropathing.follower.Follower;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
@@ -10,8 +9,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.ITDRevAm
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.VslideMotor;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
+
 import revAmped.components.Architecture.FollowerManager;
 import revAmped.components.Architecture.PathSupplier;
 import revAmped.components.CommandScheduler.Command;
@@ -28,7 +26,7 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         robot = new Robot(this, Globals.AllianceColor.Red);
-        dt = new FollowerManager(new Follower(hardwareMap, FConstants.class, LConstants.class)) {
+        dt = new FollowerManager(hardwareMap) {
             @Override
             public PathSupplier pathSupplier() {
                 return new SampleAutoPaths();
@@ -68,7 +66,6 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
                         () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)
                 )
         };
-
 
         new DelayChain("auto",
                 //Drop the first sample and intake the second
