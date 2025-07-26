@@ -5,6 +5,7 @@ import java.util.function.BooleanSupplier;
 public abstract class ArtificialThread<T> {
     private boolean isRunning = false;
     private boolean init = false;
+    private boolean terminated = false;
     public T result;
 
     public ArtificialThread() {
@@ -54,7 +55,18 @@ public abstract class ArtificialThread<T> {
 
     public T terminateAndGetResult() {
         isRunning = false;
+        terminated = true;
         return result;
+    }
+
+    public boolean isTerminated() {
+        return terminated;
+    }
+
+    public void terminate() {
+        isRunning = false;
+        terminated = true;
+        result = null; // Clear result on termination
     }
 
     public T getResult() {
