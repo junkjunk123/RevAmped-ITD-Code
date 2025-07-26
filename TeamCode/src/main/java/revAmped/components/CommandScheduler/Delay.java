@@ -117,6 +117,14 @@ public class Delay implements RunnableTask {
         }
     }
 
+    public boolean isTimeDelay() {
+        return condition instanceof TimerCondition;
+    }
+
+    public boolean isConditionDelay() {
+        return !isTimeDelay();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
