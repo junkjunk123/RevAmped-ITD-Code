@@ -1,6 +1,8 @@
 package revAmped.components.MathUtil;
 
-public class LinearFunction implements SingleVariateFunction {
+import java.util.function.Function;
+
+public class LinearFunction implements Function<Double, Double> {
     private double slope;
     private double y_intercept;
 
@@ -29,10 +31,14 @@ public class LinearFunction implements SingleVariateFunction {
         return findInput(0);
     }
 
-    @Override
     public double evaluateAtInput(double x) {
         return slope*x+y_intercept;
     }
 
     public double findInput(double y) {return (y-y_intercept)/slope;}
+
+    @Override
+    public Double apply(Double aDouble) {
+        return evaluateAtInput(aDouble);
+    }
 }

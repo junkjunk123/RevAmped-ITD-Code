@@ -37,13 +37,13 @@ public class MathUtil {
         return System.nanoTime() / (long) Math.pow(10, 6);
     }
 
-    public static long currentWallTimeMillis() {
+    public static long wallTimeMillis() {
         return System.currentTimeMillis();
     }
 
-    public static int fact(int n) {
+    public static int factorial(int n) {
         if (n <= 1) return 1;
-        return n * fact(n - 1);
+        return n * factorial(n - 1);
     }
 
     public static int booleanToBinaryInt(boolean input) {
@@ -51,7 +51,7 @@ public class MathUtil {
         else return 0;
     }
 
-    public static BooleanSupplier fromTimeDelay(double millis) {
+    public static BooleanSupplier boleanSupplierfromTimeDelay(double millis) {
         long startTime = millisTime();
         return () -> (millisTime() - startTime) >= millis;
     }

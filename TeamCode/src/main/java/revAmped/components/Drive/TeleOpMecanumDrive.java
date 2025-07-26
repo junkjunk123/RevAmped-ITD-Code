@@ -18,7 +18,7 @@ import revAmped.components.Hardware.Util.Drivetrain;
 
 public class TeleOpMecanumDrive extends Drivetrain {
     private final DoubleSupplier getHeading;
-    private final Follower follower;
+    private boolean fieldCentric = false;
 
     public TeleOpMecanumDrive(OpMode op, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection, Follower follower) {
         this(op, Arrays.asList(lfDirection, lrDirection, rrDirection, rfDirection), follower);
@@ -26,13 +26,11 @@ public class TeleOpMecanumDrive extends Drivetrain {
 
     public TeleOpMecanumDrive(OpMode op, List<DcMotorSimple.Direction> directions, Follower follower) {
         super(op, directions);
-        this.follower = follower;
         this.getHeading = follower.getPose()::getHeading;
     }
 
     public TeleOpMecanumDrive(OpMode op, List<DcMotorSimple.Direction> directions) {
         super(op, directions);
-        this.follower = null;
         this.getHeading = null;
     }
 
@@ -48,7 +46,7 @@ public class TeleOpMecanumDrive extends Drivetrain {
         }
     }
 
-    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower, boolean fieldCentric) {
+    public void arcadeDrive(RevAmpedGamepad gamepad1, boolean slowMode, float slowMult, float DZ, float angleZero, float maxPower) {
         double x = gamepad1.left_stick_x;
         double y = gamepad1.left_stick_y;
         double rx = gamepad1.right_stick_x;
@@ -77,10 +75,8 @@ public class TeleOpMecanumDrive extends Drivetrain {
 
             if (fieldCentric) {
                 robotHeading = getHeading.getAsDouble();
-                double rotx = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
-                double roty = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
-                x = rotx;
-                y = roty;
+                x = x * Math.cos(-robotHeading) - y * Math.sin(-robotHeading);
+                y = x * Math.sin(-robotHeading) + y * Math.cos(robotHeading);
             }
 
             double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
@@ -113,11 +109,11 @@ public class TeleOpMecanumDrive extends Drivetrain {
 
     //Thilan Preferences
     public void arcadeDrive(RevAmpedGamepad gamepad1, boolean fieldCentric) {
-        arcadeDrive(gamepad1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, fieldCentric);
+        arcadeDrive(gamepad1, false, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
     }
 
     public void arcadeDrive(RevAmpedGamepad gamepad1, boolean fieldCentric, boolean slowMode) {
-        arcadeDrive(gamepad1, slowMode, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f, fieldCentric);
+        arcadeDrive(gamepad1, slowMode, 0.5f, 0.15f, (float) Math.tan(Math.toRadians(15)), 1f);
     }
 
     public void tankDrive(Gamepad gamepad1, boolean slowMode, float slowMult, double DZ) {
@@ -173,5 +169,13 @@ public class TeleOpMecanumDrive extends Drivetrain {
         MotorConfigurationType motorConfigurationTypeFront = leftFront.getMotorType().clone();
         motorConfigurationTypeFront.setAchieveableMaxRPMFraction(0f);
         leftFront.setMotorType(motorConfigurationTypeFront);
+    }
+
+    public void setFieldCentric(boolean fieldCentric) {
+        this.fieldCentric = fieldCentric;
+    }
+
+    public boolean isFieldCentric() {
+        return fieldCentric;
     }
 }

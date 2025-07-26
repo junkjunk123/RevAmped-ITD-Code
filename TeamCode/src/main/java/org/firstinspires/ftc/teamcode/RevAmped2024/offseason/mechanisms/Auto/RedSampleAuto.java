@@ -19,7 +19,7 @@ import revAmped.components.CommandScheduler.RunnableTask;
 import revAmped.components.Misc.Globals;
 
 @Autonomous(group = "game")
-public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
+public class RedSampleAuto extends ITDRevAmpedOpMode {
     private Robot robot;
     private FollowerManager dt;
 
@@ -44,41 +44,18 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
     public void RevAmpedLoop() {}
 
     public void build() {
-        RunnableTask[] transfer = new RunnableTask[] {
-                new Command(() -> {
-                        robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
-                        robot.hslides.retract();
-                }),
-                new Delay(
-                        () -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION,
-                        () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)
-                ),
-                new Delay(
-                        () -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
-                        () -> robot.depoClaw().open()
-                ),
-                new Delay(
-                        200,
-                        () -> robot.intakeClaw().open()
-                ),
-                new Delay(
-                        400,
-                        () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)
-                )
-        };
-
         new DelayChain("auto",
                 //Drop the first sample and intake the second
                 new DelayChain(
                         new Command(() -> {
                             dt.start();
                             robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
-                            robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
-                            robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
+                            robot.vslides().setCurrentState(VslideMotor.VslideMotorState.BASKET);
+                            robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT);
                             robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                         }),
                         new Delay(
-                                () -> !dt.follower.isBusy() && robot.vslides.closeEnough(15),
+                                () -> !dt.follower.isBusy() && robot.vslides().closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();
@@ -88,15 +65,15 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
 
                 //Drop the second sample and intake the third
                 new DelayChain(
-                        new DelayChain(transfer),
+                        transfer(),
                         new Delay (200, () -> {
                             robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
-                            robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
-                            robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
+                            robot.vslides().setCurrentState(VslideMotor.VslideMotorState.BASKET);
+                            robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT);
                             robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                         }),
                         new Delay(
-                                () -> robot.vslides.closeEnough(15),
+                                () -> robot.vslides().closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();
@@ -107,15 +84,15 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
                 //Drop the third sample and intake the fourth
                 new DelayChain(
                         new Command(dt::followNextChain),
-                        new DelayChain(transfer),
+                        transfer(),
                         new Delay (200, () -> {
                             robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
-                            robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
-                            robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
+                            robot.vslides().setCurrentState(VslideMotor.VslideMotorState.BASKET);
+                            robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT);
                             robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                         }),
                         new Delay(
-                                () -> !dt.follower.isBusy() && robot.vslides.closeEnough(15),
+                                () -> !dt.follower.isBusy() && robot.vslides().closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();
@@ -125,18 +102,43 @@ public class CommandBasedSampleAutoRed extends ITDRevAmpedOpMode {
 
                 //Drop the fourth sample
                 new DelayChain(
-                        new DelayChain(transfer),
+                        transfer(),
                         new Delay (200, () -> {
                             robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
-                            robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
+                            robot.vslides().setCurrentState(VslideMotor.VslideMotorState.BASKET);
                         }),
                         new Delay(
-                                () -> robot.vslides.closeEnough(15),
+                                () -> robot.vslides().closeEnough(15),
                                 () -> {
                                     robot.depoClaw().close();
                                     robot.intake.clawGrab();
                                 }
                         ).setMaxTimeToRun(2000)
+                )
+        );
+    }
+
+    public DelayChain transfer() {
+        return new DelayChain(
+                new Command(() -> {
+                    robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
+                    robot.hslides().retract();
+                }),
+                new Delay(
+                        () -> robot.hslides().getCurrentPosition() < HslideMotor.HALF_EXTENSION,
+                        () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)
+                ),
+                new Delay(
+                        () -> robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.IN,
+                        () -> robot.depoClaw().open()
+                ),
+                new Delay(
+                        200,
+                        () -> robot.intakeClaw().open()
+                ),
+                new Delay(
+                        400,
+                        () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)
                 )
         );
     }

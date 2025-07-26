@@ -2,6 +2,7 @@ package revAmped.components.Architecture;
 import java.util.List;
 import java.util.function.Consumer;
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.CommandScheduler.RunnableTask;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.MathUtil;
@@ -13,8 +14,9 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     private final Class<T> enumClass;
     private final Scheduler scheduler;
     private TransitionOperator next = null;
+    private boolean force = false;
 
-    private interface GraphElement {
+    public interface GraphElement {
         State getCurrentState();
     }
 
@@ -36,12 +38,52 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         public State getCurrentState() {
             return current;
         }
+
+        public boolean isComplete() {
+            return transitionCommand.isComplete();
+        }
+
+        public boolean isAborted() {
+            return transitionCommand.aborted();
+        }
+
+        public boolean isRunning() {
+            return !isAborted() && !isComplete();
+        }
     }
 
     @FunctionalInterface
     public interface TransitionCommand {
         void run(Consumer<Boolean> setComplete);
         default double timeout() {return -1;}
+
+        static TransitionCommand withTimeout(Consumer<Consumer<Boolean>> action, double timeout) {
+            return new TransitionCommand() {
+                @Override
+                public void run(Consumer<Boolean> setComplete) {
+                    action.accept(setComplete);
+                }
+
+                @Override
+                public double timeout() {
+                    return timeout;
+                }
+            };
+        }
+
+       static TransitionCommand fromDelayChain(String chainIdentifier) {
+            return setComplete -> {
+                Scheduler.getInstance().run(chainIdentifier);
+                Scheduler.getInstance().whenFinished(chainIdentifier, () -> setComplete.accept(true));
+            };
+        }
+
+        static TransitionCommand fromRunnable(Runnable action) {
+            return setComplete -> {
+                action.run();
+                setComplete.accept(true);
+            };
+        }
     }
 
     public static class TransitionOperator {
@@ -72,16 +114,13 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
             return !Boolean.FALSE.equals(complete) && complete == null;
         }
 
-        public void setAborted() {
-            complete = null;
+        public boolean isRunning() {
+            return !aborted() && !isComplete();
         }
-    }
 
-    public static TransitionOperator fromDelayChain(String chainIdentifier) {
-        return new TransitionOperator(setComplete -> {
-            Scheduler.getInstance().run(chainIdentifier);
-            Scheduler.getInstance().whenFinished(chainIdentifier, () -> setComplete.accept(true));
-        });
+        public void setAborted() {
+            setComplete.accept(null);
+        }
     }
 
     public Matrix getAdjMatrix() {
@@ -158,11 +197,11 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     }
 
     public void runTransition(TransitionCommand command, T nextState, Integer timeout) {
-        runTransition(command, nextState, timeout, false);
+        runTransition(command, nextState, timeout, force);
     }
 
     public void runTransition(TransitionCommand command, T nextState) {
-        runTransition(command, nextState, null, false);
+        runTransition(command, nextState, null, force);
     }
 
     public T currentState() {
@@ -171,6 +210,10 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
             throw new IllegalStateException("Current state is not of expected enum type.");
         }
         return enumClass.cast(state);
+    }
+
+    public GraphElement currentElement() {
+        return currentGraphElement;
     }
 
     public void setting(Runnable setting, List<T> dependencies) {
@@ -185,5 +228,13 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         if (currentGraphElement instanceof Transition transition) {
             transition.transitionCommand().setAborted();
         }
+    }
+
+    public void setForce(boolean force) {
+        this.force = force;
+    }
+
+    public boolean isForce() {
+        return force;
     }
 }

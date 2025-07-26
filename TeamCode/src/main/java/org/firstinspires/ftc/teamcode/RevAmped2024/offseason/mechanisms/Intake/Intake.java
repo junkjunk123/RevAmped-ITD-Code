@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
+
 import java.util.function.BiConsumer;
 
 import revAmped.components.CommandScheduler.Delay;
@@ -10,6 +12,8 @@ import revAmped.components.Misc.Globals;
 
 public class Intake {
     private final Scheduler scheduler;
+    public final HslideMotor hslides;
+    public final HSlideLockServo lockServo;
     public record Servos(IntakeArmServo arm, IntakeTiltServo tilt, IntakeWristServo wrist, IntakeTurretServo turret, IntakeClawServo claw) {
         public void update() {
             arm.update();
@@ -82,6 +86,8 @@ public class Intake {
     public Intake(Scheduler scheduler, HardwareMap hardwareMap) {
         finishedIntaking = true;
         this.scheduler = scheduler;
+        lockServo = new HSlideLockServo(hardwareMap,true);
+        hslides = new HslideMotor(hardwareMap, lockServo);
         IntakeArmServo intakeArm = new IntakeArmServo(hardwareMap, "intakeArm", true);
         IntakeTiltServo intakeTilt = new IntakeTiltServo(hardwareMap, "intakeTilt", true);
         IntakeWristServo intakeWrist = new IntakeWristServo(hardwareMap, "intakeWrist", true);
@@ -118,10 +124,9 @@ public class Intake {
     }
 
     public void update() {
+        lockServo.update();
+        hslides.update();
         servos.update();
-        switch (currentState) {
-            case INTAKE -> {}
-        }
     }
 
     public boolean correctColor(ITDColor.DetectionColor color) {

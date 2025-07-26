@@ -31,14 +31,11 @@ import revAmped.components.Misc.Globals.AllianceColor;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 public class Robot {
-    public final HslideMotor hslides;
-    public final Intake intake;
-    public final Depo depo;
-    public final TeleOpMecanumDrive drivetrain;
-    private final List<LynxModule> allHubs;
+    public Intake intake;
+    public Depo depo;
+    public TeleOpMecanumDrive drivetrain;
+    private List<LynxModule> allHubs;
     private final Scheduler scheduler;
-    public final HSlideLockServo lockServo;
-    public final VslideMotor vslides;
 
     public enum OpModeType implements revAmped.components.Misc.OpModeType {
         TELEOP,
@@ -68,14 +65,7 @@ public class Robot {
         scheduler = opMode.scheduler;
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
-        allHubs = hardwareMap.getAll(LynxModule.class);
-        lockServo = new HSlideLockServo(hardwareMap,true);
-        hslides = new HslideMotor(hardwareMap, lockServo);
-        vslides = new VslideMotor(hardwareMap);
-        intake = new Intake(scheduler, hardwareMap);
-        depo = new Depo(scheduler, hardwareMap);
-        drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
-        setBulkReadMode(LynxModule.BulkCachingMode.MANUAL);
+        init(opMode, hardwareMap);
     }
 
     public Robot(ITDRevAmpedAutonomous opMode, Globals.AllianceColor allianceColor, OpModeType opModeType) {
@@ -83,10 +73,11 @@ public class Robot {
         scheduler = opMode.scheduler;
         HardwareMap hardwareMap = opMode.hardwareMap;
         this.opModeType = opModeType;
+        init(opMode, hardwareMap);
+    }
+
+    public void init(RevAmpedOpMode opMode, HardwareMap hardwareMap) {
         allHubs = hardwareMap.getAll(LynxModule.class);
-        lockServo = new HSlideLockServo(hardwareMap,true);
-        hslides = new HslideMotor(hardwareMap, lockServo);
-        vslides = new VslideMotor(hardwareMap);
         intake = new Intake(scheduler, hardwareMap);
         depo = new Depo(scheduler, hardwareMap);
         drivetrain = new TeleOpMecanumDrive(opMode, Constants.DRIVE_DIRECTIONS);
@@ -95,9 +86,6 @@ public class Robot {
 
     public void update() {
         clearBulkCache();
-        lockServo.update();
-        vslides.update();
-        hslides.update();
         intake.update();
         depo.update();
     }
@@ -161,5 +149,17 @@ public class Robot {
 
     public OpModeType getOpModeType() {
         return opModeType;
+    }
+
+    public HslideMotor hslides() {
+        return intake.hslides;
+    }
+
+    public HSlideLockServo lockServo() {
+        return intake.lockServo;
+    }
+
+    public VslideMotor vslides() {
+        return depo.vslides;
     }
 }

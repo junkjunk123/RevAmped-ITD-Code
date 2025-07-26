@@ -34,8 +34,8 @@ public class SchedulerTutorial extends ITDRevAmpedOpMode {
         if (gamepad_1.b.isPress()) {
             //Retracts the hslides and then waits until they are all the way in until the intake transfers. This delay is based on the hslide limit switch.
             //If the hslide limit switch hasn't been hit in 2000ms, the intake instead drops to neutral.
-            robot.hslides.retract();
-            scheduler.add(new Delay(() -> robot.hslides.getCurrentState() == HslideMotor.HslideMotorState.IN,
+            robot.hslides().retract();
+            scheduler.add(new Delay(() -> robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.IN,
                     () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER))
                     .setCancelation(2000, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
         }

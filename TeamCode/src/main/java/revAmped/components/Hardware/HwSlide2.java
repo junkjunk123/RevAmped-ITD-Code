@@ -44,6 +44,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
     public T getCurrentState() {
         return slideState;
     }
+    private final boolean isLimSwitch;
 
     public void setCurrentState(T slideState) {
         setCurrentState(slideState, true);
@@ -70,6 +71,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
         targetPosition = restState.position();
         this.retractionDetector = retractionDetector;
         resetPosition();
+        isLimSwitch = retractionDetector instanceof HwSwitch;
     }
 
     protected HwSlide2(HardwareMap hardwareMap, String id, DcMotorSimple.Direction direction, SlideRetractionDetector retractionDetector, T restState, T initialState) {
@@ -79,6 +81,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
         targetPosition = initialState.position();
         this.retractionDetector = retractionDetector;
         if (initialState == restState) resetPosition();
+        isLimSwitch = retractionDetector instanceof HwSwitch;
     }
 
     @Override
@@ -92,7 +95,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
         setPower(powerMap.get(slideState).getAsDouble());
 
         if (slideState.isRetraction() && atBottom()) {
-            resetPosition();
+            if (isLimSwitch) resetPosition();
             setPower(0f);
             setCurrentState(restState);
         }
@@ -209,9 +212,23 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
     public void retract(double timeout) {
         retraction();
         Scheduler.getInstance().add(new Delay(timeout, () -> {
-            resetPosition();
+            if (isLimSwitch) resetPosition();
             setPower(0f);
             setCurrentState(restState);
+        }).setCancelation(() -> !slideState.isRetraction()));
+    }
+
+    public void retract(Runnable onTimeout) {
+        retract(3000, onTimeout);
+    }
+
+    public void retract(double timeout, Runnable onTimeout) {
+        retraction();
+        Scheduler.getInstance().add(new Delay(timeout, () -> {
+            if (isLimSwitch) resetPosition();
+            setPower(0f);
+            setCurrentState(restState);
+            onTimeout.run();
         }).setCancelation(() -> !slideState.isRetraction()));
     }
 

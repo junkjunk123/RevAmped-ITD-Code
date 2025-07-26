@@ -8,6 +8,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.VslideMotor;
 
 import java.util.function.BiConsumer;
 
@@ -16,9 +17,11 @@ import revAmped.components.CommandScheduler.Scheduler;
 
 public class Depo {
     private final Scheduler scheduler;
+    public VslideMotor vslides;
 
     public Depo(Scheduler scheduler, HardwareMap hardwareMap) {
         this.scheduler = scheduler;
+        vslides = new VslideMotor(hardwareMap);
         DepoArmServo armServo = new DepoArmServo(hardwareMap, "depoArm", true);
         DepoClawServo clawServo = new DepoClawServo(hardwareMap, "depoClaw",true);
         DepoMGNServo mgnServo = new DepoMGNServo(hardwareMap, "depoMGN",true);
@@ -71,6 +74,7 @@ public class Depo {
     private DepoState currentState;
 
     public void update() {
+        vslides.update();
         servos.update();
     }
 

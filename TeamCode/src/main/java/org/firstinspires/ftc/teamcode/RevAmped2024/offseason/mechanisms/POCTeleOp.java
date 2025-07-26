@@ -10,6 +10,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
@@ -33,9 +34,9 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
     public TeleOpStateHandler<CycleState> tsh;
     
     public enum CycleState implements TeleOpStateHandler.State {
-        NEUTRAL(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.TRANSFER, new Vector(0)),
-        INTAKE(Intake.IntakeState.INTAKE, Depo.DepoState.TRANSFER, new Vector()),
-        BASKET_DEPO(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.BASKET_DEPO, new Vector(0, 1, 0, 0, 0)),
+        INTAKE(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.TRANSFER, new Vector(1, 1, 0, 0, 0)),
+        NEUTRAL(Intake.IntakeState.INTAKE, Depo.DepoState.TRANSFER, new Vector(1, 1, 1, 1, 0)),
+        BASKET_DEPO(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.BASKET_DEPO, new Vector(0, 1, 1, 0, 0)),
         SPEC_INTAKE(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.SPEC_INTAKE, new Vector(1, 1, 0, 1, 1)),
         SPEC_DEPO(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.SPEC_DEPO, new Vector(1, 1, 0, 1, 1));
 
@@ -74,7 +75,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         robot.drivetrain.arcadeDrive(gamepad_1, false, robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && tsh.currentState() == INTAKE);
 
         if (gamepad_2.dpad_down.isPress()) {
-            robot.toggleAllianceColor();
+            tsh.setting(robot::toggleAllianceColor, List.of(INTAKE));
         }
 
         if (gamepad_2.dpad_up.isPress()) {
@@ -84,8 +85,8 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.right_bumper.isPress()) {
             tsh.runTransition(c -> {
                 if (tsh.currentState() == SPEC_DEPO) specDepoToSpecIntake();
-                int targetPos = robot.hslides.getTargetPosition() < HslideMotor.HALF_EXTENSION ? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
-                robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
+                int targetPos = robot.hslides().getTargetPosition() < HslideMotor.HALF_EXTENSION ? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
+                robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, INTAKE);
         }
@@ -93,24 +94,24 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.left_bumper.isPress()) {
             tsh.runTransition(c -> {
                 if (tsh.currentState() == SPEC_DEPO) specDepoToSpecIntake();
-                robot.hslides.setCurrentState(HslideMotor.HslideMotorState.OUT);
+                robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT);
                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, INTAKE);
         }
 
         if (Math.abs(gamepad_2.left_stick_y) > 0.3f) {
-            tsh.runTransition(c -> robot.hslides.finetune((int) (30 * -gamepad_2.left_stick_y)), INTAKE);
+            tsh.runTransition(c -> robot.hslides().finetune((int) (30 * -gamepad_2.left_stick_y)), INTAKE);
         }
 
         if (Math.abs(gamepad_2.right_stick_y) > 0.3f) {
-            tsh.runTransition(c -> robot.vslides.finetune((int) (30 * -gamepad_2.left_stick_y)), BASKET_DEPO);
+            tsh.runTransition(c -> robot.vslides().finetune((int) (30 * -gamepad_2.left_stick_y)), BASKET_DEPO);
         }
 
         if (gamepad_1.y.isPress()) {
             if (tsh.currentState() == BASKET_DEPO) {
                 tsh.runTransition(c -> {
                     robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
-                    robot.vslides.retract();
+                    robot.vslides().retract();
                 }, CycleState.NEUTRAL);
             } else {
                 tsh.runTransition(c -> {
@@ -146,33 +147,46 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
             else if (gamepad_1.dpad_up.isPress()) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
         } else if (gamepad_1.dpad_up.isPress()) {
             tsh.runTransition(c -> {
-                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.BASKET);
+                robot.vslides().setCurrentState(VslideMotor.VslideMotorState.BASKET);
                 robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
             }, BASKET_DEPO);
         } else if (gamepad_1.dpad_right.isPress()) {
             tsh.runTransition(c -> {
-                robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_LOW_BASKET_DEPO);
+                robot.vslides().setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_LOW_BASKET_DEPO);
                 robot.depo.setCurrentState(Depo.DepoState.BASKET_DEPO);
             }, BASKET_DEPO);
         } else if (gamepad_1.dpad_down.isPress()) {
             if (tsh.currentState() == CycleState.NEUTRAL) {
                 tsh.runTransition(c -> {
                     if (specMode) {
-                        scheduler.add(new Delay(150, () -> robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC)));
+                        scheduler.add(new Delay(150, () -> robot.vslides().setCurrentState(VslideMotor.VslideMotorState.SPEC)));
                         robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
                     }
 
-                    robot.hslides.retract();
-                    scheduler.add(new Delay(() -> robot.hslides.getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER)));
+                    robot.hslides().retract();
+                    scheduler.add(new Delay(() -> robot.hslides().getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER)));
                 }, SPEC_INTAKE);
             } else if (tsh.currentState() == SPEC_DEPO) {
                 tsh.runTransition(c -> this.specDepoToSpecIntake(), SPEC_INTAKE);
             }
         } else if (gamepad_1.dpad_left.isPress()) {
             tsh.runTransition(c -> {
-                scheduler.add(new Delay(200, () -> robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_SPEC_DEPO)));
+                scheduler.add(new Delay(200, () -> robot.vslides().setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_SPEC_DEPO)));
                 robot.depo.setCurrentState(Depo.DepoState.SPEC_DEPO);
             }, SPEC_DEPO);
+        }
+
+        if (gamepad_1.x.isPress()) {
+            tsh.setForce(!tsh.isForce());
+
+            TeleOpStateHandler.TransitionCommand command = TeleOpStateHandler.TransitionCommand.withTimeout(s -> {
+                robot.intake.clawGrab();
+                if (robot.intake.correctColor(ITDColor.DetectionColor.Red)) {
+                    s.accept(true);
+                } else {
+                    s.accept(null);
+                }
+            }, 3000);
         }
     }
 
@@ -190,7 +204,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
     }
 
     private void specDepoToSpecIntake() {
-        robot.vslides.setCurrentState(VslideMotor.VslideMotorState.SPEC);
+        robot.vslides().setCurrentState(VslideMotor.VslideMotorState.SPEC);
         robot.depo.setCurrentState(Depo.DepoState.SPEC_INTAKE);
     }
 }
