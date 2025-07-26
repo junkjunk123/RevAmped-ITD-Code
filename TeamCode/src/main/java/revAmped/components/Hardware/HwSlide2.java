@@ -5,12 +5,11 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import java.util.HashMap;
+import java.util.EnumMap;
 import java.util.function.DoubleSupplier;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
-import revAmped.components.MathUtil.MathUtil;
 
 public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends HwMotor {
     protected SlideRetractionDetector retractionDetector;
@@ -22,8 +21,9 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
             this(() -> {}, 0);
         }
     }
-    protected HashMap<SlideState, DoubleSupplier> powerMap = new HashMap<>();
-    protected HashMap<SlideState, InitActions> initMap = new HashMap<>();
+
+    protected EnumMap<T, DoubleSupplier> powerMap;
+    protected EnumMap<T, InitActions> initMap;
 
     protected interface SlideState {
         int position();
@@ -169,7 +169,8 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
         return targetPosition;
     }
 
-    public abstract void buildStateMap();
+    public abstract Class<T> getStateClass();
+    public abstract void buildPowerMap();
     public abstract void buildInitMap();
 
     public void finetune(int val) {
@@ -183,7 +184,9 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
     public abstract void updateController(int targetPosition);
 
     public void init() {
-        buildStateMap();
+        powerMap = new EnumMap<>(getStateClass());
+        initMap = new EnumMap<>(getStateClass());
+        buildPowerMap();
         buildInitMap();
     }
 

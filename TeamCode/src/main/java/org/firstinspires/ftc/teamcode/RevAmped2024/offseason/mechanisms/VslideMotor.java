@@ -15,7 +15,7 @@ public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
     public static final int VSLIDE_SPEC_INTAKE = Constants.VSLIDE_SPEC_INTAKE;
 
     @Override
-    public void buildStateMap() {
+    public void buildPowerMap() {
         powerMap.put(VslideMotorState.IN, () -> 0);
         powerMap.put(VslideMotorState.BASKET, () -> controller.run(getCurrentPosition()));
         powerMap.put(VslideMotorState.SPEC, () -> specIntake.run(getCurrentPosition()));
@@ -78,6 +78,11 @@ public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
     @Override
     public int getTargetPosition() {
         return controller.getTargetPosition();
+    }
+
+    @Override
+    public Class<VslideMotorState> getStateClass() {
+        return VslideMotorState.class;
     }
 
     public void retraction() {

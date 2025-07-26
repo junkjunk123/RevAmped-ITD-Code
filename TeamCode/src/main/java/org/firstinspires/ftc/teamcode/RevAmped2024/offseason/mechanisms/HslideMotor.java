@@ -22,7 +22,7 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
     public static final int TICKS_PER_INCH = Constants.HSLIDE_TICKS_PER_INCH;
 
     @Override
-    public void buildStateMap() {
+    public void buildPowerMap() {
         powerMap.put(HslideMotorState.IN, () -> {
             if (xVel != null) {
                 double vel = xVel.getAsDouble();
@@ -123,6 +123,11 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
     @Override
     public int getTargetPosition() {
         return controller.getTargetPosition();
+    }
+
+    @Override
+    public Class<HslideMotorState> getStateClass() {
+        return HslideMotorState.class;
     }
 
     public void retraction() {
