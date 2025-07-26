@@ -1,14 +1,19 @@
 package revAmped.components.CommandScheduler;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class Scheduler {
     private static Scheduler instance;
     public DelayManager delays;
     public DelayChainManager delayChains;
+    private ArrayList<ArtificialThread<?>> threadPool;
 
     public Scheduler() {
         delays = new DelayManager();
         delayChains = new DelayChainManager();
         instance = this;
+        threadPool = new ArrayList<>();
     }
 
     public static synchronized Scheduler getInstance() {
@@ -24,6 +29,10 @@ public final class Scheduler {
     public void update() {
         delays.update();
         delayChains.update();
+
+        for (ArtificialThread<?> thread : threadPool) {
+            thread.loop();
+        }
     }
 
     public void add(Delay delay) {
@@ -46,6 +55,11 @@ public final class Scheduler {
         }
 
         return finished;
+    }
+
+    public void start(ArtificialThread<?> thread) {
+        thread.start();
+        threadPool.add(thread);
     }
 
     public boolean isFinished(String identifier) {

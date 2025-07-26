@@ -31,6 +31,7 @@ public class DelayedResult<T> {
                 throw new RuntimeException(e);
             }
         }
+
         return val;
     }
 

@@ -47,5 +47,9 @@ public class DelayedSupplier<T> {
         return new DelayedResult<>(() -> value);
     }
 
-
+    public DelayedResult<T> get(ArtificialThread<?> thread) {
+        thread.stop();
+        Scheduler.getInstance().add(new Delay(() -> value != null, thread::start));
+        return get();
+    }
 }
