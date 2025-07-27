@@ -37,7 +37,7 @@ public class SchedulerTutorial extends ITDRevAmpedOpMode {
             robot.hslides().retract();
             scheduler.add(new Delay(() -> robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.IN,
                     () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER))
-                    .setCancelation(2000, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
+                    .setCancellation(2000, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
         }
     }
 

@@ -218,7 +218,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
             if (isLimSwitch) resetPosition();
             setPower(0f);
             setCurrentState(restState);
-        }).setCancelation(() -> !slideState.isRetraction()));
+        }).setCancellation(() -> !slideState.isRetraction()));
     }
 
     public void retract(Runnable onTimeout) {
@@ -232,7 +232,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
             setPower(0f);
             setCurrentState(restState);
             onTimeout.run();
-        }).setCancelation(() -> !slideState.isRetraction()));
+        }).setCancellation(() -> !slideState.isRetraction()));
     }
 
     protected abstract void retraction();

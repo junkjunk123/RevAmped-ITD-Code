@@ -2,7 +2,6 @@ package revAmped.components.Architecture;
 import java.util.List;
 import java.util.function.Consumer;
 import revAmped.components.CommandScheduler.Delay;
-import revAmped.components.CommandScheduler.RunnableTask;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.MathUtil;
@@ -174,7 +173,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
                 scheduler.add(new Delay(() -> currentGraphElement instanceof State, () -> {
                     run(transitionOperator, nextState, timeout, currentState);
                     next = null;
-                }).setCancelation(transitionOperator::aborted, () -> retry(command, nextState, timeout, force)));
+                }).setCancellation(transitionOperator::aborted, () -> retry(command, nextState, timeout, force)));
             }
         }
     }
@@ -191,7 +190,7 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
     private void run(TransitionOperator command, T nextState, Integer timeout, T currentState) {
         command.run();
         currentGraphElement = new Transition(currentState, nextState, command);
-        Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState)).setCancelation(command::aborted);
+        Delay delay = new Delay(command::isComplete, () -> setCurrentState(nextState)).setCancellation(command::aborted);
         if (timeout != null) delay.setMaxTimeToRun(timeout);
         scheduler.add(delay);
     }

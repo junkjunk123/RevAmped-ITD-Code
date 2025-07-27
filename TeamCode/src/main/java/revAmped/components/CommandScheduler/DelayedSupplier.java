@@ -23,14 +23,14 @@ public class DelayedSupplier<T> {
 
     public DelayedSupplier<T> setCancelation(BooleanSupplier canceler) {
         if (delay != null) {
-            delay.setCancelation(canceler);
+            delay.setCancellation(canceler);
         }
         return this;
     }
 
     public DelayedSupplier<T> setCancelation(double activePeriod) {
         if (delay != null) {
-            delay.setCancelation(activePeriod);
+            delay.setCancellation(activePeriod);
         }
         return this;
     }

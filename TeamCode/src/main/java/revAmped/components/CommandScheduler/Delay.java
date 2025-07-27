@@ -9,9 +9,9 @@ public class Delay implements RunnableTask {
     private final Runnable action;
     protected boolean completed;
     private final BooleanSupplier condition;
-    private ArrayList<Cancelation> cancelers = new ArrayList<>();
+    private ArrayList<Cancellation> cancelers = new ArrayList<>();
 
-    private record Cancelation(BooleanSupplier condition, Runnable cancelationAction) {}
+    private record Cancellation(BooleanSupplier condition, Runnable cancellationAction) {}
 
     public static class TimerCondition implements BooleanSupplier{
         private final double millis;
@@ -45,28 +45,28 @@ public class Delay implements RunnableTask {
         condition = new TimerCondition(wait);
     }
 
-    public Delay setCancelation(BooleanSupplier canceler) {
-        cancelers.add(new Cancelation(canceler, () -> {}));
+    public Delay setCancellation(BooleanSupplier canceler) {
+        cancelers.add(new Cancellation(canceler, () -> {}));
         return this;
     }
 
-    public Delay setCancelation(double activePeriod) {
-        setCancelation(new TimerCondition(activePeriod));
+    public Delay setCancellation(double activePeriod) {
+        setCancellation(new TimerCondition(activePeriod));
         return this;
     }
 
-    public Delay setCancelation(double activePeriod, Runnable cancelationAction) {
-        setCancelation(new TimerCondition(activePeriod), cancelationAction);
+    public Delay setCancellation(double activePeriod, Runnable cancelationAction) {
+        setCancellation(new TimerCondition(activePeriod), cancelationAction);
         return this;
     }
 
-    public Delay setCancelation(BooleanSupplier canceler, Runnable cancelationAction) {
-        cancelers.add(new Cancelation(canceler, cancelationAction));
+    public Delay setCancellation(BooleanSupplier canceler, Runnable cancelationAction) {
+        cancelers.add(new Cancellation(canceler, cancelationAction));
         return this;
     }
 
     public Delay setMaxTimeToRun(double millis) {
-        return setCancelation(millis, action);
+        return setCancellation(millis, action);
     }
 
     public BooleanSupplier getCondition() {
@@ -93,7 +93,7 @@ public class Delay implements RunnableTask {
             timerCondition.reset();
         }
 
-        for (Cancelation canceler : cancelers) {
+        for (Cancellation canceler : cancelers) {
             if (canceler.condition() instanceof TimerCondition timerCondition) {
                 timerCondition.reset();
             }
@@ -102,10 +102,10 @@ public class Delay implements RunnableTask {
 
     public boolean update() {
         if (!completed) {
-            for (Cancelation canceler : cancelers) {
+            for (Cancellation canceler : cancelers) {
                 if (canceler.condition().getAsBoolean()) {
                     completed = true;
-                    canceler.cancelationAction().run();
+                    canceler.cancellationAction().run();
                     return isCompleted();
                 }
             }
