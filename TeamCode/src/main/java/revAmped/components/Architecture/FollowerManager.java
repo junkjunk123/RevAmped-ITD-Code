@@ -32,10 +32,6 @@ public class FollowerManager {
         return pathChains.get(i);
     }
 
-    public int getPathChainSize() {
-        return pathChains.size();
-    }
-
     public void start() {
         followPath(0);
     }
@@ -48,14 +44,6 @@ public class FollowerManager {
     public void followPath(int i, boolean holdEnd) {
         currentChainIndex = i;
         if (i < size()) follower.followPath(pathChains.get(currentChainIndex), holdEnd);
-    }
-
-    public void followPath(PathChain pathChain, boolean holdEnd) {
-        follower.followPath(pathChain, holdEnd);
-    }
-
-    public void followPath(Path path, boolean holdEnd) {
-        follower.followPath(path, holdEnd);
     }
 
     public void followPath(int i) {
@@ -102,11 +90,15 @@ public class FollowerManager {
         return new Point(follower.getPose()).distanceFrom(follower.getCurrentPathChain().getLastPoint());
     }
 
-    public void buildPaths() {
+    public double headingFromTarget() {
+        return follower.getCurrentPath().getHeadingGoal(1) - follower.getPose().getHeading();
+    }
+
+    private void buildPaths() {
         pathChains = pathSupplier.buildPaths();
     }
 
-    public void setStartingPose() {
+    private void setStartingPose() {
         follower.setStartingPose(pathSupplier.getStartPose());
     }
 
