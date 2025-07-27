@@ -11,7 +11,14 @@ public abstract class AutonomousEnumeratedAction implements RunnableTask {
     protected boolean initCompleted = false;
     protected abstract void init();
     protected abstract void loop();
-    public abstract boolean finishedDriving();
+    public abstract boolean isDriving();
+
+    public boolean finishedDriving() {
+        boolean result = isDriving();
+        if (result) AutonomousActionExecutor.driving = false;
+        return result;
+    }
+
     public String identifier() {return "";}
     public NextStateGenerator nextStateGenerator() {return i -> i+1;}
 
