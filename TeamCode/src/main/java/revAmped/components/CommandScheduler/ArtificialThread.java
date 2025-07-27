@@ -8,15 +8,15 @@ public abstract class ArtificialThread<T> {
     private boolean terminated = false;
     public T result;
 
-    public ArtificialThread() {
-        Scheduler.getInstance().start(this);
-    }
-
     public void start() {
         isRunning = true;
     }
 
-    public void loop() {
+    public void run() {
+        if (terminated) {
+            return; // Do not run if terminated
+        }
+
         if (!init) {
             init();
             init = true;
@@ -27,11 +27,11 @@ public abstract class ArtificialThread<T> {
         }
 
         if (!isRunning) {
-            run();
+            loop();
         }
     }
 
-    public abstract void run();
+    public abstract void loop();
     public abstract void init();
     public abstract void evaluate();
 
@@ -53,6 +53,11 @@ public abstract class ArtificialThread<T> {
         Scheduler.getInstance().add(new Delay(condition, () -> isRunning = true));
     }
 
+    public void sleepUntil(DelayedResult<T> condition) {
+        isRunning = false;
+        Scheduler.getInstance().add(new Delay(condition::isDone, () -> isRunning = true));
+    }
+
     public T terminateAndGetResult() {
         isRunning = false;
         terminated = true;
@@ -69,7 +74,11 @@ public abstract class ArtificialThread<T> {
         result = null; // Clear result on termination
     }
 
-    public T getResult() {
+    public T getResultNow() {
         return result;
+    }
+
+    public DelayedResult<T> getResult() {
+        return new DelayedResult<>(() -> result);
     }
 }

@@ -15,7 +15,11 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
 public class Logger {
-    private HashMap<String, String> permaLog = new HashMap<>();
+    private static HashMap<String, String> permaLog = new HashMap<>();
+
+    public static void reset() {
+        permaLog.clear();
+    }
 
     /**
      * Tests a list of boolean conditions and runs an action if all conditions are true.
@@ -71,11 +75,11 @@ public class Logger {
      * @param caption The caption to display
      * @param value The value to display
      */
-    public void permaLog(String caption, Object value) {
+    public static void permaLog(String caption, Object value) {
         permaLog.put(caption, value.toString());
     }
 
-    public void update(Telemetry telemetry) {
+    public static void update(Telemetry telemetry) {
         for (String key : permaLog.keySet()) {
             telemetry.addData(key, permaLog.get(key));
         }
@@ -91,9 +95,9 @@ public class Logger {
      * @param action The action to init if all conditions are true
      * @param conditions The conditions to test
      */
-    public void permaLogConditionTest(boolean trigger, Runnable action, boolean... conditions) {
+    public static void permaLogConditionTest(boolean trigger, Runnable action, boolean... conditions) {
         if (trigger) {
-            permaLog("Condition Test",testConditions(trigger, action, conditions));
+            permaLog("Condition Test",testConditions(true, action, conditions));
         }
     }
 
@@ -105,7 +109,7 @@ public class Logger {
         }));
     }
 
-    public void logTimeToEvent(BooleanSupplier event, Scheduler scheduler, String caption) {
+    public static void logTimeToEvent(BooleanSupplier event, Scheduler scheduler, String caption) {
         AtomicLong save = new AtomicLong();
         timeToEvent(event, scheduler, save);
         scheduler.add(new Delay(() -> save.get() != 0, () -> permaLog(caption, save.get())));

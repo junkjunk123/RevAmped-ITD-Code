@@ -13,6 +13,7 @@ public abstract class RevAmpedOpMode extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         Globals.testing = false;
         Globals.init(telemetry);
+        Logger.reset();
         RevAmpedInit();
 
         while (opModeInInit()) {

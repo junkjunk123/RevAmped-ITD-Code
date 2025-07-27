@@ -65,14 +65,10 @@ public class DelayedResult<T> {
         set.accept(val);
     }
 
-    public void setWhenPresent(Consumer<T> set) {
-        Scheduler.getInstance().add(new Delay(this::isDone, () -> set.accept(val)));
-    }
-
     public void andThen(Consumer<T> action) {
         Scheduler.getInstance().add(new Delay(this::isDone, () -> {
             try {
-                action.accept(supplier.call());
+                action.accept(val);
             } catch (Exception e) {
                 Log.e("DelayedResult", "Error executing action", e);
             }
