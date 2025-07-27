@@ -71,7 +71,7 @@ public abstract class AutonomousActionExecutor {
         return identifiers.indexOf(identifier);
     }
 
-    public static int firstIndexOfCurrent() {
+    public static int firstIndex() {
         return firstIndex(autoState);
     }
 
@@ -109,5 +109,9 @@ public abstract class AutonomousActionExecutor {
         }
 
         throw new RuntimeException("AutonomousActionExecutor.nextIndex(): Identifier not found after specified action");
+    }
+
+    public static int nextIndex() {
+        return nextIndex(identifiers.get(autoState));
     }
 }
