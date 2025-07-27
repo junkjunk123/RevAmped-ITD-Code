@@ -3,6 +3,8 @@ package revAmped.components.Architecture;
 import com.pedropathing.follower.Follower;
 
 import java.util.function.BooleanSupplier;
+import static revAmped.components.Architecture.AutonomousActionExecutor.driving;
+import static revAmped.components.Architecture.AutonomousActionExecutor.preloadDriveTimer;
 
 import revAmped.components.CommandScheduler.RunnableTask;
 
@@ -11,11 +13,11 @@ public abstract class AutonomousEnumeratedAction implements RunnableTask {
     protected boolean initCompleted = false;
     protected abstract void init();
     protected abstract void loop();
-    public abstract boolean isDriving();
+    public abstract boolean isFinishedDriving();
 
     public boolean finishedDriving() {
-        boolean result = isDriving();
-        if (result) AutonomousActionExecutor.driving = false;
+        boolean result = (isFinishedDriving() || preloadDriveTimer.milliseconds() > millisToDrive()) && driving;
+        if (result) driving = false;
         return result;
     }
 
@@ -24,6 +26,7 @@ public abstract class AutonomousEnumeratedAction implements RunnableTask {
 
     public boolean update() {
         if (!initCompleted) {
+            if (millisToDrive() > 0) AutonomousActionExecutor.preloadDriveTimer.reset();
             init();
             initCompleted = true;
         } else if (!completed) {
@@ -42,6 +45,10 @@ public abstract class AutonomousEnumeratedAction implements RunnableTask {
     }
 
     public void reset() {}
+
+    public double millisToDrive() {
+        return -1;
+    }
 
     @Override
     public boolean isCompleted() {

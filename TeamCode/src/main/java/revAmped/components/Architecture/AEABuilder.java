@@ -17,7 +17,7 @@ public class AEABuilder {
             }
 
             @Override
-            public boolean isDriving() {
+            public boolean isFinishedDriving() {
                 return finishedDriving.getAsBoolean();
             }
 
@@ -41,7 +41,7 @@ public class AEABuilder {
             }
 
             @Override
-            public boolean isDriving() {
+            public boolean isFinishedDriving() {
                 return finishedDriving.getAsBoolean();
             }
 
@@ -70,7 +70,7 @@ public class AEABuilder {
             }
 
             @Override
-            public boolean isDriving() {
+            public boolean isFinishedDriving() {
                 return finishedDriving.getAsBoolean();
             }
 
@@ -94,7 +94,7 @@ public class AEABuilder {
             }
 
             @Override
-            public boolean isDriving() {
+            public boolean isFinishedDriving() {
                 return finishedDriving.getAsBoolean();
             }
         };
