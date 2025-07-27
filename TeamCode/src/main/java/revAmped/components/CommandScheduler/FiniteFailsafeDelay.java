@@ -92,8 +92,8 @@ public class FiniteFailsafeDelay extends Delay {
     }
 
     @Override
-    public void update() {
+    public boolean update() {
         failsafes.removeIf(Failsafe::update);
-        super.update();
+        return super.update();
     }
 }

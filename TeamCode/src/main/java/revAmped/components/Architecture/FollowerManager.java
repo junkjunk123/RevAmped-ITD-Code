@@ -14,14 +14,16 @@ import java.util.List;
 
 import revAmped.components.Misc.Globals;
 
-public abstract class FollowerManager {
+public class FollowerManager {
     public final Follower follower;
     protected List<PathChain> pathChains = new ArrayList<>();
     private int currentChainIndex = 0;
     private int currentPathIndex = 0;
+    private PathSupplier pathSupplier;
 
-    public FollowerManager(HardwareMap hardwareMap) {
+    public FollowerManager(HardwareMap hardwareMap, PathSupplier pathSupplier) {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
+        this.pathSupplier = pathSupplier;
         setStartingPose();
         buildPaths();
     }
@@ -101,18 +103,16 @@ public abstract class FollowerManager {
     }
 
     public void buildPaths() {
-        pathChains = pathSupplier().buildPaths();
+        pathChains = pathSupplier.buildPaths();
     }
 
     public void setStartingPose() {
-        follower.setStartingPose(pathSupplier().getStartPose());
+        follower.setStartingPose(pathSupplier.getStartPose());
     }
 
     public Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
     }
-
-    public abstract PathSupplier pathSupplier();
 
     public int size() {
         return pathChains.size();

@@ -32,12 +32,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
         setRobot();
         setPaths();
 
-        followerManager = new FollowerManager(hardwareMap) {
-            @Override
-            public PathSupplier pathSupplier() {
-                return paths;
-            }
-        };
+        followerManager = new FollowerManager(hardwareMap, paths);
 
         ITDAutonomousActionExecutor.ITDAutonomousParameters parameters = new ITDAutonomousActionExecutor.ITDAutonomousParameters(robot, followerManager);
 

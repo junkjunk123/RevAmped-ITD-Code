@@ -26,12 +26,7 @@ public class RedSampleAuto extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         robot = new Robot(this, Globals.AllianceColor.Red);
-        dt = new FollowerManager(hardwareMap) {
-            @Override
-            public PathSupplier pathSupplier() {
-                return new SampleAutoPaths();
-            }
-        };
+        dt = new FollowerManager(hardwareMap, new SampleAutoPaths());
         build();
     }
 
