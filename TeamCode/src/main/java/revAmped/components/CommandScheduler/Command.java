@@ -14,11 +14,13 @@ public class Command implements RunnableTask {
     }
 
     @Override
-    public void update() {
+    public boolean update() {
         if (!completed) {
             runnable.run();
             completed = true;
         }
+
+        return true;
     }
 
     @Override

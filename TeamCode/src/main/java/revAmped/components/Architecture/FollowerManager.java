@@ -12,6 +12,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
 import java.util.ArrayList;
 import java.util.List;
 
+import revAmped.components.Misc.Globals;
+
 public abstract class FollowerManager {
     public final Follower follower;
     protected List<PathChain> pathChains = new ArrayList<>();
@@ -37,7 +39,7 @@ public abstract class FollowerManager {
     }
 
     public void update() {
-        follower.update();
+        if (!Globals.disableDrive) follower.update();
         currentPathIndex = follower.getChainIndex();
     }
 

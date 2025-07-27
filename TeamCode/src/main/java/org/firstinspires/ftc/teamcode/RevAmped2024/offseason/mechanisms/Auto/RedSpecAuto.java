@@ -4,7 +4,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 import java.util.List;
 import revAmped.components.Misc.Globals;
 
-public class RedSpecAuto extends ITDRevAmpedAutonomous{
+public class RedSpecAuto extends ITDRevAmpedAutonomous {
     @Override
     public void setPaths() {
         paths = new SpecAutoPaths();

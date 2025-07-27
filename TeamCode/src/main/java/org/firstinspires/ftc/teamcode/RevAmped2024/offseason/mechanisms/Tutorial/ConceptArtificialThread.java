@@ -6,9 +6,11 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import revAmped.components.CommandScheduler.ArtificialThread;
+import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayedResult;
 import revAmped.components.CommandScheduler.DelayedSupplier;
 import revAmped.components.Hardware.HwColorSensor;
@@ -76,6 +78,14 @@ public class ConceptArtificialThread extends RevAmpedOpMode {
                 //try again
             }
         });
+
+        Consumer<Runnable> action = s -> {
+            //action here
+            scheduler.add(new Delay(100, () -> {
+                //another action
+                s.run(); //this specifies the full action has been completed
+            }));
+        };
     }
 
     @Override

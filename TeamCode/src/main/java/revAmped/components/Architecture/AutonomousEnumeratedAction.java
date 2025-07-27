@@ -4,7 +4,9 @@ import com.pedropathing.follower.Follower;
 
 import java.util.function.BooleanSupplier;
 
-public abstract class AutonomousEnumeratedAction {
+import revAmped.components.CommandScheduler.RunnableTask;
+
+public abstract class AutonomousEnumeratedAction implements RunnableTask {
     protected boolean completed = false;
     protected boolean initCompleted = false;
     protected abstract void init();
@@ -30,5 +32,12 @@ public abstract class AutonomousEnumeratedAction {
 
     public static BooleanSupplier followerBusy(Follower follower) {
         return () -> !follower.isBusy();
+    }
+
+    public void reset() {}
+
+    @Override
+    public boolean isCompleted() {
+        return completed;
     }
 }

@@ -100,13 +100,13 @@ public class Delay implements RunnableTask {
         }
     }
 
-    public void update() {
+    public boolean update() {
         if (!completed) {
             for (Cancelation canceler : cancelers) {
                 if (canceler.condition().getAsBoolean()) {
                     completed = true;
                     canceler.cancelationAction().run();
-                    return;
+                    return isCompleted();
                 }
             }
 
@@ -115,6 +115,8 @@ public class Delay implements RunnableTask {
                 action.run();
             }
         }
+
+        return isCompleted();
     }
 
     public boolean isTimeDelay() {

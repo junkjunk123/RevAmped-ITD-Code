@@ -11,6 +11,8 @@ import com.qualcomm.robotcore.util.RobotLog;
 import java.util.Arrays;
 import java.util.List;
 
+import revAmped.components.Misc.Globals;
+
 public abstract class Drivetrain {
     public final DcMotorEx leftFront, leftRear, rightRear, rightFront;
     private final List<DcMotorEx> motors;
@@ -119,9 +121,11 @@ public abstract class Drivetrain {
             prevVelZero = false;
         }
 
-        leftFront.setPower(lf);
-        leftRear.setPower(lr);
-        rightFront.setPower(rf);
-        rightRear.setPower(rr);
+        if (!Globals.disableDrive) {
+            leftFront.setPower(lf);
+            leftRear.setPower(lr);
+            rightFront.setPower(rf);
+            rightRear.setPower(rr);
+        }
     }
 }

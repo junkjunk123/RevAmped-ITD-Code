@@ -80,14 +80,6 @@ public class DelayManager {
      * If a Delay is completed, it is removed from the set.
      */
     public void update() {
-        // Iterate through the set and check for completed delays
-        Iterator<Delay> it = delays.iterator();
-        while (it.hasNext()) {
-            Delay task = it.next();
-            task.update();
-            if (task.isCompleted()) {
-                it.remove();  // Safe removal during iteration
-            }
-        }
+        delays.removeIf(Delay::update);
     }
 }
