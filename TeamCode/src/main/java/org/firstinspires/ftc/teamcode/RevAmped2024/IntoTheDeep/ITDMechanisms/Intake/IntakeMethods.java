@@ -134,9 +134,6 @@ public class IntakeMethods {
 
     public void checkSampleColor() {
         DetectionColor sampleColor = robot.colorSensor.getColor();
-        double current = robot.intake.getCurrentAmps();
-        telemetry.addData("current",current > 5);
-        telemetry.addData("current (amps)", current);
 
         if (robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && (sampleColor == robot.allianceColorToDetectionColor() || (sampleColor == DetectionColor.Yellow && !robot.isAllianceSpecificIntakeOnly())) && sampleColor != DetectionColor.None) {
             telemetry.addData("trying","false");
@@ -154,7 +151,7 @@ public class IntakeMethods {
             } else {
                 transferNoHslides();
             }
-        } else if ((robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None) || current > 5) {
+        } else if ((robot.getAllianceColor() != RobotRevampedITD.AllianceColor.None && sampleColor != DetectionColor.None)) {
             telemetry.addData("trying","true");
             colorSensor = false;
             intakeFourbar.middlePosition();
