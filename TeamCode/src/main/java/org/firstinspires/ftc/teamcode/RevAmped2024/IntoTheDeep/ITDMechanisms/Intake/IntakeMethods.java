@@ -68,18 +68,19 @@ public class IntakeMethods {
             robot.intakeArm.setCurrentState(IntakeFourbarArmServo.IntakeArmState.TRANSFER);
             delays.add(new Delay(300, () -> delays.add(new Delay(50, () -> {
                 delays.add(new Delay(300, () -> robot.intakeTilt.setCurrentState(IntakeFourbarTiltServo.IntakeTiltState.TRANSFER)));
-                robot.hslides.retract(() -> delays.add(new Delay(150, () -> {
+                robot.hslides.retract();
+                delays.add(new Delay(() -> robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN, () -> delays.add(new Delay(150, () -> {
                     robot.intake.setPower(0.4f);
                     clawGrabSample(false);
                     delays.add(new Delay(50, robot.intakeTrapdoor::open));
-                })));
+                }))).setMaxTimeToRun(2000));
             }))));
         } else {
             intakeFourbar.middlePosition();
-            delays.add(new Delay(300, () -> delays.add(new Delay(50, () -> {
+            delays.add(new Delay(350, () -> {
                 robot.intake.setPower(-0.6f);
                 delays.add(new Delay(400, robot.intake::stop));
-            }))));
+            }));
         }
     }
 
@@ -106,7 +107,7 @@ public class IntakeMethods {
         robot.vslides.fullRetract();
         atSideOfSub = true;
         robot.depoClaw.looseClose();
-        Delay clawDelay = new Delay(robot.depoClaw::hasSample, () -> {
+        Delay clawDelay = new Delay(250, () -> {
             gamepad_1.rumble();
             gamepad_2.rumble();
 
@@ -117,7 +118,6 @@ public class IntakeMethods {
             robot.intake.stop();
             robot.vslides.stopTransfer();
         });
-        clawDelay.setMaxTimeToRun(300);
         delays.add(clawDelay);
     }
 

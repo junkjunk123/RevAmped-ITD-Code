@@ -63,7 +63,7 @@ public class SampleDepositionMethods {
             }
 
             delays.add(new Delay(600, robot.intake::stop));
-        }));
+        }).setMaxTimeToRun(400));
     }
 
     public void lowBasketDepo() {
@@ -75,7 +75,7 @@ public class SampleDepositionMethods {
         delays.add(new Delay(() -> robot.vslides.getCurrentPosition() > ITDConstants.VSLIDE_MIN, () -> {
             depositionArm.teleopInitialBasketDepo();
             delays.add(new Delay(600, robot.intake::stop));
-        }));
+        }).setMaxTimeToRun(400));
     }
 
 
