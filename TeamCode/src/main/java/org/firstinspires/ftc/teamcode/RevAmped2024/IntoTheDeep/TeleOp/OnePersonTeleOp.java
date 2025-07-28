@@ -36,9 +36,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     private ITDRevAmpedGamepad gamepad_1;
     private ITDRevAmpedGamepad gamepad_2;
     private GyroHandler gyro;
-    private HangMethods hang;
     private IntakeFourbar intakeFourbar;
-    private PoseUpdater poseUpdater;
 
     @Override
     public RobotRevampedITD.OpModeType getOpModeType() {
@@ -55,7 +53,6 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         gamepad_1.sendLEDS(robot.allianceColorToDetectionColor());
         gamepad_2.sendLEDS(robot.allianceColorToDetectionColor());
         Constants.setConstants(FConstants.class, LConstants.class);
-        poseUpdater = new PoseUpdater(hardwareMap, new PinpointLocalizer(hardwareMap, new Pose()));
     }
 
     @Override
@@ -66,13 +63,10 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         intakeFourbar = new IntakeFourbar(robot.intakeArm, robot.intakeTilt, robot.intakeTrapdoor, scheduler.delays);
         intake = new IntakeMethods(depositionArm, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar, telemetry);
         sampleDepoMethods = new SampleDepositionMethods(depositionArm, gyro, robot, scheduler.delays, gamepad_1, gamepad_2, intakeFourbar);
-        hang = new HangMethods(robot, scheduler.delays);
-        //poseUpdater.setStartingPose(SampleAutoPaths.startPose);
     }
 
     @Override
     public void RevAmpedLoop() {
-        telemetry.addData("pose",poseUpdater.getPose());
         /*
         double xVel = poseUpdater.getVelocity().getXComponent();
         if (robot.hslides.getCurrentState() == hSlideMotor.HslideState.IN) {
@@ -165,7 +159,7 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.y.isPress()) {
             if (robot.getCycleState() == RobotRevampedITD.CycleState.SAMPLE_INTAKE || robot.hslides.getCurrentState() == hSlideMotor.HslideState.OUT) {
                 intake.transfer();
-            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || ((robot.getCycleState() == RobotRevampedITD.CycleState.TRANSFER || robot.getCycleState() == RobotRevampedITD.CycleState.NEUTRAL) && robot.vslides.getTargetPosition() != 0)) {
+            } else if (robot.getCycleState() == RobotRevampedITD.CycleState.LOW_BASKET_DEPO || robot.getCycleState() == RobotRevampedITD.CycleState.HIGH_BASKET_DEPO || robot.vslides.getCurrentState() == vSlideMotor.VSlideState.OUT) {
                 sampleDepoMethods.collapseFromBasketDeposit();
             } else if (robot.intakeArm.getCurrentState() != IntakeFourbarArmServo.IntakeArmState.TRANSFER) {
                 intake.transfer();
@@ -189,7 +183,6 @@ public class OnePersonTeleOp extends ITDRevAmpedOpMode {
     public void update() {
         //Update Functions - Called Once at Start of Every Loop3
         robot.update(true);
-        poseUpdater.update();
         telemetry.addData("alliance",robot.getAllianceColor().name());
         telemetry.addData("allianceSpecificIntakeOnly",robot.isAllianceSpecificIntakeOnly());
         telemetry.addData("limitSwitch",robot.vSwitch.isTouch());
