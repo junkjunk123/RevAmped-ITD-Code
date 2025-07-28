@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Timer;
 
 import revAmped.components.MathUtil.RevAmpedTimer;
+import revAmped.util.Range;
 
 public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implements HwDevice {
     protected interface ServoState {
@@ -223,6 +224,18 @@ public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implemen
 
     public T getPreviousState() {
         return previousState;
+    }
+
+    public static float getPositionFromRad(float rad, float minRad, float maxRad, float minRadPos, float maxRadPos) {
+        if (minRad < maxRad) {
+            float pos = (float) Range.scale(rad, minRad, maxRad, minRadPos, maxRadPos);
+            if (minRadPos < maxRadPos) return pos;
+            else return (minRadPos - pos) + maxRadPos;
+        }
+
+        float pos = (float) Range.scale(rad, maxRad, minRad, maxRadPos, minRadPos);
+        if (maxRadPos < minRadPos) return pos;
+        return (maxRadPos - pos) + minRadPos;
     }
 
     @NonNull
