@@ -77,7 +77,7 @@ public class DepositionArm {
                 turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
                 action.run();
             }));
-        }));
+        }).setMaxTimeToRun(600));
     }
 
     public void autoBasketDepoDelayed(float turretPos, Runnable action) {
@@ -90,7 +90,7 @@ public class DepositionArm {
                 turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
                 action.run();
             }));
-        }));
+        }).setMaxTimeToRun(600));
     }
 
     public void autoBasketDepoSub(float turretPos, Runnable action) {
@@ -102,7 +102,7 @@ public class DepositionArm {
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> {
             turretServo.setCurrentState(DepoTurretServo.TurretState.AUTO_BASKET, turretPos);
             delays.add(100, action);
-        }));
+        }).setMaxTimeToRun(600));
     }
 
     public void autoBasketDepo() {
@@ -113,7 +113,7 @@ public class DepositionArm {
         tiltServo.sampleDepoAutoDownInitial();
         delays.add(new Delay(armServo::atBasketDepoForTurret, () -> delays.add(new Delay(150, () -> {
             startGyro(GyroHandler.GyroState.BASKET_TURRET, false, true);
-        }))));
+        }))).setMaxTimeToRun(600));
     }
 
     public void teleopInitialBasketDepo() {
@@ -122,9 +122,8 @@ public class DepositionArm {
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TELEOP_INITIAL);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
-        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> delays.add(new Delay(150, () -> {
-            startGyro(GyroHandler.GyroState.BASKET_TURRET, false, true);
-        }))));
+        delays.add(new Delay(armServo::atBasketDepoForTurret, () -> delays.add(new Delay(150,
+                () -> startGyro(GyroHandler.GyroState.BASKET_TURRET, false, true)))).setMaxTimeToRun(600));
     }
 
     public void startGyro(GyroHandler.GyroState state) {
