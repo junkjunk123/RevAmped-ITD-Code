@@ -12,6 +12,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import java.text.DecimalFormat;
+import java.util.HashMap;
 import java.util.List;
 
 import revAmped.components.GamepadDevices.Button;
@@ -34,6 +35,8 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
     private int selectedPort = 0;
     private List<String> servos;
     private String currentServo;
+    private boolean selecting = true;
+    private HashMap<String, Integer> calibratedPositions = new HashMap<>();
 
     @Override
     public void RevAmpedInit() {
@@ -78,6 +81,7 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
         } else {
             posJoy1 = initialPos;
         }
+        calibratedPositions.put(currentServo, posJoy1);
     }
 
     @Override
@@ -122,7 +126,7 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
                 selectedPort += servos.size();
             }
             currentServo = servos.get(selectedPort);
-            servo = hardwareMap.get(Servo.class, currentServo);
+            if (selecting && !calibratedPositions.containsKey(currentServo)) getServo();
         }
 
         if (gamepad_1.dpad_down.isPress()) {
@@ -132,22 +136,33 @@ public class ServoCalibrateTest extends RevAmpedOpMode {
                 selectedPort += servos.size();
             }
             currentServo = servos.get(selectedPort);
-            servo = hardwareMap.get(Servo.class, currentServo);
+            if (selecting && !calibratedPositions.containsKey(currentServo)) getServo();
+        }
+
+        if (gamepad_1.left_stick_button.isPress()) {
+            selecting = !selecting;
         }
 
         telemetryA.addData("Servo", currentServo);
+        calibratedPositions.forEach((u, v) -> telemetryA.addData(u, Integer.toString(v)));
         telemetryA.addData("singleTickMode",singleTickMode);
-        telemetryA.addData("Position", Integer.toString(posJoy1));
+        telemetryA.addData("selecting",selecting);
         telemetryA.addData("TICK_CHANGE",TICK_CHANGE);
         telemetry.addData("PWM",
                 Integer.toString((int) (posJoy1*1805.2/255f+591.68)));
         telemetryA.update();
     }
 
+    public void getServo() {
+        servo = hardwareMap.get(Servo.class, currentServo);
+        calibratedPositions.put(currentServo, posJoy1);
+    }
+
     @Override
     public void update() {
         gamepad_1.update();
         timeStamp = System.currentTimeMillis();
+        if (calibratedPositions.containsKey(currentServo)) calibratedPositions.replace(currentServo, posJoy1);
     }
 
     @Override

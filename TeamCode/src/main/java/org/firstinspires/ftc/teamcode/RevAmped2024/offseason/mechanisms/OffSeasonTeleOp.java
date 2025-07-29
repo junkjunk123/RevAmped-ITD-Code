@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.bylazar.ftcontrol.panels.plugins.html.primitives.P;
 import com.pedropathing.localization.Matrix;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -108,22 +109,27 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                     robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
                     robot.vslides().retract();
                 }, CycleState.NEUTRAL);
-                case INTAKE -> transition(() -> {
+                case NEUTRAL -> transition(() -> {
                     robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
-                    robot.hslides().retract();
-                    scheduler.add(new Delay(() -> robot.hslides().getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
-                    scheduler.add(new Delay(
-                            () -> robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.IN,
-                            () -> {
-                                robot.depoClaw().close();
-                                scheduler.add(new Delay(200, () -> {
-                                    robot.intakeClaw().open();
-                                    scheduler.add(new Delay(600, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
-                                }));
-                            }
-                    ));
+                    if (robot.hslides().getCurrentState() != HslideMotor.HslideMotorState.IN) {
+                        robot.hslides().retract();
+                        scheduler.add(new Delay(() -> robot.hslides().getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
+                        scheduler.add(new Delay(
+                                () -> robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.IN,
+                                () -> {
+                                    robot.depoClaw().close();
+                                    scheduler.add(new Delay(200, () -> {
+                                        robot.intakeClaw().open();
+                                        scheduler.add(new Delay(600, () -> robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER)));
+                                    }));
+                                }
+                        ));
+                    } else {
+                        robot.vslides().retract();
+                        robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER);
+                    }
                 }, CycleState.NEUTRAL);
-                case NEUTRAL, SPEC_DEPO, SPEC_INTAKE -> {
+                case INTAKE, SPEC_DEPO, SPEC_INTAKE -> {
                     if (robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.OUT) {
                         transition(() -> {
                             robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
@@ -136,7 +142,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                         transition(() -> {
                             robot.hslides().retract();
                             robot.vslides().retract();
-                            robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
+                            robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER);
                             robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
                         }, CycleState.NEUTRAL);
                     }
@@ -161,6 +167,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                     scheduler.add(new Delay(200, robot.intake::clawGrab));
                     }, CycleState.NEUTRAL);
                 case BASKET_DEPO, SPEC_DEPO -> robot.depoClaw().open();
+                case NEUTRAL -> robot.depoClaw().toggle();
             }
         }
 

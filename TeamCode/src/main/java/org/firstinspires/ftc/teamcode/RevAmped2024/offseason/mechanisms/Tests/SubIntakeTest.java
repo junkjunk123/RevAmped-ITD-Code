@@ -5,8 +5,12 @@ import android.util.Log;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.bylazar.ftcontrol.panels.Panels;
+import com.bylazar.ftcontrol.panels.configurables.annotations.Configurable;
+import com.bylazar.ftcontrol.panels.integration.TelemetryManager;
 import com.pedropathing.localization.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -16,13 +20,15 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
+import java.util.List;
+
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Misc.Globals;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 import revAmped.util.LimeLightStream;
 
-@Config
+@Configurable
 @TeleOp(name = "SubIntakeTest", group = "Test")
 public class SubIntakeTest extends RevAmpedOpMode {
     public Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
@@ -33,14 +39,15 @@ public class SubIntakeTest extends RevAmpedOpMode {
     private LLResult result;
     private Pose samplePosition = new Pose();
     private double armLengthInches = 10;
+    private TelemetryManager telemetryManager;
 
     @Override
     public void RevAmpedInit() {
         robot = new Robot(this, Globals.AllianceColor.Red);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        telemetryManager = Panels.getTelemetry();
 
-        limelight.pipelineSwitch(4);
+        limelight.pipelineSwitch(8);
         limelight.setPollRateHz(10);
         limelight.start();
     }
@@ -54,10 +61,8 @@ public class SubIntakeTest extends RevAmpedOpMode {
             double hslidePosInches = samplePosition.getX() - Math.sqrt(armLengthInches * armLengthInches - samplePosition.getX() * samplePosition.getX());
             int hslidePosTicks = HslideMotor.inchesToTicks(hslidePosInches);
 
-
-
             Log.e("sample", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosTicks);
-            telemetry.addData("inverseKinematicsResult", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosTicks);
+            telemetryManager.debug("inverseKinematicsResult", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosTicks);
         }
     }
 
@@ -66,22 +71,18 @@ public class SubIntakeTest extends RevAmpedOpMode {
         result = limelight.getLatestResult();
 
         if (result != null && result.isValid()) {
-            double[] output = result.getPythonOutput();
+            List<LLResultTypes.DetectorResult> output = result.getDetectorResults();
 
-            for (int i = 0; i < output.length; i++) {
-                Log.e("llresult", i+": " + output[i]);
-                telemetry.addData("LLResult " + i, output[i]);
+            for (int i = 0; i < output.size(); i++) {
+                Log.e("llresult", i+": " + output.get(i).getClassName());
+                telemetryManager.debug("LLResult " + i, output.get(i).getClassName());
             }
+
+            detectedSample = true;
         }
 
         robot.update();
-        telemetry.update();
-    }
-
-    @Override
-    public void RevAmpedStart() {
-        stream = new LimeLightStream();
-        FtcDashboard.getInstance().startCameraStream(stream,30);
+        telemetryManager.update(telemetry);
     }
 
     @Override

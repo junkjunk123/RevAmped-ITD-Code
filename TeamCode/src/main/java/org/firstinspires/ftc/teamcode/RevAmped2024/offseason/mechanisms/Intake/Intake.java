@@ -120,7 +120,7 @@ public class Intake {
             servos.claw.close();
             scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
         }));
-        setCurrentState(IntakeState.INTAKE);
+        if (getCurrentState() != IntakeState.INTAKE) setCurrentState(IntakeState.INTAKE);
     }
 
     public void update() {

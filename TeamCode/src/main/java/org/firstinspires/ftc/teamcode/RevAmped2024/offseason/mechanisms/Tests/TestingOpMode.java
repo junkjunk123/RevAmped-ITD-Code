@@ -20,7 +20,7 @@ public class TestingOpMode extends RevAmpedOpMode {
     @Override
     public void RevAmpedInit() {
         gamepad_1 = new RevAmpedGamepad(gamepad1);
-        tests = List.of(MotorTest::new, LimelightDashboard::new); //add tests here
+        tests = List.of(MotorTest::new); //add tests here
     }
 
     @Override

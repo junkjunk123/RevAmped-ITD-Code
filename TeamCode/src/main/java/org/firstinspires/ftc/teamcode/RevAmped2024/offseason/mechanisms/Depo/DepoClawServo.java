@@ -38,4 +38,9 @@ public class DepoClawServo extends HwServo2<DepoClawServo.ClawState> {
     public void close() {
         setCurrentState(ClawState.CLOSED);
     }
+
+    public void toggle() {
+        if (getCurrentState() == ClawState.CLOSED) setCurrentState(ClawState.OPEN);
+        else setCurrentState(ClawState.CLOSED);
+    }
 }

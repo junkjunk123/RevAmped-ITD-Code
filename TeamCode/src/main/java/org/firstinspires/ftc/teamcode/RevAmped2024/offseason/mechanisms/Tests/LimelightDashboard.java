@@ -13,12 +13,12 @@ import revAmped.components.Misc.RevAmpedTestOpMode;
 import revAmped.util.LimeLightStream;
 
 @TeleOp(name = "LimelightDashboard", group = "Test")
-public class LimelightDashboard extends RevAmpedTestOpMode {
+public class LimelightDashboard extends RevAmpedOpMode {
     private Limelight3A limelight;
 
     @Override
     public void RevAmpedInit() {
-
+        initialize();
     }
 
     @Override
@@ -42,10 +42,9 @@ public class LimelightDashboard extends RevAmpedTestOpMode {
         return Robot.OpModeType.TEST;
     }
 
-    @Override
-    public void initialize(RevAmpedOpMode op) {
-        telemetry = new MultipleTelemetry(op.telemetry, FtcDashboard.getInstance().getTelemetry());
-        limelight = op.hardwareMap.get(Limelight3A.class, "limelight");
+    public void initialize() {
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.start();
     }
 }
