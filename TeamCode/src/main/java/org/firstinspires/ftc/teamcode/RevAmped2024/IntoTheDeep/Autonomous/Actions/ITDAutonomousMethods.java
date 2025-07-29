@@ -345,7 +345,7 @@ public class ITDAutonomousMethods {
                 robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION, false);
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                scheduler.add(new Delay(robot::correctColor, () -> transfer = true)
                         .setCancelation(2000, () -> {depo = false; robot.hslides.retract(() -> completed = true);}));
             }
         };
@@ -431,7 +431,7 @@ public class ITDAutonomousMethods {
                 robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION - 25, false);
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                scheduler.add(new Delay(robot::correctColor, () -> transfer = true)
                         .setCancelation(2000, () -> {depo = false; robot.hslides.retract(() -> completed = true);}));
             }
         };
@@ -518,7 +518,7 @@ public class ITDAutonomousMethods {
                 robot.hslides.runToPositionAuto(hSlideMotor.MAX_ETENSION - 25, false);
                 robot.intake.setPower(1f);
                 robot.setCycleState(RobotRevampedITD.CycleState.SAMPLE_INTAKE);
-                scheduler.add(new Delay(() -> robot.colorSensor.getColor() == ITDColor.DetectionColor.Yellow, () -> transfer = true)
+                scheduler.add(new Delay(robot::correctColor, () -> transfer = true)
                         .setCancelation(2000, () -> {
                             depo = false;
                             robot.hslides.retract(() -> completed = true);

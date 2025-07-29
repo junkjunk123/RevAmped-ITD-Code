@@ -118,7 +118,7 @@ public class DepositionArm {
 
     public void teleopInitialBasketDepo() {
         clawServo.close();
-        delays.add(new Delay(200, () -> wristServo.setCurrentState(DepoWristServo.WristState.BASKET_INITIAL)));
+        delays.add(new Delay(50, () -> wristServo.setCurrentState(DepoWristServo.WristState.BASKET_INITIAL)));
         armServo.setCurrentState(DepoArmServo.ArmState.HIGH_BASKET_AUTO);
         tiltServo.setCurrentState(DepoTiltServo.TiltState.TELEOP_INITIAL);
         turretServo.setCurrentState(DepoTurretServo.TurretState.NEUTRAL);
