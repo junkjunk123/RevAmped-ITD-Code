@@ -103,13 +103,12 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         }
 
         if (gamepad_1.y.isPress()) {
-            if (currentState == CycleState.BASKET_DEPO) {
-                transition(() -> {
+            switch (currentState) {
+                case BASKET_DEPO -> transition(() -> {
                     robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
                     robot.vslides().retract();
                 }, CycleState.NEUTRAL);
-            } else {
-                transition(() -> {
+                case INTAKE -> transition(() -> {
                     robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
                     robot.hslides().retract();
                     scheduler.add(new Delay(() -> robot.hslides().getCurrentPosition() < HslideMotor.HALF_EXTENSION, () -> robot.intake.setCurrentState(Intake.IntakeState.TRANSFER)));
@@ -124,6 +123,24 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                             }
                     ));
                 }, CycleState.NEUTRAL);
+                case NEUTRAL, SPEC_DEPO, SPEC_INTAKE -> {
+                    if (robot.hslides().getCurrentState() == HslideMotor.HslideMotorState.OUT) {
+                        transition(() -> {
+                            robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
+                            robot.vslides().retract();
+                            if (robot.intake.getCurrentState() == Intake.IntakeState.NEUTRAL_HIGHER || robot.intake.getCurrentState() == Intake.IntakeState.TRANSFER) {
+                                robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
+                            }
+                        }, CycleState.INTAKE);
+                    } else {
+                        transition(() -> {
+                            robot.hslides().retract();
+                            robot.vslides().retract();
+                            robot.intake.setCurrentState(Intake.IntakeState.TRANSFER);
+                            robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
+                        }, CycleState.NEUTRAL);
+                    }
+                }
             }
         }
 

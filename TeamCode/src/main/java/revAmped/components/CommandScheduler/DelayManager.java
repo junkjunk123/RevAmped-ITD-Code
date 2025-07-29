@@ -1,16 +1,18 @@
 package revAmped.components.CommandScheduler;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
 public class DelayManager {
-    private final Set<Delay> delays = Collections.newSetFromMap(new IdentityHashMap<>());
+    private final List<Delay> delays = new ArrayList<>();
 
     public DelayManager() {}
 
@@ -80,6 +82,10 @@ public class DelayManager {
      * If a Delay is completed, it is removed from the set.
      */
     public void update() {
-        delays.removeIf(Delay::update);
+        Iterator<Delay> delayIterator = delays.iterator();
+        while (delayIterator.hasNext()) {
+            Delay delay = delayIterator.next();
+            if (delay.update()) delayIterator.remove();
+        }
     }
 }

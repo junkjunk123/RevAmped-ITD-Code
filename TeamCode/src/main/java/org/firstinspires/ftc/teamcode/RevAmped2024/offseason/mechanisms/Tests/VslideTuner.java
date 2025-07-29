@@ -24,9 +24,6 @@ public class VslideTuner extends RevAmpedTestOpMode {
     private ElapsedTime timer = new ElapsedTime();
     private double vel = 0;
     private int prevError = 0;
-    private int target;
-    private int maxPos;
-
     @Override
     public void RevAmpedInit() {
 
@@ -35,8 +32,6 @@ public class VslideTuner extends RevAmpedTestOpMode {
     @Override
     public void RevAmpedStart() {
         timer.reset();
-        maxPos = targetPosition;
-        target = targetPosition;
     }
 
     @Override
@@ -54,21 +49,15 @@ public class VslideTuner extends RevAmpedTestOpMode {
     public void RevAmpedLoop() {
         int currentPos = vslides.getCurrentPosition();
 
-        if (target != targetPosition) {
-            target = targetPosition;
-            maxPos = Math.abs(targetPosition - currentPos);
-        }
-
         int error = targetPosition - currentPos;
         double seconds = timer.seconds();
         timer.reset();
         double deltaError = (double) (error - prevError)/seconds;
         prevError = error;
 
-        double K = VslideTuner.K + (1 - maxPos / (double) Constants.VSLIDE_HIGH_BASKET_DEPO) * S;
         double correction = deltaError * D;
 
-        double sigmoid = Range.scale(1 - (double) Math.abs(error) / maxPos, 0, 1, -6, 6) - C;
+        double sigmoid = Range.scale(1 - (double) Math.abs(error) / Constants.VSLIDE_HIGH_BASKET_DEPO, 0, 1, -6, 6) - C;
         sigmoid = 1 / (1 + Math.exp(-sigmoid));
         double power;
         power = K * Math.sqrt(Math.abs(error * (1 - sigmoid))) * Math.signum(error);
