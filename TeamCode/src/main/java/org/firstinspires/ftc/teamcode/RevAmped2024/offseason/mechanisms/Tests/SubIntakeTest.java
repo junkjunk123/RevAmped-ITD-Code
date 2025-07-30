@@ -14,6 +14,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
@@ -21,8 +22,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import java.util.List;
+import java.util.Objects;
 
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.MathUtil.Matrix;
 import revAmped.components.Misc.Globals;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
@@ -31,15 +34,16 @@ import revAmped.util.LimeLightStream;
 @Configurable
 @TeleOp(name = "SubIntakeTest", group = "Test")
 public class SubIntakeTest extends RevAmpedOpMode {
-    public Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
+    public static Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
     private Robot robot;
     private Limelight3A limelight;
     private LimeLightStream stream;
     private boolean detectedSample = false;
     private LLResult result;
     private Pose samplePosition = new Pose();
-    private double armLengthInches = 10;
+    private double armLengthInches = 65.0/16.0;
     private TelemetryManager telemetryManager;
+    private Matrix homographyMatrix = new Matrix();
 
     @Override
     public void RevAmpedInit() {
@@ -47,9 +51,11 @@ public class SubIntakeTest extends RevAmpedOpMode {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetryManager = Panels.getTelemetry();
 
-        limelight.pipelineSwitch(8);
+        limelight.pipelineSwitch(7);
         limelight.setPollRateHz(10);
         limelight.start();
+        robot.depoArm().setCurrentState(DepoArmServo.ArmState.SPEC_INTAKE);
+        robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
     }
 
     @Override
@@ -72,10 +78,13 @@ public class SubIntakeTest extends RevAmpedOpMode {
 
         if (result != null && result.isValid()) {
             List<LLResultTypes.DetectorResult> output = result.getDetectorResults();
+            output.removeIf(i -> !Objects.equals(i.getClassName(), allianceColor.name().toLowerCase()));
+
 
             for (int i = 0; i < output.size(); i++) {
                 Log.e("llresult", i+": " + output.get(i).getClassName());
                 telemetryManager.debug("LLResult " + i, output.get(i).getClassName());
+
             }
 
             detectedSample = true;

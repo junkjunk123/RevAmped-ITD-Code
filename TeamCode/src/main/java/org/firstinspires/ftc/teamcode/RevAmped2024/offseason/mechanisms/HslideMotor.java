@@ -19,7 +19,7 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
 
     public static final int FULL_EXTENSION = Constants.HSLIDE_MAX_EXTENSION;
     public static final int HALF_EXTENSION = Constants.HSLIDE_MAX_EXTENSION / 2;
-    public static final int TICKS_PER_INCH = Constants.HSLIDE_TICKS_PER_INCH;
+    public static final float TICKS_PER_INCH = 29.2f;
 
     @Override
     public void buildPowerMap() {
@@ -113,11 +113,7 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
     }
 
     public static int inchesToTicks(double inches) {
-        return (int) inches * TICKS_PER_INCH;
-    }
-
-    public static double ticksToInches(int ticks) {
-        return (double) ticks / TICKS_PER_INCH;
+        return Math.max((int) (inches * TICKS_PER_INCH - 1), 0);
     }
 
     @Override
