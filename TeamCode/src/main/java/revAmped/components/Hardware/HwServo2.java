@@ -226,7 +226,7 @@ public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implemen
         return previousState;
     }
 
-    public static float getPositionFromRad(float rad, float minRad, float maxRad, float minRadPos, float maxRadPos) {
+    public static float getPositionFromRad(double rad, double minRad, double maxRad, float minRadPos, float maxRadPos) {
         if (minRad < maxRad) {
             float pos = (float) Range.scale(rad, minRad, maxRad, minRadPos, maxRadPos);
             if (minRadPos < maxRadPos) return pos;

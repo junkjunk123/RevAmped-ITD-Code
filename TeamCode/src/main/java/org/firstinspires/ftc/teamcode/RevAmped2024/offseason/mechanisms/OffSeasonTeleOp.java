@@ -81,8 +81,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         if (gamepad_1.right_bumper.isPress()) {
             transition(() -> {
                 if (currentState == CycleState.SPEC_DEPO) specDepoToSpecIntake();
-                int targetPos = robot.hslides().getTargetPosition() < HslideMotor.HALF_EXTENSION ? HslideMotor.FULL_EXTENSION/2 : HslideMotor.FULL_EXTENSION;
-                robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, targetPos);
+                robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.HALF_EXTENSION);
                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
             }, CycleState.INTAKE);
         }

@@ -32,7 +32,7 @@ public class IntakeTurretServo extends HwServo2<IntakeTurretServo.TurretState> {
         }
     }
 
-    public void setAngleFromNeutralRad(double angle) {
-        setCurrentState(TurretState.INTAKE, 0f);
+    public void intake(double offsetRad) {
+        setCurrentState(TurretState.INTAKE, HwServo2.getPositionFromRad(offsetRad, -Math.PI/2, Math.PI/2, Constants.INTAKE_TURRET_EXTREME_RIGHT, Constants.INTAKE_TURRET_EXTREME_LEFT));
     }
 }

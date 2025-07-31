@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMo
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTurretServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
@@ -29,6 +30,8 @@ import java.util.List;
 import java.util.Objects;
 
 import revAmped.components.CommandScheduler.Scheduler;
+import revAmped.components.GamepadDevices.RevAmpedGamepad;
+import revAmped.components.Hardware.HwServo2;
 import revAmped.components.MathUtil.MathUtil;
 import revAmped.components.MathUtil.Matrix;
 import revAmped.components.MathUtil.Vector3D;
@@ -50,6 +53,10 @@ public class SubIntakeTest extends RevAmpedOpMode {
     private TelemetryManager telemetryManager;
     private final Matrix homographyMatrix = new Matrix();
     private boolean rotateWrist = false;
+    private double turretAngle;
+    private double hslidePosInches;
+    private double wristAngle;
+    private RevAmpedGamepad gamepad_1;
 
     @Override
     public void RevAmpedInit() {
@@ -62,23 +69,21 @@ public class SubIntakeTest extends RevAmpedOpMode {
         limelight.start();
         robot.depoArm().setCurrentState(DepoArmServo.ArmState.SPEC_INTAKE);
         robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
+        gamepad_1 = new RevAmpedGamepad(gamepad1);
     }
 
     @Override
     public void RevAmpedLoop() {
         if (detectedSample) {
-            detectedSample = false;
-            double turretAngle = Math.asin(samplePosition.getY() / armLengthInches);
-            double wristAngle = rotateWrist? 0 : 90;
-            double hslidePosInches = samplePosition.getX() - Math.sqrt(armLengthInches * armLengthInches - samplePosition.getX() * samplePosition.getX());
-
-            if (rotateWrist) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
-            else robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
-
-            robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.inchesToTicks(hslidePosInches));
-
             Log.e("sample", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosInches);
             telemetryManager.debug("inverseKinematicsResult", "Turret Angle: " + turretAngle + ", Wrist Angle: " + wristAngle + ", Hslide Position Ticks: " + hslidePosInches);
+        }
+
+        if (gamepad_1.a.isPress()) {
+            if (rotateWrist) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
+            else robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
+            robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.inchesToTicks(hslidePosInches));
+            robot.intakeTurret().intake(turretAngle);
         }
     }
 
@@ -103,6 +108,9 @@ public class SubIntakeTest extends RevAmpedOpMode {
                 telemetryManager.debug("robotPose", samplePosition.getX(), samplePosition.getY());
                 telemetryManager.debug("wrist",rotateWrist);
                 detectedSample = true;
+                turretAngle = Math.asin(samplePosition.getY() / armLengthInches);
+                wristAngle = rotateWrist? 0 : 90;
+                hslidePosInches = samplePosition.getX() - Math.sqrt(armLengthInches * armLengthInches - samplePosition.getX() * samplePosition.getX());
             }
         }
 
@@ -123,6 +131,6 @@ public class SubIntakeTest extends RevAmpedOpMode {
     private void computeWristRotation(LLResultTypes.DetectorResult result) {
         List<List<Double>> corners = result.getTargetCorners();
         corners.sort(Comparator.comparingDouble(u -> u.get(0)));
-        if (Math.abs(corners.get(0).get(1) - corners.get(1).get(1)) > Math.abs(corners.get(2).get(0) - corners.get(0).get(0))) rotateWrist = true;
+        if (Math.abs(corners.get(0).get(1) - corners.get(1).get(1)) < Math.abs(corners.get(2).get(0) - corners.get(0).get(0))) rotateWrist = true;
     }
 }
