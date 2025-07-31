@@ -55,4 +55,8 @@ public class MathUtil {
         long startTime = millisTime();
         return () -> (millisTime() - startTime) >= millis;
     }
+
+    public static double sigmoid(double input) {
+        return 1.0/(1.0 + Math.exp(-input));
+    }
 }

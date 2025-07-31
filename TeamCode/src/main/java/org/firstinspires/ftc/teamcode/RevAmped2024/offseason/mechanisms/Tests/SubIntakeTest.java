@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.ITDColor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
@@ -39,29 +40,32 @@ import revAmped.components.MathUtil.MathUtil;
 import revAmped.components.MathUtil.Matrix;
 import revAmped.components.MathUtil.Vector3D;
 import revAmped.components.Misc.Globals;
+import revAmped.components.Misc.Logger;
 import revAmped.components.Misc.OpModeType;
 import revAmped.components.Misc.RevAmpedOpMode;
 import revAmped.util.LimeLightStream;
+import revAmped.util.Range;
 
 @Configurable
 @TeleOp(name = "SubIntakeTest", group = "Test")
 public class SubIntakeTest extends RevAmpedOpMode {
-    public static Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
+    public static ITDColor.DetectionColor allianceColor = ITDColor.DetectionColor.Red;
     private Robot robot;
     private Limelight3A limelight;
-    public static boolean detectedSample = false;
+    public static boolean detectedSample;
     private LLResult result;
     private Pose samplePosition = new Pose();
-    private final double armLengthInches = 7;
+    private final double armLengthInches = 65.0/16.0;
     private TelemetryManager telemetryManager;
     private boolean rotateWrist = false;
     private double turretAngle;
     private double hslidePosInches;
-    private double wristAngle;
+    private float wristAngle;
     private RevAmpedGamepad gamepad_1;
 
     @Override
     public void RevAmpedInit() {
+        detectedSample = false;
         robot = new Robot(this, Globals.AllianceColor.Red);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetryManager = Panels.getTelemetry();
@@ -81,8 +85,7 @@ public class SubIntakeTest extends RevAmpedOpMode {
         }
 
         if (gamepad_1.a.isPress()) {
-            if (rotateWrist) robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE_PERP);
-            else robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
+            robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE, wristAngle);
             robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.inchesToTicks(hslidePosInches));
             robot.intakeTurret().intake(turretAngle);
             robot.intakeArm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
@@ -91,12 +94,16 @@ public class SubIntakeTest extends RevAmpedOpMode {
         }
 
         if (gamepad_1.b.isPress()) {
-            robot.intake.clawGrab();
+            robot.intake.clawGrabAuto();
         }
     }
 
     @Override
     public void update() {
+        gamepad_1.update();
+        robot.update();
+        telemetryManager.update(telemetry);
+        Logger.update(telemetry);
         telemetry.addData("detectedSample", detectedSample);
         if (detectedSample) {
             telemetry.addData("robotPose", samplePosition.getX() + " " + samplePosition.getY());
@@ -113,7 +120,7 @@ public class SubIntakeTest extends RevAmpedOpMode {
                 samplePosition = output.stream()
                         .map(u -> {
                             double[] inches = MathUtil.homographyTransformation(Constants.HOMOGRAPHY_MATRIX.getMatrix(), u.getTargetXPixels(), u.getTargetYPixels());
-                            return new Pose(inches[1] + 3.25, 13.75 - inches[0]);
+                            return new Pose(11 - inches[1], 7 - inches[0]);
                         })
                         .filter(u -> u.getX() > 4.25)
                         .reduce((u, v) -> u.getY() * u.getY() + u.getX() * u.getX() < v.getX() * v.getX() + v.getY() * v.getY() ? u : v)
@@ -123,15 +130,16 @@ public class SubIntakeTest extends RevAmpedOpMode {
                     Log.e("pos", "pose: " + samplePosition.getX() + " " + samplePosition.getY());
                     Log.e("wrist", String.valueOf(rotateWrist));
                     detectedSample = true;
-                    turretAngle = Math.asin(samplePosition.getY() / armLengthInches);
-                    wristAngle = rotateWrist ? 0 : 90;
+                    turretAngle = -Math.asin(samplePosition.getY() / armLengthInches);
+                    wristAngle = rotateWrist ? 0 : (float) -Math.PI/2;
+                    wristAngle = HwServo2.getPositionFromRad(wristAngle-turretAngle, Math.toRadians(-90), Math.toRadians(90), Constants.INTAKE_WRIST_INTAKE, Constants.WRIST_INVERTED);
                     hslidePosInches = samplePosition.getX() - Math.cos(turretAngle) * armLengthInches;
+                    hslidePosInches += hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION) + hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION) * hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION);
+
+                    if (hslidePosInches > 6.75) hslidePosInches += MathUtil.sigmoid(Range.scale(hslidePosInches, 6.75, 8, -5.5, 6)) * 3.5;
                 }
             }
         }
-
-        robot.update();
-        telemetryManager.update(telemetry);
     }
 
     @Override

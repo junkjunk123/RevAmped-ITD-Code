@@ -116,6 +116,10 @@ public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
         return Math.max((int) (inches * TICKS_PER_INCH - 1), 0);
     }
 
+
+    public static double ticksToInches(int ticks) {
+        return Math.max((ticks + 1)/TICKS_PER_INCH, 0);
+    }
     @Override
     public int getTargetPosition() {
         return controller.getTargetPosition();

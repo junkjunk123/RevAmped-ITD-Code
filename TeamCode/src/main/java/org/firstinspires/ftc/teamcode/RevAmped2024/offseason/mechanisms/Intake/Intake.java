@@ -115,6 +115,20 @@ public class Intake {
         return currentState;
     }
 
+    public void clawGrabAuto() {
+        scheduler.addOptionalDelay(currentState == IntakeState.INTAKE, new Delay(200, () -> {
+            servos.claw.close();
+            scheduler.add(new Delay(200, () -> setCurrentState(IntakeState.NEUTRAL_HIGHER)));
+        }));
+
+        if (getCurrentState() != IntakeState.INTAKE) {
+            servos.arm().setCurrentState(IntakeArmServo.ArmState.INTAKE);
+            servos.tilt().setCurrentState(IntakeTiltServo.TiltState.INTAKE);
+            servos.claw().setCurrentState(IntakeClawServo.ClawState.OPEN);
+            finishedIntaking = false;
+        }
+    }
+
     public void clawGrab() {
         scheduler.addOptionalDelay(currentState == IntakeState.INTAKE, new Delay(200, () -> {
             servos.claw.close();
