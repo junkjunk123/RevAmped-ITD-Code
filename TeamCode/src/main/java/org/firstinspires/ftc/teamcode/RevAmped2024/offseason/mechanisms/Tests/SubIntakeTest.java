@@ -14,6 +14,7 @@ import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Constants;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.DepoArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.HslideMotor;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
@@ -24,10 +25,12 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
@@ -46,12 +49,11 @@ public class SubIntakeTest extends RevAmpedOpMode {
     public static Globals.AllianceColor allianceColor = Globals.AllianceColor.Red;
     private Robot robot;
     private Limelight3A limelight;
-    private boolean detectedSample = false;
+    public static boolean detectedSample = false;
     private LLResult result;
     private Pose samplePosition = new Pose();
-    private final double armLengthInches = 65.0/16.0;
+    private final double armLengthInches = 7;
     private TelemetryManager telemetryManager;
-    private final Matrix homographyMatrix = new Matrix();
     private boolean rotateWrist = false;
     private double turretAngle;
     private double hslidePosInches;
@@ -63,12 +65,11 @@ public class SubIntakeTest extends RevAmpedOpMode {
         robot = new Robot(this, Globals.AllianceColor.Red);
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetryManager = Panels.getTelemetry();
-
         limelight.pipelineSwitch(7);
         limelight.setPollRateHz(10);
         limelight.start();
         robot.depoArm().setCurrentState(DepoArmServo.ArmState.SPEC_INTAKE);
-        robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
+        robot.intake.setCurrentState(Intake.IntakeState.DROP_TO_HUMAN_PLAYER);
         gamepad_1 = new RevAmpedGamepad(gamepad1);
     }
 
@@ -84,12 +85,23 @@ public class SubIntakeTest extends RevAmpedOpMode {
             else robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE);
             robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.inchesToTicks(hslidePosInches));
             robot.intakeTurret().intake(turretAngle);
+            robot.intakeArm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
+            robot.intakeTilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
+            robot.intakeClaw().open();
+        }
+
+        if (gamepad_1.b.isPress()) {
+            robot.intake.clawGrab();
         }
     }
 
     @Override
     public void update() {
-        telemetryManager.debug("detectedSample",detectedSample);
+        telemetry.addData("detectedSample", detectedSample);
+        if (detectedSample) {
+            telemetry.addData("robotPose", samplePosition.getX() + " " + samplePosition.getY());
+            telemetryManager.debug("wrist", rotateWrist);
+        }
 
         if (!detectedSample) {
             result = limelight.getLatestResult();
@@ -97,20 +109,24 @@ public class SubIntakeTest extends RevAmpedOpMode {
                 List<LLResultTypes.DetectorResult> output = result.getDetectorResults();
                 output.removeIf(i -> !Objects.equals(i.getClassName(), allianceColor.name().toLowerCase()));
                 output.sort(Comparator.comparingDouble(LLResultTypes.DetectorResult::getConfidence));
-                LLResultTypes.DetectorResult bestSample = output.get(0);
-                Log.e("pose", bestSample.getTargetXPixels() + " " + bestSample.getTargetYPixels() + " " + bestSample.getClassName() + " " + bestSample.getConfidence());
-                telemetryManager.debug("pose", bestSample.getTargetXPixels(), bestSample.getTargetYPixels(), bestSample.getClassName(), bestSample.getConfidence());
-                double[] coords = MathUtil.homographyTransformation(homographyMatrix.getMatrix(), bestSample.getTargetXPixels(), bestSample.getTargetYPixels());
-                samplePosition = new Pose(coords[0], coords[1]);
-                computeWristRotation(bestSample);
-                Log.e("pos", "pose: " + samplePosition.getX() + " " + samplePosition.getY());
-                Log.e("wrist", String.valueOf(rotateWrist));
-                telemetryManager.debug("robotPose", samplePosition.getX(), samplePosition.getY());
-                telemetryManager.debug("wrist",rotateWrist);
-                detectedSample = true;
-                turretAngle = Math.asin(samplePosition.getY() / armLengthInches);
-                wristAngle = rotateWrist? 0 : 90;
-                hslidePosInches = samplePosition.getX() - Math.sqrt(armLengthInches * armLengthInches - samplePosition.getX() * samplePosition.getX());
+
+                samplePosition = output.stream()
+                        .map(u -> {
+                            double[] inches = MathUtil.homographyTransformation(Constants.HOMOGRAPHY_MATRIX.getMatrix(), u.getTargetXPixels(), u.getTargetYPixels());
+                            return new Pose(inches[1] + 3.25, 13.75 - inches[0]);
+                        })
+                        .filter(u -> u.getX() > 4.25)
+                        .reduce((u, v) -> u.getY() * u.getY() + u.getX() * u.getX() < v.getX() * v.getX() + v.getY() * v.getY() ? u : v)
+                        .orElse(null);
+
+                if (samplePosition != null && !Double.isNaN(samplePosition.getY()) && !Double.isNaN(samplePosition.getX())) {
+                    Log.e("pos", "pose: " + samplePosition.getX() + " " + samplePosition.getY());
+                    Log.e("wrist", String.valueOf(rotateWrist));
+                    detectedSample = true;
+                    turretAngle = Math.asin(samplePosition.getY() / armLengthInches);
+                    wristAngle = rotateWrist ? 0 : 90;
+                    hslidePosInches = samplePosition.getX() - Math.cos(turretAngle) * armLengthInches;
+                }
             }
         }
 
@@ -126,11 +142,5 @@ public class SubIntakeTest extends RevAmpedOpMode {
     @Override
     public void RevAmpedStop() {
         limelight.pause();
-    }
-
-    private void computeWristRotation(LLResultTypes.DetectorResult result) {
-        List<List<Double>> corners = result.getTargetCorners();
-        corners.sort(Comparator.comparingDouble(u -> u.get(0)));
-        if (Math.abs(corners.get(0).get(1) - corners.get(1).get(1)) < Math.abs(corners.get(2).get(0) - corners.get(0).get(0))) rotateWrist = true;
     }
 }

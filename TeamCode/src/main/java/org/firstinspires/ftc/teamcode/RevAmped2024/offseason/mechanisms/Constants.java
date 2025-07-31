@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 import com.qualcomm.robotcore.hardware.DcMotorSimple.Direction;
 import java.util.List;
 
+import revAmped.components.MathUtil.Matrix;
+
 public interface Constants {
     /**lf, lr, rr, rf*/
     List<Direction> DRIVE_DIRECTIONS = List.of(Direction.REVERSE, Direction.REVERSE, Direction.FORWARD, Direction.FORWARD);
@@ -21,4 +23,10 @@ public interface Constants {
     float DEPO_ARM_TRANSFER = 195/255f, DEPO_ARM_BASKET_DEPO = 90/255f, DEPO_ARM_SPEC_INTAKE = 13/255f, DEPO_ARM_SPEC_DEPO = 186/255f;
     float DEPO_MGN_TRANSFER = 231/255f, DEPO_MGN_BASKET_DEPO = 251/255f, DEPO_MGN_SPEC_INTAKE = 251/255f, DEPO_MGN_SPEC_DEPO = 197/255f;
     float DEPO_CLAW_OPEN = 5/255f, DEPO_CLAW_CLOSE = 50/255f;
+
+    Matrix HOMOGRAPHY_MATRIX = new Matrix(new double[][] {
+            {1.22471596e-02, -1.39930859e-03, -2.83456272e-02},
+            {-9.32562311e-05,  1.18085703e-02, -7.05716529e-02},
+            {-6.66115937e-06, -2.04748725e-04,  1.00124848e+00}
+    });
 }
