@@ -4,13 +4,20 @@ import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.bylazar.ftcontrol.panels.plugins.html.primitives.P;
 import com.pedropathing.localization.Matrix;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Intake;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeArmServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeClawServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeTiltServo;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.IntakeWristServo;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.Limelight;
+
+import java.util.Arrays;
+import java.util.List;
 
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
@@ -23,6 +30,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
     private RevAmpedGamepad gamepad_1;
     private RevAmpedGamepad gamepad_2;
     private boolean specMode = true;
+    private Limelight limelight;
 
     public enum CycleState {
         INTAKE(new Vector(1, 1, 0, 0, 0)),
@@ -64,6 +72,7 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
         gamepad_1 = new RevAmpedGamepad(gamepad1);
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
+        limelight = new Limelight(hardwareMap);
     }
 
     @Override
@@ -204,6 +213,23 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                 scheduler.add(new Delay(200, () -> robot.vslides().setCurrentState(VslideMotor.VslideMotorState.SPEC, VslideMotor.VSLIDE_SPEC_DEPO)));
                 robot.depo.setCurrentState(Depo.DepoState.SPEC_DEPO);
             }, CycleState.SPEC_DEPO);
+        }
+
+        if (gamepad_1.x.isPress()) {
+            transition(() -> {
+                limelight.start();
+                scheduler.add(new Delay(limelight::isDone, () -> {
+                    robot.intakeWrist().setCurrentState(IntakeWristServo.WristState.INTAKE, limelight.wristAngle());
+                    robot.hslides().setCurrentState(HslideMotor.HslideMotorState.OUT, HslideMotor.inchesToTicks(limelight.hslidePosInches()));
+                    scheduler.add(new Delay(350, () -> {
+                        robot.intakeArm().setCurrentState(IntakeArmServo.ArmState.NEUTRAL_LOWER);
+                        robot.intakeTilt().setCurrentState(IntakeTiltServo.TiltState.NEUTRAL);
+                        robot.intakeTurret().intake(limelight.turretAngle());
+                    }));
+                    robot.intakeClaw().open();
+                    robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER, false);
+                }));
+            }, CycleState.INTAKE);
         }
     }
 

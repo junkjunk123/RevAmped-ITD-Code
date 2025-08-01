@@ -163,7 +163,6 @@ public class SubIntakeTest extends RevAmpedOpMode {
                     turretAngle = -Math.asin(samplePosition.getY() / armLengthInches);
                     rotateWrist = computeWristRotation(sample);
                     wristAngle = rotateWrist ? 0 : (float) -Math.PI/2;
-                    //wristAngle = calcWristAngle(sample) - (float) Math.PI/2;
                     wristAngle = HwServo2.getPositionFromRad(MathUtil.normalizeAngleHalfPi(wristAngle-turretAngle), Math.toRadians(-90), Math.toRadians(90), Constants.INTAKE_WRIST_INTAKE, Constants.WRIST_INVERTED);
                     hslidePosInches = samplePosition.getX() - Math.cos(turretAngle) * armLengthInches;
                     hslidePosInches += hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION) + hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION) * hslidePosInches / HslideMotor.ticksToInches(Constants.HSLIDE_MAX_EXTENSION);
