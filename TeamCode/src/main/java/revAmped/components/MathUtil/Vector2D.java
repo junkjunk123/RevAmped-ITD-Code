@@ -34,4 +34,8 @@ public class Vector2D extends Vector {
 
         return new Vector2D(x, y);
     }
+
+    public double getTheta() {
+        return Math.atan2(get(1), get(0));
+    }
 }

@@ -18,7 +18,7 @@ public class GamepadTutorial extends ITDRevAmpedOpMode {
         gamepad_1 = new RevAmpedGamepad(gamepad1); //Associates this custom gamepad with the physical gamepad1
 
         //I've never used this before but I made it just in case, you can create optional "custom" buttons
-        new RevAmpedGamepad.CustomButtonCreater(() -> gamepad_1.left_trigger)
+        new RevAmpedGamepad.CustomButtonCreator(() -> gamepad_1.left_trigger)
                 .greaterThan(0.5f)
                 .lessThan(0.1f)
                 .build(gamepad_1);

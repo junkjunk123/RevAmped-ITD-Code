@@ -190,20 +190,20 @@ public class RevAmpedGamepad {
         }
     }
 
-    public static class CustomButtonCreater {
+    public static class CustomButtonCreator {
         private BooleanSupplier button = () -> true;
         private Supplier<Float> buttonVal;
 
-        public CustomButtonCreater(Supplier<Float> button) {
+        public CustomButtonCreator(Supplier<Float> button) {
             buttonVal = button;
         }
 
-        public CustomButtonCreater greaterThan(float threshold) {
+        public CustomButtonCreator greaterThan(float threshold) {
             button = () -> button.getAsBoolean() && buttonVal.get() > threshold;
             return this;
         }
 
-        public CustomButtonCreater lessThan(float threshold) {
+        public CustomButtonCreator lessThan(float threshold) {
             button = () -> button.getAsBoolean() && buttonVal.get() < threshold;
             return this;
         }
