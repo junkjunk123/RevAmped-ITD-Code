@@ -12,7 +12,7 @@ public class DelayChainManager {
     }
 
     public void update() {
-        chains.forEach((s, d) -> d.update());
+        chains.forEach((s, d) -> {if (d.isActive()) d.update();});
     }
 
     public void clear() {
