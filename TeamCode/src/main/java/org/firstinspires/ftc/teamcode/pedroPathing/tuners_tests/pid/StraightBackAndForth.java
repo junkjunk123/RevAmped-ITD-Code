@@ -33,7 +33,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
  * @version 1.0, 3/12/2024
  */
 
-@Disabled
 @Config
 @Autonomous (name = "Straight Back And Forth", group = "PIDF Tuning")
 public class StraightBackAndForth extends OpMode {
@@ -75,6 +74,7 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.update();
 
         Follower.useCentripetal = false;
+        Follower.useDrive = false;
     }
 
     @Override
@@ -88,8 +88,9 @@ public class StraightBackAndForth extends OpMode {
      */
     @Override
     public void loop() {
-        follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
-        follower.setTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
+        FollowerConstants.useSecondaryTranslationalPID = false;
+        //follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
+        //follower.setTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
         telemetry.addData("pose",follower.getPose());
         telemetryA.addData("error",follower.getTranslationalError().getMagnitude());

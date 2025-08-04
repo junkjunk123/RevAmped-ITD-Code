@@ -48,7 +48,6 @@ import java.util.List;
  * @version 1.0, 3/13/2024
  */
 
-@Disabled
 @Config
 @Autonomous(name = "Lateral Zero Power Acceleration Tuner", group = "Automatic Tuners")
 public class LateralZeroPowerAccelerationTuner extends OpMode {
