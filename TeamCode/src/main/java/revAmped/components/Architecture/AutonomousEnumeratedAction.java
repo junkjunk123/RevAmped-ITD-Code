@@ -8,7 +8,7 @@ import static revAmped.components.Architecture.AutonomousActionExecutor.preloadD
 
 import revAmped.components.CommandScheduler.RunnableTask;
 
-public abstract class AutonomousEnumeratedAction implements RunnableTask {
+public abstract class AutonomousEnumeratedAction {
     protected boolean completed = false;
     protected boolean initCompleted = false;
     protected abstract void init();
@@ -44,13 +44,10 @@ public abstract class AutonomousEnumeratedAction implements RunnableTask {
         return () -> !follower.isBusy();
     }
 
-    public void reset() {}
-
     public double millisToDrive() {
         return -1;
     }
 
-    @Override
     public boolean isCompleted() {
         return completed;
     }

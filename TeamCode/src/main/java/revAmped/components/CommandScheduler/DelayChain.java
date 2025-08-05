@@ -23,7 +23,7 @@ public class DelayChain implements RunnableTask {
     }
 
     public boolean update() {
-        if (completed || delays.isEmpty()) return isCompleted();
+        if (completed || delays.isEmpty()) return true;
         RunnableTask current = delays.get(currentIndex);
         current.update();
 
@@ -38,7 +38,7 @@ public class DelayChain implements RunnableTask {
     }
 
     public boolean isCompleted() {
-        return completed || !active;
+        return completed;
     }
 
     private void activate() {
@@ -56,5 +56,10 @@ public class DelayChain implements RunnableTask {
     public void run() {
         reset();
         activate();
+    }
+
+    public boolean currentIndexComplete() {
+        if (currentIndex >= delays.size()) return true;
+        return delays.get(currentIndex).isCompleted();
     }
 }
