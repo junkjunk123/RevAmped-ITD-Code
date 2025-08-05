@@ -215,8 +215,8 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
         return currentGraphElement;
     }
 
-    public void setting(Runnable setting, List<T> dependencies) {
-        scheduler.add(new Delay(() -> !dependencies.contains(currentState()), setting));
+    public void setting(Runnable setting, List<GraphElement> dependencies) {
+        scheduler.add(new Delay(() -> !dependencies.contains(currentGraphElement), setting));
     }
 
     public void task(Runnable task, FiniteFieldVector<FiniteFieldVector.BinaryVector> componentVector) {
