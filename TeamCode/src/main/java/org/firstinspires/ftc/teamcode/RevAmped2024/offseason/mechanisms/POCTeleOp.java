@@ -74,6 +74,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
+        telemetry.addData("State", tsh.currentState());
         robot.drivetrain.arcadeDrive(gamepad_1, false, robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && tsh.currentState() == INTAKE);
 
         if (gamepad_2.dpad_down.isPress()) {
