@@ -14,9 +14,23 @@ import java.util.function.BooleanSupplier;
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.Scheduler;
 
+/**
+ * Logger class for logging messages and debugging information.
+ * This class provides methods to log messages, test conditions, and manage telemetry.
+ * It also supports permanent logging of key-value pairs that persist until reset.
+ */
 public class Logger {
+    /**
+     * A map to hold permanent log entries.
+     * This map is used to store key-value pairs for logging purposes.
+     * The entries in this map will persist until reset.
+     */
     private static HashMap<String, String> permaLog = new HashMap<>();
 
+    /**
+     * Resets the permanent log entries.
+     * This method clears all entries in the permaLog map, effectively resetting the log.
+     */
     public static void reset() {
         permaLog.clear();
     }
@@ -79,12 +93,22 @@ public class Logger {
         permaLog.put(caption, value.toString());
     }
 
+    /**
+     * Updates the telemetry with the permanent log entries.
+     * @param telemetry The telemetry instance to update with the permanent log entries
+     */
     public static void update(Telemetry telemetry) {
         for (String key : permaLog.keySet()) {
             telemetry.addData(key, permaLog.get(key));
         }
     }
 
+    /**
+     * Creates a telemetry instance that combines the provided telemetry with the FtcDashboard telemetry.
+     * This allows for logging to both the standard telemetry and the FtcDashboard simultaneously.
+     * @param opTelemetry The original telemetry instance to combine with FtcDashboard telemetry
+     * @return A new Telemetry instance that combines both
+     */
     public static Telemetry createMultiTelemetry(Telemetry opTelemetry) {
         return new MultipleTelemetry(opTelemetry, FtcDashboard.getInstance().getTelemetry());
     }
@@ -101,6 +125,12 @@ public class Logger {
         }
     }
 
+    /**
+     * Measures the time taken for an event to occur and saves it to an AtomicLong.
+     * @param event The event to measure
+     * @param scheduler The scheduler to add the delay to
+     * @param save The AtomicLong to save the elapsed time
+     */
     public static void timeToEvent(BooleanSupplier event, Scheduler scheduler, AtomicLong save) {
         long startTime = System.nanoTime();
         scheduler.add(new Delay(event, () -> {
@@ -109,6 +139,12 @@ public class Logger {
         }));
     }
 
+    /**
+     * Logs the time taken for an event to occur and saves it to an AtomicLong.
+     * @param event The event to measure
+     * @param scheduler The scheduler to add the delay to
+     * @param caption The caption for the logged time
+     */
     public static void logTimeToEvent(BooleanSupplier event, Scheduler scheduler, String caption) {
         AtomicLong save = new AtomicLong();
         timeToEvent(event, scheduler, save);
