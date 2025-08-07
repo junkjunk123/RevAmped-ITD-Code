@@ -6,6 +6,11 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.NormalizedRGBA;
 
+/**
+ * A class representing an RGB color value.
+ * It provides methods to set and get RGB values, check color dominance,
+ * and convert RGB to HSV (Hue, Saturation, Value).
+ */
 public class RGBValue {
     private double R=0,G=0,B=0;
 
@@ -81,6 +86,13 @@ public class RGBValue {
         return (G > R && G>B);
     }
 
+    /**
+     * Converts RGB to HSV
+     * @param r the red value
+     * @param g the green value
+     * @param b the blue value
+     * @return an HSVValue object containing the hue, saturation, and value
+     */
     public static HSVValue rgb_to_hsv(double r, double g, double b) {
 
         // R, G, B values are divided by 255

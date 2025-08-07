@@ -4,6 +4,11 @@ import android.provider.ContactsContract;
 
 import java.util.ArrayList;
 
+/**
+ * A class that calculates the moving average of a dataset.
+ * It maintains a list of data points and computes the average
+ * over a specified period.
+ */
 public class MovingAverage {
     // queue used to store list so that we get the average
     private final ArrayList<Double> Dataset = new ArrayList<Double>();
@@ -15,6 +20,10 @@ public class MovingAverage {
         this.period = period;
     }
 
+    /**
+     * Function to add new data in the
+     * @param num the new data to be added
+     */
     // function to add new data in the
     // list and update the sum so that
     // we get the new mean
@@ -31,6 +40,10 @@ public class MovingAverage {
         }
     }
 
+    /**
+     * Subtracts a value from each entry of the dataset
+     * @param val the value to be subtracted from all elements in the dataset
+     */
     public void updateValsRetroactively(double val){
         sum -= val*Dataset.size();
         for (int i = 0; i < Dataset.size(); i ++){
@@ -38,6 +51,10 @@ public class MovingAverage {
         }
     }
 
+    /**
+     * Calculates the mean
+     * @return the mean
+     */
     // function to calculate mean
     public double getMovingAverageForNum() {
         if (!Dataset.isEmpty()) {
@@ -47,10 +64,18 @@ public class MovingAverage {
         }
     }
 
+    /**
+     * Returns the sample size
+     * @return the sample size
+     */
     public double getSampleSize() {
         return Dataset.size();
     }
 
+    /**
+     * Returns if the period is completed
+     * @return if the period is completed
+     */
     public boolean isCompleted() {
         if (Dataset.size() >= period) {
             return true;
@@ -63,6 +88,9 @@ public class MovingAverage {
         this.period = period;
     }
 
+    /**
+     * Resets the dataset
+     */
     public void reset() {
         Dataset.clear();
         sum = 0;

@@ -1,10 +1,25 @@
 package revAmped.components.MathUtil;
 
+/**
+ * A class representing a three-dimensional vector with additional operations
+ */
 public class Vector3D extends Vector {
+    /**
+     * Constructs a Vector3D with the specified x, y, and z coordinates.
+     *
+     * @param x the x coordinate
+     * @param y the y coordinate
+     * @param z the z coordinate
+     */
     public Vector3D(double x, double y, double z) {
         super(x, y, z);
     }
 
+    /**
+     * Returns the cross product of this vector and another vector.
+     * @param other the other vector to cross with
+     * @return a new Vector3D representing the cross product
+     */
     public Vector3D crossProduct(Vector3D other) {
         double x = get(1) * other.get(2) - get(2) * other.get(1);
         double y = get(2) * other.get(0) - get(0) * other.get(2);
@@ -12,11 +27,21 @@ public class Vector3D extends Vector {
         return new Vector3D(x, y, z);
     }
 
+    /**
+     * Calculates the volume of the parallelepiped formed by this vector and two other vectors.
+     * @param v2 the second vector
+     * @param v3 the third vector
+     * @return the volume of the parallelepiped
+     */
     public double volume(Vector3D v2, Vector3D v3) {
         Vector3D cross = crossProduct(v2);
         return Math.abs(cross.dotProduct(v3));
     }
 
+    /**
+     * Converts this vector to spherical coordinates.
+     * @return an array containing the radius, polar angle (theta), and azimuthal angle (phi)
+     */
     public double[] toSpherical() {
         double x = get(0);
         double y = get(1);
@@ -29,6 +54,13 @@ public class Vector3D extends Vector {
         return new double[]{r, theta, phi};
     }
 
+    /**
+     * Creates a Vector3D from spherical coordinates.
+     * @param r the radius
+     * @param theta the polar angle in degrees
+     * @param phi the azimuthal angle in degrees
+     * @return a new Vector3D representing the point in Cartesian coordinates
+     */
     public static Vector3D fromSpherical(double r, double theta, double phi) {
         double thetaRadians = Math.toRadians(theta); // Convert polar angle to radians
         double phiRadians = Math.toRadians(phi);     // Convert azimuthal angle to radians

@@ -6,6 +6,8 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior;
 
 import static revAmped.components.Misc.Globals.testing;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -19,7 +21,7 @@ import revAmped.util.Range;
 /**
  * Created by zwang on 2/7/2016.
  */
-public class HwMotor implements HwDevice {
+public class HwMotor implements HwDevice, HwDevice.Motor {
     public final DcMotorEx motor;
     protected float power;
     protected int currentPos = -1;
@@ -217,5 +219,11 @@ public class HwMotor implements HwDevice {
         if (testing) return 0.5;
         if (current == null) current = motor.getCurrent(CurrentUnit.AMPS);
         return current;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
     }
 }

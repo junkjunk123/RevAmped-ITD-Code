@@ -61,6 +61,11 @@ public class RevAmpedGamepad {
     private final Gamepad gamepad;
     public List<CustomButton> customButtons = new ArrayList<>();
 
+    /**
+     * Constructor to initialize the RevAmpedGamepad with a Gamepad instance.
+     *
+     * @param gamepad the Gamepad instance to wrap
+     */
     public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
         gamepad.reset();
@@ -90,6 +95,12 @@ public class RevAmpedGamepad {
         return (float) (0.5f*Math.tan(1.12f*value));
     }
 
+    /**
+     * Checks if the button is pressed.
+     *
+     * @param button the button to check
+     * @return true if the button is pressed, false otherwise
+     */
     public boolean isPressed(Button2 button) {
         return button.isPress();
     }
@@ -143,6 +154,11 @@ public class RevAmpedGamepad {
 
     //Rumbling is for the gamepad to create a haptic response
 
+    /**
+     * Rumbles the gamepad for a specified duration in milliseconds.
+     *
+     * @param durationms the duration to rumble in milliseconds
+     */
     public void rumble(int durationms) {
         gamepad.rumble(durationms);
     }
@@ -177,42 +193,80 @@ public class RevAmpedGamepad {
         gamepad.runLedEffect(effect);
     }
 
+    /**
+     * A custom button class that allows for more complex button logic.
+     */
     public static class CustomButton extends Button2 {
         private BooleanSupplier button;
 
+        /**
+         * Constructor to create a custom button with a BooleanSupplier.
+         *
+         * @param button the BooleanSupplier that determines the button state
+         */
         public CustomButton(BooleanSupplier button) {
             super(button.getAsBoolean());
             this.button = button;
         }
 
+        /**
+         * Updates the button state based on the BooleanSupplier.
+         */
         public void update() {
             super.update(button.getAsBoolean());
         }
     }
 
+    /**
+     * A builder class to create custom buttons with specific conditions.
+     */
     public static class CustomButtonCreator {
         private BooleanSupplier button = () -> true;
         private Supplier<Float> buttonVal;
 
+        /**
+         * Constructor to initialize the CustomButtonCreator with a BooleanSupplier.
+         *
+         * @param button the BooleanSupplier that determines the initial button state
+         */
         public CustomButtonCreator(Supplier<Float> button) {
             buttonVal = button;
         }
 
+        /**
+         * Adds a condition to the custom button that checks if the float value, returned by a trigger or stick, is greater than the threshold.
+         * @param threshold the threshold value to compare against
+         * @return the CustomButtonCreator instance for method chaining
+         */
         public CustomButtonCreator greaterThan(float threshold) {
             button = () -> button.getAsBoolean() && buttonVal.get() > threshold;
             return this;
         }
 
+        /**
+         * Adds a condition to the custom button that checks if the button is released.
+         * @param threshold the threshold value to compare against
+         * @return the CustomButtonCreator instance for method chaining
+         */
         public CustomButtonCreator lessThan(float threshold) {
             button = () -> button.getAsBoolean() && buttonVal.get() < threshold;
             return this;
         }
 
+        /**
+         * Builds the custom button and adds it to the specified RevAmpedGamepad.
+         * @param gamepad the RevAmpedGamepad to which the custom button will be added
+         */
         public void build(RevAmpedGamepad gamepad) {
             gamepad.addCustomButton(new CustomButton(button));
         }
     }
 
+    /**
+     * Adds a custom button to the gamepad.
+     *
+     * @param button the custom button to add
+     */
     public void addCustomButton(CustomButton button) {
         customButtons.add(button);
     }

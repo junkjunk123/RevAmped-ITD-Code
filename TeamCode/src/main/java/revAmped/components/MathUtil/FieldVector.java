@@ -1,13 +1,30 @@
 package revAmped.components.MathUtil;
 
+/**
+ * A class representing a finite dimension vector in a finite field.
+ * @param <T> the type of parameters that define the finite field and vector dimension
+ */
 public class FieldVector<T extends FieldVector.Parameters> extends Vector {
+    /**
+     * The parameters defining the finite field and vector dimension.
+     */
     private final T parameters;
 
+    /**
+     * An interface for parameters that define the finite field and vector dimension.
+     */
     public interface Parameters {
         int getFiniteField();
         int getDimension();
     }
 
+    /**
+     * Constructs a FieldVector with the specified parameters and values.
+     *
+     * @param parameters the parameters defining the finite field and vector dimension
+     * @param values the values of the vector
+     * @throws IllegalArgumentException if the number of values does not match the dimension defined by parameters
+     */
     public FieldVector(T parameters, double... values) {
         super(values);
         if (values.length != parameters.getDimension()) {
@@ -17,6 +34,9 @@ public class FieldVector<T extends FieldVector.Parameters> extends Vector {
         applyFiniteField();
     }
 
+    /**
+     * Applies the finite field operation to each value in the vector.
+     */
     private void applyFiniteField() {
         for (int i = 0; i < dim(); i++) {
             set(i, mod(get(i), parameters.getFiniteField()));
@@ -27,6 +47,10 @@ public class FieldVector<T extends FieldVector.Parameters> extends Vector {
         return ((value % field) + field) % field;
     }
 
+    /**
+     * Sets the values of the vector to the specified array, applying the finite field operation.
+     * @param values the new values for the vector
+     */
     @Override
     public void setValues(double[] values) {
         if (values.length != parameters.getDimension()) {
@@ -36,6 +60,11 @@ public class FieldVector<T extends FieldVector.Parameters> extends Vector {
         applyFiniteField();
     }
 
+    /**
+     * Sets the value at the specified index in the vector, applying the finite field operation.
+     * @param i the index at which to set the value
+     * @param value the value to set at the specified index
+     */
     @Override
     public void set(int i, double value) {
         super.set(i, mod(value, parameters.getFiniteField()));

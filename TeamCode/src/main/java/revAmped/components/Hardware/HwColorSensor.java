@@ -7,6 +7,8 @@ import static revAmped.components.Misc.Globals.testing;
 import android.graphics.Color;
 import android.graphics.ColorSpace;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.hardware.lynx.LynxI2cDeviceSynch;
 import com.qualcomm.hardware.rev.RevColorSensorV3;
 import com.qualcomm.robotcore.hardware.ColorSensor;
@@ -19,7 +21,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import revAmped.components.MathUtil.HSVValue;
 import revAmped.components.MathUtil.RGBValue;
 
-public class HwColorSensor implements HwDevice {
+public class HwColorSensor implements HwDevice, HwDevice.Sensor<HSVValue> {
     private RevColorSensorV3 colorSensor;
     private RGBValue rgbValues;
     private HSVValue hsvValues;
@@ -113,5 +115,16 @@ public class HwColorSensor implements HwDevice {
 
     public RevColorSensorV3 getColorSensor() {
         return colorSensor;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
+    }
+
+    @Override
+    public HSVValue getReading() {
+        return getHSVValues();
     }
 }

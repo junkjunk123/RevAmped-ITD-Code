@@ -2,13 +2,15 @@ package revAmped.components.Hardware;
 
 import static revAmped.components.Misc.Globals.testing;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.ServoImplEx;
 
 /**
  * Created by zwang on 2/7/2016.
  */
-public class HwServo implements HwDevice {
+public class HwServo implements HwDevice, HwDevice.Servo {
     public final ServoImplEx servo;
     private final String id;
 
@@ -84,5 +86,11 @@ public class HwServo implements HwDevice {
 
     protected void setInitialPosition(float position) {
         initialPosition = position;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
     }
 }

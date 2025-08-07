@@ -5,6 +5,8 @@ import static revAmped.components.Hardware.HwLed.ELedStatus.LED_OFF;
 import static revAmped.components.Hardware.HwLed.ELedStatus.LED_ON;
 import static revAmped.components.Misc.Globals.testing;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -145,5 +147,11 @@ public class HwLed implements HwDevice {
      */
     public boolean isStatus (ELedStatus status) {
         return this.status == status;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
     }
 }

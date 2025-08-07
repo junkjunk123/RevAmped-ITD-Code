@@ -2,6 +2,8 @@ package revAmped.components.Hardware;
 
 import static revAmped.components.Misc.Globals.testing;
 
+import androidx.annotation.NonNull;
+
 import com.qualcomm.robotcore.hardware.AnalogInput;
 import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -73,5 +75,11 @@ public class HwSwitch implements HwDevice, HwSlide2.SlideRetractionDetector {
         }
 
         return true;
+    }
+
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
     }
 }

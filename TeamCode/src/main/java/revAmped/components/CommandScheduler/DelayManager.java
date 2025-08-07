@@ -6,7 +6,15 @@ import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 
+/**
+ * DelayManager is a class that manages multiple Delay objects.
+ * It allows you to add, remove, and update delays, as well as run actions after a specified delay.
+ */
 public class DelayManager {
+    /**
+     * A set of Delay objects that are managed by this DelayManager.
+     * It uses a ConcurrentSkipListSet to allow for thread-safe operations and sorted access.
+     */
     private final ConcurrentSkipListSet<Delay> delays = new ConcurrentSkipListSet<>(Comparator.comparingInt(Delay::hashCode));
 
     public DelayManager() {}

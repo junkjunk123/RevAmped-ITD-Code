@@ -14,13 +14,40 @@ import java.util.List;
 
 import revAmped.components.Misc.Globals;
 
+/**
+ * FollowerManager is a class that manages the Follower component,
+ */
 public class FollowerManager {
+    /**
+     * The Follower instance that is used to follow paths.
+     */
     public final Follower follower;
+    /**
+     * A list of PathChain objects that represent the paths to be followed.
+     * Each PathChain contains multiple Path objects.
+     */
     protected List<PathChain> pathChains = new ArrayList<>();
+
+    /**
+     * The index of the current pathChain
+     */
     private int currentChainIndex = 0;
+
+    /**
+     * The index of the current path in the current path chain
+     */
     private int currentPathIndex = 0;
+
+    /**
+     * A PathSupplier that provides the paths to be followed.
+     */
     private PathSupplier pathSupplier;
 
+    /**
+     * Constructor for FollowerManager.
+     * @param hardwareMap the HardwareMap used to initialize the Follower
+     * @param pathSupplier the PathSupplier that provides the paths to be followed
+     */
     public FollowerManager(HardwareMap hardwareMap, PathSupplier pathSupplier) {
         follower = new Follower(hardwareMap, FConstants.class, LConstants.class);
         this.pathSupplier = pathSupplier;
@@ -28,32 +55,59 @@ public class FollowerManager {
         buildPaths();
     }
 
+    /**
+     * Returns the PathSupplier that provides the paths to be followed.
+     * @param i the index of the path chain to retrieve
+     * @return the PathChain at the specified index
+     */
     public PathChain getPathChain(int i) {
         return pathChains.get(i);
     }
 
+    /**
+     * Starts following the first path in the first path chain.
+     */
     public void start() {
         followPath(0);
     }
 
+    /**
+     * Updates the Follower's state.
+     */
     public void update() {
         if (!Globals.disableDrive) follower.update();
         currentPathIndex = follower.getChainIndex();
     }
 
+    /**
+     * Follows the path corresponding to the given index
+     * @param i the index of the path chain to follow
+     * @param holdEnd if true, the follower will hold the end of the path when it reaches it
+     */
     public void followPath(int i, boolean holdEnd) {
         currentChainIndex = i;
         if (i < size()) follower.followPath(pathChains.get(currentChainIndex), holdEnd);
     }
 
+    /**
+     * Follows the path corresponding to the given index
+     * @param i the index of the path chain to follow
+     */
     public void followPath(int i) {
         followPath(i, true);
     }
 
+    /**
+     * Returns the current path chain index.
+     * @return the index of the current path chain
+     */
     public int currentPathChainIndex() {
         return currentChainIndex;
     }
 
+    /**
+     * Follows the next path chain in the list.
+     */
     public void followNextChain() {
         currentChainIndex++;
 
@@ -62,6 +116,10 @@ public class FollowerManager {
         }
     }
 
+    /**
+     * Follows the next path chain in the list, with an option to hold the end of the path.
+     * @param holdEnd if true, the follower will hold the end of the path when it reaches it
+     */
     public void followNextChain(boolean holdEnd) {
         currentChainIndex++;
 
@@ -70,42 +128,81 @@ public class FollowerManager {
         }
     }
 
+    /**
+     * Returns the current PathChain being followed.
+     * @return the current PathChain
+     */
     public PathChain getCurrentPathChain() {
         return pathChains.get(currentChainIndex);
     }
 
+    /**
+     * Returns the index of the current path chain being followed.
+     * @return the index of the current path chain
+     */
     public int getCurrentChainIndex() {
         return currentChainIndex;
     }
 
+    /**
+     * Returns the current Path being followed.
+     * @return the current path
+     */
     public Path getCurrentPath() {
         return getCurrentPathChain().getPath(currentPathIndex);
     }
 
+    /**
+     * Returns the index of the current path in the current path chain.
+     * @return the current path index in the current path chain
+     */
     public int getCurrentPathIndex() {
         return currentPathIndex;
     }
 
+    /**
+     * The robot's distance from the target end position
+     * @return the distance to the target position
+     */
     public double distanceFromTarget() {
         return new Point(follower.getPose()).distanceFrom(follower.getCurrentPathChain().getLastPoint());
     }
 
+    /**
+     * The robot's heading error from the target heading
+     * @return the error from the target heading
+     */
     public double headingFromTarget() {
         return follower.getCurrentPath().getHeadingGoal(1) - follower.getPose().getHeading();
     }
 
+    /**
+     * Builds the paths using the PathSupplier.
+     */
     private void buildPaths() {
         pathChains = pathSupplier.buildPaths();
     }
 
+    /**
+     * Sets the starting pose for the Follower based on the PathSupplier's start pose.
+     */
     private void setStartingPose() {
         follower.setStartingPose(pathSupplier.getStartPose());
     }
 
+    /**
+     * Returns the last point of the last path in the given PathChain.
+     * @param pathChain the PathChain from which to get the last point
+     * @return the last control point of the last path in the PathChain
+     */
     public Point getLastPoint(PathChain pathChain) {
         return pathChain.getPath(pathChain.size() - 1).getLastControlPoint();
     }
 
+    /**
+     * Returns the number of PathChains managed by this FollowerManager.
+     * @return the size of the pathChains list
+     */
     public int size() {
         return pathChains.size();
     }

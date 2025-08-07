@@ -1,16 +1,29 @@
 package revAmped.components.GamepadDevices;
 
-import java.util.function.BooleanSupplier;
-
+/**
+ * Button2 class is a simple button handler that can be used to track the state of a button.
+ * It provides methods to check if the button is pressed, released, or toggled.
+ * The button state is updated with the `update` method.
+ */
 public class Button2 {
-    private volatile boolean button;
-    private volatile boolean lastButton = false;
+    private boolean button;
+    private boolean lastButton = false;
     private boolean isToggled = false;
 
+    /**
+     * Constructor to initialize the button state.
+     *
+     * @param button initial state of the button
+     */
     public Button2(boolean button) {
         this.button = button;
     }
 
+    /**
+     * Updates the button state.
+     *
+     * @param currentButton the current state of the button
+     */
     public void update(boolean currentButton) {
         lastButton = button;
         button = currentButton;

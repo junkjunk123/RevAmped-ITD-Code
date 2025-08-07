@@ -13,11 +13,26 @@ import java.util.List;
 
 import revAmped.components.Misc.Globals;
 
+/**
+ * Abstract class representing a drivetrain system with four motors.
+ * It provides methods to set motor powers, modes, and zero power behaviors.
+ * The drivetrain can be used in various configurations by extending this class.
+ */
 public abstract class Drivetrain {
     public final DcMotorEx leftFront, leftRear, rightRear, rightFront;
-    private final List<DcMotorEx> motors;
+    protected final List<DcMotorEx> motors;
     protected volatile boolean prevVelZero = true;
 
+    /**
+     * Constructs a Drivetrain with specified motor directions.
+     * The motors are initialized from the hardware map of the given OpMode.
+     *
+     * @param op the OpMode from which to get the hardware map
+     * @param lfDirection direction for left front motor
+     * @param lrDirection direction for left rear motor
+     * @param rrDirection direction for right rear motor
+     * @param rfDirection direction for right front motor
+     */
     public Drivetrain(OpMode op, DcMotorSimple.Direction lfDirection, DcMotorSimple.Direction lrDirection, DcMotorSimple.Direction rrDirection, DcMotorSimple.Direction rfDirection) {
         HardwareMap hardwareMap = op.hardwareMap;
         int numberMissing = 0;
@@ -85,16 +100,33 @@ public abstract class Drivetrain {
         }
     }
 
+    /**
+     * Constructs a Drivetrain with specified motor directions.
+     * This constructor allows for the use of a list of directions for the motors.
+     *
+     * @param op the OpMode from which to get the hardware map
+     * @param directions a list containing the directions for each motor in the order: left front, left rear, right rear, right front
+     */
     public Drivetrain(OpMode op, List<DcMotorSimple.Direction> directions) {
         this(op, directions.get(0), directions.get(1), directions.get(2), directions.get(3));
     }
 
+    /**
+     * Sets the run mode for all motors in the drivetrain.
+     * @param runMode the run mode to set for the motors, such as RUN_USING_ENCODER, RUN_WITHOUT_ENCODER, etc.
+     */
     public void setMode(DcMotor.RunMode runMode) {
         for (DcMotorEx motor : motors) {
             motor.setMode(runMode);
         }
     }
 
+    /**
+     * Sets the zero power behavior for all motors in the drivetrain.
+     * This determines how the motors behave when their power is set to zero.
+     *
+     * @param zeroPowerBehavior the zero power behavior to set, such as BRAKE or FLOAT
+     */
     public void setZeroPowerBehavior(DcMotor.ZeroPowerBehavior zeroPowerBehavior) {
         for (DcMotorEx motor : motors) {
             motor.setZeroPowerBehavior(zeroPowerBehavior);

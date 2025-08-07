@@ -30,9 +30,13 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
         default boolean isRetraction() {return false;}
     }
 
-    public interface SlideRetractionDetector {
+    public interface SlideRetractionDetector extends Sensor<Boolean> {
         boolean fullyRetracted();
         default void update() {}
+
+        default Boolean getReading() {
+            return fullyRetracted();
+        }
     }
 
     protected T slideState;

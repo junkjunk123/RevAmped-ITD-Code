@@ -1,12 +1,29 @@
 package revAmped.components.MathUtil;
 
+/**
+ * A class representing a fixed-dimension vector with specified parameters.
+ * @param <T> the type of parameters that define the vector's dimension
+ */
 public class FixedDimVector<T extends FixedDimVector.Parameters> extends Vector {
+    /**
+     * The parameters defining the vector's dimension.
+     */
     private final T parameters;
 
+    /**
+     * An interface for parameters that define the vector's dimension.
+     */
     public interface Parameters {
         int getDimension();
     }
 
+    /**
+     * Constructs a FixedDimVector with the specified parameters and values.
+     *
+     * @param parameters the parameters defining the vector's dimension
+     * @param values the values of the vector
+     * @throws IllegalArgumentException if the number of values does not match the dimension defined by parameters
+     */
     public FixedDimVector(T parameters, double... values) {
         super(values);
         if (values.length != parameters.getDimension()) {
@@ -15,6 +32,10 @@ public class FixedDimVector<T extends FixedDimVector.Parameters> extends Vector 
         this.parameters = parameters;
     }
 
+    /**
+     * Returns the parameters defining the vector's dimension.
+     * @return the parameters defining the vector's dimension
+     */
     public int getDimension() {
         return parameters.getDimension();
     }
