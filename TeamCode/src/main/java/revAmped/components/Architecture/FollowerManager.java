@@ -1,6 +1,7 @@
 package revAmped.components.Architecture;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import revAmped.components.Misc.Globals;
+import revAmped.util.Stuck;
 
 /**
  * FollowerManager is a class that manages the Follower component,
@@ -44,6 +46,18 @@ public class FollowerManager {
     private PathSupplier pathSupplier;
 
     /**
+     * A Stuck instance that checks if the Follower is stuck at the end of a path.
+     * It evaluates whether the Follower's position is not changing significantly.
+     */
+    public final Stuck position;
+
+    /**
+     * A Stuck instance that checks if the Follower's heading is not changing significantly.
+     * It evaluates whether the angular velocity of the Follower is below a certain threshold.
+     */
+    public final Stuck heading;
+
+    /**
      * Constructor for FollowerManager.
      * @param hardwareMap the HardwareMap used to initialize the Follower
      * @param pathSupplier the PathSupplier that provides the paths to be followed
@@ -53,6 +67,11 @@ public class FollowerManager {
         this.pathSupplier = pathSupplier;
         setStartingPose();
         buildPaths();
+        position = new Stuck(follower);
+        heading = new Stuck(() -> {
+            if (follower.getCurrentPath() == null) return false;
+            return follower.poseUpdater.getAngularVelocity() < 0.007;
+        }, 400);
     }
 
     /**
@@ -77,6 +96,8 @@ public class FollowerManager {
     public void update() {
         if (!Globals.disableDrive) follower.update();
         currentPathIndex = follower.getChainIndex();
+        heading.update();
+        position.update();
     }
 
     /**
@@ -205,5 +226,21 @@ public class FollowerManager {
      */
     public int size() {
         return pathChains.size();
+    }
+
+    /**
+     * Checks if the Follower has finished following the current path.
+     * @param parametricEnd if true, allows atParametricEnd() to be considered as finished
+     * @return true if the Follower has finished following the path, false otherwise
+     */
+    public boolean finished(boolean parametricEnd) {
+        if (follower.getCurrentPath() == null) return false;
+        if (!follower.isBusy()) return true;
+        if (follower.atParametricEnd() && parametricEnd) return true;
+        if (follower.getVelocity().getMagnitude() > FollowerConstants.pathEndVelocityConstraint) return false;
+        if (follower.poseUpdater.getAngularVelocity() > FollowerConstants.pathEndHeadingConstraint) return false;
+        if (!(position.evaluate() && distanceFromTarget() < 1.5) &&
+                !(follower.atParametricEnd() || follower.getTranslationalError().getMagnitude() > FollowerConstants.pathEndTranslationalConstraint)) return false;
+        return (parametricEnd || heading.evaluate() && headingFromTarget() < 0.055 || follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint);
     }
 }
