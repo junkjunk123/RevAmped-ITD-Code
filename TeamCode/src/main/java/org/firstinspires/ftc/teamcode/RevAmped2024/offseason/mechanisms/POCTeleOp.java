@@ -74,6 +74,9 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop() {
+        telemetry.addData("State", tsh.currentState());
+        telemetry.addData("Intake State", robot.intake.getCurrentState());
+        telemetry.addData("Depo State", robot.depo.getCurrentState());
         robot.drivetrain.arcadeDrive(gamepad_1, false, robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && tsh.currentState() == INTAKE);
 
         if (gamepad_2.dpad_down.isPress()) {
@@ -153,7 +156,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
                             if (robot.intake.getCurrentState() == Intake.IntakeState.NEUTRAL_HIGHER || robot.intake.getCurrentState() == Intake.IntakeState.TRANSFER) {
                                 robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_LOWER);
                             }
-                            scheduler.add(new Delay(() -> robot.vslides().closeEnough(5), () -> c.accept(true)));
+                            scheduler.add(new Delay(() -> robot.vslides().getCurrentState() == VslideMotor.VslideMotorState.IN, () -> c.accept(true)));
                         }, INTAKE,1000);
                     } else {
                         tsh.runTransition(c -> {
@@ -233,6 +236,15 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
                 robot.depo.setCurrentState(Depo.DepoState.SPEC_DEPO);
                 scheduler.add(new Delay(() -> robot.vslides().closeEnough(5), () -> c.accept(true)));
             }, SPEC_DEPO,1000);
+        }
+        if (gamepad_2.y.isPress()){
+            tsh.runTransition(c -> {
+                robot.depo.setCurrentState(Depo.DepoState.TRANSFER);
+                robot.intake.setCurrentState(Intake.IntakeState.NEUTRAL_HIGHER);
+                robot.vslides().retract();
+                robot.hslides().retract();
+                c.accept(true);
+            },NEUTRAL,1000,true);
         }
     }
 
