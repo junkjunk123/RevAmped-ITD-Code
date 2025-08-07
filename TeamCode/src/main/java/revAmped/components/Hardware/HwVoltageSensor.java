@@ -17,7 +17,7 @@ public class HwVoltageSensor implements HwDevice, HwDevice.Sensor<Float> {
             try {
                 this.voltageSensor = hardwareMap.voltageSensor.iterator().next();
             } catch (Exception e) {
-                throw new IllegalArgumentException("voltage sensor: missing");
+                throw new InitializationException(this);
             }
         }
 

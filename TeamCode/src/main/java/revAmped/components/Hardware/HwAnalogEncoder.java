@@ -19,7 +19,7 @@ public class HwAnalogEncoder implements HwDevice, HwDevice.Sensor<Double> {
             try {
                 this.voltageSensor = hardwareMap.get(AnalogInput.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Analog Encoder: " + id + " missing");
+                throw new InitializationException(this);
             }
         }
         else voltageSensor = null;

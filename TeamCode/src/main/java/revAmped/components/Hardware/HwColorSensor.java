@@ -35,7 +35,7 @@ public class HwColorSensor implements HwDevice, HwDevice.Sensor<HSVValue> {
             try {
                 colorSensor = hardwareMap.get(RevColorSensorV3.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("colorSensor: not found");
+                throw new InitializationException(this);
             }
         }
         rgbValues = new RGBValue(0,0,0);

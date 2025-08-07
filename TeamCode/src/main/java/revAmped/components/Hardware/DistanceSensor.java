@@ -31,7 +31,7 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
             try {
                 initialize(hardwareMap);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Distance Sensor: " + id + " not found");
+                throw new InitializationException(this);
             }
         }
     }
@@ -51,7 +51,7 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
             try {
                 initialize(hardwareMap);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Distance Sensor: " + id + " not found");
+                throw new InitializationException(this);
             }
         }
     }

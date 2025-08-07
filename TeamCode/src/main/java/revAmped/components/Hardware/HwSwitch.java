@@ -30,13 +30,13 @@ public class HwSwitch implements HwDevice, HwSlide2.SlideRetractionDetector {
                     // set the digital channel to input.
                     digital.setMode(DigitalChannel.Mode.INPUT);
                 } catch (Exception e) {
-                    throw new IllegalArgumentException("Limit Switch: " + switchName + " missing");
+                    throw new InitializationException(this);
                 }
             } else {
                 try {
                     analog = hardwareMap.get(AnalogInput.class, switchName);
                 } catch (Exception e) {
-                    throw new IllegalArgumentException("Limit Switch: " + switchName + " missing");
+                    throw new InitializationException(this);
                 }
             }
         }

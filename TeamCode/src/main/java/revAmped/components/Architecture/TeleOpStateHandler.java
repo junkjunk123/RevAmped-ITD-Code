@@ -1,4 +1,6 @@
 package revAmped.components.Architecture;
+import android.util.Log;
+
 import java.util.List;
 import java.util.function.Consumer;
 import revAmped.components.CommandScheduler.Delay;
@@ -367,7 +369,11 @@ public class TeleOpStateHandler<T extends Enum<T> & TeleOpStateHandler.State> {
                     run(transitionOperator, nextState, timeout, currentState);
                     next = null;
                 }).setCancellation(transitionOperator::aborted, () -> retry(command, nextState, timeout, force)));
+            } else {
+                Log.e("TeleOpStateHandler", "Transition from " + currentState + " to " + nextState + " is not valid.");
             }
+        } else if (currentGraphElement instanceof State) {
+            Log.e("TeleOpStateHandler", "Transition from " + currentState + " to " + nextState + " is not valid.");
         }
     }
 

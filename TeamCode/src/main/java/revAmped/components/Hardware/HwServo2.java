@@ -81,7 +81,7 @@ public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implemen
             try {
                 this.servo = hardwareMap.get(ServoImplEx.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Servo: " + id + " not found");
+                throw new InitializationException(this);
             }
         } else {
             servo = null;
@@ -105,7 +105,7 @@ public abstract class HwServo2<T extends Enum<T> & HwServo2.ServoState> implemen
             try {
                 this.servo = hardwareMap.get(ServoImplEx.class, id);
             } catch (Exception e) {
-                throw new IllegalArgumentException("Servo" + id + "not found");
+                throw new InitializationException(this);
             }
         } else {
             servo = null;

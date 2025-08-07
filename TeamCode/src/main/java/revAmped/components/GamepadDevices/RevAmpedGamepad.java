@@ -61,6 +61,8 @@ public class RevAmpedGamepad {
     private final Gamepad gamepad;
     public List<CustomButton> customButtons = new ArrayList<>();
 
+    private Button2 lastButton = null;
+
     /**
      * Constructor to initialize the RevAmpedGamepad with a Gamepad instance.
      *
@@ -69,21 +71,21 @@ public class RevAmpedGamepad {
     public RevAmpedGamepad(Gamepad gamepad) {
         this.gamepad = gamepad;
         gamepad.reset();
-        b = new Button2(gamepad.b);
-        a = new Button2(gamepad.a);
-        x = new Button2(gamepad.x);
-        y = new Button2(gamepad.y);
-        left_bumper = new Button2(gamepad.left_bumper);
-        right_bumper = new Button2(gamepad.right_bumper);
-        dpad_down = new Button2(gamepad.dpad_down);
-        dpad_left = new Button2(gamepad.dpad_left);
-        dpad_right = new Button2(gamepad.dpad_right);
-        dpad_up = new Button2(gamepad.dpad_up);
-        start = new Button2(gamepad.start);
-        back = new Button2(gamepad.back);
-        right_stick_button = new Button2(gamepad.right_stick_button);
-        left_stick_button = new Button2(gamepad.left_stick_button);
-        touchpad = new Button2(gamepad.touchpad);
+        b = new Button2(this, gamepad.b, "b");
+        a = new Button2(this, gamepad.a, "a");
+        x = new Button2(this, gamepad.x, "x");
+        y = new Button2(this, gamepad.y, "y");
+        left_bumper = new Button2(this, gamepad.left_bumper, "left_bumper");
+        right_bumper = new Button2(this, gamepad.right_bumper, "right_bumper");
+        dpad_down = new Button2(this, gamepad.dpad_down, "dpad_down");
+        dpad_left = new Button2(this, gamepad.dpad_left, "dpad_left");
+        dpad_right = new Button2(this, gamepad.dpad_right, "dpad_right");
+        dpad_up = new Button2(this, gamepad.dpad_up, "dpad_up");
+        start = new Button2(this, gamepad.start, "start");
+        back = new Button2(this, gamepad.back, "back");
+        right_stick_button = new Button2(this, gamepad.right_stick_button, "right_stick_button");
+        left_stick_button = new Button2(this, gamepad.left_stick_button, "left_stick_button");
+        touchpad = new Button2(this, gamepad.touchpad, "touchpad");
     }
 
     /**
@@ -204,6 +206,16 @@ public class RevAmpedGamepad {
          *
          * @param button the BooleanSupplier that determines the button state
          */
+        public CustomButton(RevAmpedGamepad gamepad, BooleanSupplier button, String id) {
+            super(gamepad, button.getAsBoolean(), id);
+            this.button = button;
+        }
+
+        /**
+         * Constructor to create a custom button with a BooleanSupplier.
+         *
+         * @param button the BooleanSupplier that determines the button state
+         */
         public CustomButton(BooleanSupplier button) {
             super(button.getAsBoolean());
             this.button = button;
@@ -223,14 +235,16 @@ public class RevAmpedGamepad {
     public static class CustomButtonCreator {
         private BooleanSupplier button = () -> true;
         private Supplier<Float> buttonVal;
+        private String id;
 
         /**
          * Constructor to initialize the CustomButtonCreator with a BooleanSupplier.
          *
          * @param button the BooleanSupplier that determines the initial button state
          */
-        public CustomButtonCreator(Supplier<Float> button) {
+        public CustomButtonCreator(String id, Supplier<Float> button) {
             buttonVal = button;
+            this.id = id;
         }
 
         /**
@@ -258,7 +272,7 @@ public class RevAmpedGamepad {
          * @param gamepad the RevAmpedGamepad to which the custom button will be added
          */
         public void build(RevAmpedGamepad gamepad) {
-            gamepad.addCustomButton(new CustomButton(button));
+            gamepad.addCustomButton(new CustomButton(gamepad, button, id));
         }
     }
 
@@ -269,5 +283,9 @@ public class RevAmpedGamepad {
      */
     public void addCustomButton(CustomButton button) {
         customButtons.add(button);
+    }
+
+    public void setLastButton(Button2 lastButton) {
+        this.lastButton = lastButton;
     }
 }
