@@ -6,6 +6,7 @@ import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
@@ -239,8 +240,7 @@ public class FollowerManager {
         if (follower.atParametricEnd() && parametricEnd) return true;
         if (follower.getVelocity().getMagnitude() > FollowerConstants.pathEndVelocityConstraint) return false;
         if (follower.poseUpdater.getAngularVelocity() > FollowerConstants.pathEndHeadingConstraint) return false;
-        if (!(position.evaluate() && distanceFromTarget() < 1.5) &&
-                !(follower.atParametricEnd() || follower.getTranslationalError().getMagnitude() > FollowerConstants.pathEndTranslationalConstraint)) return false;
+        if (!(position.evaluate() && distanceFromTarget() < 1.5) && !(follower.atParametricEnd() || follower.getTranslationalError().getMagnitude() > FollowerConstants.pathEndTranslationalConstraint)) return false;
         return (parametricEnd || heading.evaluate() && headingFromTarget() < 0.055 || follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint);
     }
 }
