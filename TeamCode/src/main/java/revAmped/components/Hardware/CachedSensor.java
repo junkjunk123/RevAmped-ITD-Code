@@ -2,8 +2,8 @@ package revAmped.components.Hardware;
 import androidx.annotation.NonNull;
 import java.util.function.Function;
 import java.util.function.Supplier;
-
 import revAmped.components.MathUtil.KalmanFilter.KalmanFilterParameters;
+
 /**
  * Abstract class for a cached sensor that retrieves its value from a supplier.
  * The value is cached after the first retrieval to avoid repeated calls to the supplier.
@@ -50,8 +50,8 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
      * @param <T> the type of the cached value
      */
     public static class CachedValue<T> {
-        private final Supplier<T> supplier;
-        private T cachedValue;
+        protected final Supplier<T> supplier;
+        protected T cachedValue;
 
         /**
          * Constructor for CachedValue.
@@ -77,6 +77,65 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
          */
         public void update() {
             cachedValue = null;
+        }
+    }
+
+    public static class CachedNumericalValue extends CachedValue<Double> {
+        private Double prevValue;
+        private Double prevPrevValue;
+        private revAmped.components.MathUtil.KalmanFilter kalmanFilter;
+        private Function<Double, Double> lowPassFilter;
+
+        /**
+         * Constructor for CachedValue.
+         *
+         * @param supplier a supplier that provides the value to be cached
+         */
+        public CachedNumericalValue(Supplier<Double> supplier) {
+            super(supplier);
+
+            Class<?> sensorClass = getClass();
+
+            if (sensorClass.isAnnotationPresent(LowPassFilter.class)) {
+                LowPassFilter filterConstants = sensorClass.getAnnotation(LowPassFilter.class);
+                lowPassFilter = filterConstants.scale() ? t -> t * filterConstants.weight() : t -> filterConstants.weight();
+            } else if (sensorClass.isAnnotationPresent(KalmanFilter.class)) {
+                KalmanFilter filterConstants = sensorClass.getAnnotation(KalmanFilter.class);
+                kalmanFilter = new revAmped.components.MathUtil.KalmanFilter(new KalmanFilterParameters(
+                        filterConstants.modelCovariance(), filterConstants.dataCovariance()));
+            }
+        }
+
+        @Override
+        public Double get() {
+            if (cachedValue == null) {
+                Double val = supplier.get();
+
+                if (lowPassFilter == null && kalmanFilter == null || prevPrevValue == null)  {
+                    cachedValue = val;
+                    return cachedValue;
+                }
+
+                if (prevValue == null) {
+                    if (kalmanFilter != null) kalmanFilter.reset();
+                    cachedValue = val;
+                    return cachedValue;
+                }
+
+                double projection = prevValue * 2 - prevPrevValue;
+                prevPrevValue = prevValue;
+                prevValue = cachedValue;
+
+                if (kalmanFilter == null) {
+                    double filterScalar = lowPassFilter.apply(val);
+                    cachedValue = filterScalar * val + (1 - filterScalar) * projection;
+                } else {
+                    kalmanFilter.update(val, projection);
+                    cachedValue = kalmanFilter.getState();
+                }
+            }
+
+            return cachedValue;
         }
     }
 
