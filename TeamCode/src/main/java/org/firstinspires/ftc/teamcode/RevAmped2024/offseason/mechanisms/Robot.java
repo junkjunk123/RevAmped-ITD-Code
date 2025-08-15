@@ -31,6 +31,7 @@ import revAmped.components.Misc.Globals.AllianceColor;
 import revAmped.components.Misc.RevAmpedOpMode;
 
 public class Robot {
+    public static Robot INSTANCE;
     public Intake intake;
     public Depo depo;
     public TeleOpMecanumDrive drivetrain;
@@ -66,6 +67,7 @@ public class Robot {
         HardwareMap hardwareMap = opMode.hardwareMap;
         opModeType = (OpModeType) opMode.getOpModeType();
         init(opMode, hardwareMap);
+        INSTANCE = this;
     }
 
     public Robot(ITDRevAmpedAutonomous opMode, Globals.AllianceColor allianceColor, OpModeType opModeType) {
@@ -74,6 +76,7 @@ public class Robot {
         HardwareMap hardwareMap = opMode.hardwareMap;
         this.opModeType = opModeType;
         init(opMode, hardwareMap);
+        INSTANCE = this;
     }
 
     public void init(RevAmpedOpMode opMode, HardwareMap hardwareMap) {

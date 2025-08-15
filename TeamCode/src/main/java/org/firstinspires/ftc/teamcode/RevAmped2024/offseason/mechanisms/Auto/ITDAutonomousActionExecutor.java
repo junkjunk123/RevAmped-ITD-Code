@@ -4,9 +4,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Architecture.AutonomousActionExecutor;
 import revAmped.components.Architecture.FollowerManager;
+import revAmped.components.Misc.Globals;
 
 public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecutor {
-    public static ITDAutonomousParameters parameters;
+    public ITDAutonomousParameters parameters;
 
     public static class ITDAutonomousParameters {
         private Robot robot;
@@ -28,7 +29,8 @@ public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecut
 
     public ITDAutonomousActionExecutor(ITDAutonomousParameters parameters) {
         super();
-        ITDAutonomousActionExecutor.parameters = parameters;
+        this.parameters = parameters;
         ITDSpecAutonomousMethods.initialize();
+        Globals.aae = this;
     }
 }

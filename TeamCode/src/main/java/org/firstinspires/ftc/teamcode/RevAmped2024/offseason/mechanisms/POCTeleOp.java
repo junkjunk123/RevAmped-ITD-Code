@@ -8,6 +8,7 @@ import static org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.P
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.pedropathing.localization.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Depo.Depo;
@@ -22,6 +23,7 @@ import java.util.List;
 
 import revAmped.components.Architecture.TeleOpStateHandler;
 import revAmped.components.CommandScheduler.Delay;
+import revAmped.components.Drive.TeleOpDrivetrainHandler;
 import revAmped.components.GamepadDevices.RevAmpedGamepad;
 import revAmped.components.MathUtil.FiniteFieldVector;
 import revAmped.components.MathUtil.Vector;
@@ -34,6 +36,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
     private RevAmpedGamepad gamepad_2;
     private boolean specMode = true;
     public TeleOpStateHandler<CycleState> tsh;
+    private TeleOpDrivetrainHandler drivetrain;
 
     public enum CycleState implements TeleOpStateHandler.State {
         INTAKE(Intake.IntakeState.NEUTRAL_HIGHER, Depo.DepoState.TRANSFER, new Vector(1, 1, 0, 0, 0)),
@@ -70,6 +73,12 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         gamepad_2 = new RevAmpedGamepad(gamepad2);
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
         tsh = new TeleOpStateHandler<>(CycleState.NEUTRAL, scheduler);
+        drivetrain = new TeleOpDrivetrainHandler.TeleOpDrivetrainBuilder()
+                .setOpMode(this)
+                .setDirections(Constants.DRIVE_DIRECTIONS)
+                .setGamepad_1(gamepad_1)
+                //.setLocalizer(new PinpointLocalizer(hardwareMap))
+                .build();
     }
 
     @Override
@@ -77,7 +86,9 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         telemetry.addData("State", tsh.currentState());
         telemetry.addData("Intake State", robot.intake.getCurrentState());
         telemetry.addData("Depo State", robot.depo.getCurrentState());
-        robot.drivetrain.arcadeDrive(gamepad_1, false, robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && tsh.currentState() == INTAKE);
+
+        drivetrain.setSlowMode(robot.intakeArm().getCurrentState() == IntakeArmServo.ArmState.NEUTRAL_LOWER && tsh.currentState() == INTAKE);
+        drivetrain.arcadeDrive();
 
         if (gamepad_2.dpad_down.isPress()) {
             tsh.setting(() -> robot.toggleAllianceColor(), List.of(INTAKE));
@@ -254,6 +265,7 @@ public class POCTeleOp extends ITDRevAmpedOpMode {
         gamepad_1.update();
         gamepad_2.update();
         telemetry.update();
+        drivetrain.updateLocalization();
     }
 
     @Override

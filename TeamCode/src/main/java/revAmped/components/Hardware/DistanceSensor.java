@@ -6,6 +6,8 @@ import androidx.annotation.NonNull;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import java.util.Optional;
+
 import revAmped.components.MathUtil.LinearFunction;
 
 /**
@@ -13,10 +15,8 @@ import revAmped.components.MathUtil.LinearFunction;
  * It provides methods to initialize the sensor, update its readings,
  * and retrieve the distance value.
  */
-public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double> {
-    protected Double distance = 0.0;
+public abstract class DistanceSensor extends CachedSensor.CachedNumericalSensor implements HwDevice, HwDevice.Sensor<Double> {
     private LinearFunction sensorConversion;
-    private final String id;
 
     /**
      * Constructor for DistanceSensor.
@@ -26,7 +26,7 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
      * @param id the unique identifier for this distance sensor
      */
     protected DistanceSensor(HardwareMap hardwareMap, String id) {
-        this.id = id;
+        super(id);
         if (!testing) {
             try {
                 initialize(hardwareMap);
@@ -45,7 +45,7 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
      * @param sensorConversion the linear function to convert raw sensor readings to distance
      */
     protected DistanceSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion) {
-        this.id = id;
+        super(id);
         this.sensorConversion = sensorConversion;
         if (!testing) {
             try {
@@ -55,14 +55,6 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
             }
         }
     }
-
-    /**
-     * Updates the sensor reading.
-     * This method should be implemented by subclasses to provide the actual sensor reading logic.
-     *
-     * @return the updated sensor reading
-     */
-    public abstract double updateSensorRead();
 
     /**
      * Initializes the distance sensor with the provided hardware map.
@@ -80,22 +72,7 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
      * @return the distance measured by the sensor
      */
     public Double getDistance() {
-        if (distance == null) {
-            if (!testing) distance = sensorConversion.evaluateAtInput(updateSensorRead());
-            else distance = 1.0;
-        }
-
-        return distance;
-    }
-
-    @Override
-    public String getId() {
-        return id;
-    }
-
-    @Override
-    public void update() {
-        distance = null;
+        return Optional.of(getReading()).orElse(1.0);
     }
 
     /**
@@ -108,14 +85,10 @@ public abstract class DistanceSensor implements HwDevice, HwDevice.Sensor<Double
         this.sensorConversion = sensorConversion;
     }
 
-    @NonNull
-    @Override
-    public String toString() {
-        return getId();
-    }
+    public abstract double updateSensorRead();
 
     @Override
-    public Double getReading() {
-        return getDistance();
+    protected Double getRaw() {
+        return sensorConversion.evaluateAtInput(updateSensorRead());
     }
 }

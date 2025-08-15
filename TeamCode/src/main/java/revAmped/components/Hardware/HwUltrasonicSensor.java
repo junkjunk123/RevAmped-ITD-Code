@@ -10,12 +10,10 @@ public class HwUltrasonicSensor extends DistanceSensor implements HwDevice {
 
     public HwUltrasonicSensor(HardwareMap hardwareMap, String id) {
         super(hardwareMap, id);
-
     }
 
     public HwUltrasonicSensor(HardwareMap hardwareMap, String id, LinearFunction sensorConversion) {
         super(hardwareMap, id, sensorConversion);
-
     }
 
     @Override

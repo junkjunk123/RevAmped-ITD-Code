@@ -1,6 +1,9 @@
 package revAmped.components.Misc;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto.ITDAutonomousActionExecutor;
+
+import revAmped.components.Architecture.AutonomousActionExecutor;
 
 /**
  * Globals class to hold global variables and settings for the robot.
@@ -40,4 +43,6 @@ public final class Globals {
     public static void init(Telemetry telemetry) {
         Globals.telemetry = telemetry;
     }
+
+    public static ITDAutonomousActionExecutor aae;
 }

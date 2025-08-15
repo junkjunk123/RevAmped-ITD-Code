@@ -31,12 +31,11 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
     }
 
     public interface SlideRetractionDetector extends Sensor<Boolean> {
-        boolean fullyRetracted();
         default void update() {}
+        Boolean getReading();
 
-        default Boolean getReading() {
-            return fullyRetracted();
-        }
+        @Override
+        default String getId() {return "";}
     }
 
     protected T slideState;
@@ -124,7 +123,7 @@ public abstract class HwSlide2<T extends Enum<T> & HwSlide2.SlideState> extends 
 
     protected boolean atBottom() {
         if (slideState.equals(restState)) return true;
-        return retractionDetector.fullyRetracted();
+        return retractionDetector.getReading();
     }
 
     /**

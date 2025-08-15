@@ -1,5 +1,5 @@
 package revAmped.components.Hardware;
-
+import androidx.annotation.NonNull;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -11,23 +11,20 @@ import revAmped.components.MathUtil.KalmanFilter.KalmanFilterParameters;
  * @param <T> the type of the sensor reading
  */
 public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
-    protected final Supplier<T> getVal;
     private final String id;
     protected T cachedValue;
 
     /**
      * Constructor for CachedSensor.
      * @param id the unique identifier for the sensor
-     * @param getVal a supplier that provides the sensor reading
      */
-    public CachedSensor(String id, Supplier<T> getVal) {
+    public CachedSensor(String id) {
         this.id = id;
-        this.getVal = getVal;
     }
 
     @Override
     public T getReading() {
-        return cachedValue != null ? cachedValue : (cachedValue = getVal.get());
+        return cachedValue != null ? cachedValue : (cachedValue = getRaw());
     }
 
     @Override
@@ -35,14 +32,18 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
         return id;
     };
 
+    @NonNull
+    @Override
+    public String toString() {
+        return getId();
+    }
+
     @Override
     public void update() {
         cachedValue = null;
     }
 
-    public T getRaw() {
-        return getVal.get();
-    }
+    protected abstract T getRaw();
 
     /**
      * A simple cached value holder that caches the value returned by a supplier.
@@ -89,10 +90,9 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
          * Constructor for CachedSensor.
          *
          * @param id     the unique identifier for the sensor
-         * @param getVal a supplier that provides the sensor reading
          */
-        public CachedNumericalSensor(String id, Supplier<Double> getVal) {
-            super(id, getVal);
+        public CachedNumericalSensor(String id) {
+            super(id);
 
             Class<?> sensorClass = getClass();
 
@@ -109,7 +109,7 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
         @Override
         public Double getReading() {
             if (cachedValue == null) {
-                Double val = getVal.get();
+                Double val = getRaw();
 
                 if (lowPassFilter == null && kalmanFilter == null || prevPrevValue == null)  {
                     cachedValue = val;

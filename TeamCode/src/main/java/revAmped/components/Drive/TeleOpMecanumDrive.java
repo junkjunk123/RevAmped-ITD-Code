@@ -23,8 +23,8 @@ import revAmped.components.Hardware.Util.Drivetrain;
  * It supports arcade and tank driving modes, field-centric driving, and slow mode.
  */
 public class TeleOpMecanumDrive extends Drivetrain {
-    private final DoubleSupplier getHeading;
-    private boolean fieldCentric = false;
+    protected DoubleSupplier getHeading;
+    protected boolean fieldCentric = false;
 
     /**
      * Constructor for TeleOpMecanumDrive.

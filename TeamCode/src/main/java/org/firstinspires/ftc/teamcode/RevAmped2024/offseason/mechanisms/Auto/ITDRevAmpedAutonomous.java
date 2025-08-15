@@ -63,7 +63,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     @Override
     public void RevAmpedStart() {
         setAutoState(0);
-        AutonomousActionExecutor.overallTimer.reset();
+        aee.overallTimer.reset();
     }
 
     @Override
@@ -78,7 +78,7 @@ public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     }
 
     private void setNextState() {
-        int current = AutonomousActionExecutor.getAutoState();
+        int current = aee.getAutoState();
         int next = aee.getAutoStateAction(current).nextStateGenerator().nextState(current);
         setAutoState(next);
     }

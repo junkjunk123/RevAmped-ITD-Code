@@ -1,9 +1,5 @@
 package revAmped.components.CommandScheduler;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-
 /**
  * Scheduler is a singleton class that manages delays and delay chains.
  */
@@ -12,7 +8,7 @@ public final class Scheduler {
      * The singleton instance of the Scheduler.
      * This is used to ensure that only one instance of Scheduler exists throughout the application.
      */
-    private static Scheduler instance;
+    private static Scheduler INSTANCE;
 
     /**
      * The DelayManager that manages all Delay objects.
@@ -33,7 +29,7 @@ public final class Scheduler {
     public Scheduler() {
         delays = new DelayManager();
         delayChains = new DelayChainManager();
-        instance = this;
+        INSTANCE = this;
     }
 
     /**
@@ -42,8 +38,8 @@ public final class Scheduler {
      * @return the singleton instance of Scheduler
      */
     public static synchronized Scheduler getInstance() {
-        if (instance == null) instance = new Scheduler();
-        return instance;
+        if (INSTANCE == null) INSTANCE = new Scheduler();
+        return INSTANCE;
     }
 
     /**

@@ -3,8 +3,7 @@ package revAmped.components.Architecture;
 import com.pedropathing.follower.Follower;
 
 import java.util.function.BooleanSupplier;
-import static revAmped.components.Architecture.AutonomousActionExecutor.driving;
-import static revAmped.components.Architecture.AutonomousActionExecutor.preloadDriveTimer;
+import revAmped.components.Misc.Globals;
 
 import revAmped.components.CommandScheduler.RunnableTask;
 
@@ -25,8 +24,8 @@ public abstract class AutonomousEnumeratedAction {
      * @return true if the action is finished driving or the preload drive timer has exceeded the specified milliseconds to drive,
      */
     public boolean finishedDriving() {
-        boolean result = (isFinishedDriving() || preloadDriveTimer.milliseconds() > millisToDrive()) && driving;
-        if (result) driving = false;
+        boolean result = (isFinishedDriving() || Globals.aae.preloadDriveTimer.milliseconds() > millisToDrive()) && Globals.aae.driving;
+        if (result) Globals.aae.driving = false;
         return result;
     }
 
@@ -48,7 +47,7 @@ public abstract class AutonomousEnumeratedAction {
      */
     public boolean update() {
         if (!initCompleted) {
-            if (millisToDrive() > 0) AutonomousActionExecutor.preloadDriveTimer.reset();
+            if (millisToDrive() > 0) Globals.aae.preloadDriveTimer.reset();
             init();
             initCompleted = true;
         } else if (!completed) {

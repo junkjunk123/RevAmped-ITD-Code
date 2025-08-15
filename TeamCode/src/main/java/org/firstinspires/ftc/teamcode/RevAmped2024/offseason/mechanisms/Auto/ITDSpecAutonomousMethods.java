@@ -1,12 +1,7 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
-
 import com.qualcomm.robotcore.util.ElapsedTime;
-
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
-
-import java.util.function.Consumer;
-
 import revAmped.components.Architecture.AEABuilder;
 import revAmped.components.Architecture.AutonomousEnumeratedAction;
 import revAmped.components.Architecture.FollowerManager;
@@ -22,12 +17,12 @@ public class ITDSpecAutonomousMethods {
     public static ElapsedTime driveTimer;
 
     public static void initialize() {
-        robot = ITDAutonomousActionExecutor.parameters.getRobot();
+        robot = Globals.aae.parameters.getRobot();
         scheduler = Scheduler.getInstance();
-        followerManager = ITDAutonomousActionExecutor.parameters.getFollowerManager();
+        followerManager = Globals.aae.parameters.getFollowerManager();
         telemetry = Globals.telemetry;
-        driveTimer = ITDAutonomousActionExecutor.preloadDriveTimer;
-        overallTimer = ITDAutonomousActionExecutor.overallTimer;
+        driveTimer = Globals.aae.preloadDriveTimer;
+        overallTimer = Globals.aae.overallTimer;
     }
 
     //fill this in

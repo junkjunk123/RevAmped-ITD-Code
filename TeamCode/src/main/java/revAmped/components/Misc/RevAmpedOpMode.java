@@ -17,6 +17,7 @@ public abstract class RevAmpedOpMode extends LinearOpMode {
 
     @Override
     public void runOpMode() throws InterruptedException {
+        Globals.aae = null;
         Globals.testing = false;
         Globals.disableDrive = false;
         Globals.init(telemetry);

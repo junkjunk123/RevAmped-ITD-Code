@@ -13,8 +13,8 @@ public abstract class AutonomousActionExecutor {
     /**
      * ElapsedTime objects to track the overall time and preload drive time.
      */
-    public static ElapsedTime overallTimer;
-    public static ElapsedTime preloadDriveTimer;
+    public ElapsedTime overallTimer;
+    public ElapsedTime preloadDriveTimer;
 
     /**
      * List of AutonomousEnumeratedAction objects representing the actions to be executed.
@@ -24,22 +24,22 @@ public abstract class AutonomousActionExecutor {
     /**
      * List of identifiers for the actions, used to track and manage the actions.
      */
-    private static ArrayList<String> identifiers;
+    private ArrayList<String> identifiers;
 
     /**
      * The current state of the autonomous actions, represented as an index in the actions list.
      */
-    private static int autoState;
+    private int autoState;
 
     /**
      * A boolean indicating whether the robot is currently driving.
      */
-    public static boolean driving;
+    public boolean driving;
 
     /**
      * The size of the actions list, used to determine the number of actions available.
      */
-    private static int size;
+    private int size;
 
     /**
      * Constructor for AutonomousActionExecutor.
@@ -106,7 +106,7 @@ public abstract class AutonomousActionExecutor {
      * Returns the current autoState.
      * @return the current autoState index
      */
-    public static int getAutoState() {
+    public int getAutoState() {
         return autoState;
     }
 
@@ -114,7 +114,7 @@ public abstract class AutonomousActionExecutor {
      * Checks if the current autoState is the final state.
      * @return true if the autoState is the last action, false otherwise
      */
-    public static boolean finalState() {
+    public boolean finalState() {
         return autoState == size - 1;
     }
 
@@ -122,7 +122,7 @@ public abstract class AutonomousActionExecutor {
      * Gets the list of identifiers for the actions.
      * @return the list of identifiers as Strings
      */
-    public static List<String> getIdentifiers() {
+    public List<String> getIdentifiers() {
         return identifiers;
     }
 
@@ -131,7 +131,7 @@ public abstract class AutonomousActionExecutor {
      * @param action the action index to find in the identifiers list
      * @return the index of the first occurrence of the action in the identifiers list
      */
-    public static int firstIndex(int action) {
+    public int firstIndex(int action) {
         return identifiers.indexOf(identifiers.get(action));
     }
 
@@ -140,7 +140,7 @@ public abstract class AutonomousActionExecutor {
      * @param identifier the identifier to find in the identifiers list
      * @return the index of the first occurrence of the identifier in the identifiers list
      */
-    public static int firstIndex(String identifier) {
+    public int firstIndex(String identifier) {
         return identifiers.indexOf(identifier);
     }
 
@@ -148,7 +148,7 @@ public abstract class AutonomousActionExecutor {
      * Returns the first index of the current autoState's identifier in the identifiers list.
      * @return the index of the first occurrence of the current autoState's identifier
      */
-    public static int firstIndex() {
+    public int firstIndex() {
         return firstIndex(autoState);
     }
 
@@ -157,7 +157,7 @@ public abstract class AutonomousActionExecutor {
      * @param action the action index to find the iteration number for
      * @return the iteration number of the specified action
      */
-    public static int iterationNumber(int action) {
+    public int iterationNumber(int action) {
         int count = 0;
         String identifier = identifiers.get(action);
         for (int i = 0; i < action; i++) {
@@ -172,7 +172,7 @@ public abstract class AutonomousActionExecutor {
      * Returns the iteration number of the specified identifier.
      * @return the iteration number of the specified identifier
      */
-    public static int currentIterationNumber() {
+    public int currentIterationNumber() {
         return iterationNumber(autoState);
     }
 
@@ -180,7 +180,7 @@ public abstract class AutonomousActionExecutor {
      * Checks if the current autoState is the final iteration of its identifier.
      * @return true if the current autoState is the last iteration of its identifier, false otherwise
      */
-    public static boolean finalIteration() {
+    public boolean finalIteration() {
         String identifier = identifiers.get(autoState);
         for (int i = autoState; i < identifiers.size(); i++) {
             if (identifiers.get(i).equals(identifier)) {
@@ -197,7 +197,7 @@ public abstract class AutonomousActionExecutor {
      * @return the index of the next occurrence of the identifier in the identifiers list
      * @throws RuntimeException if the identifier is not found after the specified action
      */
-    public static int nextIndex(String identifier) {
+    public int nextIndex(String identifier) {
         for (int i = autoState; i < identifiers.size(); i++) {
             if (identifiers.get(i).equals(identifier)) {
                 return i;
@@ -212,7 +212,7 @@ public abstract class AutonomousActionExecutor {
      * @return the index of the next occurrence of the current autoState's identifier
      * @throws RuntimeException if the identifier is not found after the current autoState
      */
-    public static int nextIndex() {
+    public int nextIndex() {
         return nextIndex(identifiers.get(autoState));
     }
 }
