@@ -80,7 +80,7 @@ public abstract class CachedSensor<T> implements HwDevice.Sensor<T> {
         }
     }
 
-    public static class CachedNumericalValue extends CachedValue<Double> {
+    public abstract static class CachedNumericalValue extends CachedValue<Double> {
         private Double prevValue;
         private Double prevPrevValue;
         private revAmped.components.MathUtil.KalmanFilter kalmanFilter;

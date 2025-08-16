@@ -32,4 +32,9 @@ public class DepoArmServo extends HwServo2<DepoArmServo.ArmState> {
             return position;
         }
     }
+
+    public static float TRANSFER = 0f;
+    public static float BASKET_DEPO = 0f;
+    public static float SPEC_INTAKE = 0f;
+    public static float SPEC_DEPO = 0f;
 }

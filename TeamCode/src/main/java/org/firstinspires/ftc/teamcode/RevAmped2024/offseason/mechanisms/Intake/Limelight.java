@@ -99,8 +99,7 @@ public class Limelight {
         double minX = Arrays.stream(xVals).min(Double::compareTo).orElse(Double.NaN);
         double minY = Arrays.stream(yVals).min(Double::compareTo).orElse(Double.NaN);
         if (Double.isNaN(maxX)) throw new RuntimeException("corners aint cornering");
-        if (Math.abs(maxY - minY) < Math.abs(maxX - minX)) return true;
-        return false;
+        return Math.abs(maxY - minY) < Math.abs(maxX - minX);
     }
 
     public float wristAngle() {
