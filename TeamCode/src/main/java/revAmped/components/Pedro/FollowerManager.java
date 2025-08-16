@@ -1,4 +1,4 @@
-package revAmped.components.Architecture;
+package revAmped.components.Pedro;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
@@ -6,7 +6,6 @@ import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.PathChain;
 import com.pedropathing.pathgen.Point;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
 import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
@@ -15,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import revAmped.components.Misc.Globals;
-import revAmped.util.Stuck;
 
 /**
  * FollowerManager is a class that manages the Follower component,

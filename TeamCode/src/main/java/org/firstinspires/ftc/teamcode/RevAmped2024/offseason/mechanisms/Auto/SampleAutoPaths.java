@@ -1,13 +1,12 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
 
-import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.PathChain;
 
 import java.util.Collections;
 import java.util.List;
 
-import revAmped.components.Architecture.PathSupplier;
+import revAmped.components.Pedro.PathSupplier;
 
 public class SampleAutoPaths implements PathSupplier {
     private Pose startPos = new Pose();

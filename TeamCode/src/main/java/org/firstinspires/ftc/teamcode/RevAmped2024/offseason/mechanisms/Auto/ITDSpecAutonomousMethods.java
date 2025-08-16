@@ -4,7 +4,7 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 import revAmped.components.Architecture.AEABuilder;
 import revAmped.components.Architecture.AutonomousEnumeratedAction;
-import revAmped.components.Architecture.FollowerManager;
+import revAmped.components.Pedro.FollowerManager;
 import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Misc.Globals;
 

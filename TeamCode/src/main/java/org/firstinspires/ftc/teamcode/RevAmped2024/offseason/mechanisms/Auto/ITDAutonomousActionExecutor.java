@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 
 import revAmped.components.Architecture.AutonomousActionExecutor;
-import revAmped.components.Architecture.FollowerManager;
+import revAmped.components.Pedro.FollowerManager;
 import revAmped.components.Misc.Globals;
 
 public abstract class ITDAutonomousActionExecutor extends AutonomousActionExecutor {

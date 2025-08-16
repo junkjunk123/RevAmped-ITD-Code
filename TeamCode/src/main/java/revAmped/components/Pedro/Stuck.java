@@ -1,4 +1,4 @@
-package revAmped.util;
+package revAmped.components.Pedro;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;

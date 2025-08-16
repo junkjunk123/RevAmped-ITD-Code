@@ -1,16 +1,13 @@
 package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Auto;
-import com.pedropathing.follower.Follower;
 
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.ITDRevAmpedOpMode;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.FConstants;
-import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
+
 import java.util.List;
 
-import revAmped.components.Architecture.AutonomousActionExecutor;
 import revAmped.components.Architecture.AutonomousEnumeratedAction;
-import revAmped.components.Architecture.FollowerManager;
-import revAmped.components.Architecture.PathSupplier;
+import revAmped.components.Pedro.FollowerManager;
+import revAmped.components.Pedro.PathSupplier;
 
 public abstract class ITDRevAmpedAutonomous extends ITDRevAmpedOpMode {
     protected Robot robot;

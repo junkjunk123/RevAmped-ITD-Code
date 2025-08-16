@@ -10,12 +10,10 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.I
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Robot;
 import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.VslideMotor;
 
-import revAmped.components.Architecture.FollowerManager;
-import revAmped.components.Architecture.PathSupplier;
+import revAmped.components.Pedro.FollowerManager;
 import revAmped.components.CommandScheduler.Command;
 import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayChain;
-import revAmped.components.CommandScheduler.RunnableTask;
 import revAmped.components.Misc.Globals;
 
 @Autonomous(group = "game")

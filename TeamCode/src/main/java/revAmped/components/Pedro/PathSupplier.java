@@ -1,6 +1,5 @@
-package revAmped.components.Architecture;
+package revAmped.components.Pedro;
 
-import com.pedropathing.follower.Follower;
 import com.pedropathing.localization.Pose;
 import com.pedropathing.pathgen.PathChain;
 
