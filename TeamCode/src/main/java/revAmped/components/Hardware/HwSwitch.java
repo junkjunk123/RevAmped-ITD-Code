@@ -47,7 +47,6 @@ public class HwSwitch implements HwDevice, HwSlide2.SlideRetractionDetector {
         return id;
     }
 
-    @Override
     public boolean fullyRetracted() {
         return isTouch();
     }
@@ -55,6 +54,11 @@ public class HwSwitch implements HwDevice, HwSlide2.SlideRetractionDetector {
     @Override
     public void update(){
         isTouch = null;
+    }
+
+    @Override
+    public Boolean getReading() {
+        return fullyRetracted();
     }
 
     public boolean isTouch () {

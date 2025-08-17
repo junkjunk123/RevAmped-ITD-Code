@@ -75,6 +75,7 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.update();
 
         Follower.useCentripetal = false;
+        Follower.useDrive = false;
     }
 
     @Override
@@ -93,6 +94,9 @@ public class StraightBackAndForth extends OpMode {
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
         telemetry.addData("pose",follower.getPose());
         telemetryA.addData("error",follower.getTranslationalError().getMagnitude());
+
+        telemetry.addData("closestPointTangent", follower.getCurrentPath().getClosestPointTangentVector());
+
         follower.update();
 
         /*
