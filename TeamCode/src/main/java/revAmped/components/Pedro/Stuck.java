@@ -113,4 +113,8 @@ public class Stuck {
     public boolean evaluate() {
         return isStuck != null ? isStuck : (isStuck = isStuck());
     }
+
+    public void setStuck(Boolean stuck) {
+        isStuck = stuck;
+    }
 }

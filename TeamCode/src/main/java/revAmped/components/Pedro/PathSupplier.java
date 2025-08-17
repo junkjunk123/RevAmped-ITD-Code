@@ -21,4 +21,8 @@ public interface PathSupplier {
      * @return a List of PathChain objects
      */
     List<PathChain> buildPaths();
+
+    default PlayingField getPlayingField() {
+        return null;
+    }
 }

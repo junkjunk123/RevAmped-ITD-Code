@@ -57,6 +57,12 @@ public class FollowerManager {
     public final Stuck heading;
 
     /**
+     * An ObstacleAvoidanceHandler that manages obstacle avoidance for the Follower.
+     * It checks for obstacles and handles navigation around them.
+     */
+    public final ObstacleAvoidanceHandler obstacleAvoider;
+
+    /**
      * Constructor for FollowerManager.
      * @param hardwareMap the HardwareMap used to initialize the Follower
      * @param pathSupplier the PathSupplier that provides the paths to be followed
@@ -71,6 +77,14 @@ public class FollowerManager {
             if (follower.getCurrentPath() == null) return false;
             return follower.poseUpdater.getAngularVelocity() < 0.007;
         }, 400);
+
+        if (pathSupplier.getPlayingField() != null) {
+            obstacleAvoider = new ObstacleAvoidanceHandler(follower, pathSupplier.getPlayingField());
+        } else {
+            obstacleAvoider = null;
+        }
+
+        Globals.followerManager = this;
     }
 
     /**
@@ -97,6 +111,10 @@ public class FollowerManager {
         currentPathIndex = follower.getChainIndex();
         heading.update();
         position.update();
+
+        if (obstacleAvoider != null) {
+            obstacleAvoider.update();
+        }
     }
 
     /**
@@ -240,5 +258,20 @@ public class FollowerManager {
         if (follower.poseUpdater.getAngularVelocity() > FollowerConstants.pathEndHeadingConstraint) return false;
         if (!(position.evaluate() && distanceFromTarget() < 1.5) && !(follower.atParametricEnd() || follower.getTranslationalError().getMagnitude() > FollowerConstants.pathEndTranslationalConstraint)) return false;
         return (parametricEnd || heading.evaluate() && headingFromTarget() < 0.055 || follower.getHeadingError() < FollowerConstants.pathEndHeadingConstraint);
+    }
+
+    public boolean atParametricEnd() {
+        if (follower.getCurrentPath() == null) return false;
+        return follower.atParametricEnd() && follower.getCurrentPath().getLastControlPoint().distanceFrom(getCurrentPathChain().getLastPoint()) < 0.1;
+    }
+
+    public boolean isBusy() {
+        return follower.isBusy() && follower.getCurrentPath().getLastControlPoint().distanceFrom(getCurrentPathChain().getLastPoint()) < 0.1;
+    }
+
+    public void setPlayingField(PlayingField field) {
+        if (obstacleAvoider != null) {
+            obstacleAvoider.setField(field);
+        }
     }
 }
