@@ -5,6 +5,9 @@ import com.pedropathing.localization.Pose;
 import com.pedropathing.util.NanoTimer;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+
 import revAmped.components.Hardware.HwDevice;
 import revAmped.components.MathUtil.MathUtil;
 
@@ -22,12 +25,12 @@ public class PinpointGyro implements HwDevice {
         this.id = id;
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
-        pinpoint.setOffsets(-78, 2.5);
+        pinpoint.setOffsets(-78, 2.5, DistanceUnit.MM);
         pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.FORWARD);
         pinpoint.resetPosAndIMU();
 
-        pinpoint.setPosition(new Pose(0,0,startPose.getHeading()));
+        pinpoint.setPosition(new Pose(0,0,startPose.getHeading()).standardize());
         this.startHeading = startPose.getHeading();
         currentHeading = startHeading;
         timer.resetTimer();
@@ -44,23 +47,13 @@ public class PinpointGyro implements HwDevice {
             deltaTime = timer.getElapsedTimeSeconds();
         }
         timer.resetTimer();
-        pinpoint.update(GoBildaPinpointDriver.readData.ONLY_UPDATE_HEADING);
+        pinpoint.readRegister(GoBildaPinpointDriver.Register.H_ORIENTATION);
 
-        double pinpointHeadingEstimate = getHeadingEstimate(MathUtil.normalizeAnglePositive(pinpoint.getHeading()), currentHeading, deltaTime);
-        double deltaHeading = pinpointHeadingEstimate - currentHeading;
-
-        if (correctForFlying && Math.abs(deltaHeading) > 0.5) {
-            pinpointHeadingEstimate = currentHeading;
-            deltaHeading = 0;
-            pinpoint.setPosition(new Pose(0,0,currentHeading));
-        }
-
-        headingVelocity = deltaHeading/deltaTime;
-        currentHeading = pinpointHeadingEstimate;
+        currentHeading = pinpoint.getHeading(AngleUnit.RADIANS);
     }
 
     public void resetHeading(double heading) {
-        startHeading = heading - pinpoint.getHeading();
+        startHeading = heading - pinpoint.getHeading(AngleUnit.RADIANS);
     }
 
     public void resetHeading() {
