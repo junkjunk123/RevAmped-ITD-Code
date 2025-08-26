@@ -11,6 +11,7 @@ import com.pedropathing.pathgen.BezierPoint;
 import com.pedropathing.pathgen.Path;
 import com.pedropathing.pathgen.Point;
 import com.pedropathing.util.CustomPIDFCoefficients;
+import com.pedropathing.util.NanoTimer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -33,7 +34,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.constants.LConstants;
  * @version 1.0, 3/12/2024
  */
 
-@Disabled
 @Config
 @Autonomous (name = "Straight Back And Forth", group = "PIDF Tuning")
 public class StraightBackAndForth extends OpMode {
@@ -52,6 +52,8 @@ public class StraightBackAndForth extends OpMode {
     public static double D;
     public static double I;
     public static double F;
+
+    private NanoTimer timer;
 
     /**
      * This initializes the Follower and creates the forward and backward Paths. Additionally, this
@@ -74,8 +76,12 @@ public class StraightBackAndForth extends OpMode {
         follower.poseUpdater.getLocalizer().setStartPose(new Pose(0, 0, 0));
         telemetryA.update();
 
+        timer = new NanoTimer();
+
         Follower.useCentripetal = false;
         Follower.useDrive = false;
+        Follower.useHeading = false;
+        follower.setMaxPower(0);
     }
 
     @Override
@@ -92,12 +98,11 @@ public class StraightBackAndForth extends OpMode {
         follower.setSecondaryTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
         follower.setTranslationalPIDF(new CustomPIDFCoefficients(P, 0, D, 0));
         telemetryA.addData("translationalP", FollowerConstants.translationalPIDFCoefficients.P);
-        telemetry.addData("pose",follower.getPose());
-        telemetryA.addData("error",follower.getTranslationalError().getMagnitude());
-
-        telemetry.addData("closestPointTangent", follower.getCurrentPath().getClosestPointTangentVector());
 
         follower.update();
+
+        double time = timer.getElapsedTimeSeconds();
+        timer.resetTimer();
 
         /*
         if (follower.getTranslationalError().getMagnitude() < 1/2) {
@@ -115,6 +120,8 @@ public class StraightBackAndForth extends OpMode {
          */
 
         telemetryA.addData("going forward", forward);
+        telemetryA.addData("time",time);
+        telemetryA.update();
         //follower.telemetryDebug(telemetryA);
     }
 }
