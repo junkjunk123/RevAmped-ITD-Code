@@ -18,7 +18,6 @@ import revAmped.components.Misc.Globals;
 @TeleOp
 public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
 
-    private Robot robot;
     private Depo depo;
     private Intake intake;
     private RevAmpedGamepad gamepad_1;
@@ -55,7 +54,7 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
     private servos currentServo = servos.IN_TURRET;
     public void ITDMotorTest() {
         if (gamepad_1.right_bumper.isPress()) {
-            currentMotor = motors.values()[currentMotor.ordinal() + 1];
+            currentMotor = motors.values()[(currentMotor.ordinal() + 1)%motors.values().length];
             telemetry.addData("Current Motor",currentMotor);
         }
         if(gamepad_1.a.isPress()){
@@ -68,16 +67,16 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
         }
         switch (currentMotor) {
             case HSLIDE -> {
-                robot.hslides().runToPosition(motorPosition);
+                summerbot.hslides().runToPosition(motorPosition);
             }
             case VSLIDE -> {
-                robot.vslides().runToPosition(motorPosition);
+                summerbot.vslides().runToPosition(motorPosition);
             }
         }
     }
     public void ITDServoTest(){
         if(gamepad_1.right_bumper.isPress()){
-            currentServo = servos.values()[currentServo.ordinal()+1];
+            currentServo = servos.values()[(currentServo.ordinal()+1)%servos.values().length];
             telemetry.addData("Current Servo",currentServo);
         }
         if(gamepad_1.a.isPress()){
@@ -90,31 +89,31 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
         }
         switch(currentServo){
             case LOCK -> {
-                robot.lockServo().setPosition(servoPosition);
+                summerbot.lockServo().setPosition(servoPosition);
             }
             case DP_ARM -> {
-                robot.depoArm().setPosition(servoPosition);
+                summerbot.depoArm().setPosition(servoPosition);
             }
             case DP_CLAW -> {
-                robot.depoClaw().setPosition(servoPosition);
+                summerbot.depoClaw().setPosition(servoPosition);
             }
             case DP_EXTENSION -> {
-                robot.depoMGN().setPosition(servoPosition);
+                summerbot.depoMGN().setPosition(servoPosition);
             }
             case IN_CLAW -> {
-                robot.intakeClaw().setPosition(servoPosition);
+                summerbot.intakeClaw().setPosition(servoPosition);
             }
             case IN_TILT -> {
-                robot.intakeTilt().setPosition(servoPosition);
+                summerbot.intakeTilt().setPosition(servoPosition);
             }
             case IN_WRIST -> {
-                robot.intakeWrist().setPosition(servoPosition);
+                summerbot.intakeWrist().setPosition(servoPosition);
             }
             case IN_TURRET -> {
-                robot.intakeTurret().setPosition(servoPosition);
+                summerbot.intakeTurret().setPosition(servoPosition);
             }
             case IN_MAIN_ARM -> {
-                robot.intakeArm().setPosition(servoPosition);
+                summerbot.intakeArm().setPosition(servoPosition);
             }
         }
     }
@@ -129,10 +128,11 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
 
     @Override
     public void RevAmpedLoop(){
+        telemetry.addData("Current Test", currentTests);
 
         //universal controls
         if(gamepad_1.left_bumper.isPress()){
-            currentTests = tests.values()[currentTests.ordinal()+1]; //cycles through the tests when GP1 Left bumper is pressed
+            currentTests = tests.values()[(currentTests.ordinal()+1)%tests.values().length]; //cycles through the tests when GP1 Left bumper is pressed
             telemetry.addData("Current Test",currentTests);
         }
         switch(currentTests){
