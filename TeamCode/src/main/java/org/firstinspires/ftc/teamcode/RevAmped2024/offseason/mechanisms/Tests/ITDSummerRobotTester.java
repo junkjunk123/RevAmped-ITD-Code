@@ -53,6 +53,7 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
     private motors currentMotor = motors.HSLIDE;
     private servos currentServo = servos.IN_TURRET;
     public void ITDMotorTest() {
+        telemetry.addData("Motor test","yay");
         if (gamepad_1.right_bumper.isPress()) {
             currentMotor = motors.values()[(currentMotor.ordinal() + 1)%motors.values().length];
             telemetry.addData("Current Motor",currentMotor);
@@ -75,17 +76,18 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
         }
     }
     public void ITDServoTest(){
+        telemetry.addData("Servo test",currentServo);
+        telemetry.addData("index",currentServo.ordinal());
+        telemetry.addData("position",servoPosition);
         if(gamepad_1.right_bumper.isPress()){
             currentServo = servos.values()[(currentServo.ordinal()+1)%servos.values().length];
             telemetry.addData("Current Servo",currentServo);
         }
         if(gamepad_1.a.isPress()){
             servoPosition+=1/255f;
-            telemetry.addData("Servo Position",servoPosition);
         }
         if(gamepad_1.b.isPress()){
             servoPosition-=1/255f;
-            telemetry.addData("Servo Position",servoPosition);
         }
         switch(currentServo){
             case LOCK -> {
@@ -144,10 +146,12 @@ public class ITDSummerRobotTester extends ITDRevAmpedOpMode {
     @Override
     public void update() {
         telemetry.update();
+        gamepad_1.update();
+        gamepad_2.update();
     }
 
     @Override
     public Robot.OpModeType getOpModeType() {
-        return null;
+        return Robot.OpModeType.TEST;
     }
 }

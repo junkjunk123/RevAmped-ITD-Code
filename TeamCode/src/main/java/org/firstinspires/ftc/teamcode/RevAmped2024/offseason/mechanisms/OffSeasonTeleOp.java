@@ -60,7 +60,6 @@ public class OffSeasonTeleOp extends ITDRevAmpedOpMode {
                         SPEC_DEPO.getTransitionStates().values()
                 });
             }
-
             return transitionMatrix;
         }
     }
