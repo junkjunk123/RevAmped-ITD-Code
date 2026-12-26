@@ -12,8 +12,8 @@ import revAmped.components.CommandScheduler.Delay;
 import revAmped.components.CommandScheduler.DelayManager;
 import revAmped.components.Hardware.HwSlide;
 import revAmped.components.Hardware.HwSwitch;
-import revAmped.components.MathUtil.STD.CustomSTDCoefficients;
-import revAmped.components.MathUtil.STD.STDController;
+import revAmped.components.MathUtil.STD.CustomSSDCoefficients;
+import revAmped.components.MathUtil.STD.SSDController;
 import revAmped.util.Range;
 
 public class vSlideMotor {
@@ -28,13 +28,13 @@ public class vSlideMotor {
         IN
     }
     private VSlideState currentState = VSlideState.IN;
-    private STDController controller;
+    private SSDController controller;
     private boolean useController = false;
     private DelayManager delays;
     private boolean transfer = false;
     //private CustomSquIDConstants basketConstants = new CustomSquIDConstants(0.06, 0, 0);
     //private CustomSquIDConstants rungConstants = new CustomSquIDConstants(0.06, 0.15, 0);
-    private CustomSTDCoefficients constants = new CustomSTDCoefficients(0.65, 0.05, 0.001, 2);
+    private CustomSSDCoefficients constants = new CustomSSDCoefficients(0.65, 0.05, 0.001, 2);
     private int targetPosition = 0;
     private Boolean atBottom;
 
@@ -92,7 +92,7 @@ public class vSlideMotor {
         this.limitSwitch = limitSwitch;
         this.useController = useController;
         this.delays = delays;
-        controller = new STDController(constants, HIGH_BASKET);
+        controller = new SSDController(constants, HIGH_BASKET);
     }
 
     public void runToPosition(int position, boolean useSquID, int tolerance) {

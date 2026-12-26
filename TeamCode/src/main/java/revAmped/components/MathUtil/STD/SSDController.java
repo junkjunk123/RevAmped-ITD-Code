@@ -2,23 +2,21 @@ package revAmped.components.MathUtil.STD;
 
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-import org.firstinspires.ftc.teamcode.RevAmped2024.IntoTheDeep.Utils.ITDConstants;
-
 import revAmped.util.Range;
 
-public class STDController {
+public class SSDController {
     private int targetPosition = 0;
-    private CustomSTDCoefficients coefficients;
+    private CustomSSDCoefficients coefficients;
     private int prevError = 0;
     private ElapsedTime timer = new ElapsedTime();
     private int maxPos;
 
-    public STDController(CustomSTDCoefficients coefficients, int maxPos) {
+    public SSDController(CustomSSDCoefficients coefficients, int maxPos) {
         this.coefficients = coefficients;
         this.maxPos = maxPos;
     }
 
-    public void updateConstants(CustomSTDCoefficients constants) {
+    public void updateConstants(CustomSSDCoefficients constants) {
         coefficients = constants;
     }
 

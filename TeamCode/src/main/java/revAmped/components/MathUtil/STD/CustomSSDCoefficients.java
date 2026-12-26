@@ -2,7 +2,7 @@ package revAmped.components.MathUtil.STD;
 
 import revAmped.components.MathUtil.SlideController;
 
-public class CustomSTDCoefficients implements SlideController.SlideConstants {
+public class CustomSSDCoefficients implements SlideController.SlideConstants {
     public double K, F, D, C;
 
     /**
@@ -12,7 +12,7 @@ public class CustomSTDCoefficients implements SlideController.SlideConstants {
      * @param D Derivative value from PID
      * @param C Handles general aggressiveness of overshoot
      */
-    public CustomSTDCoefficients(double K, double F, double D, double C) {
+    public CustomSSDCoefficients(double K, double F, double D, double C) {
         this.K = K;
         this.F = F;
         this.D = D;
