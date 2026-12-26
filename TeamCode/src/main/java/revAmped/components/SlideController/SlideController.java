@@ -1,6 +1,6 @@
 package revAmped.components.SlideController;
 
-import revAmped.components.SlideController.STD.CustomSTDCoefficients;
+import revAmped.components.SlideController.STD.CustomSSDCoefficients;
 
 public interface SlideController {
     /**
@@ -13,7 +13,7 @@ public interface SlideController {
      * Updates the constants used by the slide controller.
      * @param constants the new constants to use
      */
-    void updateConstants(CustomSTDCoefficients constants);
+    void updateConstants(CustomSSDCoefficients constants);
 
     /**
      * Runs the slide to a specified position.

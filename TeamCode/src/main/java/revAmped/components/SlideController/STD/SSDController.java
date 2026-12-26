@@ -5,11 +5,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import revAmped.util.Range;
 
 /**
- * The STDController class implements a slide controller that uses a custom set of coefficients
+ * The SSDController class implements a slide controller that uses a custom set of coefficients
  * to control the movement of a slide mechanism in a robot.
  * It calculates the power output based on the current position, target position, and coefficients.
  */
-public class STDController {
+public class SSDController {
 
     /**
      * The target position for the controller.
@@ -22,7 +22,7 @@ public class STDController {
      */
 
     /** The coefficients used for the controller, which include parameters for feedforward, derivative, and sigmoid scaling. */
-    private CustomSTDCoefficients coefficients;
+    private CustomSSDCoefficients coefficients;
 
     /**
      * The previous error value, used for calculating the derivative of the error.
@@ -48,7 +48,7 @@ public class STDController {
      * @param coefficients the coefficients to use for the controller
      * @param maxPos the maximum position for the controller
      */
-    public STDController(CustomSTDCoefficients coefficients, int maxPos) {
+    public SSDController(CustomSSDCoefficients coefficients, int maxPos) {
         this.coefficients = coefficients;
         this.maxPos = maxPos;
     }
@@ -59,7 +59,7 @@ public class STDController {
      *
      * @param constants the new coefficients to use
      */
-    public void updateConstants(CustomSTDCoefficients constants) {
+    public void updateConstants(CustomSSDCoefficients constants) {
         coefficients = constants;
     }
 

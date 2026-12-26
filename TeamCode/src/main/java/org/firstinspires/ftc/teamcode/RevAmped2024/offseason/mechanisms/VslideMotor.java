@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import revAmped.components.Hardware.TwoMotorLift;
-import revAmped.components.SlideController.STD.CustomSTDCoefficients;
-import revAmped.components.SlideController.STD.STDController;
+import revAmped.components.SlideController.STD.CustomSSDCoefficients;
+import revAmped.components.SlideController.STD.SSDController;
 
 public class VslideMotor extends TwoMotorLift<VslideMotor.VslideMotorState> {
-    private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0.05, 0.0002, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
-    private final STDController specIntake = new STDController(new CustomSTDCoefficients(0.5, 0.05, 0.0001, 0.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
+    private final SSDController controller = new SSDController(new CustomSSDCoefficients(1.2, 0.05, 0.0002, 1.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
+    private final SSDController specIntake = new SSDController(new CustomSSDCoefficients(0.5, 0.05, 0.0001, 0.5), Constants.VSLIDE_HIGH_BASKET_DEPO);
     public static final int VSLIDE_HIGH_BASKET_DEPO = Constants.VSLIDE_HIGH_BASKET_DEPO;
     public static final int VSLIDE_LOW_BASKET_DEPO = Constants.VSLIDE_LOW_BASKET_DEPO;
     public static final int VSLIDE_SPEC_DEPO = Constants.VSLIDE_SPEC_DEPO;

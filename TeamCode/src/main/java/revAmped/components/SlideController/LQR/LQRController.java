@@ -16,16 +16,12 @@ public class LQRController {
         calculator = new SlideLQR(customLQRCoefficients.getPosTol(), customLQRCoefficients.getVelTol(), customLQRCoefficients.getRMult(), LOOP_TIME);
     }
 
-    public int getTargetPosition() {
+    public int getTargetVelocity() {
         return targetPosition;
     }
 
     public void setTargetPosition(int targetPosition) {
         this.targetPosition = targetPosition;
-    }
-
-    public void runToPosition(int targetPosition) {
-        setTargetPosition(targetPosition);
     }
 
     public double run(int currentPosition) {

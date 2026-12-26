@@ -7,13 +7,12 @@ import org.firstinspires.ftc.teamcode.RevAmped2024.offseason.mechanisms.Intake.H
 
 import java.util.function.DoubleSupplier;
 
-import revAmped.components.CommandScheduler.Scheduler;
 import revAmped.components.Hardware.HwSlide2;
-import revAmped.components.SlideController.STD.CustomSTDCoefficients;
-import revAmped.components.SlideController.STD.STDController;
+import revAmped.components.SlideController.STD.CustomSSDCoefficients;
+import revAmped.components.SlideController.STD.SSDController;
 
 public class HslideMotor extends HwSlide2<HslideMotor.HslideMotorState> {
-    private final STDController controller = new STDController(new CustomSTDCoefficients(1.2, 0, 0, 1.5), Constants.HSLIDE_MAX_EXTENSION);
+    private final SSDController controller = new SSDController(new CustomSSDCoefficients(1.2, 0, 0, 1.5), Constants.HSLIDE_MAX_EXTENSION);
     private final DoubleSupplier xVel;
     private final HSlideLockServo slideLock;
 
